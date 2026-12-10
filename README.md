@@ -24,6 +24,23 @@ python serve.py 8000
 
 ---
 
+## 换一台电脑继续
+
+仓库：<https://github.com/sfoffish/ultraroglike>（私有）
+
+```bash
+git clone https://github.com/sfoffish/ultraroglike.git
+cd ultraroglike
+python serve.py 8000
+```
+
+- 需要先在这台电脑上登录 GitHub（私有仓库；用 Git Credential Manager 或 `gh auth login`）。
+- 仓库里包含运行所需的一切：`data/`、`js/`、`css/`、`assets/art/`（像素立绘）、`assets/bg/`（场景背景）、`tests/`、`tools/`、`shots/`。
+- 没有入库的是可再生的中间素材：`assets/art_hd/`（高清原图）、`assets/raw/`（生成原图）、`assets/ref/`（参考图）、`.backup/`；需要重绘时按 README 的美术流程重新生成。
+- 改了东西就 `git add -A && git commit -m "..." && git push`，两边交替开发前先 `git pull`。
+
+---
+
 ## 操作
 
 | 操作 | 说明 |
