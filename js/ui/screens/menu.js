@@ -1,0 +1,43 @@
+import { h } from '../dom.js';
+
+export function menuScreen(app) {
+  const save = app.loadSaveMeta();
+  const actions = h('div', { class: 'menu-actions' });
+  actions.appendChild(h('button', { class: 'btn primary', onclick: () => app.startNewRun() }, '新的出击'));
+  if (save) {
+    actions.appendChild(
+      h('button', { class: 'btn', onclick: () => app.continueRun() }, `继续作战 · ${save.actName} 第 ${save.floor} 层`)
+    );
+  }
+  actions.appendChild(h('button', { class: 'btn ghost', onclick: () => app.showHelp() }, '作战手册'));
+
+  const seedInput = h('input', {
+    type: 'text',
+    placeholder: '留空随机',
+    value: app.seedInput || '',
+    oninput: (e) => (app.seedInput = e.target.value),
+  });
+
+  return h(
+    'div',
+    { class: 'screen menu' },
+    h(
+      'div',
+      { class: 'menu-left' },
+      h('h1', { class: 'menu-title' }, h('span', {}, '迪'), h('span', {}, '迦')),
+      h('div', { class: 'menu-sub' }, '光之继承者 · 文字爬塔'),
+      h('div', { style: { color: 'var(--ink-faint)', fontSize: '12px', letterSpacing: '6px', marginBottom: '18px' } }, '那一年，我们都变成了光'),
+      h('div', { class: 'menu-rule' }),
+      actions,
+      h('div', { class: 'menu-seed' }, '种子', seedInput),
+      h('div', { class: 'menu-foot' }, '飞燕一号 · 经费整备 · 迪迦变身　·　build 2026-12-11 · 14')
+    ),
+    h(
+      'div',
+      { class: 'menu-right' },
+      h('img', { class: 'menu-art', src: 'assets/art/tiga_multi.png', alt: '' }),
+      h('div', { class: 'menu-art-fade' }),
+      h('div', { class: 'menu-art-caption' }, h('b', {}, 'ULTRAMAN TIGA'), h('span', {}, 'MULTI TYPE'))
+    )
+  );
+}

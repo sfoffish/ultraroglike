@@ -1,0 +1,333 @@
+{
+  "encounters": [
+    {
+      "id": "e1_gorzan",
+      "name": "哥尔赞来袭",
+      "act": 1,
+      "kind": "normal",
+      "enemies": [
+        "gorzan"
+      ],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "e1_melba",
+      "name": "美尔巴俯冲",
+      "act": 1,
+      "kind": "normal",
+      "enemies": [
+        "melba"
+      ],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "e1_gorzan_melba",
+      "name": "双兽夹击",
+      "act": 1,
+      "kind": "normal",
+      "enemies": [
+        "gorzan",
+        "melba"
+      ],
+      "minFloor": 6,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "e1_gakuma",
+      "name": "加库玛钻地",
+      "act": 1,
+      "kind": "normal",
+      "enemies": [
+        "gakuma"
+      ],
+      "minFloor": 2,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "e1_kyriel",
+      "name": "基里艾洛德人",
+      "act": 1,
+      "kind": "normal",
+      "enemies": [
+        "kyriel"
+      ],
+      "minFloor": 2,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "e1_zoga",
+      "name": "佐加掠空",
+      "act": 1,
+      "kind": "normal",
+      "enemies": [
+        "zoga"
+      ],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "e1_zoga_pair",
+      "name": "佐加双机",
+      "act": 1,
+      "kind": "normal",
+      "enemies": [
+        "zoga",
+        "zoga"
+      ],
+      "minFloor": 6,
+      "maxFloor": 9,
+      "weight": 7
+    },
+    {
+      "id": "e1_kyriel_melba",
+      "name": "火焰与音爆",
+      "act": 1,
+      "kind": "normal",
+      "enemies": [
+        "kyriel",
+        "melba"
+      ],
+      "minFloor": 7,
+      "maxFloor": 9,
+      "weight": 6
+    },
+    {
+      "id": "e1_gakuma_zoga",
+      "name": "地空协同",
+      "act": 1,
+      "kind": "normal",
+      "enemies": [
+        "gakuma",
+        "zoga"
+      ],
+      "minFloor": 7,
+      "maxFloor": 9,
+      "weight": 6
+    },
+    {
+      "id": "e1_elite_alpha",
+      "name": "加库玛·双角",
+      "act": 1,
+      "kind": "elite",
+      "enemies": [
+        "gakuma_alpha"
+      ],
+      "minFloor": 4,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "e1_elite_alpha_zoga",
+      "name": "双角与佐加",
+      "act": 1,
+      "kind": "elite",
+      "enemies": [
+        "gakuma_alpha",
+        "zoga"
+      ],
+      "minFloor": 6,
+      "maxFloor": 9,
+      "weight": 5
+    },
+    {
+      "id": "e1_boss",
+      "name": "哥尔赞·强化",
+      "act": 1,
+      "kind": "boss",
+      "enemies": [
+        "boss_gorzan"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "e2_flame",
+      "name": "炎之基里艾洛德",
+      "act": 2,
+      "kind": "normal",
+      "enemies": [
+        "kyriel_flame"
+      ],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "e2_king",
+      "name": "佐加·王",
+      "act": 2,
+      "kind": "normal",
+      "enemies": [
+        "zoga_king"
+      ],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "e2_gijera",
+      "name": "宿那鬼",
+      "act": 2,
+      "kind": "normal",
+      "enemies": [
+        "sunakage"
+      ],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "e2_flame_king",
+      "name": "炎与王",
+      "act": 2,
+      "kind": "normal",
+      "enemies": [
+        "kyriel_flame",
+        "zoga_king"
+      ],
+      "minFloor": 5,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "e2_gijera_king",
+      "name": "鬼剑与俯冲",
+      "act": 2,
+      "kind": "normal",
+      "enemies": [
+        "sunakage",
+        "zoga_king"
+      ],
+      "minFloor": 5,
+      "maxFloor": 9,
+      "weight": 7
+    },
+    {
+      "id": "e2_flame_gijera",
+      "name": "炎与鬼气",
+      "act": 2,
+      "kind": "normal",
+      "enemies": [
+        "kyriel_flame",
+        "sunakage"
+      ],
+      "minFloor": 6,
+      "maxFloor": 9,
+      "weight": 7
+    },
+    {
+      "id": "e2_elite_dark",
+      "name": "邪恶迪迦",
+      "act": 2,
+      "kind": "elite",
+      "enemies": [
+        "dark_tiga"
+      ],
+      "minFloor": 4,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "e2_elite_dark_zoga",
+      "name": "黑暗与群鸟",
+      "act": 2,
+      "kind": "elite",
+      "enemies": [
+        "dark_tiga",
+        "zoga_king"
+      ],
+      "minFloor": 6,
+      "maxFloor": 9,
+      "weight": 5
+    },
+    {
+      "id": "e2_boss",
+      "name": "基里艾洛德·支配者",
+      "act": 2,
+      "kind": "boss",
+      "enemies": [
+        "boss_kyriel"
+      ],
+      "weight": 1
+    },
+    {
+      "id": "e3_swarm",
+      "name": "佐加·群",
+      "act": 3,
+      "kind": "normal",
+      "enemies": [
+        "zoga_swarm"
+      ],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "e3_spawn",
+      "name": "齐杰拉",
+      "act": 3,
+      "kind": "normal",
+      "enemies": [
+        "qijiela"
+      ],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "e3_swarm_spawn",
+      "name": "亚那加基与查理迦",
+      "act": 3,
+      "kind": "normal",
+      "enemies": [
+        "yanakagi",
+        "chariga"
+      ],
+      "minFloor": 3,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "e3_spawn_pair",
+      "name": "希尔巴贡与戈尔德拉斯",
+      "act": 3,
+      "kind": "normal",
+      "enemies": [
+        "silvergon",
+        "goldras"
+      ],
+      "minFloor": 4,
+      "maxFloor": 9,
+      "weight": 7
+    },
+    {
+      "id": "e3_elite_priest",
+      "name": "艾能美那",
+      "act": 3,
+      "kind": "elite",
+      "enemies": [
+        "enomina"
+      ],
+      "minFloor": 3,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "e3_final",
+      "name": "邪神加坦杰厄",
+      "act": 3,
+      "kind": "final",
+      "enemies": [
+        "boss_gatanothor"
+      ],
+      "weight": 1
+    }
+  ]
+}

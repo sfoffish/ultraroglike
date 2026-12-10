@@ -1,0 +1,244 @@
+{
+  "version": 2,
+  "title": "迪迦",
+  "subtitle": "光之继承者 · 文字爬塔",
+  "tagline": "那一年，我们都变成了光",
+  "protagonists": [
+    {
+      "id": "daigo",
+      "name": "真角大古",
+      "title": "GUTS 队员 / 迪迦人间体",
+      "glyph": "光",
+      "desc": "超古代战士的基因沉睡在他体内。驾驶飞燕一号时他是最冷静的飞行员，坠落时他是最亮的光。",
+      "enabled": true,
+      "passives": [
+        "ancient_gene",
+        "light",
+        "human",
+        "never_give_up"
+      ],
+      "art": "assets/art/daigo.png"
+    }
+  ],
+  "vehicle": {
+    "id": "falcon1",
+    "name": "飞燕一号",
+    "glyph": "燕",
+    "maxHp": 140,
+    "energy": 3,
+    "draw": 5,
+    "handLimit": 8,
+    "fuelBase": 3,
+    "accuracyDecay": 30,
+    "speedReduce": 6,
+    "armorScale": 10,
+    "firepowerScale": 10,
+    "maxLevel": 5,
+    "costs": [
+      60,
+      90,
+      130,
+      180,
+      240
+    ],
+    "deck": [
+      "vulcan",
+      "vulcan",
+      "vulcan",
+      "vulcan",
+      "evade",
+      "evade",
+      "evade",
+      "laser",
+      "laser",
+      "missile"
+    ],
+    "art": "assets/art/falcon.png"
+  },
+  "human": {
+    "maxLevel": 5,
+    "costs": [
+      80,
+      120,
+      170,
+      230,
+      300
+    ],
+    "physiqueScale": 20,
+    "controlTurns": 1,
+    "aimCrit": 10,
+    "bondScale": 20
+  },
+  "tiga": {
+    "name": "迪迦奥特曼",
+    "hpMultiplier": 2,
+    "baseTurns": 3,
+    "baseCrit": 20,
+    "energy": 3,
+    "handSize": 4,
+    "decks": {
+      "multi": [
+        "t_form_sky",
+        "t_form_power",
+        "t_zepellion",
+        "t_timer_flash"
+      ],
+      "sky": [
+        "t_form_multi",
+        "t_form_power_2",
+        "t_freeze_beam",
+        "t_lampart"
+      ],
+      "power": [
+        "t_form_multi_2",
+        "t_form_sky_2",
+        "t_shock_fist",
+        "t_deracium"
+      ]
+    },
+    "art": "assets/art/tiga_multi.png",
+    "forms": {
+      "multi": {
+        "name": "复合型",
+        "art": "assets/art/tiga_multi.png"
+      },
+      "sky": {
+        "name": "空中型",
+        "art": "assets/art/tiga_sky.png"
+      },
+      "power": {
+        "name": "力量型",
+        "art": "assets/art/tiga_power.png"
+      }
+    }
+  },
+  "budget": {
+    "battle": [
+      70,
+      90
+    ],
+    "elite": [
+      130,
+      160
+    ],
+    "boss": [
+      240,
+      280
+    ],
+    "treasure": [
+      40,
+      60
+    ]
+  },
+  "rest": {
+    "healPercent": 30
+  },
+  "actClearHeal": 35,
+  "statuses": {
+    "strength": {
+      "name": "力量",
+      "glyph": "力",
+      "color": "#e0674f",
+      "type": "buff",
+      "decay": false,
+      "desc": "每点使造成的伤害 +1。"
+    },
+    "dexterity": {
+      "name": "护盾强化",
+      "glyph": "盾",
+      "color": "#5b9fd0",
+      "type": "buff",
+      "decay": false,
+      "desc": "每点使获得护盾时 +1。"
+    },
+    "vulnerable": {
+      "name": "装甲破损",
+      "glyph": "破",
+      "color": "#d08a3e",
+      "type": "debuff",
+      "decay": true,
+      "desc": "受到的伤害 +50%，己方回合结束时减少 1 层。"
+    },
+    "weak": {
+      "name": "干扰",
+      "glyph": "扰",
+      "color": "#9a6fb0",
+      "type": "debuff",
+      "decay": true,
+      "desc": "造成的伤害 -25%，己方回合结束时减少 1 层。"
+    },
+    "poison": {
+      "name": "侵蚀",
+      "glyph": "蚀",
+      "color": "#6fa36f",
+      "type": "debuff",
+      "decay": false,
+      "desc": "回合开始时失去等量耐久，然后减少 1 层。"
+    },
+    "thorns": {
+      "name": "反击",
+      "glyph": "反",
+      "color": "#8c8c8c",
+      "type": "buff",
+      "decay": false,
+      "desc": "受到攻击时，对攻击者造成等量伤害。"
+    },
+    "power_block": {
+      "name": "自动护盾",
+      "glyph": "壁",
+      "color": "#5b9fd0",
+      "type": "power",
+      "decay": false,
+      "desc": "每回合开始时获得等量护盾。"
+    },
+    "power_draw": {
+      "name": "战术分析",
+      "glyph": "析",
+      "color": "#7fa3a3",
+      "type": "power",
+      "decay": false,
+      "desc": "每回合多抽等量张战术卡。"
+    },
+    "lifesteal": {
+      "name": "能量吸收",
+      "glyph": "吸",
+      "color": "#b4523f",
+      "type": "power",
+      "decay": false,
+      "desc": "每次攻击命中回复等量耐久。"
+    },
+    "paralyze": {
+      "name": "麻痹",
+      "glyph": "麻",
+      "color": "#c9a227",
+      "type": "debuff",
+      "decay": true,
+      "desc": "跳过下一次行动。"
+    },
+    "freeze": {
+      "name": "冻结",
+      "glyph": "冻",
+      "color": "#6fc3d9",
+      "type": "debuff",
+      "decay": true,
+      "desc": "本回合无法行动。"
+    },
+    "imbalance": {
+      "name": "失衡",
+      "glyph": "衡",
+      "color": "#c98a3e",
+      "type": "debuff",
+      "decay": true,
+      "desc": "速度 -1，持续 3 回合。"
+    }
+  },
+  "map": {
+    "lanes": 7,
+    "rowGap": 150
+  },
+  "keywords": {
+    "fuel": "燃油：每次行动消耗 1 点；耗尽后需要 1 回合补给，补给回合无法行动。",
+    "accuracy": "连射命中：第一次 100% 命中，之后每段 -30% 命中；速度每级降低 6% 衰减。"
+  },
+  "afterBattleRepair": 10
+}

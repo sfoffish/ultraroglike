@@ -1,0 +1,423 @@
+// 浏览器端冒烟测试：用 CDP 驱动真实页面跑完整流程，收集运行时报错并截图。
+// 运行前需要本地服务器（python -m http.server 8000）与 Chrome。
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const PORT = 9333;
+const PAGE_URL = 'http://127.0.0.1:8000/?still=1';
+const OUT = path.join(root, 'shots', 'smoke');
+fs.mkdirSync(OUT, { recursive: true });
+
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const chrome = spawn(
+  CHROME,
+  [
+    '--headless=new',
+    '--disable-gpu',
+    '--hide-scrollbars',
+    '--no-first-run',
+    '--no-default-browser-check',
+    `--remote-debugging-port=${PORT}`,
+    `--user-data-dir=${path.join(root, '.chrome-smoke')}`,
+    '--window-size=1600,1000',
+    PAGE_URL,
+  ],
+  { stdio: 'ignore' }
+);
+
+let ws;
+let msgId = 0;
+const pending = new Map();
+const errors = [];
+const consoleErrors = [];
+
+function send(method, params = {}) {
+  return new Promise((resolve, reject) => {
+    const id = ++msgId;
+    pending.set(id, (msg) => (msg.error ? reject(new Error(`${method}: ${JSON.stringify(msg.error)}`)) : resolve(msg.result)));
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+}
+
+async function evaluate(expression) {
+  const res = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true, userGesture: true });
+  if (res.exceptionDetails) {
+    const d = res.exceptionDetails;
+    throw new Error(`页面异常: ${d.text}\n${d.exception?.description || ''}`);
+  }
+  return res.result.value;
+}
+
+async function shot(name) {
+  await evaluate(`(() => {
+    document.querySelectorAll('.toast-wrap, .banner').forEach((n) => n.remove());
+    const fx = document.getElementById('fx-layer');
+    if (fx) fx.innerHTML = '';
+    return true;
+  })()`);
+  await wait(150);
+  const { data } = await send('Page.captureScreenshot', { format: 'png' });
+  fs.writeFileSync(path.join(OUT, `${name}.png`), Buffer.from(data, 'base64'));
+}
+
+async function findTarget() {
+  for (let i = 0; i < 60; i++) {
+    try {
+      const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
+      const page = list.find((t) => t.type === 'page' && t.url.includes('127.0.0.1:8000'));
+      if (page?.webSocketDebuggerUrl) return page;
+    } catch (e) {}
+    await wait(250);
+  }
+  throw new Error('找不到 Chrome 调试目标');
+}
+
+function fail(msg) {
+  console.error('✖', msg);
+  process.exitCode = 1;
+}
+
+async function main() {
+  const target = await findTarget();
+  ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    ws.onopen = resolve;
+    ws.onerror = reject;
+  });
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg);
+      pending.delete(msg.id);
+      return;
+    }
+    if (msg.method === 'Runtime.exceptionThrown') {
+      errors.push(msg.params.exceptionDetails?.exception?.description || msg.params.exceptionDetails?.text || '未知异常');
+    }
+    if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
+      consoleErrors.push(msg.params.args.map((a) => a.value || a.description || '').join(' '));
+    }
+    if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') {
+      errors.push(`${msg.params.entry.text} ${msg.params.entry.url || ''}`);
+    }
+  };
+
+  await send('Runtime.enable');
+  await send('Log.enable');
+  await send('Page.enable');
+
+  let booted = false;
+  for (let i = 0; i < 60; i++) {
+    booted = await evaluate('!!(window.__booted && window.__app && window.__app.db)');
+    if (booted) break;
+    await wait(200);
+  }
+  if (!booted) throw new Error('游戏未能启动');
+
+  await evaluate(`window.__t = {
+    wait: (ms) => new Promise((r) => setTimeout(r, ms)),
+    async playBattle() {
+      const a = window.__app;
+      a.fxScale = 0.06;
+      let guard = 0;
+      while (a.battle && guard++ < 120) {
+        const b = a.battle;
+        const phase = b.phase;
+        if ((phase === 'vehicle' || phase === 'tiga') && !a.busy) {
+          if (b.refueling) { a.endTurn(); await this.wait(240); continue; }
+          let idx = -1;
+          for (let i = 0; i < b.piles.hand.length; i++) { if (b.canPlay(i).ok) { idx = i; break; } }
+          if (idx >= 0) {
+            const v = b.canPlay(idx).view;
+            a.clickCard(idx);
+            await this.wait(12);
+            if (v.target && a.selected >= 0) {
+              const t = b.aliveEnemies()[0];
+              if (t) a.playSelected(t.uid);
+            }
+            await this.wait(200);
+            continue;
+          }
+          a.endTurn();
+          await this.wait(240);
+          continue;
+        }
+        await this.wait(100);
+      }
+      return { screen: a.screen, phase: a.battle ? a.battle.phase : null, vehicleHp: a.run.vehicleHp, budget: a.run.budget };
+    },
+    async handleScreen() {
+      const a = window.__app;
+      if (a.screen === 'reward') { a.finishReward(); await this.wait(60); a.finishUpgrade(); await this.wait(80); return 'reward'; }
+      if (a.screen === 'upgrade') { a.finishUpgrade(); await this.wait(60); return 'upgrade'; }
+      if (a.screen === 'event') {
+        a.chooseEvent(0);
+        await this.wait(50);
+        if (a.screen === 'event') a.leaveEvent();
+        return 'event';
+      }
+      if (a.screen === 'rest') { a.leaveRest(); return 'rest'; }
+      return a.screen;
+    }
+  }; true`);
+
+  // 1. 开局：人间体 → 羁绊
+  const start = await evaluate(`(() => { const a = window.__app; a.startNewRun(); return { screen: a.screen, hasMenu: !!document.querySelector('.menu-title') }; })()`);
+  await wait(150);
+  await shot('01-protagonist');
+  if (start.screen !== 'protagonist') fail('新开局未进入人间体选择');
+  const protag = await evaluate(`(() => { const a = window.__app; const btn = [...document.querySelectorAll('button')].find(b => b.textContent.includes('就是他')); btn.click(); return a.screen; })()`);
+  await wait(200);
+  await shot('02-bond');
+  if (protag !== 'bond') fail('未进入羁绊选择');
+  const bond = await evaluate(`(() => {
+    const a = window.__app;
+    document.querySelector('.bond-card').click();
+    return { screen: a.screen, bonds: a.run ? a.run.bonds.length : 0, vehicleHp: a.run ? a.run.vehicleHp : 0, budget: a.run ? a.run.budget : -1, deck: a.run ? a.run.deck.length : 0 };
+  })()`);
+  await wait(300);
+  await shot('03-map');
+  if (bond.screen !== 'map') fail('选择羁绊后未进入地图');
+  if (bond.bonds !== 1) fail('初始羁绊应为 1');
+  if (bond.vehicleHp !== 140) fail(`飞燕一号初始耐久应为 140，实际 ${bond.vehicleHp}`);
+  if (bond.deck !== 10) fail(`初始战术卡应为 10，实际 ${bond.deck}`);
+
+  // 2. 进入第一场战斗
+  const battleStart = await evaluate(`(() => {
+    const a = window.__app;
+    const n = a.run.availableNodes()[0];
+    a.enterNode(n);
+    return { screen: a.screen, phase: a.battle ? a.battle.phase : null, fuel: a.battle ? a.battle.fuel : -1, hand: a.battle ? a.battle.piles.hand.length : -1, enemies: a.battle ? a.battle.enemies.length : -1 };
+  })()`);
+  await wait(400);
+  await shot('04-battle');
+  if (battleStart.screen !== 'battle') fail('进入战斗失败');
+  if (battleStart.fuel !== 3) fail(`初始燃油应为 3，实际 ${battleStart.fuel}`);
+  if (battleStart.hand !== 5) fail(`起手应为 5 张，实际 ${battleStart.hand}`);
+
+  // 3. 真实 DOM：点卡牌、结束回合
+  const domTest = await evaluate(`(async () => {
+    const a = window.__app;
+    const until = async (fn, ms = 4000) => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) { if (fn()) return true; await new Promise(r => setTimeout(r, 50)); }
+      return false;
+    };
+    await until(() => !a.busy);
+    const actor = a.battle.phase === 'tiga' ? a.battle.tiga : a.battle.v;
+    const energyBefore = actor.energy;
+    const handBefore = a.battle.piles.hand.length;
+    const idx = a.battle.piles.hand.findIndex((c, i) => a.battle.canPlay(i).ok);
+    let played = false;
+    if (idx >= 0) {
+      const v = a.battle.canPlay(idx).view;
+      document.querySelectorAll('.hand .card')[idx].click();
+      await new Promise((r) => setTimeout(r, 150));
+      if (v.target && a.selected >= 0) {
+        const enemy = document.querySelector('.enemy-card.targetable');
+        if (enemy) enemy.click();
+      }
+      await until(() => !a.busy, 3000);
+      const actor2 = a.battle && a.battle.phase === 'tiga' ? a.battle.tiga : a.battle ? a.battle.v : null;
+      played = !actor2 || actor2.energy < energyBefore || a.battle.piles.hand.length < handBefore;
+    }
+    await until(() => !a.busy);
+    const fuelBefore = a.battle.fuel;
+    document.querySelector('.endturn').click();
+    await until(() => !a.busy, 4000);
+    return { played, fuelBefore, fuelAfter: a.battle ? a.battle.fuel : -1, turn: a.battle ? a.battle.turn : -1 };
+  })()`);
+  await wait(300);
+  await shot('05-after-turn');
+  if (domTest.fuelAfter !== domTest.fuelBefore - 1) fail(`结束回合后燃油应 -1：${JSON.stringify(domTest)}`);
+
+  // 4. 打完这场 → 经费奖励 → 整备
+  const afterFight = await evaluate('window.__t.playBattle()');
+  await wait(300);
+  await shot('06-reward');
+  if (afterFight.screen !== 'reward' && afterFight.screen !== 'end') fail(`战斗结束后界面异常：${JSON.stringify(afterFight)}`);
+  if (afterFight.budget <= 0) fail('战斗后应获得经费');
+
+  const rewardTest = await evaluate(`(() => {
+    const a = window.__app;
+    a.finishReward();
+    return { screen: a.screen, budget: a.run.budget };
+  })()`);
+  await wait(200);
+  await shot('07-upgrade');
+  if (rewardTest.screen !== 'upgrade') fail('奖励后未进入整备');
+
+  const upgradeTest = await evaluate(`(() => {
+    const a = window.__app;
+    a.run.budget = 999;
+    const before = a.run.vehicleUp.fuel;
+    a.buyUpgrade('vehicle', 'fuel');
+    const after = a.run.vehicleUp.fuel;
+    a.buyUpgrade('human', 'aim');
+    return { before, after, fuelMax: a.run.fuelMax, aim: a.run.humanUp.aim, crit: a.run.critChance, screen: a.screen };
+  })()`);
+  await wait(200);
+  await shot('08-upgrade-bought');
+  if (upgradeTest.after !== upgradeTest.before + 1) fail('燃油强化未生效');
+  if (upgradeTest.fuelMax !== 4) fail(`燃油强化后续航应为 4，实际 ${upgradeTest.fuelMax}`);
+  if (upgradeTest.crit !== 30) fail(`瞄准 1 级后暴击应为 30，实际 ${upgradeTest.crit}`);
+
+  await evaluate(`(() => { window.__app.finishUpgrade(); return true; })()`);
+  await wait(200);
+
+  // 5. 走几个节点
+  const visited = [];
+  for (let i = 0; i < 6; i++) {
+    const s = await evaluate(`(() => {
+      const a = window.__app;
+      if (a.screen === 'battle') return 'battle';
+      if (a.screen === 'map') {
+        const n = a.run.availableNodes();
+        if (!n.length) return 'no-node';
+        a.enterNode(n[0]);
+        return a.screen;
+      }
+      return a.screen;
+    })()`);
+    visited.push(s);
+    if (s === 'battle') {
+      await evaluate('window.__t.playBattle()');
+      await wait(120);
+      await evaluate('window.__t.handleScreen()');
+      await wait(80);
+    } else if (s === 'end' || s === 'no-node') break;
+    else {
+      await wait(100);
+      await evaluate('window.__t.handleScreen()');
+      await wait(80);
+    }
+  }
+  const mid = await evaluate(`(() => { const a = window.__app; return { screen: a.screen, floors: a.run.stats.floors, battles: a.run.stats.battles, hp: a.run.vehicleHp, budget: a.run.budget, bonds: a.run.bonds.length }; })()`);
+
+  // 6. 存档 / 继续
+  const saveTest = await evaluate(`(() => {
+    const a = window.__app;
+    a.battle = null;
+    a.save();
+    const meta = a.loadSaveMeta();
+    const budget = a.run.budget;
+    const hp = a.run.vehicleHp;
+    a.run = null;
+    a.screen = 'menu';
+    a.render();
+    a.continueRun();
+    return { meta: !!meta, screen: a.screen, budget, loadedBudget: a.run.budget, hp, loadedHp: a.run.vehicleHp, act: a.run.actIndex };
+  })()`);
+  await wait(150);
+  if (!saveTest.meta || saveTest.screen !== 'map' || saveTest.loadedBudget !== saveTest.budget || saveTest.loadedHp !== saveTest.hp) {
+    fail(`存档/读档异常：${JSON.stringify(saveTest)}`);
+  }
+
+  // 7. 道中机体被击毁：变身 → 本局强制结束
+  const forcedTest = await evaluate(`(async () => {
+    const a = window.__app;
+    a.pendingProtagonist = 'daigo';
+    a.chooseBond('rena');
+    await new Promise((r) => setTimeout(r, 120));
+    a.enterNode(a.run.availableNodes()[0]);
+    await new Promise((r) => setTimeout(r, 300));
+    const b = a.battle;
+    if (!b) return { ok: false, reason: 'no-battle' };
+    b.v.hp = 1;
+    b.dealDamage(b.v, 999, { attack: true, attacker: b.aliveEnemies()[0] });
+    b.takeFx();
+    b.endTurn();
+    b.takeFx();
+    const phase = b.phase;
+    const forced = b.forcedTransform;
+    for (const e of b.aliveEnemies()) b.dealDamage(e, 99999, { attack: true, attacker: b.tiga });
+    const won = b.phase;
+    a.afterBattle();
+    return {
+      ok: true,
+      phase,
+      forced,
+      won,
+      screen: a.screen,
+      reason: a.payload && a.payload.reason,
+      win: a.payload && a.payload.win,
+      ended: a.screen === 'end',
+    };
+  })()`);
+  await wait(350);
+  await shot('09-forced-end');
+  if (!forcedTest.ok || !forcedTest.forced || forcedTest.phase !== 'tiga' || !forcedTest.ended || forcedTest.reason !== 'transform') {
+    fail(`道中变身结束后本局应结束：${JSON.stringify(forcedTest)}`);
+  }
+
+  // 8. 最终战：迪迦形态
+  const finalState = await evaluate(`(() => {
+    const a = window.__app;
+    a.demo('final');
+    const b = a.battle;
+    return { screen: a.screen, phase: b ? b.phase : null, form: b && b.tiga ? b.tiga.form : null, hp: b && b.tiga ? b.tiga.hp : 0, turns: b && b.tiga ? b.tiga.turnsLeft : 0, hand: b ? b.piles.hand.length : 0 };
+  })()`);
+  await wait(500);
+  await shot('09-final-tiga');
+  if (finalState.phase !== 'tiga') fail(`最终战未进入迪迦阶段：${JSON.stringify(finalState)}`);
+  if (finalState.form !== 'multi') fail('迪迦初始形态应为复合型');
+  if (finalState.hand !== 4) fail(`迪迦手牌应为 4 张，实际 ${finalState.hand}`);
+
+  const formTest = await evaluate(`(() => {
+    const a = window.__app;
+    const b = a.battle;
+    b.fxScale = 0.05;
+    const idx = b.piles.hand.findIndex(c => c.id === 't_form_sky');
+    const res = b.playCard(idx, null);
+    return { ok: res.ok, form: b.tiga.form, hand: b.piles.hand.map(c => c.id) };
+  })()`);
+  await wait(300);
+  await shot('10-final-sky');
+  if (!formTest.ok) fail('形态切换卡无法使用');
+  if (formTest.form !== 'sky') fail('形态未切换为空中型');
+  if (!formTest.hand.includes('t_freeze_beam')) fail('空中型手牌不正确');
+
+  // 8. 帮助
+  await evaluate(`(() => { window.__app.showHelp(); return true; })()`);
+  await wait(300);
+  await shot('11-help');
+
+  console.log('流程节点:', visited.join(' → '));
+  console.log('开局:', JSON.stringify(bond));
+  console.log('DOM 交互:', JSON.stringify(domTest));
+  console.log('战斗结算:', JSON.stringify(afterFight));
+  console.log('强化:', JSON.stringify(upgradeTest));
+  console.log('中途:', JSON.stringify(mid));
+  console.log('存档:', JSON.stringify(saveTest));
+  console.log('道中变身:', JSON.stringify(forcedTest));
+  console.log('最终战:', JSON.stringify(finalState));
+  console.log('形态:', JSON.stringify(formTest));
+
+  if (!domTest.played) fail('DOM 点击出牌失败');
+  if (errors.length || consoleErrors.length) {
+    fail('页面运行时报错:\n' + [...errors, ...consoleErrors].join('\n'));
+  } else {
+    console.log('✔ 无运行时报错');
+  }
+  if (process.exitCode) console.error('✖ 冒烟测试失败');
+  else console.log('✔ 冒烟测试通过');
+}
+
+main()
+  .catch((err) => {
+    console.error('✖ 冒烟测试异常:', err);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    try {
+      await send('Browser.close');
+    } catch (e) {}
+    try {
+      chrome.kill();
+    } catch (e) {}
+  });

@@ -1,0 +1,61 @@
+import { h } from '../dom.js';
+
+export function endScreen(app) {
+  const run = app.run;
+  const payload = app.payload || {};
+  const win = !!payload.win;
+  const transformed = payload.reason === 'transform';
+  const stats = run.stats;
+  const up = Object.values(run.vehicleUp).reduce((a, b) => a + b, 0) + Object.values(run.humanUp).reduce((a, b) => a + b, 0);
+
+  const title = transformed ? (win ? '燃尽' : '陨落') : win ? '光' : '陨落';
+  const sub = transformed
+    ? win
+      ? '飞燕一号在道中坠毁。迪迦替你赢下了这一场，但光只够走到这里——本局结束。'
+      : '飞燕一号坠毁，迪迦也没能撑住。光熄灭了。'
+    : win
+      ? '邪神沉入海底，天亮了。那一年，我们都变成了光。'
+      : `飞燕一号坠落在 ${run.act.name} · ${run.currentNode ? `第 ${run.currentNode.row + 1} 层` : '途中'}`;
+
+  const stat = (k, v) => h('div', {}, h('div', { class: 'v' }, v), h('div', { class: 'k' }, k));
+
+  return h(
+    'div',
+    { class: 'screen end-screen' },
+    h('h1', { class: `end-title ${win ? 'win' : 'lose'}` }, title),
+    h('div', { class: 'end-sub' }, sub),
+    transformed
+      ? h(
+          'div',
+          {
+            style: {
+              marginBottom: '14px',
+              padding: '5px 16px',
+              border: '1px solid rgba(212,58,47,.5)',
+              borderRadius: '999px',
+              color: 'var(--red)',
+              fontSize: '11px',
+              letterSpacing: '3px',
+            },
+          },
+          '道中变身 · 本局结束'
+        )
+      : null,
+    h(
+      'div',
+      { class: 'end-stats' },
+      stat('层数', stats.floors),
+      stat('作战', stats.battles),
+      stat('经费', run.budget),
+      stat('羁绊', run.bonds.length),
+      stat('强化', up),
+      stat('种子', run.seed)
+    ),
+    h(
+      'div',
+      { style: { display: 'flex', gap: '12px' } },
+      h('button', { class: 'btn primary', onclick: () => app.startNewRun() }, '再次出击'),
+      h('button', { class: 'btn ghost', onclick: () => app.toMenu() }, '返回主菜单')
+    )
+  );
+}

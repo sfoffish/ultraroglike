@@ -1,0 +1,297 @@
+// 一局游戏的状态：飞燕一号、人间体强化、羁绊、经费、地图进度、存档。
+import { Rng, randomSeed, hashSeed } from './rng.js';
+import { generateActMap } from './mapgen.js';
+import { rollBudget } from './data.js';
+
+const SAVE_VERSION = 2;
+
+export class Run {
+  constructor(db, seed = randomSeed(), opts = {}) {
+    this.db = db;
+    this.seed = seed;
+    this.rng = new Rng(seed);
+    this.protagonist = opts.protagonist || 'daigo';
+    this.name = '真角大古';
+    this.bonds = opts.bonds ? [...opts.bonds] : [];
+    this.budget = 0;
+    this.vehicleUp = { fuel: 0, armor: 0, speed: 0, firepower: 0 };
+    this.humanUp = { physique: 0, control: 0, aim: 0, bond: 0 };
+    this.vehicleMaxHp = db.config.vehicle.maxHp;
+    this.vehicleHp = this.vehicleMaxHp;
+    this.deck = db.config.vehicle.deck.map((id) => ({ id }));
+    this.actIndex = 0;
+    this.maps = [];
+    this.current = null;
+    this.path = [];
+    this.stats = { floors: 0, battles: 0, elites: 0, budgetEarned: 0, cardsPlayed: 0, startedAt: Date.now() };
+    this.victory = false;
+    this.defeated = false;
+    this.ensureAct();
+  }
+
+  // ---------- 数值 ----------
+
+  get firepower() { return this.vehicleUp.firepower; }
+  get armorLevel() { return this.vehicleUp.armor; }
+  get speedLevel() { return this.vehicleUp.speed; }
+  get fuelLevel() { return this.vehicleUp.fuel; }
+
+  get fuelMax() {
+    return this.db.config.vehicle.fuelBase + this.vehicleUp.fuel + this.bondBonus('fuel');
+  }
+
+  get speedTotal() {
+    return this.vehicleUp.speed + this.bondBonus('speed');
+  }
+
+  get critChance() {
+    const cfg = this.db.config;
+    return cfg.tiga.baseCrit + this.humanUp.aim * cfg.human.aimCrit + this.bondBonus('crit');
+  }
+
+  get bondLevel() {
+    return this.humanUp.bond || 0;
+  }
+
+  get bondPower() {
+    return 1 + (this.db.config.human.bondScale / 100) * this.bondLevel;
+  }
+
+  get tigaMaxHp() {
+    const cfg = this.db.config;
+    const mult = 1 + (cfg.human.physiqueScale / 100) * this.humanUp.physique;
+    return Math.floor(this.vehicleMaxHp * cfg.tiga.hpMultiplier * mult);
+  }
+
+  get tigaTurns() {
+    return this.db.config.tiga.baseTurns + this.humanUp.control * this.db.config.human.controlTurns;
+  }
+
+  bondBonus(type) {
+    let sum = 0;
+    for (const id of this.bonds) {
+      for (const e of this.db.bonds.get(id)?.effects || []) {
+        if (e.type === type) sum += e.amount;
+      }
+    }
+    return sum;
+  }
+
+  bondCount() {
+    return this.bonds.length;
+  }
+
+  hasBond(id) {
+    return this.bonds.includes(id);
+  }
+
+  addBond(id) {
+    if (!id || this.bonds.includes(id) || this.bonds.length >= this.db.bondList.length) return false;
+    if (!this.db.bonds.has(id)) return false;
+    this.bonds.push(id);
+    return true;
+  }
+
+  // ---------- 强化 ----------
+
+  upgradeConfig(kind) {
+    return kind === 'vehicle' ? this.db.config.vehicle : this.db.config.human;
+  }
+
+  upgradeLevel(kind, key) {
+    return kind === 'vehicle' ? this.vehicleUp[key] : this.humanUp[key];
+  }
+
+  upgradeCost(kind, key) {
+    const cfg = this.upgradeConfig(kind);
+    const lvl = this.upgradeLevel(kind, key);
+    if (lvl >= cfg.maxLevel) return null;
+    return cfg.costs[lvl];
+  }
+
+  canUpgrade(kind, key) {
+    const cost = this.upgradeCost(kind, key);
+    return cost != null && this.budget >= cost;
+  }
+
+  upgrade(kind, key) {
+    const cost = this.upgradeCost(kind, key);
+    if (cost == null || this.budget < cost) return false;
+    this.budget -= cost;
+    if (kind === 'vehicle') this.vehicleUp[key]++;
+    else this.humanUp[key]++;
+    if (kind === 'vehicle' && key === 'armor') this.vehicleMaxHp += 5;
+    return true;
+  }
+
+  // ---------- 幕与地图 ----------
+
+  get act() { return this.db.acts[this.actIndex]; }
+  get map() { return this.maps[this.actIndex]; }
+
+  ensureAct() {
+    while (this.maps.length <= this.actIndex) {
+      const i = this.maps.length;
+      const act = this.db.acts[i];
+      const rng = new Rng(hashSeed(`${this.seed}:act:${i}`) ^ (i + 1));
+      const map = generateActMap(act, rng, this.db.config.map?.lanes || 7);
+      map.actIndex = i;
+      this.maps.push(map);
+    }
+  }
+
+  get currentNode() {
+    return this.current ? this.map.nodes.get(this.current) : null;
+  }
+
+  availableNodes() {
+    if (this.victory || this.defeated) return [];
+    if (!this.current) return this.map.rows[0].map((n) => n.id);
+    const cur = this.map.nodes.get(this.current);
+    return (cur?.next || []).slice();
+  }
+
+  canTravel(id) {
+    return this.availableNodes().includes(id);
+  }
+
+  travel(id) {
+    if (!this.canTravel(id)) return false;
+    this.current = id;
+    this.path.push(id);
+    this.stats.floors++;
+    return true;
+  }
+
+  clearCurrent() {
+    const n = this.currentNode;
+    if (n) n.cleared = true;
+  }
+
+  advanceAct() {
+    this.actIndex++;
+    this.current = null;
+    this.path = [];
+    if (this.actIndex >= this.db.acts.length) {
+      this.victory = true;
+      return true;
+    }
+    const pct = this.db.config.actClearHeal || 0;
+    if (pct > 0) this.repair(Math.floor((this.vehicleMaxHp * pct) / 100));
+    this.ensureAct();
+    return false;
+  }
+
+  // ---------- 遭遇 / 奖励 ----------
+
+  encounterFor(node) {
+    const kind = node.type === 'elite' ? 'elite' : node.type === 'boss' ? 'boss' : 'normal';
+    if (kind === 'boss') {
+      const boss = this.db.encounters.find((e) => e.id === this.act.boss);
+      if (boss) return boss;
+    }
+    const floor = node.row + 1;
+    const pool = this.db.encounters.filter(
+      (e) =>
+        e.act === this.actIndex + 1 &&
+        e.kind === kind &&
+        (e.minFloor == null || floor >= e.minFloor) &&
+        (e.maxFloor == null || floor <= e.maxFloor)
+    );
+    const list = pool.length ? pool : this.db.encounters.filter((e) => e.act === this.actIndex + 1 && e.kind === kind);
+    return this.rng.weighted(list, (e) => e.weight || 1) || list[0] || null;
+  }
+
+  rewardFor(node) {
+    const kind = node.type === 'elite' ? 'elite' : node.type === 'boss' ? 'boss' : 'battle';
+    const budget = rollBudget(this.db, this.rng, kind);
+    return { budget, isBoss: node.type === 'boss', isElite: node.type === 'elite' };
+  }
+
+  addBudget(n) {
+    const amount = Math.max(0, Math.round(n));
+    this.budget += amount;
+    this.stats.budgetEarned += amount;
+    return amount;
+  }
+
+  repair(n) {
+    const before = this.vehicleHp;
+    this.vehicleHp = Math.min(this.vehicleMaxHp, this.vehicleHp + n);
+    return this.vehicleHp - before;
+  }
+
+  damageVehicle(n) {
+    this.vehicleHp = Math.max(0, this.vehicleHp - n);
+    if (this.vehicleHp <= 0) this.defeated = true;
+  }
+
+  restHealAmount() {
+    const pct = this.db.config.rest.healPercent + this.bondBonus('rest_bonus');
+    return Math.floor((this.vehicleMaxHp * pct) / 100);
+  }
+
+  // ---------- 存档 ----------
+
+  toJSON() {
+    return {
+      v: SAVE_VERSION,
+      seed: this.seed,
+      protagonist: this.protagonist,
+      name: this.name,
+      bonds: this.bonds,
+      budget: this.budget,
+      vehicleUp: this.vehicleUp,
+      humanUp: this.humanUp,
+      vehicleMaxHp: this.vehicleMaxHp,
+      vehicleHp: this.vehicleHp,
+      deck: this.deck,
+      actIndex: this.actIndex,
+      maps: this.maps.map((m) => ({
+        actId: m.actId,
+        actIndex: m.actIndex,
+        floors: m.floors,
+        lanes: m.lanes,
+        rows: m.rows.map((row) => row.map((n) => ({ ...n }))),
+        boss: m.boss,
+      })),
+      current: this.current,
+      path: this.path,
+      stats: this.stats,
+      rngState: this.rng.state,
+      victory: this.victory,
+      defeated: this.defeated,
+    };
+  }
+
+  static fromJSON(db, data) {
+    if (!data || data.v !== SAVE_VERSION) return null;
+    const run = Object.create(Run.prototype);
+    run.db = db;
+    run.seed = data.seed;
+    run.rng = new Rng(1);
+    run.rng.state = data.rngState >>> 0;
+    run.protagonist = data.protagonist || 'daigo';
+    run.name = data.name || '真角大古';
+    run.bonds = data.bonds || [];
+    run.budget = data.budget || 0;
+    run.vehicleUp = data.vehicleUp || { fuel: 0, armor: 0, speed: 0, firepower: 0 };
+    run.humanUp = { physique: 0, control: 0, aim: 0, bond: 0, ...(data.humanUp || {}) };
+    run.vehicleMaxHp = data.vehicleMaxHp || db.config.vehicle.maxHp;
+    run.vehicleHp = data.vehicleHp != null ? data.vehicleHp : run.vehicleMaxHp;
+    run.deck = data.deck || db.config.vehicle.deck.map((id) => ({ id }));
+    run.actIndex = data.actIndex || 0;
+    run.maps = (data.maps || []).map((m) => {
+      const nodes = new Map();
+      for (const row of m.rows) for (const n of row) nodes.set(n.id, n);
+      return { ...m, nodes, boss: m.boss || m.rows[m.rows.length - 1][0] };
+    });
+    run.current = data.current || null;
+    run.path = data.path || [];
+    run.stats = data.stats || { floors: 0, battles: 0, elites: 0, budgetEarned: 0, cardsPlayed: 0 };
+    run.victory = !!data.victory;
+    run.defeated = !!data.defeated;
+    run.ensureAct();
+    return run;
+  }
+}

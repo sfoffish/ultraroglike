@@ -1,0 +1,90 @@
+{
+  "bonds": [
+    {
+      "id": "rena",
+      "name": "七濑丽娜·白雪号尖锋弹",
+      "glyph": "丽",
+      "role": "GUTS 王牌飞行员",
+      "desc": "战斗开始时，白雪号锁定速度最快的敌人，造成 10 点羁绊伤害并使其失衡 3 回合（速度 -1）。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "bond_damage_fastest",
+          "amount": 10,
+          "status": "imbalance",
+          "duration": 3
+        }
+      ]
+    },
+    {
+      "id": "shinjoh",
+      "name": "新城哲夫·改用手动操作",
+      "glyph": "城",
+      "role": "GUTS 射击手",
+      "desc": "载具改由新城手动操作，速度 +1（连射命中衰减降低 6%）。",
+      "trigger": "passive",
+      "effects": [
+        {
+          "type": "speed",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "iruma",
+      "name": "居间惠·雅格迪斯号庇护",
+      "glyph": "惠",
+      "role": "GUTS 队长",
+      "desc": "战斗开始时，雅格迪斯号展开庇护，获得 6 点护盾。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "block",
+          "amount": 6
+        }
+      ]
+    },
+    {
+      "id": "munakata",
+      "name": "宗方诚一·飞燕EX号冷热光束",
+      "glyph": "宗",
+      "role": "GUTS 副队长",
+      "desc": "战斗开始时，飞燕EX号发射冷热光束，对所有敌人造成 5 点羁绊伤害。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "bond_damage_all",
+          "amount": 5
+        }
+      ]
+    },
+    {
+      "id": "horii",
+      "name": "崛井正美·能源系统改造",
+      "glyph": "井",
+      "role": "GUTS 技术专家",
+      "desc": "能源系统改造完成，燃油续航 +1 回合。",
+      "trigger": "passive",
+      "effects": [
+        {
+          "type": "fuel",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "yazumi",
+      "name": "野瑞八隅·电子讯号支援",
+      "glyph": "瑞",
+      "role": "GUTS 通讯员",
+      "desc": "战斗开始时，电子讯号支援让你抽 1 张战术卡。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "draw",
+          "amount": 1
+        }
+      ]
+    }
+  ]
+}

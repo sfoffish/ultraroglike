@@ -1,0 +1,68 @@
+{
+  "events": [
+    {
+      "id": "rena_comm", "title": "丽娜的通讯", "act": 0,
+      "text": "无线电里传来丽娜的声音：「大古，你又在逞强了。」她停顿了一下，「飞燕一号的弹道我已经帮你算好了，别死。」",
+      "options": [
+        { "label": "接受她的弹道修正（获得羁绊·七濑丽娜）", "effects": [ { "type": "add_bond", "bond": "rena" } ], "result": "耳机里只剩下她平稳的呼吸声。下一次开火，你会打得更准。" },
+        { "label": "「我没事。」（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "你关掉通讯，把节流阀推到底。基地随后批下来一笔额外的维修经费。" }
+      ]
+    },
+    {
+      "id": "shinjoh_train", "title": "新城的射击课", "act": 0,
+      "text": "新城把你拽到靶场：「你那个连射，第二发就开始飘了。来，我教你压枪。」",
+      "options": [
+        { "label": "练到手臂发麻（获得羁绊·新城哲夫）", "effects": [ { "type": "add_bond", "bond": "shinjoh" } ], "result": "「记住这个手感。」新城说，「追不上就别追，让子弹去追。」" },
+        { "label": "回去补觉（耐久回复 15）", "effects": [ { "type": "heal", "amount": 15 } ], "result": "你睡了四个小时，梦见自己变成光。" }
+      ]
+    },
+    {
+      "id": "iruma_order", "title": "队长的命令", "act": 0,
+      "text": "居间惠队长把一份档案推到你面前：「大古，你是我们最后的底牌。别让我后悔这个决定。」",
+      "options": [
+        { "label": "立正敬礼（获得羁绊·居间惠）", "effects": [ { "type": "add_bond", "bond": "iruma" } ], "result": "队长点了点头。出击前，你收到一份额外的护盾参数。" },
+        { "label": "申请更多经费（经费 +60）", "effects": [ { "type": "budget", "amount": 60 } ], "result": "队长在申请书上签了字，附言：别拿去喝酒。" }
+      ]
+    },
+    {
+      "id": "munakata_sniper", "title": "宗方的狙击课", "act": 0,
+      "text": "宗方副队长把一枚穿甲弹放在你手心：「怪兽也有要害。找到它，然后只开一枪。」",
+      "options": [
+        { "label": "记住他的话（获得羁绊·宗方诚一）", "effects": [ { "type": "add_bond", "bond": "munakata" } ], "result": "你把这枚弹壳收进口袋。下次扣扳机时，手会更稳。" },
+        { "label": "把弹壳还给他（经费 +35）", "effects": [ { "type": "budget", "amount": 35 } ], "result": "宗方笑了笑：「留着吧，算我借你的。」" }
+      ]
+    },
+    {
+      "id": "horii_tune", "title": "崛井的改装", "act": 0,
+      "text": "崛井钻在飞燕一号的引擎舱里，只露出两条腿：「燃油管路我改过了，能多撑一会儿——别告诉队长。」",
+      "options": [
+        { "label": "给他打下手（获得羁绊·崛井正美）", "effects": [ { "type": "add_bond", "bond": "horii" } ], "result": "改装完成后，燃油表的读数比以前多了一格。" },
+        { "label": "让他顺便修修机体（耐久回复 20）", "effects": [ { "type": "heal", "amount": 20 } ], "result": "「顺手的事。」崛井拍了拍机身，掉下来一层灰。" }
+      ]
+    },
+    {
+      "id": "yazumi_analysis", "title": "野瑞的分析", "act": 0,
+      "text": "野瑞把一叠数据摊在桌上：「大古，我分析了怪兽的行动模式。它们的攻击有规律——你的手牌也是。」",
+      "options": [
+        { "label": "听完整份分析（获得羁绊·野瑞八隅）", "effects": [ { "type": "add_bond", "bond": "yazumi" } ], "result": "你在出击前多看了一眼战术屏。开局时，会多一张牌。" },
+        { "label": "去机库检查机体（经费 +45）", "effects": [ { "type": "budget", "amount": 45 } ], "result": "你检查了一遍挂架，顺手把该换的零件都换了。账单最后由基地报销。" }
+      ]
+    },
+    {
+      "id": "supply_drop", "title": "补给空投", "act": 0,
+      "text": "一架运输机从头顶掠过，投下几只补给箱。降落伞还没落地，你就听见了远处怪兽的吼声。",
+      "options": [
+        { "label": "全部装走（经费 +70，耐久 -8）", "effects": [ { "type": "budget", "amount": 70 }, { "type": "damage", "amount": 8 } ], "result": "你冒险低空悬停，货舱塞得满满当当，机腹擦掉了一块漆。" },
+        { "label": "只拿燃油（燃油补给）", "effects": [ { "type": "heal", "amount": 12 } ], "result": "你提着两桶燃油回到机库，够下一次出击了。" }
+      ]
+    },
+    {
+      "id": "ruins", "title": "露露耶的遗迹", "act": 0,
+      "text": "遗迹深处有一块发光的石碑，上面刻着你看不懂的文字。你的后背开始发烫。",
+      "options": [
+        { "label": "伸手触碰石碑（经费 +50，耐久 -10）", "effects": [ { "type": "budget", "amount": 50 }, { "type": "damage", "amount": 10 } ], "result": "一段不属于你的记忆涌进来：三千万年前，也有一个人这样站着。" },
+        { "label": "记录坐标后离开（获得随机羁绊）", "effects": [ { "type": "add_bond_random" } ], "result": "你把坐标发给基地。回去的路上，有人一直在频道里陪你说话。" }
+      ]
+    }
+  ]
+}

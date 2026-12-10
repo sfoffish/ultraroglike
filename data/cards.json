@@ -1,0 +1,479 @@
+{
+  "cards": [
+    {
+      "id": "vulcan",
+      "name": "火神炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 2,
+      "glyph": "炮",
+      "damageType": "physical",
+      "text": "造成 8 点伤害，共 3 次。连射逐次判定命中。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 8,
+          "times": 3
+        }
+      ]
+    },
+    {
+      "id": "missile",
+      "name": "导弹齐射",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 2,
+      "glyph": "弹",
+      "damageType": "physical",
+      "text": "对所有敌人造成 5 点伤害，共 2 次。",
+      "effects": [
+        {
+          "type": "damage_all",
+          "amount": 5,
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "laser",
+      "name": "激光炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "光",
+      "damageType": "light",
+      "text": "造成 9 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 9
+        }
+      ]
+    },
+    {
+      "id": "evade",
+      "name": "防御机动",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "避",
+      "text": "获得 8 点护盾。",
+      "effects": [
+        {
+          "type": "block",
+          "amount": 8
+        }
+      ]
+    },
+    {
+      "id": "boost",
+      "name": "紧急加速",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 0,
+      "glyph": "速",
+      "text": "本回合速度 +2，抽 1 张牌。",
+      "effects": [
+        {
+          "type": "speed_temp",
+          "amount": 2
+        },
+        {
+          "type": "draw",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "strafe",
+      "name": "全面扫射",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "扫",
+      "damageType": "physical",
+      "text": "造成 5 点伤害，共 4 次。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 5,
+          "times": 4
+        }
+      ]
+    },
+    {
+      "id": "decoy",
+      "name": "诱饵弹",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "诱",
+      "text": "获得 16 点护盾，抽 1 张牌。",
+      "effects": [
+        {
+          "type": "block",
+          "amount": 16
+        },
+        {
+          "type": "draw",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "armor",
+      "name": "装甲强化",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 2,
+      "glyph": "甲",
+      "text": "获得 20 点护盾。",
+      "effects": [
+        {
+          "type": "block",
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "id": "ap_round",
+      "name": "穿甲弹",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "穿",
+      "damageType": "physical",
+      "text": "造成 14 点伤害，无视护盾。",
+      "effects": [
+        {
+          "type": "damage_pierce",
+          "amount": 14
+        }
+      ]
+    },
+    {
+      "id": "resupply",
+      "name": "补给指令",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "补",
+      "text": "立即补充 2 点燃油。消耗。",
+      "effects": [
+        {
+          "type": "fuel",
+          "amount": 2
+        }
+      ],
+      "exhaust": true
+    },
+    {
+      "id": "captain",
+      "name": "队长指令",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 0,
+      "glyph": "令",
+      "text": "抽 2 张牌。消耗。",
+      "effects": [
+        {
+          "type": "draw",
+          "amount": 2
+        }
+      ],
+      "exhaust": true
+    },
+    {
+      "id": "full_salvo",
+      "name": "全弹发射",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "全",
+      "damageType": "physical",
+      "text": "造成 10 点伤害，共 3 次。消耗。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 10,
+          "times": 3
+        }
+      ],
+      "exhaust": true
+    },
+    {
+      "id": "repair",
+      "name": "紧急维修",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "修",
+      "text": "回复 12 点耐久。",
+      "effects": [
+        {
+          "type": "heal",
+          "amount": 12
+        }
+      ]
+    },
+    {
+      "id": "flare",
+      "name": "照明弹",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "照",
+      "damageType": "light",
+      "text": "造成 4 点光线伤害，给予 2 层装甲破损。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 4
+        },
+        {
+          "type": "status_enemy",
+          "status": "vulnerable",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "t_zepellion",
+      "name": "哉佩利敖光线",
+      "mode": "tiga",
+      "form": "multi",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "哉",
+      "damageType": "light",
+      "text": "造成 30 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "id": "t_timer_flash",
+      "name": "闪耀计时器闪光",
+      "mode": "tiga",
+      "form": "multi",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "闪",
+      "damageType": "light",
+      "text": "清除敌人的全部增益，造成 16 点光线伤害。",
+      "effects": [
+        {
+          "type": "purge"
+        },
+        {
+          "type": "damage",
+          "amount": 16
+        }
+      ]
+    },
+    {
+      "id": "t_form_sky",
+      "name": "形态切换·空中型",
+      "mode": "tiga",
+      "form": "multi",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "空",
+      "text": "变为空中型：速度 +1，重新抽取空中型的卡牌。",
+      "effects": [
+        {
+          "type": "switch_form",
+          "form": "sky"
+        }
+      ]
+    },
+    {
+      "id": "t_form_power",
+      "name": "形态切换·力量型",
+      "mode": "tiga",
+      "form": "multi",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "力",
+      "text": "变为力量型：物理伤害 +1，重新抽取力量型的卡牌。",
+      "effects": [
+        {
+          "type": "switch_form",
+          "form": "power"
+        }
+      ]
+    },
+    {
+      "id": "t_freeze_beam",
+      "name": "冷冻光束",
+      "mode": "tiga",
+      "form": "sky",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "冻",
+      "damageType": "light",
+      "text": "造成 8 点光线伤害，冻结敌人 1 回合。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 8
+        },
+        {
+          "type": "status_enemy",
+          "status": "freeze",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "t_lampart",
+      "name": "兰帕尔特光弹",
+      "mode": "tiga",
+      "form": "sky",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "兰",
+      "damageType": "physical",
+      "text": "造成 8 点物理伤害，速度每高于敌人 1 点额外 +5 点。",
+      "effects": [
+        {
+          "type": "damage_speed_diff",
+          "amount": 8
+        }
+      ]
+    },
+    {
+      "id": "t_form_multi",
+      "name": "形态切换·复合型",
+      "mode": "tiga",
+      "form": "sky",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "复",
+      "text": "变为复合型：光线伤害 +1，重新抽取复合型的卡牌。",
+      "effects": [
+        {
+          "type": "switch_form",
+          "form": "multi"
+        }
+      ]
+    },
+    {
+      "id": "t_shock_fist",
+      "name": "电击拳",
+      "mode": "tiga",
+      "form": "power",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "拳",
+      "damageType": "physical",
+      "text": "造成 16 点物理伤害，50% 几率使敌人麻痹。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 16
+        },
+        {
+          "type": "status_enemy",
+          "status": "paralyze",
+          "amount": 1,
+          "chance": 50
+        }
+      ]
+    },
+    {
+      "id": "t_deracium",
+      "name": "迪拉修姆光流",
+      "mode": "tiga",
+      "form": "power",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "迪",
+      "damageType": "physical",
+      "text": "造成 30 点物理伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "id": "t_form_power_2",
+      "name": "形态切换·力量型",
+      "mode": "tiga",
+      "form": "sky",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "力",
+      "text": "变为力量型：物理伤害 +1，重新抽取力量型的卡牌。",
+      "effects": [
+        {
+          "type": "switch_form",
+          "form": "power"
+        }
+      ]
+    },
+    {
+      "id": "t_form_sky_2",
+      "name": "形态切换·空中型",
+      "mode": "tiga",
+      "form": "power",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "空",
+      "text": "变为空中型：速度 +1，重新抽取空中型的卡牌。",
+      "effects": [
+        {
+          "type": "switch_form",
+          "form": "sky"
+        }
+      ]
+    },
+    {
+      "id": "t_form_multi_2",
+      "name": "形态切换·复合型",
+      "mode": "tiga",
+      "form": "power",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "复",
+      "text": "变为复合型：光线伤害 +1，重新抽取复合型的卡牌。",
+      "effects": [
+        {
+          "type": "switch_form",
+          "form": "multi"
+        }
+      ]
+    }
+  ]
+}

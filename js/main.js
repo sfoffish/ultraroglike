@@ -1,0 +1,899 @@
+// 应用入口：状态机 + 流程编排。屏幕渲染在 js/ui/screens/*，引擎在 js/core/*。
+import { loadDatabase, cardView } from './core/data.js';
+import { Run } from './core/run.js';
+import { Battle } from './core/battle.js';
+import { Rng, randomSeed, hashSeed } from './core/rng.js';
+import { h, pct } from './ui/dom.js';
+import { topBar, toast, banner, showPopup, hitFlash, deckModal, helpModal, setModal, cardEl, bondModal } from './ui/components.js';
+import { menuScreen } from './ui/screens/menu.js';
+import { protagonistScreen } from './ui/screens/protagonist.js';
+import { bondScreen } from './ui/screens/bond.js';
+import { mapScreen } from './ui/screens/map.js';
+import { battleScreen } from './ui/screens/battle.js';
+import { rewardScreen } from './ui/screens/reward.js';
+import { upgradeScreen } from './ui/screens/upgrade.js';
+import { restScreen } from './ui/screens/rest.js';
+import { eventScreen } from './ui/screens/event.js';
+import { endScreen } from './ui/screens/end.js';
+
+const SAVE_KEY = 'ultraman_tiga.run.v2';
+
+class App {
+  constructor() {
+    this.db = null;
+    this.run = null;
+    this.battle = null;
+    this.screen = 'menu';
+    this.payload = null;
+    this.selected = -1;
+    this.busy = false;
+    this.modal = null;
+    this.seedInput = '';
+    this.fxScale = 1;
+    this.pendingProtagonist = null;
+    this.upgradeReturn = 'map';
+    this.postBattleNode = null;
+  }
+
+  // ---------- 渲染 ----------
+
+  render() {
+    const root = document.getElementById('app');
+    if (!root) return;
+    while (root.firstChild) root.removeChild(root.firstChild);
+    if (this.run && this.screen !== 'menu' && this.screen !== 'end' && this.screen !== 'protagonist' && this.screen !== 'bond') {
+      const bar = topBar(this);
+      if (bar) root.appendChild(bar);
+    }
+    let el;
+    switch (this.screen) {
+      case 'menu': el = menuScreen(this); break;
+      case 'protagonist': el = protagonistScreen(this); break;
+      case 'bond': el = bondScreen(this); break;
+      case 'map': el = mapScreen(this); break;
+      case 'battle': el = battleScreen(this); break;
+      case 'reward': el = rewardScreen(this); break;
+      case 'upgrade': el = upgradeScreen(this); break;
+      case 'rest': el = restScreen(this); break;
+      case 'event': el = eventScreen(this); break;
+      case 'end': el = endScreen(this); break;
+      default: el = h('div', { class: 'screen' }, '未知界面');
+    }
+    root.appendChild(el);
+    requestAnimationFrame(() => el.classList.add('in'));
+    this.renderModal();
+  }
+
+  renderModal() {
+    const mr = document.getElementById('modal-root');
+    if (!mr) return;
+    while (mr.firstChild) mr.removeChild(mr.firstChild);
+    if (!this.modal) return;
+    const build = this.modal.build;
+    mr.appendChild(
+      h(
+        'div',
+        {
+          class: 'modal-backdrop',
+          onclick: (e) => {
+            if (e.target === e.currentTarget) {
+              this.modal = null;
+              this.render();
+            }
+          },
+        },
+        h(
+          'div',
+          { class: 'modal' },
+          h(
+            'div',
+            { class: 'modal-head' },
+            h('h3', {}, this.modal.title),
+            h(
+              'button',
+              {
+                class: 'modal-close',
+                onclick: () => {
+                  this.modal = null;
+                  this.render();
+                },
+              },
+              '×'
+            )
+          ),
+          h('div', { class: 'modal-body' }, build())
+        )
+      )
+    );
+  }
+
+  // ---------- 存档 ----------
+
+  save() {
+    if (!this.run || !this.run.toJSON) return;
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ at: Date.now(), run: this.run.toJSON() }));
+    } catch (e) {
+      console.warn('保存失败', e);
+    }
+  }
+
+  loadSaveMeta() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || !data.run) return null;
+      const act = this.db.acts[data.run.actIndex] || this.db.acts[0];
+      return { actName: act.name, floor: data.run.path ? data.run.path.length : 0, raw: data };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  continueRun() {
+    const meta = this.loadSaveMeta();
+    if (!meta) {
+      toast('没有可继续的作战');
+      return;
+    }
+    const run = Run.fromJSON(this.db, meta.raw.run);
+    if (!run) {
+      toast('存档版本不兼容，已清除');
+      this.clearSave();
+      this.render();
+      return;
+    }
+    this.run = run;
+    this.battle = null;
+    this.modal = null;
+    this.screen = 'map';
+    this.payload = null;
+    this.render();
+  }
+
+  clearSave() {
+    try {
+      localStorage.removeItem(SAVE_KEY);
+    } catch (e) {}
+  }
+
+  parseSeed() {
+    const text = (this.seedInput || '').trim();
+    if (!text) return randomSeed();
+    if (/^\d+$/.test(text)) return Number(text) % 900000000;
+    return hashSeed(text);
+  }
+
+  // ---------- 开局 ----------
+
+  startNewRun() {
+    this.screen = 'protagonist';
+    this.modal = null;
+    this.run = null;
+    this.battle = null;
+    this.render();
+  }
+
+  chooseProtagonist(id) {
+    this.pendingProtagonist = id;
+    this.screen = 'bond';
+    this.render();
+  }
+
+  chooseBond(bondId) {
+    const seed = this.parseSeed();
+    this.run = new Run(this.db, seed, { protagonist: this.pendingProtagonist || 'daigo', bonds: [bondId] });
+    this.battle = null;
+    this.screen = 'map';
+    this.payload = null;
+    this.selected = -1;
+    this.busy = false;
+    this.modal = null;
+    this.save();
+    this.render();
+    banner(this.run.act.name, this.run.act.title, 1500);
+  }
+
+  toMenu() {
+    this.screen = 'menu';
+    this.modal = null;
+    this.battle = null;
+    this.render();
+  }
+
+  confirmMenus() {
+    setModal(this, {
+      title: '返回主菜单',
+      build: () =>
+        h(
+          'div',
+          { style: { textAlign: 'center' } },
+          h('p', { class: 'hint', style: { marginBottom: '18px' } }, '当前进度会保存，下次可以继续。'),
+          h(
+            'div',
+            { style: { display: 'flex', gap: '12px', justifyContent: 'center' } },
+            h('button', { class: 'btn ghost', onclick: () => { this.modal = null; this.render(); } }, '取消'),
+            h('button', { class: 'btn primary', onclick: () => { this.save(); this.toMenu(); } }, '回主菜单')
+          )
+        ),
+    });
+  }
+
+  showDeck() {
+    deckModal(this, { title: `战术卡组 · ${this.run.deck.length} 张`, note: '飞燕一号的固定武装，不会随战斗增加。' });
+  }
+
+  showBonds() {
+    bondModal(this, (id) => {
+      this.modal = null;
+      this.render();
+      toast('羁绊只能在事件中招募');
+    });
+  }
+
+  showHelp() {
+    helpModal(this);
+  }
+
+  // ---------- 整备 ----------
+
+  showUpgrade() {
+    if (!this.run) return;
+    if (this.battle && this.battle.phase !== 'won' && this.battle.phase !== 'lost') {
+      toast('战斗中无法进行整备');
+      return;
+    }
+    if (this.screen !== 'upgrade') this.upgradeReturn = this.screen === 'reward' ? 'postBattle' : this.screen;
+    this.screen = 'upgrade';
+    this.modal = null;
+    this.render();
+  }
+
+  buyUpgrade(kind, key) {
+    const run = this.run;
+    const before = run.upgradeLevel(kind, key);
+    if (!run.upgrade(kind, key)) {
+      toast('经费不足或已满级');
+      return;
+    }
+    if (kind === 'vehicle' && key === 'armor') run.repair(5);
+    this.save();
+    this.render();
+    toast(`整备完成 · ${kind === 'vehicle' ? '飞燕一号' : '真角大古'} +1`);
+  }
+
+  finishUpgrade() {
+    if (this.upgradeReturn === 'postBattle') {
+      this.upgradeReturn = 'map';
+      const node = this.postBattleNode;
+      this.postBattleNode = null;
+      if (node && node.type === 'boss') {
+        const won = this.run.advanceAct();
+        if (won) {
+          this.clearSave();
+          this.payload = { win: true };
+          this.screen = 'end';
+          this.render();
+          return;
+        }
+        this.screen = 'map';
+        this.save();
+        this.render();
+        banner(this.run.act.name, this.run.act.title, 1600);
+        return;
+      }
+      this.screen = 'map';
+      this.save();
+      this.render();
+      return;
+    }
+    this.screen = this.upgradeReturn || 'map';
+    this.save();
+    this.render();
+  }
+
+  // ---------- 地图 / 节点 ----------
+
+  enterNode(id) {
+    if (!this.run || this.busy) return;
+    if (!this.run.canTravel(id)) return;
+    this.run.travel(id);
+    const node = this.run.currentNode;
+    this.modal = null;
+    if (!node) return;
+
+    if (node.type === 'battle' || node.type === 'elite' || node.type === 'boss') {
+      const enc = this.run.encounterFor(node);
+      if (!enc) {
+        toast('未知的敌人（模板缺失）');
+        this.screen = 'map';
+        this.render();
+        return;
+      }
+      this.battle = new Battle({ run: this.run, encounter: enc, db: this.db, rng: new Rng(randomSeed()) });
+      this.battle.start();
+      this.screen = 'battle';
+      this.selected = -1;
+      this.busy = false;
+      this.render();
+      const fx = this.battle.takeFx();
+      if (fx.length) this.playFx(fx, () => this.render());
+      if (node.type === 'boss') banner(enc.name, enc.kind === 'final' ? '最终决战' : '敌酋', 1600);
+      return;
+    }
+
+    if (node.type === 'event') {
+      const pool = (this.run.act.events || []).filter((e) => this.db.events.has(e));
+      const eventId = pool.length ? this.run.rng.pick(pool) : null;
+      const event = eventId ? this.db.events.get(eventId) : null;
+      this.payload = {
+        event: event || { title: '空无一物', text: '这里什么都没有。', options: [{ label: '离开', effects: [] }] },
+      };
+      this.screen = 'event';
+      this.render();
+      return;
+    }
+
+    if (node.type === 'shop') {
+      this.run.clearCurrent();
+      this.postBattleNode = node;
+      this.upgradeReturn = 'map';
+      this.screen = 'upgrade';
+      this.save();
+      this.render();
+      return;
+    }
+
+    if (node.type === 'rest') {
+      this.screen = 'rest';
+      this.render();
+      return;
+    }
+
+    if (node.type === 'treasure') {
+      const budget = this.run.rng.int(this.db.config.budget.treasure[0], this.db.config.budget.treasure[1]);
+      this.run.addBudget(budget);
+      this.run.clearCurrent();
+      this.payload = { reward: { budget }, node };
+      this.screen = 'reward';
+      this.save();
+      this.render();
+      return;
+    }
+
+    this.screen = 'map';
+    this.render();
+  }
+
+  // ---------- 战斗 ----------
+
+  clickCard(index) {
+    if (this.busy || !this.battle) return;
+    const check = this.battle.canPlay(index);
+    if (!check.ok) {
+      toast(check.reason);
+      return;
+    }
+    if (check.view.target) {
+      this.selected = this.selected === index ? -1 : index;
+      this.render();
+    } else {
+      this.playCard(index, null);
+    }
+  }
+
+  playSelected(uid) {
+    if (this.selected < 0) return;
+    this.playCard(this.selected, uid);
+  }
+
+  playCard(index, uid) {
+    if (this.busy || !this.battle) return;
+    const b = this.battle;
+    const res = b.playCard(index, uid);
+    if (!res.ok) {
+      toast(res.reason);
+      return;
+    }
+    this.run.stats.cardsPlayed++;
+    this.selected = -1;
+    const fx = b.takeFx();
+    this.playFx(fx, () => {
+      if (b.phase === 'won' || b.phase === 'lost') this.afterBattle();
+      else this.render();
+    });
+  }
+
+  endTurn() {
+    if (this.busy || !this.battle) return;
+    const b = this.battle;
+    if (b.phase !== 'vehicle' && b.phase !== 'tiga') return;
+    const fx = b.endTurn();
+    this.selected = -1;
+    this.playFx(fx, () => {
+      if (b.phase === 'won' || b.phase === 'lost') this.afterBattle();
+      else this.render();
+    });
+  }
+
+  playFx(fx, done) {
+    if (!fx || !fx.length) {
+      done();
+      return;
+    }
+    this.busy = true;
+    const scale = this.fxScale || 1;
+    let t = 0;
+    const at = (ms, fn) => setTimeout(fn, ms);
+    for (const e of fx) {
+      switch (e.kind) {
+        case 'damage': {
+          const d = t;
+          at(d, () => {
+            if (e.amount > 0) showPopup(e.target, `-${e.amount}${e.crit ? '!' : ''}`, e.crit ? 'crit' : '');
+            else if (e.blocked > 0) showPopup(e.target, `挡 ${e.blocked}`, 'block');
+            if (e.amount > 0) hitFlash(e.target);
+          });
+          t += (e.crit ? 220 : 160) * scale;
+          break;
+        }
+        case 'miss':
+          at(t, () => showPopup(e.target, 'MISS', 'miss'));
+          t += 120 * scale;
+          break;
+        case 'heal':
+          at(t, () => showPopup(e.target, `+${e.amount}`, 'heal'));
+          t += 110 * scale;
+          break;
+        case 'block':
+          at(t, () => showPopup(e.target, `盾 +${e.amount}`, 'block'));
+          t += 95 * scale;
+          break;
+        case 'fuel':
+          at(t, () => showPopup('vehicle', `燃油 +${e.amount}`, 'block'));
+          t += 90 * scale;
+          break;
+        case 'status':
+          at(t, () => {
+            const name = this.db.config.statuses[e.status]?.name || e.status;
+            showPopup(e.target, `${name} ${e.amount > 0 ? '+' : ''}${e.amount}`, 'status');
+          });
+          t += 95 * scale;
+          break;
+        case 'purge':
+          at(t, () => showPopup(e.target, '增益清除', 'status'));
+          t += 110 * scale;
+          break;
+        case 'skip':
+          at(t, () => showPopup(e.target, e.status === 'freeze' ? '冻结' : '麻痹', 'block'));
+          t += 120 * scale;
+          break;
+        case 'bond':
+          at(t, () => banner(e.name, '羁绊', 700));
+          t += 260 * scale;
+          break;
+        case 'enemy_move':
+          t += 200 * scale;
+          break;
+        case 'death':
+          at(t, () => {
+            const el = document.querySelector(`[data-uid="${e.target}"]`);
+            if (el) el.classList.add('dead');
+          });
+          t += 110 * scale;
+          break;
+        case 'card':
+          t += 50 * scale;
+          break;
+        case 'refuel':
+          at(t, () => {
+            if (e.active) banner('补给中', '本回合无法行动', 900);
+          });
+          t += 260 * scale;
+          break;
+        case 'transform':
+          at(t, () => {
+            banner('迪迦', e.forced ? '飞燕一号坠毁 · 光之代价' : '光之巨人 · 登场', 1700);
+            document.body.classList.add('flash');
+            setTimeout(() => document.body.classList.remove('flash'), 420);
+          });
+          t += 700 * scale;
+          break;
+        case 'form':
+          at(t, () => banner({ multi: '复合型', sky: '空中型', power: '力量型' }[e.form] || '形态切换', '', 700));
+          t += 240 * scale;
+          break;
+        case 'victory':
+        case 'defeat':
+          t += 220 * scale;
+          break;
+        default:
+          break;
+      }
+    }
+    const total = Math.min(Math.max(t, 340 * scale), 2200 * scale);
+    setTimeout(() => {
+      this.busy = false;
+      done();
+    }, total);
+  }
+
+  afterBattle() {
+    const b = this.battle;
+    if (!b) return;
+    const forcedTransform = b.forcedTransform;
+    const phase = b.finish();
+    const node = this.run.currentNode;
+    this.battle = null;
+    this.selected = -1;
+
+    // 道中机体被击毁：变身打完这一场后，无论胜负本局都结束
+    if (forcedTransform) {
+      this.run.stats.battles++;
+      this.run.defeated = phase !== 'won';
+      this.clearSave();
+      this.payload = { win: phase === 'won', reason: 'transform', node };
+      this.screen = 'end';
+      this.render();
+      return;
+    }
+
+    if (phase === 'lost') {
+      this.run.defeated = true;
+      this.clearSave();
+      this.payload = { win: false, reason: 'defeat' };
+      this.screen = 'end';
+      this.render();
+      return;
+    }
+    this.run.clearCurrent();
+    this.run.stats.battles++;
+    if (node && node.type === 'elite') this.run.stats.elites++;
+    const repair = Math.floor((this.run.vehicleMaxHp * (this.db.config.afterBattleRepair || 0)) / 100);
+    this.run.repair(repair);
+    const reward = this.run.rewardFor(node);
+    reward.repair = repair;
+    this.run.addBudget(reward.budget);
+    this.payload = { reward, node };
+    this.postBattleNode = node;
+    this.screen = 'reward';
+    this.save();
+    this.render();
+  }
+
+  // ---------- 奖励 / 整备 ----------
+
+  finishReward() {
+    this.upgradeReturn = 'postBattle';
+    this.screen = 'upgrade';
+    this.render();
+  }
+
+  skipUpgrade() {
+    this.upgradeReturn = 'postBattle';
+    this.finishUpgrade();
+  }
+
+  // ---------- 休息 ----------
+
+  restHeal() {
+    const n = this.run.restHealAmount();
+    const healed = this.run.repair(n);
+    toast(`回复 ${healed} 点耐久`);
+    this.leaveRest();
+  }
+
+  leaveRest() {
+    this.run.clearCurrent();
+    this.screen = 'map';
+    this.save();
+    this.render();
+  }
+
+  // ---------- 事件 ----------
+
+  meetsRequirement(req) {
+    if (!req) return true;
+    if (typeof req === 'object') {
+      if (req.gold != null && this.run.budget < req.gold) return false;
+      if (req.hp != null && this.run.vehicleHp < req.hp) return false;
+    }
+    return true;
+  }
+
+  chooseEvent(index) {
+    const ev = this.payload.event;
+    const opt = ev.options[index];
+    if (!opt) return;
+    const outcome = this.applyEventEffects(opt.effects || []);
+    this.payload.resultText = outcome.result || opt.result || '';
+    this.payload.resultSummary = outcome.summary;
+    if (this.run.vehicleHp <= 0) {
+      this.run.defeated = true;
+      this.clearSave();
+      this.payload = { win: false };
+      this.screen = 'end';
+      this.render();
+      return;
+    }
+    this.save();
+    this.render();
+  }
+
+  applyEventEffects(effects) {
+    const summary = [];
+    let result = '';
+    for (const e of effects) {
+      switch (e.type) {
+        case 'heal': {
+          const n = this.run.repair(e.amount);
+          summary.push(`回复 ${n} 点耐久`);
+          break;
+        }
+        case 'damage':
+          this.run.damageVehicle(e.amount);
+          summary.push(`失去 ${e.amount} 点耐久`);
+          break;
+        case 'budget':
+          this.run.addBudget(e.amount);
+          summary.push(`获得 ${e.amount} 经费`);
+          break;
+        case 'add_bond': {
+          const ok = this.run.addBond(e.bond);
+          if (ok) summary.push(`获得羁绊「${this.db.bonds.get(e.bond)?.name || e.bond}」`);
+          else {
+            this.run.addBudget(40);
+            summary.push('羁绊已满，改为获得 40 经费');
+          }
+          break;
+        }
+        case 'add_bond_random': {
+          const pool = this.db.bondList.filter((b) => !this.run.hasBond(b.id));
+          if (pool.length) {
+            const b = this.run.rng.pick(pool);
+            this.run.addBond(b.id);
+            summary.push(`获得羁绊「${b.name}」`);
+          } else {
+            this.run.addBudget(40);
+            summary.push('羁绊已满，改为获得 40 经费');
+          }
+          break;
+        }
+        case 'max_hp': {
+          this.run.vehicleMaxHp = Math.max(20, this.run.vehicleMaxHp + e.amount);
+          this.run.vehicleHp = Math.min(this.run.vehicleHp, this.run.vehicleMaxHp);
+          summary.push(`载具耐久上限 ${e.amount > 0 ? '+' : ''}${e.amount}`);
+          break;
+        }
+        default:
+          result = result || '';
+          break;
+      }
+    }
+    return { summary: summary.join(' · '), result };
+  }
+
+  leaveEvent() {
+    this.run.clearCurrent();
+    this.payload = null;
+    this.screen = 'map';
+    this.save();
+    this.render();
+  }
+
+  // ---------- 牌堆 ----------
+
+  showPile(kind) {
+    const b = this.battle;
+    if (!b) return;
+    const pile = b.piles[kind] || [];
+    const names = { draw: '抽牌堆', discard: '弃牌堆', exhaust: '消耗堆' };
+    const order = { attack: 0, skill: 1, power: 2, curse: 3 };
+    setModal(this, {
+      title: `${names[kind] || '牌堆'} · ${pile.length} 张`,
+      build: () => {
+        if (!pile.length) return h('p', { class: 'hint', style: { textAlign: 'center' } }, '这里空空如也。');
+        const grid = h('div', { class: 'deck-grid' });
+        [...pile]
+          .sort((x, y) => {
+            const a = cardView(this.db, x);
+            const c = cardView(this.db, y);
+            return order[a.type] - order[c.type] || a.cost - c.cost || a.name.localeCompare(c.name);
+          })
+          .forEach((inst) => grid.appendChild(cardEl(this, inst, {})));
+        return grid;
+      },
+    });
+  }
+}
+
+// ---------- 启动 ----------
+
+const app = new App();
+window.__app = app;
+
+async function boot() {
+  const root = document.getElementById('app');
+  root.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:#5c6675;letter-spacing:6px;font-family:serif">正在连接 GUTS 基地……</div>';
+  try {
+    app.db = await loadDatabase('data');
+  } catch (err) {
+    console.error(err);
+    root.innerHTML = '';
+    root.appendChild(
+      h(
+        'div',
+        { class: 'boot-hint' },
+        h('h2', {}, '信号中断'),
+        h('p', {}, String(err.message || err)),
+        h('p', {}, '请确认通过本地服务器打开，且 data/ 目录完整。')
+      )
+    );
+    window.__booted = true;
+    return;
+  }
+  window.__booted = true;
+  if (app.db.warnings.length) console.warn('[迪迦] 模板警告：', app.db.warnings);
+
+  const params = new URLSearchParams(location.search);
+  if (params.has('still')) document.body.classList.add('no-anim');
+
+  app.render();
+
+  const demo = params.get('demo');
+  if (demo !== null) {
+    setTimeout(() => {
+      try {
+        app.demo(demo);
+      } catch (err) {
+        console.error('demo 失败', err);
+      }
+    }, 30);
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (app.modal) {
+      if (e.key === 'Escape') {
+        app.modal = null;
+        app.render();
+      }
+      return;
+    }
+    if (app.screen === 'battle' && app.battle) {
+      if (/^[1-9]$/.test(e.key)) {
+        const i = Number(e.key) - 1;
+        if (i < app.battle.piles.hand.length) app.clickCard(i);
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        app.endTurn();
+      } else if (e.key === 'Escape' && app.selected >= 0) {
+        app.selected = -1;
+        app.render();
+      }
+    }
+  });
+
+  window.addEventListener('contextmenu', (e) => {
+    if (app.screen === 'battle' && app.selected >= 0) {
+      e.preventDefault();
+      app.selected = -1;
+      app.render();
+    }
+  });
+}
+
+// ---------- 开发用：?demo=menu|map|battle|final|upgrade|event|end|deck ----------
+
+App.prototype.demo = function (kind) {
+  if (kind === 'menu') {
+    this.toMenu();
+    return;
+  }
+  this.pendingProtagonist = 'daigo';
+  this.run = new Run(this.db, 20261210, { protagonist: 'daigo', bonds: ['rena'] });
+  if (kind === 'map' || !kind) {
+    this.screen = 'map';
+    this.render();
+    return;
+  }
+  if (kind === 'upgrade') {
+    this.run.addBudget(520);
+    this.screen = 'upgrade';
+    this.render();
+    return;
+  }
+  if (kind === 'event') {
+    this.payload = { event: this.db.eventList[0] };
+    this.screen = 'event';
+    this.render();
+    return;
+  }
+  if (kind === 'end') {
+    this.run.stats.floors = 21;
+    this.run.stats.battles = 19;
+    this.payload = { win: false };
+    this.screen = 'end';
+    this.render();
+    return;
+  }
+  if (kind === 'win') {
+    this.run.stats.floors = 29;
+    this.run.stats.battles = 26;
+    this.payload = { win: true };
+    this.screen = 'end';
+    this.render();
+    return;
+  }
+  if (kind === 'sunakage') {
+    const enc = this.db.encounters.find((e) => e.id === 'e2_gijera');
+    this.battle = new Battle({ run: this.run, encounter: enc, db: this.db, rng: new Rng(9) });
+    this.battle.start();
+    this.battle.takeFx();
+    this.screen = 'battle';
+    this.render();
+    return;
+  }  if (kind === 'bondboss') {
+    this.run.humanUp.bond = 5;
+    const enc = this.db.encounters.find((e) => e.kind === 'final');
+    this.battle = new Battle({ run: this.run, encounter: enc, db: this.db, rng: new Rng(7) });
+    this.battle.start();
+    this.battle.takeFx();
+    this.screen = 'battle';
+    this.render();
+    return;
+  }  if (kind === 'imbalance') {
+    this.run.bonds = ['rena'];
+    const enc = this.db.encounters.find((e) => e.id === 'e1_gorzan_melba') || this.db.encounters[0];
+    this.battle = new Battle({ run: this.run, encounter: enc, db: this.db, rng: new Rng(11) });
+    this.battle.start();
+    this.battle.takeFx();
+    this.screen = 'battle';
+    this.render();
+    return;
+  }  if (kind === 'qijiela') {
+    const enc = this.db.encounters.find((e) => e.id === 'e3_spawn');
+    this.battle = new Battle({ run: this.run, encounter: enc, db: this.db, rng: new Rng(12) });
+    this.battle.start();
+    this.battle.takeFx();
+    this.screen = 'battle';
+    this.render();
+    return;
+  }  if (kind === 'cards') {
+    const enc = this.db.encounters.find((e) => e.id === 'e1_gorzan_melba');
+    this.battle = new Battle({ run: this.run, encounter: enc, db: this.db, rng: new Rng(21) });
+    this.battle.start();
+    this.battle.takeFx();
+    this.battle.piles.hand = ['vulcan', 'missile', 'evade', 'laser', 'boost'].map((id, i) => ({
+      uid: 'demo' + i,
+      id,
+      mode: 'vehicle',
+    }));
+    this.battle.v.energy = 3;
+    this.screen = 'battle';
+    this.render();
+    return;
+  }  if (kind === 'deck') {
+    this.screen = 'map';
+    this.render();
+    this.showDeck();
+    return;
+  }
+  const node =
+    kind === 'final'
+      ? this.db.encounters.find((e) => e.kind === 'final')
+      : this.db.encounters.find((e) => e.id === 'e1_gorzan_melba');
+  this.battle = new Battle({ run: this.run, encounter: node, db: this.db, rng: new Rng(999) });
+  this.battle.start();
+  this.battle.takeFx();
+  this.screen = 'battle';
+  this.render();
+  if (kind === 'final') {
+    // 直接展示迪迦阶段
+    this.battle.transform();
+    this.battle.takeFx();
+    this.render();
+  }
+};
+
+boot();

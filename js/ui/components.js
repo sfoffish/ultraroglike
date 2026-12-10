@@ -1,0 +1,329 @@
+// 通用 UI 组件：顶栏、战术卡、耐久条、状态、羁绊、飘字、弹窗。
+import { h } from './dom.js';
+import { cardView, FORM_NAME, FORM_COLOR } from '../core/data.js';
+import { pct } from './dom.js';
+
+export const TYPE_NAME = { attack: '攻击', skill: '战术', power: '强化', curse: '诅咒' };
+export const RARITY_NAME = { common: '普通', rare: '稀有', epic: '史诗', tiga: '光', curse: '诅咒' };
+export const DAMAGE_NAME = { physical: '物理', light: '光线', bond: '羁绊' };
+
+export function topBar(app) {
+  const run = app.run;
+  if (!run) return null;
+  const b = app.battle;
+  const inTiga = b && b.phase === 'tiga' && b.tiga;
+  const hp = inTiga ? b.tiga.hp : b && b.phase === 'vehicle' ? b.v.hp : run.vehicleHp;
+  const maxHp = inTiga ? b.tiga.maxHp : b && b.phase === 'vehicle' ? b.v.maxHp : run.vehicleMaxHp;
+  const node = run.currentNode;
+  const floor = node ? node.row + 1 : 0;
+  const act = run.act;
+  const fuel = b && b.phase === 'vehicle' ? b.fuel : run.fuelMax;
+  const fuelMax = b && b.phase === 'vehicle' ? b.fuelMax : run.fuelMax;
+
+  const pips = h('div', { class: 'fuel-pips', title: '燃油：每次行动消耗 1 点，耗尽后需补给 1 回合' });
+  for (let i = 0; i < Math.max(fuelMax, 1); i++) {
+    pips.appendChild(h('i', { class: i < fuel ? 'on' : '' }));
+  }
+
+  return h(
+    'div',
+    { class: 'topbar' },
+    h('div', { class: 'brand' }, '迪迦', h('small', {}, '光之继承者')),
+    h(
+      'div',
+      { class: 'tb-group hp-wrap', title: inTiga ? '迪迦生命' : '飞燕一号耐久' },
+      h('span', { class: 'tb-label' }, inTiga ? '光' : '耐久'),
+      h('div', { class: 'hp-bar' }, h('i', { style: { width: `${pct(hp, maxHp)}%` } })),
+      h('span', { class: 'hp-text' }, h('b', {}, hp), ` / ${maxHp}`)
+    ),
+    h(
+      'div',
+      { class: 'tb-group' },
+      h('span', { class: 'tb-label' }, '经费'),
+      h('span', { class: 'gold' }, run.budget)
+    ),
+    h(
+      'div',
+      { class: 'tb-group' },
+      h('span', { class: 'tb-label' }, inTiga ? '剩余' : '燃油'),
+      inTiga ? h('span', { class: 'gold', style: { fontSize: '12px' } }, `${b.tiga.turnsLeft} 回合`) : pips
+    ),
+    bondStrip(app),
+    h('div', { class: 'tb-spacer' }),
+    h('div', { class: 'tb-act' }, `${act.name} · ${act.title}　第 ${floor} / ${run.map.floors} 层`),
+    h(
+      'div',
+      { class: 'tb-group' },
+      h('button', { class: 'tb-btn', onclick: () => app.showUpgrade(), title: '整备：用经费强化载具与人间体' }, '整备'),
+      h('button', { class: 'tb-btn', onclick: () => app.showDeck(), title: '查看战术卡' }, '卡组'),
+      h('button', { class: 'tb-btn', onclick: () => app.showHelp(), title: '玩法说明' }, '说明'),
+      h('button', { class: 'tb-btn', onclick: () => app.confirmMenus(), title: '返回主菜单' }, '菜单')
+    )
+  );
+}
+
+export function bondStrip(app) {
+  const wrap = h('div', { class: 'bond-strip' });
+  for (const id of app.run.bonds) {
+    const b = app.db.bonds.get(id);
+    if (!b) continue;
+    wrap.appendChild(h('div', { class: 'bond', title: `${b.name} · ${b.role}\n${b.desc}` }, b.glyph || '绊'));
+  }
+  return wrap;
+}
+
+export function hpBar(hp, max, cls = 'fbar') {
+  return h('div', { class: `hp-bar ${cls}` }, h('i', { style: { width: `${pct(hp, max)}%` } }));
+}
+
+export function statusChips(app, statuses) {
+  const wrap = h('div', { class: 'status-row' });
+  const cfg = app.db.config.statuses;
+  for (const [key, value] of Object.entries(statuses || {})) {
+    if (!value) continue;
+    const info = cfg[key] || { name: key, glyph: key[0], color: '#999', desc: '' };
+    wrap.appendChild(
+      h(
+        'span',
+        { class: 'chip', style: { '--c': info.color }, title: `${info.name}：${info.desc}\n当前 ${value} 层` },
+        h('b', {}, value),
+        info.name
+      )
+    );
+  }
+  return wrap;
+}
+
+export function cardEl(app, inst, opts = {}) {
+  const view = cardView(app.db, inst);
+  const cls = ['card'];
+  if (opts.selected) cls.push('selected');
+  if (opts.disabled) cls.push('disabled');
+  if (opts.extraClass) cls.push(opts.extraClass);
+  const dataType = view.mode === 'tiga' ? 'tiga' : view.type;
+  const el = h(
+    'div',
+    {
+      class: cls.join(' '),
+      'data-type': dataType,
+      'data-form': view.form || '',
+      style: view.mode === 'tiga' ? { '--c': FORM_COLOR[view.form] || '#9b6bd6' } : null,
+      title: `${view.name}　${view.mode === 'tiga' ? FORM_NAME[view.form] || '光' : TYPE_NAME[view.type]}\n${view.text}${view.exhaust ? '\n消耗' : ''}`,
+      onclick: opts.onClick || null,
+    },
+    h('div', { class: 'cost' }, view.cost),
+    h('div', { class: view.name.length >= 6 ? 'cname long' : 'cname' }, view.name),
+    h('div', { class: 'cart' }, view.glyph),
+    h('div', { class: 'ctext' }, view.text),
+    h(
+      'div',
+      { class: 'cfoot' },
+      h('span', {}, view.mode === 'tiga' ? FORM_NAME[view.form] || '光之技' : TYPE_NAME[view.type] || view.type),
+      h(
+        'span',
+        { class: 'tag' },
+        [
+          view.damageType ? DAMAGE_NAME[view.damageType] : '',
+          view.exhaust ? '消耗' : '',
+          view.unplayable ? '无法使用' : '',
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      )
+    )
+  );
+  if (opts.energyBlocked) el.classList.add('disabled');
+  return el;
+}
+
+export function toast(text, kind = '') {
+  let wrap = document.querySelector('.toast-wrap');
+  if (!wrap) {
+    wrap = h('div', { class: 'toast-wrap' });
+    document.body.appendChild(wrap);
+  }
+  const t = h('div', { class: `toast ${kind}` }, text);
+  wrap.appendChild(t);
+  setTimeout(() => {
+    t.classList.add('out');
+    setTimeout(() => t.remove(), 320);
+  }, 1600);
+}
+
+export function banner(title, sub = '', ms = 1500) {
+  const b = h('div', { class: 'banner' }, h('h2', {}, title), sub ? h('p', {}, sub) : null);
+  document.body.appendChild(b);
+  setTimeout(() => {
+    b.classList.add('out');
+    setTimeout(() => b.remove(), 520);
+  }, ms);
+}
+
+function centerOf(el) {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height * 0.42 };
+}
+
+export function showPopup(uid, text, cls = '') {
+  const el = uid === 'vehicle' || uid === 'player' ? document.querySelector('[data-uid="vehicle"]') : document.querySelector(`[data-uid="${uid}"]`);
+  const layer = document.getElementById('fx-layer');
+  if (!layer) return;
+  let x = window.innerWidth / 2;
+  let y = window.innerHeight / 2;
+  if (el) {
+    const c = centerOf(el);
+    x = c.x;
+    y = c.y;
+  }
+  const p = h('div', { class: `popup ${cls}` }, text);
+  p.style.left = `${x}px`;
+  p.style.top = `${y + (Math.random() * 18 - 9)}px`;
+  layer.appendChild(p);
+  setTimeout(() => p.remove(), 1000);
+}
+
+export function hitFlash(uid) {
+  const el = uid === 'vehicle' || uid === 'player' ? document.querySelector('[data-uid="vehicle"]') : document.querySelector(`[data-uid="${uid}"]`);
+  if (!el) return;
+  el.classList.remove('hit');
+  void el.offsetWidth;
+  el.classList.add('hit');
+}
+
+export function setModal(app, modal) {
+  app.modal = modal;
+  app.render();
+}
+
+export function deckModal(app, { title = '卡组', onPick = null, filter = null, note = '' } = {}) {
+  setModal(app, {
+    title,
+    build: () => {
+      const wrap = h('div', {});
+      if (note) wrap.appendChild(h('p', { class: 'hint', style: { textAlign: 'center', marginBottom: '14px' } }, note));
+      if (onPick) {
+        wrap.appendChild(
+          h('p', { class: 'hint', style: { textAlign: 'center', marginBottom: '14px', color: 'var(--gold-soft)' } }, '点击一张卡牌以选择')
+        );
+      }
+      const grid = h('div', { class: 'deck-grid' });
+      const order = { attack: 0, skill: 1, power: 2, curse: 3 };
+      const list = app.run.deck
+        .map((c, i) => ({ c, i }))
+        .filter(({ c, i }) => (onPick ? !filter || filter(c, i) : true))
+        .sort((a, b) => {
+          const va = cardView(app.db, a.c);
+          const vb = cardView(app.db, b.c);
+          return order[va.type] - order[vb.type] || va.cost - vb.cost || va.name.localeCompare(vb.name);
+        });
+      if (!list.length) grid.appendChild(h('p', { class: 'hint' }, '没有符合条件的卡牌。'));
+      for (const { c, i } of list) grid.appendChild(cardEl(app, c, { onClick: onPick ? () => onPick(i) : null }));
+      wrap.appendChild(grid);
+      return wrap;
+    },
+  });
+}
+
+export function helpModal(app) {
+  const db = app.db;
+  const statusRows = Object.entries(db.config.statuses).map(([k, s]) =>
+    h('div', { class: 'help-kv' }, h('b', { style: { color: s.color } }, s.name), s.desc)
+  );
+  setModal(app, {
+    title: '作战手册',
+    build: () =>
+      h(
+        'div',
+        {},
+        h(
+          'div',
+          { class: 'help-section' },
+          h('h4', {}, '一、你的两条战线'),
+          h(
+            'p',
+            {},
+            '地面战斗驾驶飞燕一号，用战术卡击退怪兽；机体耐久归零或燃油耗尽即坠毁。最终战里，飞燕一号撑不住时大古会举起神光棒，变身迪迦奥特曼继续战斗。'
+          )
+        ),
+        h(
+          'div',
+          { class: 'help-section' },
+          h('h4', {}, '二、燃油与连射'),
+          h(
+            'ul',
+            {},
+            h('li', {}, '每次行动消耗 1 点燃油；燃油耗尽后，下一回合必须补给，无法行动。'),
+            h('li', {}, '燃油每强化 1 级，续航 +1 回合。'),
+            h('li', {}, '连射第一次必定命中，之后每段命中率 -30%；速度每级降低 6% 衰减，满级不再衰减。'),
+            h('li', {}, '火力每级 +10% 伤害；防护每级 +10% 护盾。')
+          )
+        ),
+        h(
+          'div',
+          { class: 'help-section' },
+          h('h4', {}, '三、经费与强化'),
+          h(
+            'p',
+            {},
+            '每场战斗结束按进度发放经费。经费可在「整备」中强化飞燕一号的燃油 / 防护 / 速度 / 火力，或锻炼大古的体格 / 操纵 / 瞄准，各 5 级。'
+          )
+        ),
+        h(
+          'div',
+          { class: 'help-section' },
+          h('h4', {}, '四、大古的能力'),
+          ...([
+            ['超古代基因', '对拥有【超古代】词条的敌人伤害 +1，受到其伤害 -1。'],
+            ['既是光', '光线伤害 +1。'],
+            ['也是人', '羁绊伤害 +1。'],
+            ['根本赢不了，我听不懂', '敌人只剩一个、且自身火力 / 防护 / 速度都低于它时，伤害与速度随羁绊数量提升。'],
+          ]).map(([name, desc]) =>
+            h('div', { class: 'help-ability' }, h('b', {}, name), h('span', {}, desc))
+          )
+        ),
+        h(
+          'div',
+          { class: 'help-section' },
+          h('h4', {}, '五、最终战'),
+          h(
+            'p',
+            {},
+            '迪迦的生命是飞燕一号基础耐久的 2 倍，基础存在 3 回合、暴击 20%。体格提升生命，操纵提升回合，瞄准提升暴击。战斗中可切换复合型 / 空中型 / 力量型，每种形态的卡槽不同。'
+          ),
+          h(
+            'p',
+            { style: { color: 'var(--red)', marginTop: '8px' } },
+            '道中机体被击毁时，大古会立即变身，但这一场无论胜负，本局都会直接结束。飞燕一号要留到最后一战。'
+          )
+        ),
+        h('div', { class: 'help-section' }, h('h4', {}, '六、状态'), ...statusRows)
+      ),
+  });
+}
+
+export function bondModal(app, onPick) {
+  setModal(app, {
+    title: '选择羁绊',
+    build: () => {
+      const grid = h('div', { class: 'bond-grid' });
+      for (const b of app.db.bondList) {
+        const owned = app.run.hasBond(b.id);
+        grid.appendChild(
+          h(
+            'button',
+            {
+              class: `bond-card ${owned ? 'owned' : ''}`,
+              disabled: owned,
+              onclick: owned ? null : () => onPick(b.id),
+            },
+            h('div', { class: 'bond-glyph' }, b.glyph),
+            h('div', { class: 'bond-name' }, b.name),
+            h('div', { class: 'bond-role' }, b.role),
+            h('div', { class: 'bond-desc' }, b.desc)
+          )
+        );
+      }
+      return grid;
+    },
+  });
+}

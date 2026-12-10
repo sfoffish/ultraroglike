@@ -1,0 +1,132 @@
+import { h } from '../dom.js';
+
+function pips(level, max) {
+  const wrap = h('div', { class: 'stat-pips' });
+  for (let i = 0; i < max; i++) wrap.appendChild(h('i', { class: i < level ? 'on' : '' }));
+  return wrap;
+}
+
+function row(app, kind, key, name, sub, effect, next) {
+  const run = app.run;
+  const cfg = kind === 'vehicle' ? app.db.config.vehicle : app.db.config.human;
+  const level = run.upgradeLevel(kind, key);
+  const max = cfg.maxLevel;
+  const cost = run.upgradeCost(kind, key);
+  const can = cost != null && run.budget >= cost;
+  return h(
+    'div',
+    { class: 'upgrade-row' },
+    h(
+      'div',
+      { class: 'upgrade-info' },
+      h(
+        'div',
+        { class: 'upgrade-name' },
+        name,
+        h('small', {}, sub),
+        h('small', { style: { marginLeft: 'auto', color: 'var(--ink-faint)' } }, `${level} / ${max}`)
+      ),
+      h('div', { class: 'upgrade-effect' }, level < max ? `${effect}　→　${next}` : effect),
+      pips(level, max)
+    ),
+    h(
+      'div',
+      { class: 'upgrade-buy' },
+      cost == null
+        ? h('span', { class: 'price no' }, '已满级')
+        : h(
+            'button',
+            {
+              class: `btn small ${can ? 'gold' : ''}`,
+              disabled: !can,
+              onclick: () => app.buyUpgrade(kind, key),
+            },
+            `${cost} 经费`
+          )
+    )
+  );
+}
+
+export function upgradeScreen(app) {
+  const run = app.run;
+  const daigoArt =
+    app.db.config.protagonists.find((p) => p.id === run.protagonist)?.art ||
+    app.db.config.protagonists[0]?.art;
+  const v = app.db.config.vehicle;
+  const hc = app.db.config.human;
+  const fuelBond = run.bondBonus('fuel');
+
+  const vehicleRows = [
+    row(app, 'vehicle', 'fuel', '燃油', '每级 +1 回合续航',
+      `续航 ${run.fuelMax} 回合`, `续航 ${run.fuelMax + 1} 回合`),
+    row(app, 'vehicle', 'armor', '防护', '每级 +10% 护盾',
+      `护盾 +${run.armorLevel * 10}% · 耐久 ${run.vehicleMaxHp}`, `护盾 +${(run.armorLevel + 1) * 10}% · 耐久 ${run.vehicleMaxHp + 5}`),
+    row(app, 'vehicle', 'speed', '速度', '每级 -6% 连射衰减',
+      `衰减 ${Math.max(0, v.accuracyDecay - (run.speedLevel + run.bondBonus('speed')) * v.speedReduce)}%`,
+      `衰减 ${Math.max(0, v.accuracyDecay - (run.speedLevel + 1 + run.bondBonus('speed')) * v.speedReduce)}%`),
+    row(app, 'vehicle', 'firepower', '火力', '每级 +10% 伤害',
+      `伤害 +${run.firepower * 10}%`, `伤害 +${(run.firepower + 1) * 10}%`),
+  ];
+
+  const humanRows = [
+    row(app, 'human', 'physique', '体格', '最终战生命',
+      `迪迦生命 ${run.tigaMaxHp}`, `迪迦生命 ${Math.floor(run.vehicleMaxHp * 2 * (1 + 0.2 * (run.humanUp.physique + 1)))}`),
+    row(app, 'human', 'control', '操纵', '最终战回合',
+      `迪迦存在 ${run.tigaTurns} 回合`, `迪迦存在 ${run.tigaTurns + hc.controlTurns} 回合`),
+    row(app, 'human', 'aim', '瞄准', '最终战暴击',
+      `暴击 ${run.critChance}%`, `暴击 ${run.critChance + hc.aimCrit}%`),
+    row(app, 'human', 'bond', '强化羁绊', '羁绊 +20%/级 · 邪神同步强化',
+      `羁绊 ${100 + run.humanUp.bond * 20}% · 加坦杰厄 ${run.humanUp.bond} 阶`,
+      `羁绊 ${100 + (run.humanUp.bond + 1) * 20}% · 加坦杰厄 ${run.humanUp.bond + 1} 阶`),
+  ];
+
+  return h(
+    'div',
+    { class: 'screen center-screen upgrade-screen' },
+    h(
+      'div',
+      { class: 'panel panel-wide', style: { width: 'min(1080px, 96%)' } },
+      h(
+        'div',
+        { style: { display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '18px' } },
+        h('div', {},
+          h('h2', { class: 'panel-title', style: { textAlign: 'left', marginBottom: '2px' } }, '整备'),
+          h('div', { class: 'panel-sub', style: { textAlign: 'left', marginBottom: 0 } }, '经费可以强化飞燕一号，也可以锻炼人间体。')
+        ),
+        h('div', { style: { textAlign: 'right' } },
+          h('div', { class: 'budget-big' }, run.budget),
+          h('div', { class: 'hint', style: { letterSpacing: '4px' } }, '可用经费')
+        )
+      ),
+      h(
+        'div',
+        { class: 'upgrade-layout' },
+        h(
+          'div',
+          { class: 'upgrade-panel panel' },
+          h('img', { class: 'upgrade-art', src: app.db.config.vehicle.art, alt: '' }),
+          h('div', { class: 'upgrade-head' },
+            h('h3', {}, '飞燕一号'),
+            h('span', { class: 'sub' }, fuelBond ? `燃油 +${fuelBond}（羁绊）` : 'GUTS 主力机')
+          ),
+          ...vehicleRows
+        ),
+        h(
+          'div',
+          { class: 'upgrade-panel panel' },
+          h('img', { class: 'upgrade-art daigo-art', src: 'assets/art/daigo_banner.png', alt: '' }),
+          h('div', { class: 'upgrade-head' },
+            h('h3', {}, '真角大古'),
+            h('span', { class: 'sub' }, '最终战生效')
+          ),
+          ...humanRows
+        )
+      ),
+      h(
+        'div',
+        { class: 'reward-actions' },
+        h('button', { class: 'btn primary', onclick: () => app.finishUpgrade() }, '完成整备')
+      )
+    )
+  );
+}

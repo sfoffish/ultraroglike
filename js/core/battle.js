@@ -1,0 +1,764 @@
+// 战斗引擎：飞燕一号载具战 + 最终战迪迦形态战。纯逻辑，UI 只播放 takeFx()。
+import { Rng } from './rng.js';
+import { cardView, FORM_NAME } from './data.js';
+
+const INTENT_LABEL = {
+  attack: '攻击',
+  defend: '防御',
+  buff: '强化',
+  debuff: '干扰',
+  attack_debuff: '攻击 + 干扰',
+  attack_block: '攻击 + 防御',
+  attack_heal: '攻击 + 回复',
+  heal: '回复',
+};
+
+export class Battle {
+  constructor({ run, encounter, db, rng }) {
+    this.run = run;
+    this.db = db;
+    this.rng = rng || new Rng(Date.now());
+    this.encounter = encounter;
+    this.cfg = db.config;
+    this.isFinal = encounter.kind === 'final';
+    this.phase = 'vehicle'; // vehicle | tiga | won | lost
+    this.turn = 0;
+    this.fx = [];
+    this.log = [];
+    this.uidSeq = 0;
+    this.refueling = false;
+    this.pendingTransform = false;
+    this.forcedTransform = false;
+    this.speedTemp = 0;
+    this.fuel = run.fuelMax;
+    this.fuelMax = run.fuelMax;
+
+    const proto =
+      this.db.config.protagonists.find((p) => p.id === run.protagonist) || this.db.config.protagonists[0];
+    const plist = proto?.passives || [];
+    this.passives = {
+      ancientGene: plist.includes('ancient_gene'),
+      light: plist.includes('light'),
+      human: plist.includes('human'),
+      neverGiveUp: plist.includes('never_give_up'),
+    };
+
+    this.v = {
+      uid: 'vehicle',
+      name: this.cfg.vehicle.name,
+      isVehicle: true,
+      hp: run.vehicleHp,
+      maxHp: run.vehicleMaxHp,
+      block: 0,
+      energy: 0,
+      energyMax: this.cfg.vehicle.energy,
+      statuses: {},
+      alive: true,
+    };
+    this.tiga = null;
+
+    this.enemies = encounter.enemies.map((id) => this.createEnemy(id));
+    this.piles = { draw: [], hand: [], discard: [], exhaust: [] };
+    this.bonds = run.bonds.map((id) => db.bonds.get(id)).filter(Boolean);
+    this.buildPiles();
+  }
+
+  // ---------- 初始化 ----------
+
+  createEnemy(id) {
+    const t = this.db.enemies.get(id);
+    if (!t) throw new Error(`未知敌人：${id}`);
+    const hp = this.rng.int(t.hp[0], t.hp[1]);
+    return {
+      uid: 'e' + ++this.uidSeq,
+      tid: id,
+      name: t.name,
+      glyph: t.glyph,
+      tags: t.tags || [],
+      atk: t.atk,
+      def: t.def,
+      spd: t.spd,
+      isPlayer: false,
+      hp,
+      maxHp: hp,
+      block: 0,
+      statuses: {},
+      move: null,
+      turnCount: 0,
+      uses: {},
+      lastUse: {},
+      alive: true,
+    };
+  }
+
+  buildPiles() {
+    let uid = 0;
+    this.piles.draw = this.rng.shuffle(
+      this.run.deck.map((c) => ({ uid: 'c' + ++uid, id: c.id, mode: 'vehicle' }))
+    );
+  }
+
+  start() {
+    this.logMsg(`遭遇「${this.encounter.name}」`);
+    const bondPower = this.run.bondPower || 1;
+    for (const b of this.bonds) {
+      if (b.trigger !== 'combat_start') continue;
+      for (const e of b.effects) {
+        if (e.type === 'bond_damage_all') {
+          const amount = Math.round(e.amount * bondPower) + (this.passives.human ? 1 : 0);
+          this.fx.push({ kind: 'bond', name: b.name });
+          for (const en of this.aliveEnemies()) this.dealDamage(en, amount, { bond: true });
+        } else if (e.type === 'bond_damage_fastest') {
+          const alive = this.aliveEnemies();
+          if (alive.length) {
+            const target = alive.reduce((a, x) => (this.speedOf(x) > this.speedOf(a) ? x : a));
+            const amount = Math.round(e.amount * bondPower) + (this.passives.human ? 1 : 0);
+            this.fx.push({ kind: 'bond', name: b.name });
+            this.dealDamage(target, amount, { bond: true });
+            if (e.status) this.addStatus(target, e.status, e.duration || 3);
+          }
+        } else if (e.type === 'block') {
+          this.gainBlock(this.v, Math.round(e.amount * bondPower));
+        } else if (e.type === 'draw') {
+          this.drawCards(e.amount);
+        }
+      }
+    }
+    for (const e of this.enemies) this.rollIntent(e);
+    this.beginPlayerTurn(true);
+    return this.fx;
+  }
+
+  get actor() {
+    return this.phase === 'tiga' ? this.tiga : this.v;
+  }
+
+  // ---------- 回合 ----------
+
+  beginPlayerTurn(first = false) {
+    this.turn++;
+    if (this.phase === 'vehicle') {
+      this.v.block = 0;
+      this.speedTemp = 0;
+      if (this.fuel <= 0) {
+        if (this.isFinal) {
+          this.transform();
+          return;
+        }
+        this.refueling = true;
+        this.v.energy = 0;
+        this.logMsg('—— 燃油耗尽，本回合补给 ——');
+        this.fx.push({ kind: 'refuel', active: true });
+        return;
+      }
+      this.refueling = false;
+      this.v.energy = this.v.energyMax;
+      this.logMsg(`—— 第 ${this.turn} 回合 · 剩余燃油 ${this.fuel} ——`);
+      this.tickPoison(this.v);
+      if (this.checkEnd()) return;
+      const pb = this.v.statuses.power_block || 0;
+      if (pb) this.gainBlock(this.v, pb);
+      const drawCount = this.cfg.vehicle.draw + (this.v.statuses.power_draw || 0);
+      this.drawCards(drawCount);
+      return;
+    }
+
+    // 迪迦回合
+    this.tiga.block = 0;
+    if (this.tiga.turnsLeft <= 0) {
+      this.phase = 'lost';
+      this.logMsg('光熄灭了');
+      this.fx.push({ kind: 'defeat', reason: 'time' });
+      return;
+    }
+    this.tiga.energy = this.cfg.tiga.energy;
+    this.logMsg(`—— 迪迦第 ${this.cfg.tiga.baseTurns + this.run.humanUp.control - this.tiga.turnsLeft + 1} 回合 · 剩余 ${this.tiga.turnsLeft} ——`);
+    this.drawTigaHand();
+  }
+
+  endTurn() {
+    if (this.phase !== 'vehicle' && this.phase !== 'tiga') return this.fx;
+    if (this.phase === 'vehicle' && this.v.energy === 0 && this.refueling) {
+      // 补给回合：直接结束
+    }
+    for (const c of this.piles.hand) this.piles.discard.push(c);
+    this.piles.hand = [];
+    const target = this.actor;
+    this.decayStatuses(target);
+
+    this.enemyPhase();
+    if (this.checkEnd()) return this.fx;
+    if (this.pendingTransform) {
+      this.pendingTransform = false;
+      this.transform();
+      return this.fx;
+    }
+
+    if (this.phase === 'vehicle' && this.refueling) {
+      this.fuel = this.fuelMax;
+      this.refueling = false;
+      this.fx.push({ kind: 'refuel', active: false });
+      this.logMsg('补给完成，燃油已加满');
+    } else if (this.phase === 'vehicle') {
+      this.fuel = Math.max(0, this.fuel - 1);
+    }
+    if (this.phase === 'tiga') {
+      this.tiga.turnsLeft--;
+      if (this.tiga.turnsLeft <= 0) {
+        this.phase = 'lost';
+        this.logMsg('迪迦的能量耗尽，光熄灭了');
+        this.fx.push({ kind: 'defeat', reason: 'time' });
+        return this.fx;
+      }
+    }
+    if (this.phase === 'vehicle' || this.phase === 'tiga') this.beginPlayerTurn();
+    return this.fx;
+  }
+
+  // ---------- 出牌 ----------
+
+  canPlay(index) {
+    if (this.phase !== 'vehicle' && this.phase !== 'tiga') return { ok: false, reason: '战斗已结束' };
+    if (this.phase === 'vehicle' && this.refueling) return { ok: false, reason: '补给中，无法行动' };
+    const inst = this.piles.hand[index];
+    if (!inst) return { ok: false, reason: '没有这张牌' };
+    const view = cardView(this.db, inst);
+    if (view.unplayable) return { ok: false, reason: '这张牌无法使用', view };
+    const actor = this.actor;
+    if (view.cost > actor.energy) return { ok: false, reason: '能量不足', view };
+    return { ok: true, view };
+  }
+
+  playCard(index, targetUid) {
+    const check = this.canPlay(index);
+    if (!check.ok) return check;
+    const inst = this.piles.hand[index];
+    const view = check.view;
+    const actor = this.actor;
+    actor.energy -= view.cost;
+    this.piles.hand.splice(index, 1);
+    this.fx.push({ kind: 'card', card: view.name });
+    this.logMsg(`使用「${view.name}」`);
+
+    let target = null;
+    if (view.target) {
+      target = this.enemies.find((e) => e.uid === targetUid && e.alive);
+      if (!target) target = this.aliveEnemies()[0];
+    }
+    this.applyEffects(view, target);
+    if (view.exhaust || view.type === 'power') this.piles.exhaust.push(inst);
+    else this.piles.discard.push(inst);
+    this.checkEnd();
+    return { ok: true, view };
+  }
+
+  applyEffects(view, target) {
+    for (const e of view.effects) {
+      switch (e.type) {
+        case 'damage': {
+          const hits = e.times || 1;
+          for (let i = 0; i < hits; i++) {
+            const t = this.resolveTarget(target);
+            if (!t) break;
+            if (this.phase === 'vehicle') {
+              const chance = this.hitChance(i);
+              if (this.rng.next() > chance) {
+                this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
+                continue;
+              }
+              this.dealDamage(t, this.vehicleDamage(e.amount, t), { attack: true, type: view.damageType });
+            } else {
+              this.tigaAttack(t, e.amount, view.damageType);
+            }
+            if (this.checkEnd()) return;
+          }
+          break;
+        }
+        case 'damage_all': {
+          const hits = e.times || 1;
+          for (const t of this.aliveEnemies()) {
+            for (let i = 0; i < hits; i++) {
+              if (!t.alive) break;
+              if (this.phase === 'vehicle') {
+                const chance = this.hitChance(i);
+                if (this.rng.next() > chance) {
+                  this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
+                  continue;
+                }
+                this.dealDamage(t, this.vehicleDamage(e.amount, t), { attack: true, type: view.damageType });
+              } else {
+                this.tigaAttack(t, e.amount, view.damageType);
+              }
+              if (this.checkEnd()) return;
+            }
+          }
+          this.checkEnd();
+          break;
+        }
+        case 'damage_random': {
+          for (let i = 0; i < (e.times || 1); i++) {
+            const alive = this.aliveEnemies();
+            if (!alive.length) break;
+            const t = this.rng.pick(alive);
+            if (this.phase === 'vehicle') this.dealDamage(t, this.vehicleDamage(e.amount, t), { attack: true, type: view.damageType });
+            else this.tigaAttack(t, e.amount, view.damageType);
+            if (this.checkEnd()) return;
+          }
+          break;
+        }
+        case 'damage_pierce': {
+          const t = this.resolveTarget(target);
+          if (t) this.dealDamage(t, this.vehicleDamage(e.amount, t), { attack: true, pierce: true, type: 'physical' });
+          this.checkEnd();
+          break;
+        }
+        case 'damage_speed_diff': {
+          const t = this.resolveTarget(target);
+          if (!t) break;
+          const spd = this.tiga
+            ? this.tiga.speed + (this.tiga.form === 'sky' ? 1 : 0) + (this.lastStand() ? this.run.bondCount() : 0)
+            : 0;
+          const diff = Math.max(0, spd - this.speedOf(t));
+          this.tigaAttack(t, e.amount + diff * 5, 'physical');
+          this.checkEnd();
+          break;
+        }
+        case 'block':
+          this.gainBlock(this.actor, e.amount);
+          break;
+        case 'draw':
+          this.drawCards(e.amount);
+          break;
+        case 'energy':
+          this.actor.energy += e.amount;
+          this.fx.push({ kind: 'energy', target: this.actor.uid, amount: e.amount });
+          break;
+        case 'heal':
+          this.heal(this.actor, e.amount);
+          break;
+        case 'lose_hp':
+          this.dealDamage(this.actor, e.amount, {});
+          break;
+        case 'fuel': {
+          const before = this.fuel;
+          this.fuel = Math.min(this.fuelMax, this.fuel + e.amount);
+          this.fx.push({ kind: 'fuel', amount: this.fuel - before });
+          break;
+        }
+        case 'status_self':
+          this.addStatus(this.actor, e.status, e.amount);
+          break;
+        case 'status_enemy': {
+          const t = this.resolveTarget(target);
+          if (!t) break;
+          if (e.chance != null && this.rng.next() * 100 >= e.chance) {
+            this.fx.push({ kind: 'resist', target: t.uid, status: e.status });
+            break;
+          }
+          this.addStatus(t, e.status, e.amount);
+          break;
+        }
+        case 'status_all':
+          for (const t of this.aliveEnemies()) this.addStatus(t, e.status, e.amount);
+          break;
+        case 'purge': {
+          const t = this.resolveTarget(target);
+          if (t) {
+            for (const key of ['strength', 'dexterity', 'thorns']) delete t.statuses[key];
+            this.fx.push({ kind: 'purge', target: t.uid });
+          }
+          break;
+        }
+        case 'switch_form':
+          this.switchForm(e.form);
+          break;
+        case 'speed_temp':
+          this.speedTemp += e.amount;
+          this.fx.push({ kind: 'speed', amount: e.amount });
+          break;
+        default:
+          break;
+      }
+    }
+  }
+
+  resolveTarget(target) {
+    if (target && target.alive) return target;
+    return this.aliveEnemies()[0] || null;
+  }
+
+  speedOf(e) {
+    if (!e) return 0;
+    return Math.max(0, (e.spd || 0) - (e.statuses && e.statuses.imbalance ? 1 : 0));
+  }
+
+  hitChance(hitIndex) {
+    const lastStandSpeed = this.passives.neverGiveUp && this.lastStand() ? this.run.bondCount() : 0;
+    const decay = Math.max(
+      0,
+      this.cfg.vehicle.accuracyDecay - (this.run.speedTotal + this.speedTemp + lastStandSpeed) * this.cfg.vehicle.speedReduce
+    ) / 100;
+    return Math.max(0.05, 1 - decay * hitIndex);
+  }
+
+  vehicleDamage(base, enemy) {
+    let d = Math.floor(base * (1 + (this.cfg.vehicle.firepowerScale / 100) * this.run.vehicleUp.firepower));
+    d += this.v.statuses.strength || 0;
+    if (enemy.tags.includes('超古代') && this.passives.ancientGene) d += 1;
+    if (this.passives.neverGiveUp && this.lastStand()) d += this.run.bondCount();
+    if (this.v.statuses.weak) d = Math.floor(d * 0.75);
+    d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
+    if (enemy.statuses.vulnerable) d = Math.floor(d * 1.5);
+    return d;
+  }
+
+  tigaAttack(enemy, base, damageType) {
+    let d = base;
+    if (damageType === 'light') d += this.passives.light ? 1 : 0;
+    if (this.tiga.form === 'multi' && damageType === 'light') d += 1;
+    if (this.tiga.form === 'power' && damageType === 'physical') d += 1;
+    if (enemy.tags.includes('超古代')) d += 1;
+    if (this.passives.neverGiveUp && this.lastStand()) d += this.run.bondCount();
+    d += this.tiga.statuses.strength || 0;
+    if (this.tiga.statuses.weak) d = Math.floor(d * 0.75);
+    d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
+    if (enemy.statuses.vulnerable) d = Math.floor(d * 1.5);
+    const crit = this.rng.next() * 100 < this.run.critChance;
+    if (crit) d *= 2;
+    this.dealDamage(enemy, d, { attack: true, type: damageType, crit });
+  }
+
+  lastStand() {
+    const alive = this.aliveEnemies();
+    if (alive.length !== 1) return false;
+    const e = alive[0];
+    return (
+      this.run.firepower < e.atk &&
+      this.run.armorLevel < e.def &&
+      this.run.speedLevel < this.speedOf(e)
+    );
+  }
+
+  dealDamage(target, amount, opts = {}) {
+    if (!target || target.alive === false || amount <= 0) return 0;
+    let dmg = amount;
+    if (target.isVehicle && opts.attack) {
+      // 超古代基因：受到超古代敌人伤害 -1
+      const e = opts.attacker;
+      if (this.passives.ancientGene && e && e.tags?.includes('超古代')) dmg = Math.max(1, dmg - 1);
+    }
+    let blocked = 0;
+    if (!opts.pierce && !opts.bond) {
+      blocked = Math.min(target.block, dmg);
+      target.block -= blocked;
+    }
+    const loss = dmg - blocked;
+    target.hp -= loss;
+    this.fx.push({
+      kind: 'damage',
+      target: target.uid,
+      amount: loss,
+      blocked,
+      crit: !!opts.crit,
+      type: opts.type || 'physical',
+    });
+    if (loss > 0 && opts.attacker && opts.attacker.statuses?.lifesteal) {
+      this.heal(target, opts.attacker.statuses.lifesteal);
+    }
+    if (target.hp <= 0) {
+      target.hp = 0;
+      if (target.isVehicle) {
+        if (this.phase === 'vehicle') {
+          this.pendingTransform = true;
+          if (!this.isFinal) {
+            this.forcedTransform = true;
+            this.logMsg('飞燕一号被击落！大古举起了神光棒——');
+          } else {
+            this.logMsg('飞燕一号坠毁了……');
+          }
+        } else {
+          this.phase = 'lost';
+          this.fx.push({ kind: 'defeat', reason: 'crash' });
+        }
+      } else if (target === this.tiga) {
+        this.phase = 'lost';
+        this.fx.push({ kind: 'defeat', reason: 'tiga' });
+      } else {
+        target.alive = false;
+        this.fx.push({ kind: 'death', target: target.uid });
+        this.checkEnd();
+      }
+    } else if (opts.attack && target.statuses && target.statuses.thorns) {
+      const a = opts.attacker;
+      if (a && a.alive) this.dealDamage(a, target.statuses.thorns, {});
+    }
+    return loss;
+  }
+
+  heal(target, amount) {
+    if (!target || amount <= 0) return;
+    const before = target.hp;
+    target.hp = Math.min(target.maxHp, target.hp + amount);
+    const gained = target.hp - before;
+    if (gained > 0) this.fx.push({ kind: 'heal', target: target.uid, amount: gained });
+  }
+
+  gainBlock(target, amount) {
+    if (!target || amount <= 0) return;
+    let add = amount + (target.statuses.dexterity || 0);
+    if (target.isVehicle) add = Math.floor(amount * (1 + (this.cfg.vehicle.armorScale / 100) * this.run.armorLevel)) + (target.statuses.dexterity || 0);
+    target.block += add;
+    this.fx.push({ kind: 'block', target: target.uid, amount: add });
+  }
+
+  addStatus(target, key, amount) {
+    if (!target || !key || !amount) return;
+    target.statuses[key] = (target.statuses[key] || 0) + amount;
+    if (target.statuses[key] <= 0) delete target.statuses[key];
+    this.fx.push({ kind: 'status', target: target.uid, status: key, amount });
+  }
+
+  decayStatuses(target) {
+    for (const key of ['vulnerable', 'weak', 'imbalance']) {
+      if (target.statuses[key]) {
+        target.statuses[key] -= 1;
+        if (target.statuses[key] <= 0) delete target.statuses[key];
+      }
+    }
+  }
+
+  tickPoison(target) {
+    const p = target.statuses.poison;
+    if (!p) return;
+    this.logMsg(`${target.name} 受到 ${p} 点侵蚀`);
+    target.hp -= p;
+    this.fx.push({ kind: 'damage', target: target.uid, amount: p, blocked: 0 });
+    target.statuses.poison = p - 1;
+    if (target.statuses.poison <= 0) delete target.statuses.poison;
+    if (target.hp <= 0) {
+      target.hp = 0;
+      if (target.isVehicle) {
+        if (this.phase === 'vehicle') {
+          this.pendingTransform = true;
+          if (!this.isFinal) this.forcedTransform = true;
+        } else {
+          this.phase = 'lost';
+          this.fx.push({ kind: 'defeat', reason: 'crash' });
+        }
+      } else {
+        target.alive = false;
+        this.fx.push({ kind: 'death', target: target.uid });
+        this.checkEnd();
+      }
+    }
+  }
+
+  drawCards(n) {
+    for (let i = 0; i < n; i++) {
+      if (this.piles.hand.length >= this.cfg.vehicle.handLimit) break;
+      if (!this.piles.draw.length) {
+        if (!this.piles.discard.length) break;
+        this.piles.draw = this.rng.shuffle(this.piles.discard);
+        this.piles.discard = [];
+        this.fx.push({ kind: 'reshuffle' });
+        this.logMsg('弃牌堆洗回抽牌堆');
+      }
+      const c = this.piles.draw.pop();
+      this.piles.hand.push(c);
+      this.fx.push({ kind: 'draw', card: c.id });
+    }
+  }
+
+  // ---------- 迪迦 ----------
+
+  transform() {
+    this.phase = 'tiga';
+    this.pendingTransform = false;
+    const maxHp = this.run.tigaMaxHp;
+    this.tiga = {
+      uid: 'tiga',
+      name: this.cfg.tiga.name,
+      isTiga: true,
+      hp: maxHp,
+      maxHp,
+      block: 0,
+      energy: 0,
+      energyMax: this.cfg.tiga.energy,
+      statuses: {},
+      turnsLeft: this.run.tigaTurns,
+      form: 'multi',
+      speed: 3,
+      alive: true,
+    };
+    this.turn = 0;
+    this.fx.push({
+      kind: 'transform',
+      hp: maxHp,
+      turns: this.run.tigaTurns,
+      crit: this.run.critChance,
+      forced: this.forcedTransform,
+    });
+    this.logMsg(
+      this.forcedTransform
+        ? '飞燕一号的残骸坠向海面。大古举起神光棒——迪迦奥特曼，登场！'
+        : '大古举起了神光棒——迪迦奥特曼，登场！'
+    );
+    this.beginPlayerTurn(true);
+  }
+
+  switchForm(form) {
+    if (!this.tiga || !this.cfg.tiga.decks[form]) return;
+    this.tiga.form = form;
+    this.fx.push({ kind: 'form', form });
+    this.logMsg(`迪迦切换为${FORM_NAME[form] || form}`);
+    for (const c of this.piles.hand) this.piles.discard.push(c);
+    this.piles.hand = [];
+    this.drawTigaHand();
+  }
+
+  drawTigaHand() {
+    const ids = this.cfg.tiga.decks[this.tiga.form] || [];
+    let uid = 0;
+    this.piles.hand = ids.map((id) => ({ uid: `t${this.turn}_${++uid}`, id, mode: 'tiga' }));
+    this.fx.push({ kind: 'redraw' });
+  }
+
+  // ---------- 敌人 ----------
+
+  aliveEnemies() {
+    return this.enemies.filter((e) => e.alive);
+  }
+
+  bondBossMoves(level) {
+    const lv = Math.max(1, Math.min(5, level));
+    const gaze = 55 + 3 * (lv - 1);
+    const ray = 60 + 10 * (lv - 1);
+    return [
+      { id: 'bond_tentacle', name: '触手横扫', intent: 'attack', damage: 15, times: 3, weight: 30 },
+      { id: 'bond_corrode', name: '黑暗侵蚀', intent: 'attack_debuff', damage: 45, status: 'weak', amount: 2, weight: 25 },
+      { id: 'bond_gaze', name: '深渊凝视', intent: 'attack', damage: gaze, weight: 25 },
+      { id: 'bond_ray', name: '加坦杰厄光线', intent: 'attack', damage: ray, weight: 20, cooldown: 1 },
+    ];
+  }
+
+  rollIntent(e) {
+    const t = this.db.enemies.get(e.tid);
+    const pct = (e.hp / e.maxHp) * 100;
+    const moves = t.final && this.run.bondLevel > 0 ? this.bondBossMoves(this.run.bondLevel) : t.moves || [];
+    const candidates = moves.filter((m) => {
+      if (m.minHpPct != null && pct < m.minHpPct) return false;
+      if (m.maxHpPct != null && pct > m.maxHpPct) return false;
+      if (m.maxUses != null && (e.uses[m.id] || 0) >= m.maxUses) return false;
+      if (m.cooldown && e.lastUse[m.id] != null && e.turnCount - e.lastUse[m.id] < m.cooldown) return false;
+      return true;
+    });
+    const pool = candidates.length ? candidates : moves;
+    e.move = this.rng.weighted(pool, (m) => m.weight || 1) || pool[0] || null;
+  }
+
+  enemyPhase() {
+    for (const e of this.aliveEnemies()) {
+      if (this.phase !== 'vehicle' && this.phase !== 'tiga') break;
+      if (this.pendingTransform) break;
+      if (e.statuses.freeze || e.statuses.paralyze) {
+        const key = e.statuses.freeze ? 'freeze' : 'paralyze';
+        e.statuses[key] -= 1;
+        if (e.statuses[key] <= 0) delete e.statuses[key];
+        this.fx.push({ kind: 'skip', target: e.uid, status: key });
+        this.logMsg(`${e.name} ${key === 'freeze' ? '被冻结' : '麻痹'}，无法行动`);
+        continue;
+      }
+      e.block = 0;
+      this.enemyAct(e);
+      if (this.checkEnd()) break;
+      this.decayStatuses(e);
+      this.rollIntent(e);
+    }
+  }
+
+  enemyAct(e) {
+    const m = e.move;
+    if (!m) return;
+    e.turnCount++;
+    e.uses[m.id] = (e.uses[m.id] || 0) + 1;
+    e.lastUse[m.id] = e.turnCount;
+    this.fx.push({ kind: 'enemy_move', target: e.uid, name: m.name, intent: m.intent });
+    this.logMsg(`${e.name} 使用「${m.name}」`);
+
+    if (m.damage) {
+      const target = this.actor;
+      for (let i = 0; i < (m.times || 1); i++) {
+        if (!target.alive) break;
+        let d = m.damage + (e.statuses.strength || 0);
+        if (e.statuses.weak) d = Math.floor(d * 0.75);
+        if (target.statuses.vulnerable) d = Math.floor(d * 1.5);
+        this.dealDamage(target, Math.max(1, d), { attack: true, attacker: e, type: 'physical' });
+      }
+    }
+    if (m.block) this.gainBlock(e, m.block);
+    if (m.heal) this.heal(e, m.heal);
+    if (m.status) {
+      const self = m.intent === 'buff' || m.target === 'self';
+      this.addStatus(self ? e : this.actor, m.status, m.amount);
+    }
+  }
+
+  enemyAttackPreview(e) {
+    const m = e.move;
+    if (!m || !m.damage) return 0;
+    let d = m.damage + (e.statuses.strength || 0);
+    if (e.statuses.weak) d = Math.floor(d * 0.75);
+    if (this.actor.statuses.vulnerable) d = Math.floor(d * 1.5);
+    return Math.max(1, d);
+  }
+
+  intentText(e) {
+    const m = e.move;
+    if (!m) return '……';
+    const parts = [];
+    if (m.damage) {
+      const dmg = this.enemyAttackPreview(e);
+      parts.push(m.times > 1 ? `攻击 ${dmg}×${m.times}` : `攻击 ${dmg}`);
+    }
+    if (m.block) parts.push(`防御 ${m.block}`);
+    if (m.heal) parts.push(`回复 ${m.heal}`);
+    if (m.status) {
+      const name = this.db.config.statuses[m.status]?.name || m.status;
+      parts.push(`${name} ${m.amount > 0 ? '+' : ''}${m.amount}`);
+    }
+    return parts.join(' · ') || INTENT_LABEL[m.intent] || m.name;
+  }
+
+  // ---------- 结算 ----------
+
+  checkEnd() {
+    if (this.phase === 'won' || this.phase === 'lost') return true;
+    if (this.enemies.every((e) => !e.alive)) {
+      this.phase = 'won';
+      this.logMsg('敌人被击倒了');
+      this.fx.push({ kind: 'victory' });
+      return true;
+    }
+    return false;
+  }
+
+  finish() {
+    this.run.vehicleHp = Math.max(0, this.v.hp);
+    return this.phase;
+  }
+
+  logMsg(text) {
+    this.log.push(text);
+    if (this.log.length > 80) this.log.shift();
+  }
+
+  takeFx() {
+    const out = this.fx;
+    this.fx = [];
+    return out;
+  }
+}
+
+export function intentLabel(intent) {
+  return INTENT_LABEL[intent] || intent;
+}

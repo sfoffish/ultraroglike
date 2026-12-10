@@ -1,0 +1,28 @@
+{
+  "acts": [
+    {
+      "id": "act1", "name": "第一幕", "title": "怪兽频发期",
+      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 50, "elite": 9, "event": 16, "shop": 8, "rest": 11, "treasure": 6 },
+      "boss": "e1_boss",
+      "events": ["rena_comm", "shinjoh_train", "iruma_order", "munakata_sniper", "horii_tune", "supply_drop"],
+      "intro": "远东基地的警报又响了。飞燕一号的引擎已经预热，你系好安全带。"
+    },
+    {
+      "id": "act2", "name": "第二幕", "title": "黑暗的黎明",
+      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 50, "elite": 10, "event": 16, "shop": 7, "rest": 11, "treasure": 6 },
+      "boss": "e2_boss",
+      "events": ["yazumi_analysis", "ruins", "munakata_sniper", "horii_tune", "supply_drop", "iruma_order"],
+      "intro": "天空变成了暗红色。有人在广播里宣称，这颗星球该换一个主人了。"
+    },
+    {
+      "id": "act3", "name": "第三幕", "title": "露露耶",
+      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 52, "elite": 11, "event": 15, "shop": 7, "rest": 10, "treasure": 5 },
+      "boss": "e3_final",
+      "events": ["ruins", "rena_comm", "iruma_order", "yazumi_analysis", "horii_tune", "supply_drop"],
+      "intro": "露露耶的遗迹浮出海面。邪神就在下面，等着最后一束光。"
+    }
+  ]
+}

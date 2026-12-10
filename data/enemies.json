@@ -1,0 +1,881 @@
+{
+  "enemies": [
+    {
+      "id": "gorzan",
+      "name": "哥尔赞",
+      "glyph": "哥",
+      "act": 1,
+      "hp": [
+        58,
+        66
+      ],
+      "atk": 9,
+      "def": 3,
+      "spd": 3,
+      "tags": [
+        "超古代"
+      ],
+      "desc": "从地底苏醒的超古代怪兽，背甲能扛住飞燕一号的火神炮。",
+      "moves": [
+        {
+          "id": "lava",
+          "name": "熔岩射线",
+          "intent": "attack",
+          "damage": 8,
+          "weight": 55
+        },
+        {
+          "id": "claw",
+          "name": "巨爪",
+          "intent": "attack",
+          "damage": 5,
+          "times": 2,
+          "weight": 30
+        },
+        {
+          "id": "harden",
+          "name": "硬甲",
+          "intent": "defend",
+          "block": 8,
+          "weight": 15
+        }
+      ],
+      "art": "assets/art/gorzan.png"
+    },
+    {
+      "id": "melba",
+      "name": "美尔巴",
+      "glyph": "美",
+      "act": 1,
+      "hp": [
+        44,
+        52
+      ],
+      "atk": 8,
+      "def": 2,
+      "spd": 6,
+      "tags": [
+        "超古代"
+      ],
+      "desc": "高速飞行的超古代怪鸟，擅长从死角俯冲。",
+      "moves": [
+        {
+          "id": "dive",
+          "name": "音速突袭",
+          "intent": "attack",
+          "damage": 3,
+          "times": 3,
+          "weight": 55
+        },
+        {
+          "id": "bolt",
+          "name": "光弹",
+          "intent": "attack",
+          "damage": 7,
+          "weight": 30
+        },
+        {
+          "id": "screech",
+          "name": "尖啸",
+          "intent": "debuff",
+          "status": "weak",
+          "amount": 2,
+          "weight": 15
+        }
+      ],
+      "art": "assets/art/melba.png"
+    },
+    {
+      "id": "gakuma",
+      "name": "加库玛",
+      "glyph": "加",
+      "act": 1,
+      "hp": [
+        66,
+        74
+      ],
+      "atk": 9,
+      "def": 5,
+      "spd": 2,
+      "tags": [],
+      "desc": "以岩石为食的怪兽，皮糙肉厚，行动迟缓。",
+      "moves": [
+        {
+          "id": "rock",
+          "name": "岩石炮弹",
+          "intent": "attack",
+          "damage": 8,
+          "weight": 50
+        },
+        {
+          "id": "burrow",
+          "name": "钻地",
+          "intent": "defend",
+          "block": 10,
+          "weight": 30
+        },
+        {
+          "id": "roar",
+          "name": "咆哮",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 20,
+          "cooldown": 3
+        }
+      ],
+      "art": "assets/art/gakuma.png"
+    },
+    {
+      "id": "kyriel",
+      "name": "基里艾洛德人",
+      "glyph": "基",
+      "act": 1,
+      "hp": [
+        64,
+        72
+      ],
+      "atk": 10,
+      "def": 3,
+      "spd": 5,
+      "tags": [],
+      "desc": "自称天使的异星生命，火焰与精神攻击并用。",
+      "moves": [
+        {
+          "id": "flame",
+          "name": "火焰弹",
+          "intent": "attack",
+          "damage": 9,
+          "weight": 50
+        },
+        {
+          "id": "mirage",
+          "name": "幻影",
+          "intent": "buff",
+          "status": "dexterity",
+          "amount": 3,
+          "weight": 25
+        },
+        {
+          "id": "mind",
+          "name": "精神干扰",
+          "intent": "debuff",
+          "status": "vulnerable",
+          "amount": 2,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/kyriel.png"
+    },
+    {
+      "id": "zoga",
+      "name": "佐加",
+      "glyph": "佐",
+      "act": 1,
+      "hp": [
+        54,
+        62
+      ],
+      "atk": 9,
+      "def": 2,
+      "spd": 7,
+      "tags": [
+        "超古代"
+      ],
+      "desc": "成群结队的天空猎手，速度极快。",
+      "moves": [
+        {
+          "id": "swoop",
+          "name": "俯冲",
+          "intent": "attack",
+          "damage": 3,
+          "times": 4,
+          "weight": 55
+        },
+        {
+          "id": "blade",
+          "name": "光刃",
+          "intent": "attack",
+          "damage": 9,
+          "weight": 30
+        },
+        {
+          "id": "screech",
+          "name": "尖啸",
+          "intent": "debuff",
+          "status": "weak",
+          "amount": 2,
+          "weight": 15
+        }
+      ],
+      "art": "assets/art/zoga.png"
+    },
+    {
+      "id": "gakuma_alpha",
+      "name": "加库玛·双角",
+      "glyph": "双",
+      "act": 1,
+      "hp": [
+        96,
+        104
+      ],
+      "atk": 11,
+      "def": 6,
+      "spd": 2,
+      "tags": [],
+      "elite": true,
+      "desc": "加库玛的首领，双角能撕开飞燕一号的装甲。",
+      "moves": [
+        {
+          "id": "charge",
+          "name": "双角冲撞",
+          "intent": "attack",
+          "damage": 11,
+          "weight": 40
+        },
+        {
+          "id": "shell",
+          "name": "岩甲",
+          "intent": "defend",
+          "block": 16,
+          "weight": 30
+        },
+        {
+          "id": "quake",
+          "name": "地鸣",
+          "intent": "attack",
+          "damage": 6,
+          "times": 2,
+          "weight": 30
+        }
+      ],
+      "art": "assets/art/gakuma.png"
+    },
+    {
+      "id": "boss_gorzan",
+      "name": "哥尔赞·强化",
+      "glyph": "哥",
+      "act": 1,
+      "hp": [
+        125,
+        125
+      ],
+      "atk": 12,
+      "def": 4,
+      "spd": 3,
+      "tags": [
+        "超古代"
+      ],
+      "boss": true,
+      "desc": "吸收了熔岩能量的哥尔赞，背甲泛起赤红。",
+      "moves": [
+        {
+          "id": "burst",
+          "name": "熔岩爆发",
+          "intent": "attack",
+          "damage": 13,
+          "weight": 35
+        },
+        {
+          "id": "claw",
+          "name": "巨爪",
+          "intent": "attack",
+          "damage": 7,
+          "times": 2,
+          "weight": 30
+        },
+        {
+          "id": "harden",
+          "name": "硬化",
+          "intent": "defend",
+          "block": 10,
+          "weight": 20
+        },
+        {
+          "id": "rage",
+          "name": "狂暴",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 15,
+          "maxUses": 1,
+          "maxHpPct": 50
+        }
+      ],
+      "art": "assets/art/gorzan.png"
+    },
+    {
+      "id": "kyriel_flame",
+      "name": "基里艾洛德·炎",
+      "glyph": "炎",
+      "act": 2,
+      "hp": [
+        78,
+        86
+      ],
+      "atk": 12,
+      "def": 4,
+      "spd": 6,
+      "tags": [],
+      "desc": "燃烧形态的基里艾洛德人，火焰温度足以熔化机翼。",
+      "moves": [
+        {
+          "id": "hell",
+          "name": "炎狱",
+          "intent": "attack",
+          "damage": 10,
+          "weight": 45
+        },
+        {
+          "id": "blink",
+          "name": "瞬移",
+          "intent": "buff",
+          "status": "dexterity",
+          "amount": 3,
+          "block": 8,
+          "weight": 30
+        },
+        {
+          "id": "burn",
+          "name": "灼烧",
+          "intent": "debuff",
+          "status": "weak",
+          "amount": 2,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/kyriel.png"
+    },
+    {
+      "id": "zoga_king",
+      "name": "佐加·王",
+      "glyph": "王",
+      "act": 2,
+      "hp": [
+        86,
+        94
+      ],
+      "atk": 11,
+      "def": 4,
+      "spd": 8,
+      "tags": [
+        "超古代"
+      ],
+      "desc": "佐加群的首领，速度远超普通个体。",
+      "moves": [
+        {
+          "id": "pack",
+          "name": "群袭",
+          "intent": "attack",
+          "damage": 4,
+          "times": 3,
+          "weight": 45
+        },
+        {
+          "id": "blade",
+          "name": "光刃",
+          "intent": "attack",
+          "damage": 9,
+          "weight": 35
+        },
+        {
+          "id": "boom",
+          "name": "音爆",
+          "intent": "debuff",
+          "status": "vulnerable",
+          "amount": 2,
+          "weight": 20
+        }
+      ],
+      "art": "assets/art/zoga.png"
+    },
+    {
+      "id": "sunakage",
+      "name": "宿那鬼",
+      "glyph": "鬼",
+      "act": 2,
+      "hp": [
+        72,
+        80
+      ],
+      "atk": 11,
+      "def": 3,
+      "spd": 5,
+      "tags": [],
+      "desc": "被封印在神社里的鬼。白毛、双角、手持太刀，夜里会下山。",
+      "moves": [
+        {
+          "id": "mist",
+          "name": "鬼气",
+          "intent": "debuff",
+          "status": "poison",
+          "amount": 4,
+          "weight": 40
+        },
+        {
+          "id": "tentacle",
+          "name": "鬼剑",
+          "intent": "attack",
+          "damage": 6,
+          "times": 2,
+          "weight": 40
+        },
+        {
+          "id": "regen",
+          "name": "妖力",
+          "intent": "heal",
+          "heal": 8,
+          "weight": 20
+        }
+      ],
+      "art": "assets/art/sunakage.png"
+    },
+    {
+      "id": "dark_tiga",
+      "name": "邪恶迪迦",
+      "glyph": "邪",
+      "act": 2,
+      "hp": [
+        100,
+        108
+      ],
+      "atk": 14,
+      "def": 5,
+      "spd": 6,
+      "tags": [],
+      "elite": true,
+      "desc": "另一个光之巨人，被黑暗侵蚀。",
+      "moves": [
+        {
+          "id": "dark_ray",
+          "name": "黑暗光流",
+          "intent": "attack",
+          "damage": 14,
+          "weight": 35
+        },
+        {
+          "id": "dark_fist",
+          "name": "暗黑拳",
+          "intent": "attack",
+          "damage": 7,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "dark_guard",
+          "name": "黑暗护盾",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "block": 14,
+          "weight": 30
+        }
+      ],
+      "art": "assets/art/dark_tiga.png"
+    },
+    {
+      "id": "boss_kyriel",
+      "name": "基里艾洛德·支配者",
+      "glyph": "支",
+      "act": 2,
+      "hp": [
+        150,
+        150
+      ],
+      "atk": 14,
+      "def": 5,
+      "spd": 6,
+      "tags": [],
+      "boss": true,
+      "desc": "基里艾洛德人的支配者，宣称要接管这颗星球。",
+      "moves": [
+        {
+          "id": "hell",
+          "name": "炎狱",
+          "intent": "attack",
+          "damage": 12,
+          "weight": 30
+        },
+        {
+          "id": "dominate",
+          "name": "支配",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 3,
+          "block": 10,
+          "weight": 25
+        },
+        {
+          "id": "mind",
+          "name": "精神支配",
+          "intent": "debuff",
+          "status": "vulnerable",
+          "amount": 2,
+          "weight": 25
+        },
+        {
+          "id": "end",
+          "name": "终焉",
+          "intent": "attack",
+          "damage": 7,
+          "times": 3,
+          "weight": 20,
+          "maxHpPct": 50
+        }
+      ],
+      "art": "assets/art/kyriel.png"
+    },
+    {
+      "id": "zoga_swarm",
+      "name": "佐加·群",
+      "glyph": "群",
+      "act": 3,
+      "hp": [
+        64,
+        72
+      ],
+      "atk": 12,
+      "def": 3,
+      "spd": 9,
+      "tags": [
+        "超古代"
+      ],
+      "desc": "铺天盖地的佐加，从云层里俯冲而下。",
+      "moves": [
+        {
+          "id": "dive",
+          "name": "俯冲",
+          "intent": "attack",
+          "damage": 4,
+          "times": 4,
+          "weight": 50
+        },
+        {
+          "id": "blade",
+          "name": "光刃",
+          "intent": "attack",
+          "damage": 9,
+          "weight": 30
+        },
+        {
+          "id": "boom",
+          "name": "音爆",
+          "intent": "debuff",
+          "status": "weak",
+          "amount": 2,
+          "weight": 20
+        }
+      ],
+      "art": "assets/art/zoga.png"
+    },
+    {
+      "id": "qijiela",
+      "name": "齐杰拉",
+      "glyph": "花",
+      "act": 3,
+      "hp": [
+        84,
+        94
+      ],
+      "atk": 13,
+      "def": 5,
+      "spd": 3,
+      "tags": [
+        "植物"
+      ],
+      "desc": "从地底开出的巨大花朵。花粉会让整座城市陷入沉眠，根须能缠住整条街道。",
+      "moves": [
+        {
+          "id": "tentacle",
+          "name": "藤蔓抽打",
+          "intent": "attack",
+          "damage": 7,
+          "times": 2,
+          "weight": 45
+        },
+        {
+          "id": "corrode",
+          "name": "催眠花粉",
+          "intent": "debuff",
+          "status": "poison",
+          "amount": 4,
+          "weight": 30
+        },
+        {
+          "id": "harden",
+          "name": "花瓣闭合",
+          "intent": "defend",
+          "block": 15,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/qijiela.png"
+    },
+    {
+      "id": "enomina",
+      "name": "艾能美那",
+      "glyph": "艾",
+      "act": 3,
+      "hp": [
+        130,
+        140
+      ],
+      "atk": 16,
+      "def": 6,
+      "spd": 4,
+      "tags": [
+        "异次元"
+      ],
+      "elite": true,
+      "desc": "来自亚空间的异次元魔神。额头连续发射蓝色火球，双肩的角放出让人陷入狂暴的电磁波，还能在次元之间移动。",
+      "moves": [
+        {
+          "id": "blue_fire",
+          "name": "蓝色火球",
+          "intent": "attack",
+          "damage": 13,
+          "weight": 40
+        },
+        {
+          "id": "rage_wave",
+          "name": "狂暴电磁波",
+          "intent": "debuff",
+          "status": "weak",
+          "amount": 2,
+          "weight": 30
+        },
+        {
+          "id": "mazin_claw",
+          "name": "魔神爪",
+          "intent": "attack",
+          "damage": 9,
+          "times": 2,
+          "weight": 30
+        }
+      ],
+      "art": "assets/art/enomina.png"
+    },
+    {
+      "id": "boss_gatanothor",
+      "name": "邪神加坦杰厄",
+      "glyph": "邪",
+      "act": 3,
+      "hp": [
+        220,
+        220
+      ],
+      "atk": 16,
+      "def": 6,
+      "spd": 3,
+      "tags": [
+        "超古代"
+      ],
+      "boss": true,
+      "final": true,
+      "desc": "三千万年前的邪神，露露耶遗迹的主人。它曾让整个世界陷入黑暗。",
+      "moves": [
+        {
+          "id": "corrode",
+          "name": "黑暗侵蚀",
+          "intent": "attack_debuff",
+          "damage": 11,
+          "status": "weak",
+          "amount": 2,
+          "weight": 30
+        },
+        {
+          "id": "tentacle",
+          "name": "触手",
+          "intent": "attack",
+          "damage": 6,
+          "times": 3,
+          "weight": 30
+        },
+        {
+          "id": "petrify",
+          "name": "石化光线",
+          "intent": "attack",
+          "damage": 16,
+          "weight": 20
+        },
+        {
+          "id": "abyss",
+          "name": "深渊",
+          "intent": "attack",
+          "damage": 7,
+          "times": 5,
+          "weight": 20,
+          "maxHpPct": 50
+        }
+      ],
+      "art": "assets/art/gatanothor.png"
+    },
+    {
+      "id": "silvergon",
+      "name": "希尔巴贡",
+      "glyph": "银",
+      "act": 3,
+      "hp": [
+        92,
+        102
+      ],
+      "atk": 15,
+      "def": 6,
+      "spd": 2,
+      "tags": [],
+      "desc": "银色的怪力恐龙，视力很差，但力量和防御都极为可怕。",
+      "art": "assets/art/silvergon.png",
+      "moves": [
+        {
+          "id": "smash",
+          "name": "怪力冲击",
+          "intent": "attack",
+          "damage": 12,
+          "weight": 45
+        },
+        {
+          "id": "tail",
+          "name": "尾锤",
+          "intent": "attack",
+          "damage": 7,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "roar",
+          "name": "咆哮",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "id": "goldras",
+      "name": "戈尔德拉斯",
+      "glyph": "金",
+      "act": 3,
+      "hp": [
+        88,
+        96
+      ],
+      "atk": 14,
+      "def": 6,
+      "spd": 3,
+      "tags": [],
+      "desc": "金色的角龙，能操纵闪电与电磁屏障，和希尔巴贡如同镜像。",
+      "art": "assets/art/goldras.png",
+      "moves": [
+        {
+          "id": "bolt",
+          "name": "金色闪电",
+          "intent": "attack",
+          "damage": 13,
+          "weight": 45
+        },
+        {
+          "id": "horn",
+          "name": "角撞",
+          "intent": "attack",
+          "damage": 9,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "barrier",
+          "name": "电磁屏障",
+          "intent": "defend",
+          "block": 16,
+          "weight": 20
+        }
+      ]
+    },
+    {
+      "id": "yanakagi",
+      "name": "亚那加基",
+      "glyph": "亚",
+      "act": 3,
+      "hp": [
+        92,
+        100
+      ],
+      "atk": 14,
+      "def": 5,
+      "spd": 3,
+      "tags": [
+        "宇宙"
+      ],
+      "desc": "被封印在龙森湖的宇宙恐兽，能吸走对手的能量。",
+      "art": "assets/art/yanakagi.png",
+      "moves": [
+        {
+          "id": "claw",
+          "name": "暗黑爪击",
+          "intent": "attack",
+          "damage": 8,
+          "times": 2,
+          "weight": 45
+        },
+        {
+          "id": "drain",
+          "name": "能量吸收",
+          "intent": "attack_heal",
+          "damage": 10,
+          "heal": 6,
+          "weight": 30
+        },
+        {
+          "id": "roar",
+          "name": "宇宙咆哮",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 25
+        }
+      ]
+    },
+    {
+      "id": "chariga",
+      "name": "查理迦",
+      "glyph": "查",
+      "act": 3,
+      "hp": [
+        58,
+        66
+      ],
+      "atk": 13,
+      "def": 4,
+      "spd": 5,
+      "tags": [
+        "宇宙"
+      ],
+      "desc": "操纵时空的宇宙人，手持魔杖，擅长幻术与瞬间移动。",
+      "art": "assets/art/chariga.png",
+      "moves": [
+        {
+          "id": "orb",
+          "name": "破坏光弹",
+          "intent": "attack",
+          "damage": 10,
+          "weight": 45
+        },
+        {
+          "id": "illusion",
+          "name": "幻术",
+          "intent": "debuff",
+          "status": "weak",
+          "amount": 2,
+          "weight": 30
+        },
+        {
+          "id": "teleport",
+          "name": "瞬间移动",
+          "intent": "defend",
+          "block": 12,
+          "weight": 25
+        }
+      ]
+    }
+  ]
+}
