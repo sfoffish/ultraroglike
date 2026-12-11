@@ -383,7 +383,15 @@ export class Battle {
           this.tigaAttack(t, e.base + used, view.damageType || 'light');
           this.checkEnd();
           break;
-        }        case 'damage_chain': {
+        }        case 'damage_physique': {
+          const t = this.resolveTarget(target);
+          if (!t) break;
+          const amount = (e.base || 0) + (this.run.humanUp.physique || 0) * (e.scale || 1);
+          this.tigaAttack(t, amount, view.damageType || 'physical');
+          this.checkEnd();
+          break;
+        }
+        case 'damage_chain': {
           const first = this.resolveTarget(target);
           if (!first) break;
           const baseChance = e.baseChance ?? 25;

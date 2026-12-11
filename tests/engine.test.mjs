@@ -685,3 +685,25 @@ test('兰帕尔特光弹：光线伤害 + 按速度连发，迪拉修姆保持�
   // 首发 + 25+4*10=65% / 45% / 25% / 5% 四次连发
   assert.equal(hits, 5);
 });
+
+test('迪拉修姆光流：20 + 体格×3', () => {
+  const view = cardView(db, { id: 't_deracium' });
+  assert.equal(view.damageType, 'physical');
+  assert.equal(view.effects[0].type, 'damage_physique');
+  assert.equal(view.effects[0].base, 20);
+  assert.equal(view.effects[0].scale, 3);
+  assert.ok(view.text.includes('体格'));
+
+  const { run, b } = newBattle(71, { encounter: enc('e3_final') });
+  run.humanUp.physique = 3; // 20 + 3×3 = 29
+  b.transform();
+  b.switchForm('power'); // 力量型物理 +1
+  b.passives.ancientGene = false; // 排除超古代 +2，单独验公式
+  const boss = b.aliveEnemies()[0];
+  boss.def = 0;
+  boss.statuses = {};
+  b.rng.next = () => 0.99; // 不暴击
+  const before = boss.hp;
+  b.applyEffects(view, boss);
+  assert.equal(before - boss.hp, 30, '29 + 力量型 1');
+});

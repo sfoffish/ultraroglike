@@ -7,7 +7,7 @@ export const DATA_FILES = ['config', 'cards', 'enemies', 'encounters', 'bonds', 
 const DAMAGE_TYPES = new Set(['firepower', 'light', 'physical']);
 
 const KNOWN_EFFECTS = new Set([
-  'damage', 'damage_all', 'damage_random', 'damage_pierce', 'damage_speed_diff', 'damage_turns', 'damage_bond', 'damage_chain',
+  'damage', 'damage_all', 'damage_random', 'damage_pierce', 'damage_speed_diff', 'damage_turns', 'damage_bond', 'damage_chain', 'damage_physique',
   'block', 'draw', 'energy', 'heal', 'lose_hp', 'fuel',
   'status_self', 'status_enemy', 'status_all', 'purge', 'switch_form',
   'bond_damage_all', 'speed_temp', 'speed', 'crit',
@@ -148,6 +148,9 @@ export function describeEffects(db, effects = []) {
           `造成 ${n} 点光线伤害；随后有（${e.baseChance || 25}% + 速度×${e.speedScale || 10}）的几率再打一次，每次连发几率 -${e.decay || 30}%`
         );
         break;
+      case 'damage_physique':
+        parts.push(`造成 ${e.base} + 体格×${e.scale || 1} 点物理伤害`);
+        break;
       case 'damage_bond':
         parts.push(`造成 ${e.base} 点光线伤害，每位羁绊 +1，已解锁能力的羁绊算 2`);
         break;
@@ -200,7 +203,7 @@ export function describeEffects(db, effects = []) {
 
 export function needsTarget(effects = []) {
   return effects.some((e) =>
-    ['damage', 'damage_pierce', 'damage_speed_diff', 'damage_turns', 'damage_bond', 'damage_chain', 'status_enemy'].includes(e.type)
+    ['damage', 'damage_pierce', 'damage_speed_diff', 'damage_turns', 'damage_bond', 'damage_chain', 'damage_physique', 'status_enemy'].includes(e.type)
   );
 }
 

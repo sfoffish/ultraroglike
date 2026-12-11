@@ -500,11 +500,12 @@
       "cost": 2,
       "glyph": "迪",
       "damageType": "physical",
-      "text": "造成 30 点物理伤害。",
+      "text": "造成 20 + 体格×3 点物理伤害。",
       "effects": [
         {
-          "type": "damage",
-          "amount": 30
+          "type": "damage_physique",
+          "base": 20,
+          "scale": 3
         }
       ]
     },

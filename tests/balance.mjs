@@ -26,6 +26,7 @@ function scoreCard(view, incoming, shield) {
   for (const e of view.effects) {
     if (e.type === 'damage') s += (e.amount + 2) * (e.times || 1) * 0.9;
     if (e.type === 'damage_chain') s += (e.amount + 2) * 1.8;
+    if (e.type === 'damage_physique') s += (e.base + 2) * 1.1;
     if (e.type === 'damage_pierce') s += e.amount * 1.2;
     if (e.type === 'damage_all') s += e.amount * 2;
     if (e.type === 'block') s += Math.min(e.amount, Math.max(0, incoming - shield)) * 1.3;
