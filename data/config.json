@@ -334,15 +334,15 @@
         "laser",
         "missile",
         "missile",
-        "delac_cannon"
+        "spark_cannon"
       ],
       "special": [
-        "delac_cannon"
+        "spark_cannon"
       ],
       "assist": {
         "id": "connery",
         "name": "康纳利07",
-        "desc": "战斗开始时获得 6 点护盾。"
+        "desc": "火力类伤害 +2。"
       },
       "art": "assets/art/sperio.png"
     },
@@ -363,13 +363,12 @@
         "laser",
         "missile",
         "missile",
-        "delac_cannon",
-        "max_cannon",
-        "tornado"
+        "tornado",
+        "three_body"
       ],
       "special": [
-        "max_cannon",
-        "tornado"
+        "tornado",
+        "three_body"
       ],
       "assist": {
         "id": "dig",
@@ -395,14 +394,12 @@
         "laser",
         "missile",
         "missile",
-        "max_cannon",
-        "full_salvo",
-        "tornado"
+        "neo_max_cannon",
+        "gyuvern_cannon"
       ],
       "special": [
-        "max_cannon",
-        "full_salvo",
-        "tornado"
+        "neo_max_cannon",
+        "gyuvern_cannon"
       ],
       "assist": {
         "id": "mg5",
@@ -660,6 +657,14 @@
       "type": "debuff",
       "decay": true,
       "desc": "无法获得力量，持续 1 回合。"
+    },
+    "stun": {
+      "name": "眩晕",
+      "glyph": "晕",
+      "color": "#c9a227",
+      "type": "debuff",
+      "decay": false,
+      "desc": "行动时只恢复 1 点能量；敌人则本回合只行动 1 次。"
     }
   },
   "map": {

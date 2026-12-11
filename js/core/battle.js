@@ -23,6 +23,7 @@ export class Battle {
     this.mech = run.mech;
     this.isFinal = encounter.kind === 'final';
     this.phase = 'vehicle'; // vehicle | tiga | won | lost
+    this.separated = false;
     this.turn = 0;
     this.fx = [];
     this.log = [];
@@ -226,6 +227,13 @@ export class Battle {
         this.fx.push({ kind: 'status', target: this.v.uid, status: 'ammo', amount: this.v.statuses.ammo });
         this.logMsg('弹药充足：本回合行动次数 +1');
       }
+      if (this.v.statuses.stun) {
+        this.v.energy = Math.min(1, this.v.energyMax);
+        this.v.statuses.stun -= 1;
+        if (this.v.statuses.stun <= 0) delete this.v.statuses.stun;
+        this.fx.push({ kind: 'skip', target: this.v.uid, status: 'stun' });
+        this.logMsg('机体处于眩晕：本回合只恢复 1 点能量');
+      }
       this.applyTurnAssist();
       this.rollBecomeLight();
       if (this.v.statuses.petrify) {
@@ -254,6 +262,13 @@ export class Battle {
       return;
     }
     this.tiga.energy = this.cfg.tiga.energy;
+    if (this.tiga.statuses.stun) {
+      this.tiga.energy = Math.min(1, this.tiga.energy);
+      this.tiga.statuses.stun -= 1;
+      if (this.tiga.statuses.stun <= 0) delete this.tiga.statuses.stun;
+      this.fx.push({ kind: 'skip', target: this.tiga.uid, status: 'stun' });
+      this.logMsg('迪迦处于眩晕：本回合只恢复 1 点能量');
+    }
     if (this.tiga.statuses.petrify) {
       this.tiga.statuses.petrify -= 1;
       if (this.tiga.statuses.petrify <= 0) delete this.tiga.statuses.petrify;
@@ -401,7 +416,11 @@ export class Battle {
                 this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
                 continue;
               }
-              this.vehicleStrike(t, e.amount + bonus, view);
+              let amount = e.amount + bonus;
+              if (e.bonusVsStatus && t.statuses?.[e.bonusVsStatus]) {
+                amount = Math.round(amount * (1 + (e.bonusPct || 25) / 100));
+              }
+              this.vehicleStrike(t, amount, view);
             } else {
               this.tigaAttack(t, e.amount + bonus, view.damageType);
             }
@@ -409,6 +428,22 @@ export class Battle {
           }
           break;
         }
+        case 'damage_firepower': {
+          const t = this.resolveTarget(target);
+          if (!t) break;
+          const amount = (e.base || 0) + (e.perLevel || 0) * (this.run.vehicleUp.firepower || 0);
+          this.vehicleStrike(t, amount, view, { skipFirepower: true });
+          if (this.checkEnd()) return;
+          break;
+        }
+        case 'separate':
+          this.enterSeparated();
+          break;
+        case 'clear_block_self':
+          this.v.block = 0;
+          this.fx.push({ kind: 'assist', id: 'clear_block', text: '护盾清零' });
+          this.logMsg('新麦克斯炮的后坐力清空了自身护盾');
+          break;
         case 'damage_all': {
           const hits = e.times || 1;
           for (const t of this.aliveEnemies()) {
@@ -639,14 +674,39 @@ export class Battle {
   }
 
   // 装甲车协战：奇数回合夏洛克车屏障 +4 护盾；偶数回合德拉姆车光束炮 +3 伤害；羁绊 > 3 时两者同时生效。
+  enterSeparated() {
+    if (this.separated) return;
+    this.separated = true;
+    const swap = (arr) => {
+      for (const c of arr || []) if (c.id === 'tornado') c.id = 'tornado_three';
+    };
+    swap(this.piles.hand);
+    swap(this.piles.draw);
+    swap(this.piles.discard);
+    swap(this.piles.exhaust);
+    this.fx.push({ kind: 'form', form: 'separated' });
+    this.logMsg('三体战术：胜利神鹰号分离，龙卷雷鸣改为三机齐射');
+  }
+
   applyStartAssist() {
-    if (this.assistId() !== 'connery') return;
-    this.gainBlock(this.v, 6);
-    this.fx.push({ kind: 'assist', id: 'connery', name: this.assist.name, text: '开局侦察护盾' });
+    // 康纳利07 现在是火力增伤，不再开局给护盾
   }
 
   applyTurnAssist() {
     if (this.phase !== 'vehicle') return;
+    if (this.separated) {
+      this.gainBlock(this.v, 3);
+      const clean = (key) => {
+        if (!this.v.statuses[key]) return;
+        this.v.statuses[key] -= 1;
+        if (this.v.statuses[key] <= 0) delete this.v.statuses[key];
+        this.fx.push({ kind: 'cleanse', target: this.v.uid, status: key });
+      };
+      clean('vulnerable');
+      clean('poison');
+      this.fx.push({ kind: 'assist', id: 'separated', name: '三体战术', text: '分离形态护盾 +3、净化 1 层' });
+      return;
+    }
     const id = this.assistId();
     const odd = this.turn % 2 === 1;
     if (id === 'sereg') {
@@ -718,21 +778,23 @@ export class Battle {
     return 5;
   }
 
-  vehicleStrike(target, base, view) {
-    const dmg = this.vehicleDamage(base, target, view.damageType);
+  vehicleStrike(target, base, view, opts = {}) {
+    const dmg = this.vehicleDamage(base, target, view.damageType, opts);
     this.dealDamage(target, dmg, { attack: true, type: view.damageType });
     this.tryStega(target);
   }
 
-  vehicleDamage(base, enemy, damageType) {
+  vehicleDamage(base, enemy, damageType, opts = {}) {
     const src = [];
-    let d = Math.floor(base * (1 + (this.cfg.vehicle.firepowerScale / 100) * this.run.vehicleUp.firepower));
+    const firepowerScale = opts.skipFirepower ? 0 : (this.cfg.vehicle.firepowerScale / 100) * this.run.vehicleUp.firepower;
+    let d = Math.floor(base * (1 + firepowerScale));
     if (this.run.vehicleUp.firepower > 0) src.push('火力');
     d += this.v.statuses.strength || 0;
     if (this.v.statuses.strength) src.push('力量');
     if (this.turnDamageBonus) { d += this.turnDamageBonus; src.push('德拉姆车'); }
     const pipa = this.pipaBonus();
     if (pipa) { d += pipa; src.push('皮帕坦克'); }
+    if (this.assistId() === 'connery' && damageType === 'firepower') { d += 2; src.push('康纳利07'); }
     if (enemy.tags.includes('超古代') && this.passives.ancientGene) { d += 2; src.push('超古代基因'); }
     if (damageType === 'light' && this.passives.light) { d += 3; src.push('既是光'); }
     if (this.passives.neverGiveUp && this.outmatched()) { d += this.run.bondCount(); src.push('根本赢不了'); }
@@ -1195,11 +1257,21 @@ export class Battle {
         continue;
       }
       e.block = 0;
+      const stunned = !!e.statuses.stun;
+      if (stunned) {
+        e.statuses.stun -= 1;
+        if (e.statuses.stun <= 0) delete e.statuses.stun;
+        this.fx.push({ kind: 'skip', target: e.uid, status: 'stun' });
+        this.logMsg(`${e.name} 处于眩晕：本回合只行动 1 次`);
+      }
       const plans = e.plans && e.plans.length ? e.plans : [e.move];
+      let acted = 0;
       for (const m of plans) {
         if (!m || this.checkEnd()) break;
+        if (stunned && acted >= 1) break;
         e.move = m;
         this.enemyAct(e);
+        acted += 1;
       }
       if (this.checkEnd()) break;
       const regen = this.tagEffects(e).filter((f) => f.type === 'regen').reduce((n, f) => n + f.amount, 0);

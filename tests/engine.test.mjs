@@ -1046,7 +1046,9 @@ test('飞鸟机体：四机与协战效果', () => {
   alpha.beginPlayerTurn();
   assert.equal(alpha.v.block, 3, '塞雷特巡逻车每回合 3 护盾');
   const sperio = newBattle(72, { protagonist: 'shin', mechId: 'sperio' }).b;
-  assert.equal(sperio.v.block, 6, '康纳利 07 开局 6 护盾');
+  const se = sperio.enemies[0];
+  se.def = 0;
+  assert.equal(sperio.vehicleDamage(10, se, 'firepower'), 12, '康纳利 07：火力伤害 +2');
   const kura = newBattle(73, { protagonist: 'shin', mechId: 'kurakof' }).b;
   const totalBefore = kura.aliveEnemies().reduce((s, e) => s + e.hp, 0);
   kura.fuel = 3;
@@ -1146,4 +1148,50 @@ test('飞鸟羁绊基础能力：六个基础技能都生效', () => {
 
   const naka = newBattle(124, { protagonist: 'shin', mechId: 'kurakof', bonds: ['nakajima'] }).b;
   assert.equal(naka.bondSpeed(), 1, '线路整改：速度 +1');
+});
+
+test('胜利神鹰分离形态与新卡：三机齐射 / 眩晕 / 居韦恩炮', () => {
+  const { b } = newBattle(130, { protagonist: 'shin', mechId: 'eagle' });
+  b.enterSeparated();
+  assert.equal(b.separated, true);
+  assert.ok(b.piles.draw.some((c) => c.id === 'tornado_three'), '龙卷雷鸣应替换为三机齐射');
+  b.v.statuses.vulnerable = 2;
+  b.v.statuses.poison = 2;
+  b.v.block = 0;
+  b.applyTurnAssist();
+  assert.equal(b.v.block, 3, '分离形态每回合 +3 护盾');
+  assert.equal(b.v.statuses.vulnerable, 1, '净化 1 层装甲破损');
+  assert.equal(b.v.statuses.poison, 1, '净化 1 层侵蚀');
+
+  b.run.vehicleUp.firepower = 3;
+  b.v.energy = 99;
+  b.piles.hand = [{ uid: 'x', id: 'tornado_three', mode: 'vehicle' }];
+  const e = b.enemies[0];
+  e.def = 0;
+  const before = e.hp;
+  b.rng.next = () => 0;
+  b.applyEffects(cardView(db, { id: 'tornado_three' }), e);
+  assert.equal(before - e.hp, 28, '三机齐射 = 10 + 6×3');
+  assert.equal(b.v.statuses.ammo, 1, '获得弹药充足');
+
+  b.addStatus(b.v, 'stun', 1);
+  b.beginPlayerTurn();
+  assert.equal(b.v.energy, 1, '眩晕时只恢复 1 能量');
+  assert.equal(b.v.statuses.stun, undefined);
+
+  const stunBoss = newBattle(131, { protagonist: 'shin', mechId: 'kurakof', encounter: enc('e3_final') }).b;
+  const boss = stunBoss.enemies[0];
+  boss.statuses.stun = 1;
+  stunBoss.fx = [];
+  stunBoss.enemyPhase();
+  assert.equal(stunBoss.fx.filter((f) => f.kind === 'enemy_move').length, 1, '眩晕敌人只行动 1 次');
+
+  const g = newBattle(132, { protagonist: 'shin', mechId: 'kurakof' }).b;
+  const ge = g.enemies[0];
+  ge.def = 0;
+  ge.statuses.stun = 1;
+  const gh = ge.hp;
+  g.rng.next = () => 0;
+  g.applyEffects(cardView(db, { id: 'gyuvern_cannon' }), ge);
+  assert.equal(gh - ge.hp, 19, '居韦恩炮对眩晕目标 15×1.25');
 });

@@ -799,12 +799,123 @@
       "cost": 2,
       "glyph": "龙",
       "damageType": "light",
-      "text": "造成 18 点光线伤害；解锁「战士不是孤胆英雄」后额外附加羁绊人数。",
+      "text": "造成 18 点光线伤害，35% 几率使目标麻痹。",
       "effects": [
         {
           "type": "damage",
           "amount": 18,
           "bondBonus": true
+        },
+        {
+          "type": "status_enemy",
+          "status": "paralyze",
+          "amount": 1,
+          "chance": 35
+        }
+      ]
+    },
+    {
+      "id": "spark_cannon",
+      "name": "火花轰炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 2,
+      "glyph": "火",
+      "damageType": "firepower",
+      "text": "造成 14 点火力伤害，给予 1 层装甲破损。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 14
+        },
+        {
+          "type": "status_enemy",
+          "status": "vulnerable",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "tornado_three",
+      "name": "三机齐射",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "三",
+      "damageType": "light",
+      "text": "造成 10 + 6×机体火力等级的伤害，并获得 1 回合弹药充足。",
+      "effects": [
+        {
+          "type": "damage_firepower",
+          "base": 10,
+          "perLevel": 6
+        },
+        {
+          "type": "status_self",
+          "status": "ammo",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "three_body",
+      "name": "三体战术",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "epic",
+      "cost": 1,
+      "glyph": "体",
+      "text": "切换为分离形态：协战改为每回合 +3 护盾并净化 1 层装甲破损/侵蚀；龙卷雷鸣变为三机齐射。",
+      "effects": [
+        {
+          "type": "separate"
+        }
+      ]
+    },
+    {
+      "id": "neo_max_cannon",
+      "name": "新麦克斯炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 2,
+      "glyph": "新",
+      "damageType": "light",
+      "text": "造成 35 点光线伤害，25% 几率眩晕 1 回合；使用后清除自身护盾。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 35
+        },
+        {
+          "type": "status_enemy",
+          "status": "stun",
+          "amount": 1,
+          "chance": 25
+        },
+        {
+          "type": "clear_block_self"
+        }
+      ]
+    },
+    {
+      "id": "gyuvern_cannon",
+      "name": "居韦恩炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "居",
+      "damageType": "firepower",
+      "text": "造成 15 点伤害；目标处于眩晕时伤害 +25%。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 15,
+          "bonusVsStatus": "stun",
+          "bonusPct": 25
         }
       ]
     }
