@@ -184,11 +184,19 @@ function hostDetail(app, id) {
                   h('span', { class: 'codex-bond-role' }, b.role || '')
                 ),
                 h('div', { class: 'codex-bond-desc' }, b.desc || ''),
+                b.baseAbilityName
+                  ? h(
+                      'div',
+                      { class: 'codex-bond-ability' },
+                      h('b', {}, `基础能力「${b.baseAbilityName}」`),
+                      h('span', {}, b.baseAbilityDesc || '')
+                    )
+                  : null,
                 b.abilityName
                   ? h(
                       'div',
                       { class: 'codex-bond-ability' },
-                      h('b', {}, `羁绊能力「${b.abilityName}」`),
+                      h('b', {}, `进阶能力「${b.abilityName}」`),
                       h('span', {}, b.abilityDesc || '')
                     )
                   : null

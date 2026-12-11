@@ -35,6 +35,7 @@ export class Battle {
     this.turnDamageBonus = 0;
     this.attackedThisTurn = false;
     this.defendedThisTurn = false;
+    this.blockGainedThisTurn = 0;
     this.assistUsed = {};
     this.lastChainHits = 0;
     this.fuel = run.fuelMax;
@@ -160,6 +161,12 @@ export class Battle {
     for (const en of this.enemies) {
       for (const f of this.tagEffects(en)) if (f.type === 'shield') this.gainBlock(en, f.amount);
     }
+    if (this.run.hasBond('kariya') && ['elite', 'boss', 'final'].includes(this.encounter.kind)) {
+      this.fx.push({ kind: 'bond', name: '库拉克呼主炮支援' });
+      this.logMsg('库拉克呼主炮支援：强力敌人出现，直接造成 20 点伤害');
+      for (const en of this.aliveEnemies()) this.dealDamage(en, 20, { bond: true, sources: ['库拉克呼主炮支援'] });
+      if (this.checkEnd()) return this.fx;
+    }
     for (const e of this.enemies) this.rollIntent(e);
     this.beginPlayerTurn(true);
     this.applyStartAssist();
@@ -176,7 +183,16 @@ export class Battle {
     this.turn++;
     this.attackedThisTurn = false;
     this.defendedThisTurn = false;
+    this.blockGainedThisTurn = 0;
     this.assistUsed = {};
+    if (this.run.hasBond('midorikawa')) {
+      for (const e of this.aliveEnemies()) {
+        if (!e.statuses.strength) continue;
+        e.statuses.strength -= 1;
+        if (e.statuses.strength <= 0) delete e.statuses.strength;
+        this.fx.push({ kind: 'status', target: e.uid, status: 'strength', amount: -1 });
+      }
+    }
     if (this.hasAbility('midorikawa')) this.addStatus(this.actor, 'strength', 1);
     if (this.phase === 'vehicle') {
       this.v.block = 0;
@@ -600,10 +616,14 @@ export class Battle {
     return Math.max(0, (e.spd || 0) - (st.imbalance ? 1 : 0) - (st.slow ? 1 : 0));
   }
 
+  bondSpeed() {
+    return this.run.hasBond('nakajima') ? 1 : 0;
+  }
+
   hitChance(hitIndex) {
     const decay = Math.max(
       0,
-      this.cfg.vehicle.accuracyDecay - (this.run.speedTotal + this.speedTemp) * this.cfg.vehicle.speedReduce
+      this.cfg.vehicle.accuracyDecay - (this.run.speedTotal + this.speedTemp + this.bondSpeed()) * this.cfg.vehicle.speedReduce
     ) / 100;
     return Math.max(0.05, 1 - decay * hitIndex);
   }
@@ -718,7 +738,7 @@ export class Battle {
     if (this.passives.neverGiveUp && this.outmatched(enemy)) { d += this.run.bondCount(); src.push('根本赢不了'); }
     if (this.hasAbility('rena')) { const extra = Math.floor(this.run.speedTotal * 0.4); if (extra > 0) { d += extra; src.push('飞的更高'); } }
     if (this.hasAbility('nakajima')) {
-      const sp = this.run.speedTotal + this.speedTemp;
+      const sp = this.run.speedTotal + this.speedTemp + this.bondSpeed();
       if (sp > 5) { d += (sp - 5) * 3; src.push('出色的矛盾'); }
     }
     if (this.hasAbility('yazumi') && this.fuel <= 1) { d *= 2; src.push('我怎么可能不怕死呢'); }
@@ -796,6 +816,18 @@ export class Battle {
 
   applyEndTurnBonds() {
     const actor = this.actor;
+    if (this.run.hasBond('yumimura') && !this.attackedThisTurn) {
+      const bonus = Math.floor(this.blockGainedThisTurn * 0.3);
+      if (bonus > 0) {
+        actor.block += bonus;
+        this.fx.push({ kind: 'assist', id: 'yumimura', name: '守护之曲', text: `护盾 +${bonus}` });
+        this.logMsg(`守护之曲：本回合获得的护盾 +30%（+${bonus}）`);
+      }
+    }
+    if (this.run.hasBond('kouda') && !this.defendedThisTurn) {
+      this.addStatus(actor, 'strength', 2);
+      this.logMsg('滑翔机突进：本回合没有防御，获得 2 层力量');
+    }
     if (this.hasAbility('yumimura') && !this.attackedThisTurn) {
       this.fx.push({ kind: 'assist', id: 'yumimura', name: '勇敢之人的手' });
       this.cleanseOne(actor);
@@ -821,6 +853,7 @@ export class Battle {
   dealDamage(target, amount, opts = {}) {
     if (!target || target.alive === false || amount <= 0) return 0;
     let dmg = amount;
+    if (opts.crit && this.run.hasBond('hibiki')) dmg += 5;
     const isPlayerTarget = target === this.v || target === this.tiga;
     const attacker = opts.attacker || (isPlayerTarget ? null : this.actor);
     if (opts.attack && attacker && (attacker === this.v || attacker === this.tiga)) this.attackedThisTurn = true;
@@ -944,7 +977,10 @@ export class Battle {
     }
     if (target !== this.v && target !== this.tiga && target.tags?.includes('超古代')) add += 1;
     target.block += add;
-    if (target === this.v || target === this.tiga) this.defendedThisTurn = true;
+    if (target === this.v || target === this.tiga) {
+      this.defendedThisTurn = true;
+      this.blockGainedThisTurn += add;
+    }
     this.fx.push({ kind: 'block', target: target.uid, amount: add });
   }
 

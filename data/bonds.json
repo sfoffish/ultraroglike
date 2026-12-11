@@ -114,7 +114,9 @@
       "effects": [],
       "abilityName": "战士不是孤胆英雄",
       "abilityDesc": "「龙卷雷鸣」造成的伤害额外附加已招募的羁绊人数。",
-      "protagonist": "shin"
+      "protagonist": "shin",
+      "baseAbilityName": "胜利飞鹰龙卷雷鸣",
+      "baseAbilityDesc": "触发暴击时，额外造成 5 点伤害。"
     },
     {
       "id": "yumimura",
@@ -126,7 +128,9 @@
       "effects": [],
       "abilityName": "勇敢之人的手",
       "abilityDesc": "本回合结束时若没有进行攻击，解除自身一个异常状态。",
-      "protagonist": "shin"
+      "protagonist": "shin",
+      "baseAbilityName": "守护之曲",
+      "baseAbilityDesc": "本回合结束时若没有进行攻击，本回合获得的护盾 +30%。"
     },
     {
       "id": "nakajima",
@@ -138,7 +142,9 @@
       "effects": [],
       "abilityName": "出色的矛盾",
       "abilityDesc": "速度超过 5 时，每超过 1 点，造成的伤害 +3。",
-      "protagonist": "shin"
+      "protagonist": "shin",
+      "baseAbilityName": "线路整改",
+      "baseAbilityDesc": "速度 +1。"
     },
     {
       "id": "kouda",
@@ -150,7 +156,9 @@
       "effects": [],
       "abilityName": "成为左右手的人",
       "abilityDesc": "本回合结束时若没有进行防御，获得 2 点护盾。",
-      "protagonist": "shin"
+      "protagonist": "shin",
+      "baseAbilityName": "滑翔机突进",
+      "baseAbilityDesc": "本回合结束时若没有进行防御，获得 2 层力量。"
     },
     {
       "id": "kariya",
@@ -162,7 +170,9 @@
       "effects": [],
       "abilityName": "飞鸟换回的生命",
       "abilityDesc": "因敌方技能导致燃油或奥特曼存在回合减少时，立即对该敌人造成 20 点伤害。",
-      "protagonist": "shin"
+      "protagonist": "shin",
+      "baseAbilityName": "库拉克呼主炮支援",
+      "baseAbilityDesc": "强力敌人或关底敌人出现时，直接造成 20 点伤害。"
     },
     {
       "id": "midorikawa",
@@ -174,7 +184,9 @@
       "effects": [],
       "abilityName": "我最喜欢的戴拿",
       "abilityDesc": "每回合开始时，获得 1 层力量。",
-      "protagonist": "shin"
+      "protagonist": "shin",
+      "baseAbilityName": "数据分析",
+      "baseAbilityDesc": "敌方有力量时，每回合减少其 1 层。"
     }
   ]
 }

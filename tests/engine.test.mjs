@@ -1115,3 +1115,29 @@ test('协战强化：皮帕破盾追加 10，海豚每回合只触发一次', ()
   assert.equal(hp1 - dolphin.v.hp, 10, '同回合第二次不再减免');
   assert.equal(dolphin.v.statuses.ammo, 1, '弹药充足不叠加');
 });
+
+test('飞鸟羁绊基础能力：六个基础技能都生效', () => {
+  const kariya = newBattle(120, { protagonist: 'shin', mechId: 'eagle', bonds: ['kariya'], encounter: enc('e3_final') }).b;
+  assert.equal(kariya.enemies[0].maxHp - kariya.enemies[0].hp, 20, '库拉克呼主炮支援开局 20 伤害');
+
+  const midori = newBattle(121, { protagonist: 'shin', mechId: 'kurakof', bonds: ['midorikawa'] }).b;
+  midori.addStatus(midori.enemies[0], 'strength', 3);
+  midori.beginPlayerTurn();
+  assert.equal(midori.enemies[0].statuses.strength, 2, '数据分析每回合削 1 层力量');
+
+  const kouda = newBattle(122, { protagonist: 'shin', mechId: 'kurakof', bonds: ['kouda'] }).b;
+  kouda.defendedThisTurn = false;
+  kouda.applyEndTurnBonds();
+  assert.equal(kouda.v.statuses.strength, 2, '滑翔机突进：没防御获得 2 力量');
+
+  const yumi = newBattle(123, { protagonist: 'shin', mechId: 'kurakof', bonds: ['yumimura'] }).b;
+  yumi.v.block = 0;
+  yumi.blockGainedThisTurn = 0;
+  yumi.gainBlock(yumi.v, 10);
+  yumi.attackedThisTurn = false;
+  yumi.applyEndTurnBonds();
+  assert.equal(yumi.v.block, 13, '守护之曲：护盾 +30%');
+
+  const naka = newBattle(124, { protagonist: 'shin', mechId: 'kurakof', bonds: ['nakajima'] }).b;
+  assert.equal(naka.bondSpeed(), 1, '线路整改：速度 +1');
+});
