@@ -590,8 +590,8 @@
       "glyph": "吸",
       "color": "#b4523f",
       "type": "power",
-      "decay": false,
-      "desc": "每次攻击命中回复等量耐久。"
+      "decay": true,
+      "desc": "每次攻击命中回复造成伤害的 30%，持续 1 回合。"
     },
     "paralyze": {
       "name": "麻痹",
@@ -648,14 +648,6 @@
       "type": "debuff",
       "decay": true,
       "desc": "跳过下一次行动。"
-    },
-    "energy_absorb": {
-      "name": "能量吸收",
-      "glyph": "吸",
-      "color": "#9b7fd0",
-      "type": "buff",
-      "decay": true,
-      "desc": "受到攻击时伤害降低 30%，持续 1 回合。"
     }
   },
   "map": {
@@ -715,12 +707,12 @@
     },
     "黑暗的支配者": {
       "name": "黑暗的支配者",
-      "desc": "每次受到攻击时，30% 获得 1 回合能量吸收，并令攻击者获得 2 点侵蚀。",
+      "desc": "每次受到攻击时，30% 获得 1 回合能量吸收（攻击命中吸血），并令攻击者获得 2 点侵蚀。",
       "effects": [
         {
           "type": "on_attacked",
           "chance": 30,
-          "selfStatus": "energy_absorb",
+          "selfStatus": "lifesteal",
           "selfAmount": 1,
           "attackerStatus": "poison",
           "attackerAmount": 2

@@ -802,12 +802,6 @@ export class Battle {
       if (target === this.v) dmg = Math.max(1, dmg - 2);
       else if (target === this.tiga) dmg = Math.max(1, dmg - 5);
     }
-    if (opts.attack && target.statuses?.energy_absorb) {
-      const before = dmg;
-      dmg = Math.max(1, Math.ceil(dmg * 0.7));
-      this.fx.push({ kind: 'status', target: target.uid, status: 'energy_absorb', amount: 0 });
-      this.logMsg(`${target.name} 能量吸收：伤害 ${before} → ${dmg}`);
-    }
     const canBlock = !opts.pierce && !opts.bond;
     let blocked = canBlock ? Math.min(target.block, dmg) : 0;
     // 海豚号协战：致命一击被压低的 5 点
@@ -830,7 +824,9 @@ export class Battle {
       sources,
     });
     if (loss > 0 && opts.attacker && opts.attacker.statuses?.lifesteal) {
-      this.heal(target, opts.attacker.statuses.lifesteal);
+      const drain = Math.max(1, Math.ceil(loss * 0.3));
+      this.heal(opts.attacker, drain);
+      this.fx.push({ kind: 'heal', target: opts.attacker.uid, amount: drain });
     }
     if (loss > 0 && this.hasAbility('shinjoh') && isPlayerTarget) {
       if (this.rng.next() * 100 < 30) this.cleanseOne(target);
@@ -924,7 +920,7 @@ export class Battle {
   }
 
   decayStatuses(target) {
-    for (const key of ['vulnerable', 'weak', 'imbalance', 'light', 'slow', 'ammo', 'energy_absorb']) {
+    for (const key of ['vulnerable', 'weak', 'imbalance', 'light', 'slow', 'ammo', 'lifesteal']) {
       if (target.statuses[key]) {
         target.statuses[key] -= 1;
         if (target.statuses[key] <= 0) delete target.statuses[key];

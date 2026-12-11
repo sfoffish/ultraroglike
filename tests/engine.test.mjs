@@ -1019,16 +1019,17 @@ test('奥特曼卡池循环：打出的卡回到专属弃牌堆，抽空后洗�
   }
 });
 
-test('黑暗的支配者：受击 30% 能量吸收并给攻击者 2 点侵蚀', () => {
+test('黑暗的支配者：受击 30% 获得能量吸收并给攻击者 2 点侵蚀', () => {
   const { b } = newBattle(70, { encounter: enc('e3_final') });
   const boss = b.enemies[0];
   b.rng.next = () => 0; // 必定触发
   b.dealDamage(boss, 10, { attack: true, pierce: true, attacker: b.v });
-  assert.equal(boss.statuses.energy_absorb, 1);
-  assert.equal(b.v.statuses.poison, 2);
-  const before = boss.hp;
-  b.dealDamage(boss, 10, { attack: true, pierce: true, attacker: b.v });
-  assert.equal(before - boss.hp, 7, '能量吸收期间伤害降低 30%');
+  assert.equal(boss.statuses.lifesteal, 1, '获得 1 回合能量吸收');
+  assert.equal(b.v.statuses.poison, 2, '攻击者获得 2 点侵蚀');
+  boss.hp = 50;
+  b.v.block = 0;
+  b.dealDamage(b.v, 10, { attack: true, pierce: true, attacker: boss });
+  assert.equal(boss.hp, 53, '能量吸收按实际伤害的 30% 吸血（8×30%≈3）');
 });
 
 test('飞鸟机体：四机与协战效果', () => {
