@@ -882,3 +882,74 @@ test('计时器闪光：普通只按每位 1 算，闪耀把晋升的羁绊算 2
   assert.equal(damageOf('t_timer_flash_radiant', 91), 35);
   assert.equal(cardView(db, { id: 't_timer_flash_radiant' }).effects[1].bondsDouble, true);
 });
+
+test('飞鸟信被动：不死身的飞鸟 / 只想守护你 / 我就是我', () => {
+  // 暴击率 +10%
+  const plain = newBattle(101, { passives: [] });
+  const boosted = newBattle(102, { passives: ['immortal_asuka'] });
+  assert.equal(plain.run.critChance, 20);
+  assert.equal(boosted.run.critChance, 30);
+
+  // 切换形态获得 10 护盾
+  const { b: guard } = newBattle(103, { passives: ['only_protect_you'] });
+  guard.transform();
+  guard.tiga.block = 0;
+  guard.switchForm('sky');
+  assert.equal(guard.tiga.block, 10);
+
+  // 获得护盾时按羁绊加值（2 位羁绊 + 1 位已晋升 = 3）
+  const { run: r5, b: me } = newBattle(104, { passives: ['i_am_me'], bonds: ['rena', 'iruma'] });
+  r5.bondAbilities = ['rena'];
+  me.v.block = 0;
+  me.gainBlock(me.v, 5);
+  assert.equal(me.v.block, 8);
+
+  // 没有被动时不加值
+  const { b: plain2 } = newBattle(105, { bonds: ['rena', 'iruma'] });
+  plain2.v.block = 0;
+  plain2.gainBlock(plain2.v, 5);
+  assert.equal(plain2.v.block, 5);
+});
+
+test('飞鸟信被动：比赛还没有结束（首次补给不占回合）', () => {
+  const { b } = newBattle(106, { passives: ['race_not_over'] });
+  const fuelMax = b.fuelMax;
+
+  b.fuel = 0;
+  b.beginPlayerTurn();
+  assert.equal(b.refueling, false, '第一次补给不进入补给回合');
+  assert.equal(b.fuel, fuelMax, '燃料直接补满');
+  assert.equal(b.v.energy, b.v.energyMax, '本回合可以正常行动');
+  assert.equal(b.refuelFreeUsed, true);
+
+  b.fuel = 0;
+  b.beginPlayerTurn();
+  assert.equal(b.refueling, true, '第二次补给回到普通补给回合');
+  assert.equal(b.v.energy, 0);
+});
+
+test('飞鸟信被动：绝不会逃避（耐久见底 20% 不判负）', () => {
+  // 命中 20%：机体撑住 1 点耐久，不进入击落流程
+  const saved = newBattle(107, { passives: ['never_flee'] });
+  saved.b.v.hp = 3;
+  saved.b.rng.next = () => 0; // 0 < 20
+  saved.b.dealDamage(saved.b.v, 10, { attack: true, attacker: saved.b.enemies[0] });
+  assert.equal(saved.b.v.hp, 1);
+  assert.equal(saved.b.v.alive !== false, true);
+  assert.equal(saved.b.pendingTransform, false, '不该被击落');
+
+  // 未命中：正常击落
+  const crashed = newBattle(108, { passives: ['never_flee'] });
+  crashed.b.v.hp = 3;
+  crashed.b.rng.next = () => 0.9; // 90 >= 20
+  crashed.b.dealDamage(crashed.b.v, 10, { attack: true, attacker: crashed.b.enemies[0] });
+  assert.equal(crashed.b.v.hp, 0);
+  assert.equal(crashed.b.pendingTransform, true);
+
+  // 没有被动时永远不会救
+  const none = newBattle(109, { passives: [] });
+  none.b.v.hp = 3;
+  none.b.rng.next = () => 0;
+  none.b.dealDamage(none.b.v, 10, { attack: true, attacker: none.b.enemies[0] });
+  assert.equal(none.b.v.hp, 0);
+});

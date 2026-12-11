@@ -11,7 +11,7 @@ export class Run {
     this.seed = seed;
     this.rng = new Rng(seed);
     this.protagonist = opts.protagonist || 'daigo';
-    this.name = '真角大古';
+    this.name = db.config.protagonists?.find((p) => p.id === this.protagonist)?.name || '真角大古';
     this.mechId =
       opts.mechId ||
       db.config.protagonists?.find((p) => p.id === this.protagonist)?.mechs?.[0] ||
@@ -92,7 +92,8 @@ export class Run {
 
   get critChance() {
     const cfg = this.db.config;
-    return cfg.tiga.baseCrit + this.humanUp.aim * cfg.human.aimCrit + this.bondBonus('crit');
+    const extra = this.passives?.includes('immortal_asuka') ? 10 : 0;
+    return cfg.tiga.baseCrit + this.humanUp.aim * cfg.human.aimCrit + this.bondBonus('crit') + extra;
   }
 
   get tigaMaxHp() {

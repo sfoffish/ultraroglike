@@ -47,9 +47,22 @@
       "desc": "预留位：这一位人间体的机体路线与专属能力还在制作中。",
       "enabled": false,
       "locked": true,
-      "lockNote": "内容制作中",
+      "lockNote": "机体与奥特曼卡组制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "immortal_asuka",
+        "race_not_over",
+        "never_flee",
+        "only_protect_you",
+        "i_am_me"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
       "art": null
     },
@@ -90,6 +103,26 @@
     "become_light": {
       "name": "每一个人都能靠自己的力量变成光",
       "desc": "回合开始时，有（体格 + 操纵 + 瞄准）× 4% 的几率，为自身与一名敌人赋予 1 回合光明。"
+    },
+    "immortal_asuka": {
+      "name": "不死身的飞鸟",
+      "desc": "暴击率 +10%。"
+    },
+    "race_not_over": {
+      "name": "比赛还没有结束",
+      "desc": "每场战斗第一次补充燃料时，不会跳过回合。"
+    },
+    "never_flee": {
+      "name": "绝不会逃避",
+      "desc": "机体耐久见底时，有 20% 几率不会立刻判负。"
+    },
+    "only_protect_you": {
+      "name": "只想守护你",
+      "desc": "切换形态时，获得 10 点护盾。"
+    },
+    "i_am_me": {
+      "name": "我就是我",
+      "desc": "每有 1 位羁绊，获得护盾时 +1 点；完成进阶的羁绊额外 +1。"
     }
   },
   "vehicle": {

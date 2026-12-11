@@ -28,6 +28,7 @@ export class Battle {
     this.log = [];
     this.uidSeq = 0;
     this.refueling = false;
+    this.refuelFreeUsed = false;
     this.pendingTransform = false;
     this.forcedTransform = false;
     this.speedTemp = 0;
@@ -44,6 +45,12 @@ export class Battle {
       human: plist.includes('human'),
       neverGiveUp: plist.includes('never_give_up'),
       becomeLight: plist.includes('become_light'),
+      // 飞鸟信
+      immortalAsuka: plist.includes('immortal_asuka'),
+      raceNotOver: plist.includes('race_not_over'),
+      neverFlee: plist.includes('never_flee'),
+      onlyProtectYou: plist.includes('only_protect_you'),
+      iAmMe: plist.includes('i_am_me'),
     };
 
     this.v = {
@@ -172,13 +179,23 @@ export class Battle {
           this.transform();
           return;
         }
-        this.refueling = true;
-        this.v.energy = 0;
-        this.logMsg('—— 燃油耗尽，本回合补给 ——');
-        this.fx.push({ kind: 'refuel', active: true });
-        return;
+        // 比赛还没有结束：本场第一次补给不占回合
+        if (this.passives.raceNotOver && !this.refuelFreeUsed) {
+          this.refuelFreeUsed = true;
+          this.fuel = this.fuelMax;
+          this.refueling = false;
+          this.fx.push({ kind: 'refuel', active: false });
+          this.logMsg('「比赛还没有结束」——这次补给不占用回合');
+        } else {
+          this.refueling = true;
+          this.v.energy = 0;
+          this.logMsg('—— 燃油耗尽，本回合补给 ——');
+          this.fx.push({ kind: 'refuel', active: true });
+          return;
+        }
+      } else {
+        this.refueling = false;
       }
-      this.refueling = false;
       this.turnDamageBonus = 0;
       this.v.energy = this.v.energyMax;
       if (this.v.statuses.ammo) {
@@ -753,6 +770,18 @@ export class Battle {
     if (loss > 0 && this.hasAbility('munakata') && attacker && (attacker === this.v || attacker === this.tiga)) {
       if (this.rng.next() * 100 < 30) this.addStatus(attacker, 'light', 1);
     }
+    // 绝不会逃避：机体耐久见底时，有 20% 几率不立刻判负
+    if (
+      target.hp <= 0 &&
+      target.isVehicle &&
+      this.phase === 'vehicle' &&
+      this.passives.neverFlee &&
+      this.rng.next() * 100 < 20
+    ) {
+      target.hp = 1;
+      this.logMsg('「绝不会逃避」——机体撑住了');
+      this.fx.push({ kind: 'save', target: target.uid });
+    }
     if (target.hp <= 0) {
       target.hp = 0;
       if (target.isVehicle) {
@@ -796,6 +825,10 @@ export class Battle {
     let add = amount + (target.statuses.dexterity || 0);
     if (target.isVehicle) add = Math.floor(amount * (1 + (this.cfg.vehicle.armorScale / 100) * this.run.armorLevel)) + (target.statuses.dexterity || 0);
     if ((target === this.v || target === this.tiga) && this.hasAbility('iruma')) add = Math.round(add * 1.5);
+    // 我就是我：每有 1 位羁绊，获得护盾时 +1；完成进阶的羁绊额外 +1
+    if ((target === this.v || target === this.tiga) && this.passives.iAmMe) {
+      add += (this.run.bonds?.length || 0) + (this.run.bondAbilities?.length || 0);
+    }
     if (target !== this.v && target !== this.tiga && target.tags?.includes('超古代')) add += 1;
     target.block += add;
     this.fx.push({ kind: 'block', target: target.uid, amount: add });
@@ -834,6 +867,17 @@ export class Battle {
     this.fx.push({ kind: 'damage', target: target.uid, amount: p, blocked: 0 });
     target.statuses.poison = p - 1;
     if (target.statuses.poison <= 0) delete target.statuses.poison;
+    if (
+      target.hp <= 0 &&
+      target.isVehicle &&
+      this.phase === 'vehicle' &&
+      this.passives.neverFlee &&
+      this.rng.next() * 100 < 20
+    ) {
+      target.hp = 1;
+      this.logMsg('「绝不会逃避」——机体撑住了');
+      this.fx.push({ kind: 'save', target: target.uid });
+    }
     if (target.hp <= 0) {
       target.hp = 0;
       if (target.isVehicle) {
@@ -910,6 +954,8 @@ export class Battle {
     this.tiga.form = form;
     this.fx.push({ kind: 'form', form });
     this.logMsg(`${this.run.tigaName}切换为${FORM_NAME[form] || form}`);
+    // 只想守护你：切换形态时获得 10 护盾
+    if (this.passives.onlyProtectYou) this.gainBlock(this.tiga, 10);
     for (const c of this.piles.hand) this.piles.discard.push(c);
     this.piles.hand = [];
     this.resetTigaPiles(form);
