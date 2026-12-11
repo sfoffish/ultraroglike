@@ -629,22 +629,10 @@ export class Battle {
     return this.enemies.filter((e) => e.alive);
   }
 
-  bondBossMoves(level) {
-    const lv = Math.max(1, Math.min(5, level));
-    const gaze = 55 + 3 * (lv - 1);
-    const ray = 60 + 10 * (lv - 1);
-    return [
-      { id: 'bond_tentacle', name: '触手横扫', intent: 'attack', damage: 15, times: 3, weight: 30 },
-      { id: 'bond_corrode', name: '黑暗侵蚀', intent: 'attack_debuff', damage: 45, status: 'weak', amount: 2, weight: 25 },
-      { id: 'bond_gaze', name: '深渊凝视', intent: 'attack', damage: gaze, weight: 25 },
-      { id: 'bond_ray', name: '加坦杰厄光线', intent: 'attack', damage: ray, weight: 20, cooldown: 1 },
-    ];
-  }
-
   rollIntent(e) {
     const t = this.db.enemies.get(e.tid);
     const pct = (e.hp / e.maxHp) * 100;
-    const moves = t.final && this.run.bondLevel > 0 ? this.bondBossMoves(this.run.bondLevel) : t.moves || [];
+    const moves = t.moves || [];
     const candidates = moves.filter((m) => {
       if (m.minHpPct != null && pct < m.minHpPct) return false;
       if (m.maxHpPct != null && pct > m.maxHpPct) return false;

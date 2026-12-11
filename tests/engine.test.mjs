@@ -274,7 +274,7 @@ test('卡牌调整：火神炮 8×3 / 2 费，导弹群攻，防御机动 8 盾'
   const e = cardView(db, { id: 'evade' });
   assert.ok(e.text.includes('8 点护盾'));
 });
-test('强化羁绊：羁绊伤害翻倍，加坦杰厄换 45-100 的新招式', () => {
+test('强化羁绊：只强化羁绊伤害，不强化加坦杰厄', () => {
   const finalEnc = db.encounters.find((e) => e.kind === 'final');
   const { run, b } = newBattle(3, {
     bonds: ['munakata'],
@@ -287,10 +287,12 @@ test('强化羁绊：羁绊伤害翻倍，加坦杰厄换 45-100 的新招式', 
   const boss = b.enemies[0];
   assert.ok(boss.maxHp - boss.hp >= 10, `羁绊伤害应被强化，实际 ${boss.maxHp - boss.hp}`);
 
-  const moves = b.bondBossMoves(5);
-  const totals = moves.map((m) => (m.damage || 0) * (m.times || 1));
-  assert.equal(Math.min(...totals), 45);
-  assert.equal(Math.max(...totals), 100);
+  // 加坦杰厄仍然只用原本的招式
+  const original = new Set(db.enemies.get('boss_gatanothor').moves.map((m) => m.id));
+  for (let i = 0; i < 30; i++) {
+    b.rollIntent(boss);
+    assert.ok(original.has(boss.move.id), `出现了强化招式 ${boss.move.id}`);
+  }
 
   // 丽娜：锁定最快敌人 + 失衡
   const rena = newBattle(4, { bonds: ['rena'], encounter: finalEnc });
@@ -298,8 +300,4 @@ test('强化羁绊：羁绊伤害翻倍，加坦杰厄换 45-100 的新招式', 
   assert.equal(target.statuses.imbalance, 3);
   assert.equal(rena.b.speedOf(target), target.spd - 1);
   assert.ok(target.maxHp - target.hp >= 10);
-  for (let i = 0; i < 30; i++) {
-    b.rollIntent(boss);
-    assert.ok(moves.some((m) => m.id === boss.move.id), `出现了旧招式 ${boss.move.id}`);
-  }
 });
