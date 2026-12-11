@@ -630,7 +630,7 @@ test('光明：光系攻击无视防御，其他角色无法获得力量', () =>
   assert.equal(b.v.statuses.strength, 3, '光系角色仍可获得力量');
 
   b.applyLight(normal);
-  assert.equal(normal.statuses.light, 1);
+  assert.equal(normal.statuses.radiance, 1);
   b.addStatus(normal, 'strength', 3);
   assert.equal(normal.statuses.strength || 0, 0, '非光系角色无法获得力量');
 
@@ -649,7 +649,7 @@ test('变成光：按（体格+操纵+瞄准）×4% 触发，敌我所有角色�
   hit.b.rng.next = () => 0.11;
   hit.b.rollBecomeLight();
   assert.equal(hit.b.v.statuses.light, 1, '自身获得光明');
-  for (const e of hit.b.aliveEnemies()) assert.equal(e.statuses.light, 1, '每个敌人都获得光明');
+  for (const e of hit.b.aliveEnemies()) assert.equal(e.statuses.radiance, 1, '每个敌人都获得光芒');
 
   const miss = newBattle(57, { passives: ['become_light'] });
   miss.run.humanUp = { physique: 1, control: 1, aim: 1 };
@@ -662,7 +662,7 @@ test('变成光：按（体格+操纵+瞄准）×4% 触发，敌我所有角色�
   heavy.b.rng.next = () => 0.59;
   heavy.b.rollBecomeLight();
   assert.equal(heavy.b.v.statuses.light, 1);
-  assert.equal(heavy.b.enemies[0].statuses.light, 1);
+  assert.equal(heavy.b.enemies[0].statuses.radiance, 1);
 });
 
 test('伤害类型：火神炮与导弹是火力类，既是光只加成光线', () => {
@@ -988,15 +988,16 @@ test('炮类卡牌：德拉克 1 费，麦克斯/全弹发射写明消耗与护�
   assert.ok(full.text.includes('自动护盾'));
   assert.ok(full.effects.some((e) => e.type === 'status_self' && e.status === 'power_block' && e.amount === 5));
 });
-test('光明：无法获得力量，也不再无视护盾', () => {
+test('光芒：无法获得力量，也不再无视护盾', () => {
   const { b } = newBattle(52, { encounter: enc('e3_final') });
   const e = b.aliveEnemies()[0];
-  b.addStatus(e, 'light', 1);
+  b.applyLight(e);
+  assert.equal(e.statuses.radiance, 1);
   b.addStatus(e, 'strength', 5);
-  assert.equal(e.statuses.strength || 0, 0, '光明期间不应获得力量');
+  assert.equal(e.statuses.strength || 0, 0, '光芒期间不应获得力量');
   e.block = 50;
   const loss = b.dealDamage(e, 10, { attack: true, attacker: b.v });
-  assert.equal(loss, 0, '光明不再无视护盾');
+  assert.equal(loss, 0, '光明/光芒都不无视护盾');
 });
 test('奥特曼卡池循环：打出的卡回到专属弃牌堆，抽空后洗回', () => {
   const { b } = newBattle(61, { encounter: enc('e3_final') });

@@ -772,7 +772,7 @@ export class Battle {
 
   applyLight(target) {
     if (!target || target.alive === false) return;
-    this.addStatus(target, 'light', 1);
+    this.addStatus(target, this.isLightAttuned(target) ? 'light' : 'radiance', 1);
   }
 
   lightPiercesDefense(actor) {
@@ -944,9 +944,9 @@ export class Battle {
 
   addStatus(target, key, amount) {
     if (!target || !key || !amount) return;
-    if (key === 'strength' && target.statuses?.light && !this.isLightAttuned(target)) {
+    if (key === 'strength' && target.statuses?.radiance) {
       this.fx.push({ kind: 'status_block', target: target.uid, status: key });
-      this.logMsg(`${target.name} 被光明笼罩，无法获得力量`);
+      this.logMsg(`${target.name} 被光芒笼罩，无法获得力量`);
       return;
     }
     target.statuses[key] = (target.statuses[key] || 0) + amount;
@@ -955,7 +955,7 @@ export class Battle {
   }
 
   decayStatuses(target) {
-    for (const key of ['strength', 'vulnerable', 'weak', 'imbalance', 'light', 'slow', 'ammo', 'lifesteal']) {
+    for (const key of ['strength', 'vulnerable', 'weak', 'imbalance', 'light', 'radiance', 'slow', 'ammo', 'lifesteal']) {
       if (target.statuses[key]) {
         target.statuses[key] -= 1;
         if (target.statuses[key] <= 0) delete target.statuses[key];
