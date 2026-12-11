@@ -35,7 +35,8 @@
         "falcon_exj",
         "yagdrasil"
       ],
-      "art": "assets/art/daigo.png"
+      "art": "assets/art/daigo.png",
+      "banner": "assets/art/daigo_banner.png"
     },
     {
       "id": "shin",
@@ -64,7 +65,8 @@
         480
       ],
       "mechs": [],
-      "art": null
+      "art": "assets/art/shin.png",
+      "banner": "assets/art/shin_banner.png"
     },
     {
       "id": "hayata",
@@ -80,7 +82,8 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": null
+      "art": "assets/art/hayata.png",
+      "banner": "assets/art/hayata_banner.png"
     }
   ],
   "passiveInfo": {

@@ -49,9 +49,9 @@ function row(app, kind, key, name, sub, effect, next) {
 
 export function upgradeScreen(app) {
   const run = app.run;
-  const daigoArt =
-    app.db.config.protagonists.find((p) => p.id === run.protagonist)?.art ||
-    app.db.config.protagonists[0]?.art;
+  const protag =
+    app.db.config.protagonists.find((p) => p.id === run.protagonist) || app.db.config.protagonists[0];
+  const daigoArt = protag?.banner || protag?.art;
   const v = app.db.config.vehicle;
   const hc = app.db.config.human;
   const fuelBond = run.bondBonus('fuel');
@@ -111,7 +111,7 @@ export function upgradeScreen(app) {
         h(
           'div',
           { class: 'upgrade-panel panel' },
-          h('img', { class: 'upgrade-art daigo-art', src: 'assets/art/daigo_banner.png', alt: '' }),
+          h('img', { class: 'upgrade-art daigo-art', src: daigoArt, alt: '' }),
           h('div', { class: 'upgrade-head' },
             h('h3', {}, '真角大古'),
             h('span', { class: 'sub' }, '最终战生效')
