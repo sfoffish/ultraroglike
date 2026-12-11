@@ -103,8 +103,8 @@ function section(title, ...children) {
 function requireText(db, req = {}) {
   const parts = [];
   if (req.form) parts.push(`当前为${FORM_NAME[req.form] || req.form}`);
-  if (req.status) parts.push(`自身处于「${db.config.statuses?.[req.status]?.name || req.status}」`);
-  if (req.physique != null) parts.push(`人间体体格 ≥ ${req.physique}`);
+  if (req.status) parts.push(`自身处于「${db.config.statuses?.[req.status]?.name || req.status}」状态`);
+  if (req.physique != null) parts.push(`体格 ≥ ${req.physique}`);
   if (req.hpBelowPct != null) parts.push(`自身生命低于 ${req.hpBelowPct}%`);
   if (req.speedAbove != null) parts.push(`当前速度 > ${req.speedAbove}`);
   if (req.chainHitsAbove != null) parts.push(`本次连击命中 > ${req.chainHitsAbove}`);

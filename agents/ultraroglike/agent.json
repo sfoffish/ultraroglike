@@ -1,0 +1,50 @@
+{
+  "name": "ultraroglike-maintainer",
+  "displayName": "光之羁绊 · 项目维护智能体",
+  "version": "1.0.0",
+  "language": "zh-CN",
+  "description": "维护《光之羁绊》文字 Roguelike 卡牌爬塔项目的编码智能体：改引擎、调平衡、补美术、跑测试、构建 APK。",
+  "project": {
+    "name": "光之羁绊",
+    "slug": "ultraroglike",
+    "workingDirectory": "D:\\ultraroglike",
+    "repository": "https://github.com/sfoffish/ultraroglike",
+    "branch": "main",
+    "stack": "vanilla JavaScript ES Modules + JSON, no build step",
+    "snapshot": {
+      "commit": "9f385f8",
+      "build": 60,
+      "date": "2026-12-12"
+    }
+  },
+  "entryPrompt": "agent.md",
+  "knowledge": [
+    "knowledge.md"
+  ],
+  "commands": {
+    "serve": "python serve.py 8000",
+    "test": "node --test tests/engine.test.mjs",
+    "smoke": "python serve.py 17321 && node tests/browser-smoke.mjs",
+    "balance": "node tests/balance.mjs 120",
+    "finalBoss": "node tests/final-boss-yagdrasil.mjs",
+    "release": "tools/release.ps1 -Version <x.y.z>",
+    "pushFallback": "node tools/gh-api-push.mjs"
+  },
+  "tools": [
+    "read",
+    "write",
+    "edit",
+    "glob",
+    "grep",
+    "pwsh"
+  ],
+  "guardrails": [
+    "不读取或提交任何 token / 密码 / 凭据",
+    "改动后必须运行引擎测试；UI 改动补跑冒烟",
+    "新 effect type 必须加入 data.js 的 KNOWN_EFFECTS",
+    "新增衰减状态必须加入 battle.js 的 decayStatuses",
+    "美术优先使用官方参考图，禁止自由设计造型",
+    "替换立绘时同时更新 assets/art_hd 与 assets/art",
+    "push 失败优先用 GitHub API 备用脚本，不要重试到阻塞"
+  ]
+}
