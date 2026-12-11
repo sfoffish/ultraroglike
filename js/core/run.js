@@ -12,14 +12,23 @@ export class Run {
     this.rng = new Rng(seed);
     this.protagonist = opts.protagonist || 'daigo';
     this.name = '真角大古';
+    this.mechId =
+      opts.mechId ||
+      db.config.protagonists?.find((p) => p.id === this.protagonist)?.mechs?.[0] ||
+      db.config.mechs?.[0]?.id ||
+      'falcon1';
     this.bonds = opts.bonds ? [...opts.bonds] : [];
+    this.passives = opts.passives
+      ? [...opts.passives]
+      : (db.config.protagonists?.find((p) => p.id === this.protagonist)?.passives || []).slice(0, 1);
     this.budget = 0;
     this.vehicleUp = { fuel: 0, armor: 0, speed: 0, firepower: 0 };
     this.humanUp = { physique: 0, control: 0, aim: 0 };
     this.bondAbilities = [];
-    this.vehicleMaxHp = db.config.vehicle.maxHp;
+    const mech = this.mech;
+    this.vehicleMaxHp = mech.maxHp;
     this.vehicleHp = this.vehicleMaxHp;
-    this.deck = db.config.vehicle.deck.map((id) => ({ id }));
+    this.deck = mech.deck.map((id) => ({ id }));
     this.actIndex = 0;
     this.maps = [];
     this.current = null;
@@ -32,13 +41,37 @@ export class Run {
 
   // ---------- 数值 ----------
 
+  // 当前机体定义（飞燕一号 / 二号 / EX-J / 雅格迪斯号）。缺配置时回退到 config.vehicle。
+  get mech() {
+    const list = this.db.config.mechs || [];
+    const found = list.find((m) => m.id === this.mechId);
+    if (found) return found;
+    const v = this.db.config.vehicle;
+    return {
+      id: this.mechId || 'falcon1',
+      name: v.name,
+      tier: 1,
+      maxHp: v.maxHp,
+      energy: v.energy,
+      draw: v.draw,
+      fuelBase: v.fuelBase,
+      deck: v.deck,
+      special: [],
+      assist: null,
+    };
+  }
+
+  get mechName() {
+    return this.mech.name;
+  }
+
   get firepower() { return this.vehicleUp.firepower; }
   get armorLevel() { return this.vehicleUp.armor; }
   get speedLevel() { return this.vehicleUp.speed; }
   get fuelLevel() { return this.vehicleUp.fuel; }
 
   get fuelMax() {
-    return this.db.config.vehicle.fuelBase + this.vehicleUp.fuel + this.bondBonus('fuel');
+    return this.mech.fuelBase + this.vehicleUp.fuel + this.bondBonus('fuel');
   }
 
   get speedTotal() {
@@ -248,6 +281,8 @@ export class Run {
       seed: this.seed,
       protagonist: this.protagonist,
       name: this.name,
+      mechId: this.mechId,
+      passives: this.passives,
       bonds: this.bonds,
       bondAbilities: this.bondAbilities,
       budget: this.budget,
@@ -283,14 +318,22 @@ export class Run {
     run.rng.state = data.rngState >>> 0;
     run.protagonist = data.protagonist || 'daigo';
     run.name = data.name || '真角大古';
+    run.mechId =
+      data.mechId ||
+      db.config.protagonists?.find((p) => p.id === run.protagonist)?.mechs?.[0] ||
+      db.config.mechs?.[0]?.id ||
+      'falcon1';
     run.bonds = data.bonds || [];
+    run.passives = Array.isArray(data.passives)
+      ? data.passives
+      : (db.config.protagonists?.find((p) => p.id === run.protagonist)?.passives || []).slice(0, 1);
     run.budget = data.budget || 0;
     run.vehicleUp = data.vehicleUp || { fuel: 0, armor: 0, speed: 0, firepower: 0 };
     run.humanUp = { physique: 0, control: 0, aim: 0, ...(data.humanUp || {}) };
     run.bondAbilities = data.bondAbilities || [];
-    run.vehicleMaxHp = data.vehicleMaxHp || db.config.vehicle.maxHp;
+    run.vehicleMaxHp = data.vehicleMaxHp || run.mech.maxHp;
     run.vehicleHp = data.vehicleHp != null ? data.vehicleHp : run.vehicleMaxHp;
-    run.deck = data.deck || db.config.vehicle.deck.map((id) => ({ id }));
+    run.deck = data.deck || run.mech.deck.map((id) => ({ id }));
     run.actIndex = data.actIndex || 0;
     run.maps = (data.maps || []).map((m) => {
       const nodes = new Map();

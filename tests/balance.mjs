@@ -13,6 +13,14 @@ const raw = {};
 for (const n of ['config', 'cards', 'enemies', 'encounters', 'bonds', 'events', 'acts']) raw[n] = read(n);
 const db = buildDatabase(raw);
 
+// PASSIVES=all 时模拟「五条被动全解锁」；也可以传逗号分隔的 key 列表。
+const PASSIVES =
+  process.env.PASSIVES === 'all'
+    ? db.config.protagonists.find((p) => p.id === 'daigo').passives
+    : process.env.PASSIVES
+      ? process.env.PASSIVES.split(',').map((s) => s.trim()).filter(Boolean)
+      : undefined;
+
 function scoreCard(view, incoming, shield) {
   let s = 0;
   for (const e of view.effects) {
@@ -98,7 +106,11 @@ function buyUpgrades(run) {
 }
 
 function simulate(seed) {
-  const run = new Run(db, seed, { protagonist: 'daigo', bonds: [db.bondList[seed % 6].id] });
+  const run = new Run(db, seed, {
+    protagonist: 'daigo',
+    bonds: [db.bondList[seed % 6].id],
+    passives: PASSIVES, // 不设置时按默认（只解锁第一条）
+  });
   let guard = 0;
   let battleCount = 0;
   while (!run.victory && !run.defeated && guard++ < 80) {

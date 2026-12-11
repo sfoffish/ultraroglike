@@ -442,7 +442,9 @@
       "atk": 14,
       "def": 5,
       "spd": 6,
-      "tags": [],
+      "tags": [
+        "光"
+      ],
       "elite": true,
       "desc": "另一个光之巨人，被黑暗侵蚀。",
       "moves": [

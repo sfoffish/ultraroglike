@@ -3,6 +3,9 @@
 
 export const DATA_FILES = ['config', 'cards', 'enemies', 'encounters', 'bonds', 'events', 'acts'];
 
+// 攻击分三类：火力（实弹 / 火炮）、光线（光束 / 光弹）、物理（格斗 / 冲击）。
+const DAMAGE_TYPES = new Set(['firepower', 'light', 'physical']);
+
 const KNOWN_EFFECTS = new Set([
   'damage', 'damage_all', 'damage_random', 'damage_pierce', 'damage_speed_diff', 'damage_turns', 'damage_bond',
   'block', 'draw', 'energy', 'heal', 'lose_hp', 'fuel',
@@ -73,6 +76,15 @@ export function buildDatabase(raws) {
 function validate(db) {
   const warn = (m) => db.warnings.push(m);
   for (const id of db.config.vehicle.deck) if (!db.cards.has(id)) warn(`飞燕一号牌组缺少卡牌：${id}`);
+  for (const m of db.config.mechs || []) {
+    for (const id of m.deck || []) if (!db.cards.has(id)) warn(`机体 ${m.id} 牌组缺少卡牌：${id}`);
+    for (const id of m.special || []) if (!db.cards.has(id)) warn(`机体 ${m.id} 的特有卡不存在：${id}`);
+  }
+  for (const p of db.config.protagonists || []) {
+    for (const id of p.mechs || []) {
+      if (!(db.config.mechs || []).some((m) => m.id === id)) warn(`人间体 ${p.id} 指向未知机体：${id}`);
+    }
+  }
   for (const [form, ids] of Object.entries(db.config.tiga.decks)) {
     for (const id of ids) if (!db.cards.has(id)) warn(`迪迦 ${form} 形态缺少卡牌：${id}`);
   }
@@ -80,6 +92,7 @@ function validate(db) {
     for (const e of c.effects) {
       if (!KNOWN_EFFECTS.has(e.type)) warn(`卡牌 ${c.id} 含有未知效果：${e.type}`);
     }
+    if (c.damageType && !DAMAGE_TYPES.has(c.damageType)) warn(`卡牌 ${c.id} 的伤害类型未知：${c.damageType}`);
   }
   for (const enc of db.encounters) {
     for (const id of enc.enemies) if (!db.enemies.has(id)) warn(`遭遇 ${enc.id} 缺少敌人：${id}`);

@@ -20,6 +20,7 @@ export class Battle {
     this.rng = rng || new Rng(Date.now());
     this.encounter = encounter;
     this.cfg = db.config;
+    this.mech = run.mech;
     this.isFinal = encounter.kind === 'final';
     this.phase = 'vehicle'; // vehicle | tiga | won | lost
     this.turn = 0;
@@ -30,28 +31,29 @@ export class Battle {
     this.pendingTransform = false;
     this.forcedTransform = false;
     this.speedTemp = 0;
+    this.turnDamageBonus = 0;
+    this.assistUsed = {};
     this.fuel = run.fuelMax;
     this.fuelMax = run.fuelMax;
 
-    const proto =
-      this.db.config.protagonists.find((p) => p.id === run.protagonist) || this.db.config.protagonists[0];
-    const plist = proto?.passives || [];
+    const plist = run.passives || [];
     this.passives = {
       ancientGene: plist.includes('ancient_gene'),
       light: plist.includes('light'),
       human: plist.includes('human'),
       neverGiveUp: plist.includes('never_give_up'),
+      becomeLight: plist.includes('become_light'),
     };
 
     this.v = {
       uid: 'vehicle',
-      name: this.cfg.vehicle.name,
+      name: this.mech.name,
       isVehicle: true,
       hp: run.vehicleHp,
       maxHp: run.vehicleMaxHp,
       block: 0,
       energy: 0,
-      energyMax: this.cfg.vehicle.energy,
+      energyMax: this.mech.energy,
       statuses: {},
       alive: true,
     };
@@ -126,14 +128,14 @@ export class Battle {
       if (b.trigger !== 'combat_start') continue;
       for (const e of b.effects) {
         if (e.type === 'bond_damage_all') {
-          const amount = e.amount + (this.passives.human ? 1 : 0);
+          const amount = e.amount + (this.passives.human ? 5 : 0);
           this.fx.push({ kind: 'bond', name: b.name });
           for (const en of this.aliveEnemies()) this.dealDamage(en, amount, { bond: true });
         } else if (e.type === 'bond_damage_fastest') {
           const alive = this.aliveEnemies();
           if (alive.length) {
             const target = alive.reduce((a, x) => (this.speedOf(x) > this.speedOf(a) ? x : a));
-            const amount = e.amount + (this.passives.human ? 1 : 0);
+            const amount = e.amount + (this.passives.human ? 5 : 0);
             this.fx.push({ kind: 'bond', name: b.name });
             this.dealDamage(target, amount, { bond: true });
             if (e.status) this.addStatus(target, e.status, e.duration || 3);
@@ -176,20 +178,28 @@ export class Battle {
         return;
       }
       this.refueling = false;
+      this.turnDamageBonus = 0;
       this.v.energy = this.v.energyMax;
+      if (this.v.statuses.ammo) {
+        this.v.energy += 1;
+        this.fx.push({ kind: 'status', target: this.v.uid, status: 'ammo', amount: this.v.statuses.ammo });
+        this.logMsg('弹药充足：本回合行动次数 +1');
+      }
+      this.applyTurnAssist();
+      this.rollBecomeLight();
       if (this.v.statuses.petrify) {
         this.v.statuses.petrify -= 1;
         if (this.v.statuses.petrify <= 0) delete this.v.statuses.petrify;
         this.v.energy = 0;
         this.fx.push({ kind: 'skip', target: this.v.uid, status: 'petrify' });
-        this.logMsg('飞燕一号被石化，无法行动');
+        this.logMsg(`${this.mech.name}被石化，无法行动`);
       }
       this.logMsg(`—— 第 ${this.turn} 回合 · 剩余燃油 ${this.fuel} ——`);
       this.tickPoison(this.v);
       if (this.checkEnd()) return;
       const pb = this.v.statuses.power_block || 0;
       if (pb) this.gainBlock(this.v, pb);
-      const drawCount = this.cfg.vehicle.draw + (this.v.statuses.power_draw || 0);
+      const drawCount = this.mech.draw + (this.v.statuses.power_draw || 0);
       this.drawCards(drawCount);
       return;
     }
@@ -211,6 +221,7 @@ export class Battle {
       this.logMsg('迪迦被石化，无法行动');
     }
     this.logMsg(`—— 迪迦第 ${this.cfg.tiga.baseTurns + this.run.humanUp.control - this.tiga.turnsLeft + 1} 回合 · 剩余 ${this.tiga.turnsLeft} ——`);
+    this.rollBecomeLight();
     this.drawTigaHand();
   }
 
@@ -304,7 +315,7 @@ export class Battle {
                 this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
                 continue;
               }
-              this.dealDamage(t, this.vehicleDamage(e.amount, t), { attack: true, type: view.damageType });
+              this.vehicleStrike(t, e.amount, view);
             } else {
               this.tigaAttack(t, e.amount, view.damageType);
             }
@@ -323,7 +334,7 @@ export class Battle {
                   this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
                   continue;
                 }
-                this.dealDamage(t, this.vehicleDamage(e.amount, t), { attack: true, type: view.damageType });
+                this.vehicleStrike(t, e.amount, view);
               } else {
                 this.tigaAttack(t, e.amount, view.damageType);
               }
@@ -338,7 +349,7 @@ export class Battle {
             const alive = this.aliveEnemies();
             if (!alive.length) break;
             const t = this.rng.pick(alive);
-            if (this.phase === 'vehicle') this.dealDamage(t, this.vehicleDamage(e.amount, t), { attack: true, type: view.damageType });
+            if (this.phase === 'vehicle') this.vehicleStrike(t, e.amount, view);
             else this.tigaAttack(t, e.amount, view.damageType);
             if (this.checkEnd()) return;
           }
@@ -346,14 +357,21 @@ export class Battle {
         }
         case 'damage_pierce': {
           const t = this.resolveTarget(target);
-          if (t) this.dealDamage(t, this.vehicleDamage(e.amount, t), { attack: true, pierce: true, type: 'physical' });
+          if (t) {
+            this.dealDamage(t, this.vehicleDamage(e.amount, t), { attack: true, pierce: true, type: 'physical' });
+            this.tryStega(t);
+          }
           this.checkEnd();
           break;
         }
         case 'damage_bond': {
           const t = this.resolveTarget(target);
           if (!t) break;
-          const amount = e.base + (this.run.bonds?.length || 0) + (this.run.bondAbilities?.length || 0);
+          const amount =
+            e.base +
+            (this.run.bonds?.length || 0) +
+            (this.run.bondAbilities?.length || 0) +
+            (this.passives.human ? 5 : 0);
           this.tigaAttack(t, amount, 'light');
           this.checkEnd();
           break;
@@ -368,9 +386,7 @@ export class Battle {
         }        case 'damage_speed_diff': {
           const t = this.resolveTarget(target);
           if (!t) break;
-          const spd = this.tiga
-            ? this.tiga.speed + (this.tiga.form === 'sky' ? 1 : 0) + (this.lastStand() ? this.run.bondCount() : 0)
-            : 0;
+          const spd = this.tiga ? this.tiga.speed + (this.tiga.form === 'sky' ? 1 : 0) : 0;
           const diff = Math.max(0, spd - this.speedOf(t));
           this.tigaAttack(t, e.amount + diff * 5, 'physical');
           this.checkEnd();
@@ -442,26 +458,91 @@ export class Battle {
 
   speedOf(e) {
     if (!e) return 0;
-    return Math.max(0, (e.spd || 0) - (e.statuses && e.statuses.imbalance ? 1 : 0));
+    const st = e.statuses || {};
+    return Math.max(0, (e.spd || 0) - (st.imbalance ? 1 : 0) - (st.slow ? 1 : 0));
   }
 
   hitChance(hitIndex) {
-    const lastStandSpeed = this.passives.neverGiveUp && this.lastStand() ? this.run.bondCount() : 0;
     const decay = Math.max(
       0,
-      this.cfg.vehicle.accuracyDecay - (this.run.speedTotal + this.speedTemp + lastStandSpeed) * this.cfg.vehicle.speedReduce
+      this.cfg.vehicle.accuracyDecay - (this.run.speedTotal + this.speedTemp) * this.cfg.vehicle.speedReduce
     ) / 100;
     return Math.max(0.05, 1 - decay * hitIndex);
   }
 
-  vehicleDamage(base, enemy) {
+  // ---------- 机体协战 ----------
+
+  get assist() {
+    return this.mech.assist || null;
+  }
+
+  assistId() {
+    return this.assist?.id || null;
+  }
+
+  // 装甲车协战：奇数回合夏洛克车屏障 +4 护盾；偶数回合德拉姆车光束炮 +3 伤害；羁绊 > 3 时两者同时生效。
+  applyTurnAssist() {
+    if (this.phase !== 'vehicle') return;
+    if (this.assistId() !== 'convoy') return;
+    const both = this.run.bondCount() > 3;
+    const odd = this.turn % 2 === 1;
+    if (odd || both) {
+      this.gainBlock(this.v, 4);
+      this.fx.push({ kind: 'assist', id: 'convoy', name: this.assist.name, text: '夏洛克车屏障' });
+    }
+    if (!odd || both) {
+      this.turnDamageBonus += 3;
+      this.fx.push({ kind: 'assist', id: 'convoy', name: this.assist.name, text: '德拉姆车光束炮' });
+    }
+  }
+
+  // 斯特加摩托车：羁绊数量 > 1 时，每次攻击 20% 追加一次 2 点伤害。
+  tryStega(target) {
+    if (this.assistId() !== 'stega') return;
+    if (this.run.bondCount() <= 1) return;
+    if (!target || target.alive === false) return;
+    if (this.rng.next() * 100 >= 20) return;
+    this.fx.push({ kind: 'assist', id: 'stega', name: this.assist.name });
+    this.dealDamage(target, 2, { attack: true, type: 'physical', sources: ['斯特加'] });
+  }
+
+  // 皮帕坦克：敌方有角色带护盾时，本回合伤害 +4。
+  pipaBonus() {
+    if (this.assistId() !== 'pipa') return 0;
+    if (!this.aliveEnemies().some((e) => (e.block || 0) > 0)) return 0;
+    return 4;
+  }
+
+  // 海豚号：受到致命伤害时 20% 降低 5 点，并把「弹药充足」挂到下个回合。返回实际减免值。
+  tryDolphinSave(target, loss) {
+    if (this.assistId() !== 'dolphin') return 0;
+    if (!target || !target.isVehicle || target.hp <= 0) return 0;
+    if (loss < target.hp) return 0;
+    if (this.rng.next() * 100 >= 20) return 0;
+    this.addStatus(target, 'ammo', 1);
+    this.fx.push({ kind: 'assist', id: 'dolphin', name: this.assist.name });
+    this.logMsg('海豚号协战：致命伤害被压低 5 点，弹药充足');
+    return 5;
+  }
+
+  vehicleStrike(target, base, view) {
+    const dmg = this.vehicleDamage(base, target, view.damageType);
+    this.dealDamage(target, dmg, { attack: true, type: view.damageType });
+    this.tryStega(target);
+  }
+
+  vehicleDamage(base, enemy, damageType) {
     const src = [];
     let d = Math.floor(base * (1 + (this.cfg.vehicle.firepowerScale / 100) * this.run.vehicleUp.firepower));
     if (this.run.vehicleUp.firepower > 0) src.push('火力');
     d += this.v.statuses.strength || 0;
     if (this.v.statuses.strength) src.push('力量');
-    if (enemy.tags.includes('超古代') && this.passives.ancientGene) { d += 1; src.push('超古代基因'); }
-    if (this.passives.neverGiveUp && this.lastStand()) { d += this.run.bondCount(); src.push('根本赢不了'); }
+    if (this.turnDamageBonus) { d += this.turnDamageBonus; src.push('德拉姆车'); }
+    const pipa = this.pipaBonus();
+    if (pipa) { d += pipa; src.push('皮帕坦克'); }
+    if (enemy.tags.includes('超古代') && this.passives.ancientGene) { d += 2; src.push('超古代基因'); }
+    if (damageType === 'light' && this.passives.light) { d += 3; src.push('既是光'); }
+    if (this.passives.neverGiveUp && this.outmatched(enemy)) { d += this.run.bondCount(); src.push('根本赢不了'); }
     if (this.hasAbility('rena')) { const extra = Math.floor(this.run.speedTotal * 0.4); if (extra > 0) { d += extra; src.push('飞的更高'); } }
     if (this.hasAbility('yazumi') && this.fuel <= 1) { d *= 2; src.push('我怎么可能不怕死呢'); }
     if (this.v.statuses.weak) d = Math.floor(d * 0.75);
@@ -474,11 +555,11 @@ export class Battle {
   tigaAttack(enemy, base, damageType) {
     const src = [];
     let d = base;
-    if (damageType === 'light' && this.passives.light) { d += 1; src.push('既是光'); }
+    if (damageType === 'light' && this.passives.light) { d += 3; src.push('既是光'); }
     if (this.tiga.form === 'multi' && damageType === 'light') { d += 1; src.push('复合型'); }
     if (this.tiga.form === 'power' && damageType === 'physical') { d += 1; src.push('力量型'); }
-    if (enemy.tags.includes('超古代')) { d += 1; src.push('超古代基因'); }
-    if (this.passives.neverGiveUp && this.lastStand()) { d += this.run.bondCount(); src.push('根本赢不了'); }
+    if (enemy.tags.includes('超古代') && this.passives.ancientGene) { d += 2; src.push('超古代基因'); }
+    if (this.passives.neverGiveUp && this.outmatched(enemy)) { d += this.run.bondCount(); src.push('根本赢不了'); }
     d += this.tiga.statuses.strength || 0;
     if (this.tiga.statuses.strength) src.push('力量');
     if (this.hasAbility('yazumi') && this.tiga.turnsLeft <= 1) { d *= 2; src.push('我怎么可能不怕死呢'); }
@@ -491,16 +572,43 @@ export class Battle {
     this.dealDamage(enemy, d, { attack: true, type: damageType, crit, sources: src });
   }
 
-  lastStand() {
-    const alive = this.aliveEnemies();
-    if (alive.length !== 1) return false;
-    const e = alive[0];
+  // 根本赢不了：自身当前耐久低于对方时，攻击力提升
+  outmatched(enemy) {
     const me = this.actor;
-    return !!(me && me.alive && me.hp < e.hp);
+    if (!me || !me.alive || !enemy || !enemy.alive) return false;
+    return me.hp < enemy.hp;
+  }
+
+  // 有效羁绊数：解锁了能力的羁绊视为 2 人
+  effectiveBonds() {
+    return (this.run.bonds?.length || 0) + (this.run.bondAbilities?.length || 0);
   }
 
   hasAbility(id) {
     return (this.run.bondAbilities || []).includes(id);
+  }
+
+  // 光明：人类 / 机体 / 奥特曼 / 光系怪兽吃「攻击无视护盾」，其他角色改为速度 -1
+  applyLight(target) {
+    if (!target || target.alive === false) return;
+    const attuned = !!target.isVehicle || !!target.isTiga || (target.tags || []).includes('光');
+    if (attuned) this.addStatus(target, 'light', 1);
+    else this.addStatus(target, 'slow', 1);
+  }
+
+  // 每一个人都能靠自己的力量变成光：回合开始按（体格+操纵+瞄准）×4% 触发
+  rollBecomeLight() {
+    if (!this.passives.becomeLight) return;
+    const up = this.run.humanUp;
+    const chance = (up.physique + up.control + up.aim) * 4;
+    if (chance <= 0) return;
+    if (this.rng.next() * 100 >= chance) return;
+    const me = this.actor;
+    this.fx.push({ kind: 'passive', name: '变成光' });
+    this.logMsg(`每一个人都能靠自己的力量变成光！（${chance}%）`);
+    this.applyLight(me);
+    const alive = this.aliveEnemies();
+    if (alive.length) this.applyLight(this.rng.pick(alive));
   }
 
   dealDamage(target, amount, opts = {}) {
@@ -510,20 +618,28 @@ export class Battle {
     const attacker = opts.attacker || (isPlayerTarget ? null : this.actor);
     const sources = opts.sources || (isPlayerTarget ? [] : this._sources || []);
     const lightPierce = !!(attacker && attacker.statuses && attacker.statuses.light);
-    if (target.isVehicle && opts.attack) {
-      // 超古代基因：受到超古代敌人伤害 -1
-      const e = opts.attacker;
-      if (this.passives.ancientGene && e && e.tags?.includes('超古代')) dmg = Math.max(1, dmg - 1);
+    if (opts.attack && isPlayerTarget && this.passives.ancientGene && opts.attacker?.tags?.includes('超古代')) {
+      // 超古代基因：受到超古代怪兽的伤害 -2（机体与奥特曼都生效）
+      dmg = Math.max(1, dmg - 2);
+    }
+    if (opts.attack && target === this.tiga && this.passives.neverGiveUp) {
+      // 根本赢不了：变身后受到伤害降低 floor(有效羁绊数 / 2)
+      const cut = Math.floor(this.effectiveBonds() / 2);
+      if (cut > 0) dmg = Math.max(1, dmg - cut);
     }
     if (opts.attack && this.hasAbility('horii') && attacker && attacker.isPlayer === false) {
       if (target === this.v) dmg = Math.max(1, dmg - 2);
       else if (target === this.tiga) dmg = Math.max(1, dmg - 5);
     }
-    let blocked = 0;
-    if (!opts.pierce && !opts.bond && !lightPierce) {
-      blocked = Math.min(target.block, dmg);
-      target.block -= blocked;
+    const canBlock = !opts.pierce && !opts.bond && !lightPierce;
+    let blocked = canBlock ? Math.min(target.block, dmg) : 0;
+    // 海豚号协战：致命一击被压低的 5 点
+    const saved = opts.attack ? this.tryDolphinSave(target, dmg - blocked) : 0;
+    if (saved > 0) {
+      dmg = Math.max(1, dmg - saved);
+      blocked = canBlock ? Math.min(target.block, dmg) : 0;
     }
+    if (canBlock) target.block -= blocked;
     const loss = dmg - blocked;
     target.hp -= loss;
     this.fx.push({
@@ -551,9 +667,9 @@ export class Battle {
           this.pendingTransform = true;
           if (!this.isFinal) {
             this.forcedTransform = true;
-            this.logMsg('飞燕一号被击落！大古举起了神光棒——');
+            this.logMsg(`${this.mech.name}被击落！大古举起了神光棒——`);
           } else {
-            this.logMsg('飞燕一号坠毁了……');
+            this.logMsg(`${this.mech.name}坠毁了……`);
           }
         } else {
           this.phase = 'lost';
@@ -598,7 +714,7 @@ export class Battle {
     if (!key) return;
     delete target.statuses[key];
     this.fx.push({ kind: 'cleanse', target: target.uid, status: key });
-    this.logMsg(解除 );
+    this.logMsg(`解除 ${this.cfg.statuses[key]?.name || key}`);
   }
 
   addStatus(target, key, amount) {
@@ -609,7 +725,7 @@ export class Battle {
   }
 
   decayStatuses(target) {
-    for (const key of ['vulnerable', 'weak', 'imbalance', 'light']) {
+    for (const key of ['vulnerable', 'weak', 'imbalance', 'light', 'slow', 'ammo']) {
       if (target.statuses[key]) {
         target.statuses[key] -= 1;
         if (target.statuses[key] <= 0) delete target.statuses[key];
@@ -690,7 +806,7 @@ export class Battle {
     });
     this.logMsg(
       this.forcedTransform
-        ? '飞燕一号的残骸坠向海面。大古举起神光棒——迪迦奥特曼，登场！'
+        ? `${this.mech.name}的残骸坠向海面。大古举起神光棒——迪迦奥特曼，登场！`
         : '大古举起了神光棒——迪迦奥特曼，登场！'
     );
     this.beginPlayerTurn(true);

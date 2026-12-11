@@ -10,6 +10,21 @@ import { Rng } from '../js/core/rng.js';
 import { generateActMap } from '../js/core/mapgen.js';
 import { Battle } from '../js/core/battle.js';
 import { Run } from '../js/core/run.js';
+import {
+  emptyMeta,
+  normalizeMeta,
+  awardLight,
+  upgradeMech,
+  canUpgradeMech,
+  currentMech,
+  ownedMechIds,
+  rollLight,
+  protagonistUnlocked,
+  unlockedPassives,
+  nextPassive,
+  passiveCost,
+  unlockPassive,
+} from '../js/core/meta.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (name) => JSON.parse(fs.readFileSync(path.join(root, 'data', `${name}.json`), 'utf8'));
@@ -20,7 +35,12 @@ const db = buildDatabase(raw);
 const enc = (id) => db.encounters.find((e) => e.id === id);
 
 function newBattle(seed = 1, opts = {}) {
-  const run = new Run(db, seed, { protagonist: 'daigo', bonds: opts.bonds || [] });
+  const run = new Run(db, seed, {
+    protagonist: 'daigo',
+    bonds: opts.bonds || [],
+    mechId: opts.mechId,
+    passives: opts.passives,
+  });
   if (opts.setup) opts.setup(run);
   const b = new Battle({
     run,
@@ -133,20 +153,26 @@ test('火力与防护：每级 +10%', () => {
     },
   }).b;
   const d3 = up.vehicleDamage(10, up.aliveEnemies()[0]);
-  assert.equal(d0, Math.max(1, Math.round(11 * (1 - Math.min(0.6, target.def * 0.06)))));
+  assert.equal(d0, Math.max(1, Math.round(12 * (1 - Math.min(0.6, target.def * 0.06)))));
   assert.ok(d3 > d0, '火力应提升伤害');
   up.gainBlock(up.v, 10);
   assert.equal(up.v.block, 10 + Math.floor(10 * 0.2));
 });
 
 test('超古代基因与羁绊开场伤害', () => {
-  const { run, b } = newBattle(17, { bonds: ['rena'] });
+  const { run, b } = newBattle(17, { bonds: ['rena'], passives: ['ancient_gene', 'human'] });
   const e = b.aliveEnemies()[0];
   const hpAfterBond = e.hp;
-  // 10 点尖锋弹伤害 + 也是人 +1
-  assert.equal(hpAfterBond, e.maxHp - 11);
+  // 10 点尖锋弹伤害 + 也是人 +5
+  assert.equal(hpAfterBond, e.maxHp - 15);
   assert.equal(e.statuses.imbalance, 3);
   assert.equal(run.bonds.length, 1);
+});
+
+test('被动未解锁时不生效：只有超古代基因时也是人不加成', () => {
+  const { b } = newBattle(17, { bonds: ['rena'], passives: ['ancient_gene'] });
+  const e = b.aliveEnemies()[0];
+  assert.equal(e.hp, e.maxHp - 10);
 });
 
 test('最终战：燃油耗尽后变身迪迦', () => {
@@ -223,18 +249,18 @@ test('道中机体被击毁：立即变身，并标记本局强制结束', () =>
 });
 
 test('迪迦暴击与光线加成', () => {
-  const { run, b } = newBattle(21, { encounter: enc('e3_final') });
+  const { run, b } = newBattle(21, { encounter: enc('e3_final'), passives: ['ancient_gene', 'light'] });
   for (let i = 0; i < 3; i++) {
     b.endTurn();
     b.takeFx();
   }
   const boss = b.aliveEnemies()[0];
-  // 直接用公式验证：30 光线 + 既是光 1 + 复合型 1 + 超古代 1 - 防御 6
+  // 30 光线 + 既是光 3 + 复合型 1 + 超古代基因 2，再按防御减伤
   b.rng.next = () => 0.99; // 不暴击
   const before = boss.hp;
   b.tigaAttack(boss, 30, 'light');
   const loss = before - boss.hp;
-  assert.equal(loss, Math.max(1, Math.round(33 * (1 - Math.min(0.6, boss.def * 0.06)))));
+  assert.equal(loss, Math.max(1, Math.round(36 * (1 - Math.min(0.6, boss.def * 0.06)))));
 });
 
 test('强化：经费扣除与满级', () => {
@@ -291,7 +317,8 @@ test('伙伴能力：500 经费解锁，不改变羁绊基础伤害与 Boss 招�
   assert.deepEqual(run.bondAbilities, ['munakata']);
   assert.equal(run.budget, 100);
   const boss = b.enemies[0];
-  assert.ok(boss.maxHp - boss.hp >= 6, `羁绊基础伤害应保持，实际 ${boss.maxHp - boss.hp}`);
+  // 默认只解锁第一条被动（超古代基因），羁绊基础伤害保持 5
+  assert.equal(boss.maxHp - boss.hp, 5, `羁绊基础伤害应保持，实际 ${boss.maxHp - boss.hp}`);
 
   const original = new Set(db.enemies.get('boss_gatanothor').moves.map((m) => m.id));
   for (let i = 0; i < 30; i++) {
@@ -346,14 +373,296 @@ test('伙伴能力实际生效与 Boss 双行动', () => {
   assert.equal(final.b.enemies[0].actions, 2, '加坦杰厄应每回合 2 次行动');
   assert.ok(final.b.enemies[0].plans.length >= 1);
 });
-test('根本赢不了：自身当前耐久低于唯一敌人时触发', () => {
-  const { b } = newBattle(41, { encounter: enc('e1_gorzan') });
-  const boss = b.enemies[0];
+test('根本赢不了：耐久低于对方时攻击 +羁绊数，迪迦减伤按有效羁绊折算', () => {
+  const { b } = newBattle(41, { bonds: ['rena', 'iruma'], passives: ['ancient_gene', 'never_give_up'] });
+  const enemy = { tags: [], def: 0, statuses: {}, hp: 50, alive: true };
   b.v.hp = 100;
-  boss.hp = 50;
-  assert.equal(b.lastStand(), false);
+  assert.equal(b.outmatched(enemy), false);
+  const low = b.vehicleDamage(10, enemy);
   b.v.hp = 40;
-  assert.equal(b.lastStand(), true);
-  boss.hp = 30;
-  assert.equal(b.lastStand(), false);
+  assert.equal(b.outmatched(enemy), true);
+  const high = b.vehicleDamage(10, enemy);
+  assert.equal(high - low, 2, '耐久低于对方时应 +羁绊数量');
+
+  // 迪迦形态：2 位羁绊 → floor(2/2) = 1 点减伤
+  const finalB = newBattle(43, {
+    bonds: ['rena', 'iruma'],
+    encounter: enc('e3_final'),
+    passives: ['ancient_gene', 'never_give_up'],
+  }).b;
+  finalB.transform();
+  const before = finalB.tiga.hp;
+  finalB.dealDamage(finalB.tiga, 20, { attack: true, attacker: { tags: [], isPlayer: false, statuses: {} } });
+  assert.equal(before - finalB.tiga.hp, 19, '迪迦应减免 floor(有效羁绊/2) 点');
+
+  // 解锁了能力的羁绊算 2 人：3 羁绊 + 1 个能力 = 4 → 减 2
+  const upB = newBattle(44, {
+    bonds: ['rena', 'iruma', 'horii'],
+    encounter: enc('e3_final'),
+    passives: ['ancient_gene', 'never_give_up'],
+    setup: (r) => {
+      r.budget = 500;
+      r.unlockBondAbility('rena');
+      r.bonds = ['rena', 'iruma', 'horii'];
+    },
+  }).b;
+  upB.transform();
+  const before2 = upB.tiga.hp;
+  upB.dealDamage(upB.tiga, 20, { attack: true, attacker: { tags: [], isPlayer: false, statuses: {} } });
+  assert.equal(before2 - upB.tiga.hp, 18, '解锁能力的羁绊应算 2 人');
+});
+// ---------- 机体分线 / 光粒子 / 协战 ----------
+
+test('机体分线：不同机体有不同基础属性与特有卡', () => {
+  const falcon1 = new Run(db, 1, { protagonist: 'daigo', mechId: 'falcon1' });
+  const falcon2 = new Run(db, 1, { protagonist: 'daigo', mechId: 'falcon2' });
+  const exj = new Run(db, 1, { protagonist: 'daigo', mechId: 'falcon_exj' });
+  const yag = new Run(db, 1, { protagonist: 'daigo', mechId: 'yagdrasil' });
+
+  assert.equal(falcon1.mechName, '飞燕一号');
+  assert.equal(falcon1.vehicleMaxHp, 140);
+  assert.equal(falcon2.vehicleMaxHp, 165);
+  assert.equal(exj.fuelMax, 4);
+  assert.equal(yag.mech.energy, 4);
+
+  const ids = (r) => r.deck.map((c) => c.id);
+  assert.ok(!ids(falcon1).includes('delac_cannon'));
+  assert.ok(ids(falcon2).includes('delac_cannon'));
+  assert.ok(ids(exj).includes('exj_freeze') && ids(exj).includes('exj_heat'));
+  assert.ok(ids(yag).includes('max_cannon') && ids(yag).includes('full_salvo'));
+});
+
+test('机体存档：mechId 往返保留', () => {
+  const run = new Run(db, 42, { protagonist: 'daigo', mechId: 'falcon_exj' });
+  const back = Run.fromJSON(db, JSON.parse(JSON.stringify(run.toJSON())));
+  assert.equal(back.mechId, 'falcon_exj');
+  assert.equal(back.mechName, '飞燕EX-J号');
+  assert.equal(back.fuelMax, 4);
+});
+
+test('光粒子：结算、升级机体、扣费与上限', () => {
+  const meta = emptyMeta();
+  assert.equal(currentMech(meta, db, 'daigo').id, 'falcon1');
+
+  assert.equal(awardLight(meta, 50), 50);
+  assert.equal(meta.light, 50);
+
+  // 不够钱
+  let res = upgradeMech(meta, db, 'daigo');
+  assert.equal(res.ok, false);
+  assert.equal(meta.light, 50);
+
+  awardLight(meta, 200); // 250
+  res = upgradeMech(meta, db, 'daigo');
+  assert.equal(res.ok, true);
+  assert.equal(res.mech.id, 'falcon2');
+  assert.equal(meta.light, 250 - 120);
+  assert.deepEqual(ownedMechIds(meta, db, 'daigo'), ['falcon1', 'falcon2']);
+  assert.equal(currentMech(meta, db, 'daigo').id, 'falcon2');
+
+  // 一路升到顶
+  awardLight(meta, 5000);
+  assert.equal(upgradeMech(meta, db, 'daigo').mech.id, 'falcon_exj');
+  assert.equal(upgradeMech(meta, db, 'daigo').mech.id, 'yagdrasil');
+  assert.equal(currentMech(meta, db, 'daigo').id, 'yagdrasil');
+  res = canUpgradeMech(meta, db, 'daigo');
+  assert.equal(res.ok, false);
+  assert.equal(res.reason, '已是最高级机体');
+});
+
+test('人间体：大古默认解锁，飞鸟信与早田进为不可解锁的预留位', () => {
+  const meta = emptyMeta();
+  assert.equal(protagonistUnlocked(meta, db, 'daigo'), true);
+  assert.equal(protagonistUnlocked(meta, db, 'shin'), false);
+  assert.equal(protagonistUnlocked(meta, db, 'hayata'), false);
+  const defs = db.config.protagonists;
+  assert.equal(defs.length, 3);
+  assert.equal(defs.find((p) => p.id === 'shin').locked, true);
+  assert.equal(defs.find((p) => p.id === 'hayata').locked, true);
+  // 即使给满光粒子也不能解锁预留位
+  awardLight(meta, 99999);
+  const normalized = normalizeMeta(JSON.parse(JSON.stringify(meta)));
+  assert.equal(normalized.light, 99999);
+  assert.equal(protagonistUnlocked(normalized, db, 'shin'), false);
+});
+
+test('光粒子：奖励区间来自模板', () => {
+  const rng = new Rng(123);
+  for (const kind of ['battle', 'elite', 'boss']) {
+    const [lo, hi] = db.config.lightParticle[kind];
+    for (let i = 0; i < 50; i++) {
+      const n = rollLight(db, rng, kind);
+      assert.ok(n >= lo && n <= hi, `${kind} ${n} 超出 ${lo}-${hi}`);
+    }
+  }
+});
+
+test('协战 · 斯特加摩托车：羁绊 > 1 时攻击有 20% 追加 2 点', () => {
+  const { b } = newBattle(3, { bonds: ['rena', 'shinjoh'], mechId: 'falcon1' });
+  b.rng.next = () => 0; // 命中与 20% 都判定成功
+  const enemy = b.aliveEnemies()[0];
+  b.applyEffects(cardView(db, { id: 'laser' }), enemy);
+  const stega = b.fx.filter((f) => f.kind === 'damage' && f.sources && f.sources.includes('斯特加'));
+  assert.equal(stega.length, 1);
+  assert.equal(stega[0].amount >= 1, true);
+});
+
+test('协战 · 斯特加摩托车：羁绊只有 1 位时不触发', () => {
+  const { b } = newBattle(3, { bonds: ['rena'], mechId: 'falcon1' });
+  b.rng.next = () => 0;
+  const enemy = b.aliveEnemies()[0];
+  b.applyEffects(cardView(db, { id: 'laser' }), enemy);
+  const stega = b.fx.filter((f) => f.kind === 'assist' && f.id === 'stega');
+  assert.equal(stega.length, 0);
+});
+
+test('协战 · 装甲车：奇数回合给盾、偶数回合增伤、羁绊 > 3 时同时生效', () => {
+  const odd = newBattle(4, { bonds: ['rena'], mechId: 'falcon2' });
+  assert.equal(odd.b.turn, 1);
+  assert.ok(odd.b.v.block >= 4, '奇数回合应有夏洛克车屏障');
+  assert.equal(odd.b.turnDamageBonus, 0);
+
+  odd.b.endTurn();
+  assert.equal(odd.b.turn, 2);
+  assert.equal(odd.b.turnDamageBonus, 3, '偶数回合应有德拉姆车光束炮');
+
+  const both = newBattle(4, { bonds: ['rena', 'shinjoh', 'iruma', 'munakata'], mechId: 'falcon2' });
+  assert.equal(both.run.bondCount(), 4);
+  assert.ok(both.b.v.block >= 4, '羁绊 > 3 时奇数回合仍有屏障');
+  assert.equal(both.b.turnDamageBonus, 3, '羁绊 > 3 时奇数回合也有光束炮加成');
+});
+
+test('协战 · 皮帕坦克：敌人带护盾时伤害 +4', () => {
+  const { b } = newBattle(6, { mechId: 'falcon_exj' });
+  const enemy = b.aliveEnemies()[0];
+  enemy.def = 0; // 去掉防御减伤，比较原始加成
+  const before = b.vehicleDamage(10, enemy);
+  b.gainBlock(enemy, 20);
+  const after = b.vehicleDamage(10, enemy);
+  assert.equal(after - before, 4);
+  assert.ok(b._sources.includes('皮帕坦克'));
+});
+
+test('协战 · 海豚号：致命伤害被压低 5 点并给出弹药充足', () => {
+  const { b } = newBattle(7, { mechId: 'yagdrasil' });
+  b.rng.next = () => 0; // 20% 必定触发
+  b.passives.ancientGene = false; // 排除超古代基因的 -1，单独验证协战
+  const enemy = b.aliveEnemies()[0];
+  b.v.hp = 10;
+  b.dealDamage(b.v, 12, { attack: true, attacker: enemy, type: 'physical' });
+  assert.equal(b.v.hp, 3, '12 点伤害被压低 5 点后剩 7 点');
+  assert.equal(b.v.statuses.ammo, 1);
+  assert.equal(b.fx.filter((f) => f.kind === 'assist' && f.id === 'dolphin').length, 1);
+
+  b.beginPlayerTurn();
+  assert.equal(b.v.energy, b.v.energyMax + 1, '弹药充足应让本回合能量 +1');
+});
+
+test('协战 · 海豚号：没触发时照常致命', () => {
+  const { b } = newBattle(8, { mechId: 'yagdrasil' });
+  b.rng.next = () => 0.9; // 20% 判定失败
+  const enemy = b.aliveEnemies()[0];
+  b.v.hp = 10;
+  b.dealDamage(b.v, 12, { attack: true, attacker: enemy, type: 'physical' });
+  assert.equal(b.v.hp, 0);
+  assert.equal(b.v.statuses.ammo, undefined);
+});
+
+// ---------- 人间体被动（重做版） ----------
+
+test('被动解锁：默认只有第一条，光粒子逐条解锁', () => {
+  const meta = emptyMeta();
+  assert.deepEqual(unlockedPassives(meta, db, 'daigo'), ['ancient_gene']);
+  assert.equal(nextPassive(meta, db, 'daigo'), 'light');
+  assert.equal(passiveCost(db, 'daigo', 'light'), 120);
+
+  awardLight(meta, 119);
+  assert.equal(unlockPassive(meta, db, 'daigo').ok, false);
+  awardLight(meta, 1);
+  const res = unlockPassive(meta, db, 'daigo');
+  assert.equal(res.ok, true);
+  assert.equal(res.key, 'light');
+  assert.deepEqual(unlockedPassives(meta, db, 'daigo'), ['ancient_gene', 'light']);
+  assert.equal(meta.light, 0);
+  assert.equal(nextPassive(meta, db, 'daigo'), 'human');
+});
+
+test('既是光：机体与奥特曼的光线伤害都 +3', () => {
+  const withP = newBattle(53, { passives: ['light'] }).b;
+  const without = newBattle(53, { passives: ['ancient_gene'] }).b;
+  const dummy = { tags: [], def: 0, statuses: {}, hp: 100, alive: true };
+  assert.equal(
+    withP.vehicleDamage(10, dummy, 'light') - without.vehicleDamage(10, dummy, 'light'),
+    3
+  );
+  assert.equal(
+    withP.vehicleDamage(10, dummy, 'physical') - without.vehicleDamage(10, dummy, 'physical'),
+    0
+  );
+});
+
+test('超古代基因：奥特曼受到超古代伤害也 -2', () => {
+  const { b } = newBattle(54, { encounter: enc('e3_final'), passives: ['ancient_gene'] });
+  b.transform();
+  const before = b.tiga.hp;
+  b.dealDamage(b.tiga, 20, { attack: true, attacker: { tags: ['超古代'], isPlayer: false, statuses: {} } });
+  assert.equal(before - b.tiga.hp, 18);
+});
+
+test('光明：人类 / 机体 / 奥特曼 / 光系怪兽吃增益，其他角色吃速度 -1', () => {
+  const { b } = newBattle(55, { passives: ['ancient_gene'] });
+  b.applyLight(b.v);
+  assert.equal(b.v.statuses.light, 1);
+
+  const normal = b.enemies[0]; // 哥尔赞，没有光词条
+  b.applyLight(normal);
+  assert.equal(normal.statuses.slow, 1);
+  assert.equal(normal.statuses.light, undefined);
+
+  const lightEnemy = { uid: 'x', tags: ['光'], alive: true, statuses: {}, hp: 10, spd: 5 };
+  b.applyLight(lightEnemy);
+  assert.equal(lightEnemy.statuses.light, 1);
+
+  b.transform();
+  b.applyLight(b.tiga);
+  assert.equal(b.tiga.statuses.light, 1, '奥特曼也要吃到光');
+});
+
+test('变成光：按（体格+操纵+瞄准）×4% 触发，给双方光明', () => {
+  const hit = newBattle(56, { passives: ['become_light'] });
+  hit.run.humanUp = { physique: 1, control: 1, aim: 1 }; // 12%
+  hit.b.rng.next = () => 0.11;
+  hit.b.rollBecomeLight();
+  assert.equal(hit.b.v.statuses.light, 1);
+  const enemy = hit.b.enemies[0];
+  assert.ok(enemy.statuses.slow || enemy.statuses.light, '对面也要吃到光芒');
+
+  const miss = newBattle(57, { passives: ['become_light'] });
+  miss.run.humanUp = { physique: 1, control: 1, aim: 1 };
+  miss.b.rng.next = () => 0.5;
+  miss.b.rollBecomeLight();
+  assert.equal(miss.b.v.statuses.light, undefined);
+
+  const heavy = newBattle(58, { passives: ['become_light'] });
+  heavy.run.humanUp = { physique: 5, control: 5, aim: 5 }; // 60%
+  heavy.b.rng.next = () => 0.59;
+  heavy.b.rollBecomeLight();
+  assert.equal(heavy.b.v.statuses.light, 1);
+});
+
+test('伤害类型：火神炮与导弹是火力类，既是光只加成光线', () => {
+  assert.equal(db.cards.get('vulcan').damageType, 'firepower');
+  assert.equal(db.cards.get('missile').damageType, 'firepower');
+  assert.equal(db.cards.get('strafe').damageType, 'firepower');
+  assert.equal(db.cards.get('full_salvo').damageType, 'firepower');
+  assert.equal(db.cards.get('laser').damageType, 'light');
+  assert.equal(db.cards.get('ap_round').damageType, 'physical');
+
+  const withP = newBattle(60, { passives: ['light'] }).b;
+  const without = newBattle(60, { passives: ['ancient_gene'] }).b;
+  const dummy = { tags: [], def: 0, statuses: {}, hp: 100, alive: true };
+  // 光线 +3，火力不受影响
+  assert.equal(withP.vehicleDamage(10, dummy, 'light') - without.vehicleDamage(10, dummy, 'light'), 3);
+  assert.equal(withP.vehicleDamage(10, dummy, 'firepower') - without.vehicleDamage(10, dummy, 'firepower'), 0);
+  assert.equal(withP.vehicleDamage(10, dummy, 'physical') - without.vehicleDamage(10, dummy, 'physical'), 0);
 });

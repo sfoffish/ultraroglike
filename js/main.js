@@ -3,6 +3,19 @@ import { loadDatabase, cardView } from './core/data.js';
 import { Run } from './core/run.js';
 import { Battle } from './core/battle.js';
 import { Rng, randomSeed, hashSeed } from './core/rng.js';
+import {
+  loadMeta,
+  saveMeta,
+  awardLight,
+  rollLight,
+  currentMech,
+  upgradeMech,
+  unlockedPassives,
+  unlockPassive,
+  protagonistUnlocked,
+  protagonistDef,
+  unlockProtagonist,
+} from './core/meta.js';
 import { initTooltip } from './ui/tooltip.js';
 import { h, pct } from './ui/dom.js';
 import { topBar, toast, banner, showPopup, hitFlash, deckModal, helpModal, setModal, cardEl, bondModal } from './ui/components.js';
@@ -34,6 +47,8 @@ class App {
     this.pendingProtagonist = null;
     this.upgradeReturn = 'map';
     this.postBattleNode = null;
+    this.meta = null;
+    this.metaProtagonist = 'daigo';
   }
 
   // ---------- 渲染 ----------
@@ -184,7 +199,10 @@ class App {
 
   chooseBond(bondId) {
     const seed = this.parseSeed();
-    this.run = new Run(this.db, seed, { protagonist: this.pendingProtagonist || 'daigo', bonds: [bondId] });
+    const protagonist = this.pendingProtagonist || 'daigo';
+    const mech = currentMech(this.meta || { protagonists: {} }, this.db, protagonist);
+    const passives = unlockedPassives(this.meta || { protagonists: {} }, this.db, protagonist);
+    this.run = new Run(this.db, seed, { protagonist, bonds: [bondId], mechId: mech?.id, passives });
     this.battle = null;
     this.screen = 'map';
     this.payload = null;
@@ -194,6 +212,64 @@ class App {
     this.save();
     this.render();
     banner(this.run.act.name, this.run.act.title, 1500);
+  }
+
+  // ---------- 光粒子 / 机体 / 人间体 ----------
+
+  awardLightFor(node) {
+    if (!this.meta) this.meta = loadMeta();
+    const kind = node?.type === 'boss' ? 'boss' : node?.type === 'elite' ? 'elite' : 'battle';
+    const n = rollLight(this.db, this.run.rng, kind);
+    awardLight(this.meta, n);
+    saveMeta(this.meta);
+    return n;
+  }
+
+  selectMetaProtagonist(id) {
+    const def = protagonistDef(this.db, id);
+    if (!def) return;
+    if (!protagonistUnlocked(this.meta, this.db, id)) {
+      toast(def.lockNote || '尚未解锁');
+      return;
+    }
+    this.metaProtagonist = id;
+    this.render();
+  }
+
+  buyMech() {
+    if (!this.meta) this.meta = loadMeta();
+    const res = upgradeMech(this.meta, this.db, this.metaProtagonist);
+    if (!res.ok) {
+      toast(res.reason);
+      return;
+    }
+    saveMeta(this.meta);
+    toast(`机体升级 · ${res.mech.name}（-${res.cost} 光粒子）`);
+    this.render();
+  }
+
+  buyProtagonist(id) {
+    if (!this.meta) this.meta = loadMeta();
+    const res = unlockProtagonist(this.meta, this.db, id);
+    if (!res.ok) {
+      toast(res.reason);
+      return;
+    }
+    saveMeta(this.meta);
+    toast('人间体已解锁');
+    this.render();
+  }
+
+  buyPassive() {
+    if (!this.meta) this.meta = loadMeta();
+    const res = unlockPassive(this.meta, this.db, this.metaProtagonist);
+    if (!res.ok) {
+      toast(res.reason);
+      return;
+    }
+    saveMeta(this.meta);
+    toast(`被动解锁（-${res.cost} 光粒子）`);
+    this.render();
   }
 
   toMenu() {
@@ -222,7 +298,8 @@ class App {
   }
 
   showDeck() {
-    deckModal(this, { title: `战术卡组 · ${this.run.deck.length} 张`, note: '飞燕一号的固定武装，不会随战斗增加。' });
+    const mech = this.run?.mech;
+    deckModal(this, { title: `战术卡组 · ${this.run.deck.length} 张`, note: `${mech?.name || '载具'}的固定武装，不会随战斗增加。` });
   }
 
   showBonds() {
@@ -271,7 +348,7 @@ class App {
     if (kind === 'vehicle' && key === 'armor') run.repair(5);
     this.save();
     this.render();
-    toast(`整备完成 · ${kind === 'vehicle' ? '飞燕一号' : '真角大古'} +1`);
+    toast(`整备完成 · ${kind === 'vehicle' ? run.mechName : '真角大古'} +1`);
   }
 
   finishUpgrade() {
@@ -497,6 +574,14 @@ class App {
           at(t, () => banner(e.name, '羁绊', 700));
           t += 260 * scale;
           break;
+        case 'assist':
+          at(t, () => toast(`${e.name}${e.text ? ' · ' + e.text : ''}`));
+          t += 130 * scale;
+          break;
+        case 'passive':
+          at(t, () => banner(e.name, '人间体被动', 900));
+          t += 300 * scale;
+          break;
         case 'enemy_move':
           t += 200 * scale;
           break;
@@ -518,7 +603,7 @@ class App {
           break;
         case 'transform':
           at(t, () => {
-            banner('迪迦', e.forced ? '飞燕一号坠毁 · 光之代价' : '光之巨人 · 登场', 1700);
+            banner('迪迦', e.forced ? `${this.run?.mechName || '载具'}坠毁 · 光之代价` : '光之巨人 · 登场', 1700);
             document.body.classList.add('flash');
             setTimeout(() => document.body.classList.remove('flash'), 420);
           });
@@ -551,13 +636,14 @@ class App {
     const node = this.run.currentNode;
     this.battle = null;
     this.selected = -1;
+    const light = this.awardLightFor(node);
 
     // 道中机体被击毁：变身打完这一场后，无论胜负本局都结束
     if (forcedTransform) {
       this.run.stats.battles++;
       this.run.defeated = phase !== 'won';
       this.clearSave();
-      this.payload = { win: phase === 'won', reason: 'transform', node };
+      this.payload = { win: phase === 'won', reason: 'transform', node, light };
       this.screen = 'end';
       this.render();
       return;
@@ -566,7 +652,7 @@ class App {
     if (phase === 'lost') {
       this.run.defeated = true;
       this.clearSave();
-      this.payload = { win: false, reason: 'defeat' };
+      this.payload = { win: false, reason: 'defeat', light };
       this.screen = 'end';
       this.render();
       return;
@@ -578,6 +664,7 @@ class App {
     this.run.repair(repair);
     const reward = this.run.rewardFor(node);
     reward.repair = repair;
+    reward.light = light;
     this.run.addBudget(reward.budget);
     this.payload = { reward, node };
     this.postBattleNode = node;
@@ -766,6 +853,7 @@ async function boot() {
     return;
   }
   window.__booted = true;
+  app.meta = loadMeta();
   if (app.db.warnings.length) console.warn('[迪迦] 模板警告：', app.db.warnings);
 
   const params = new URLSearchParams(location.search);

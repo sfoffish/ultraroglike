@@ -8,7 +8,7 @@
       "rarity": "common",
       "cost": 2,
       "glyph": "炮",
-      "damageType": "physical",
+      "damageType": "firepower",
       "text": "造成 8 点伤害，共 3 次。连射逐次判定命中。",
       "effects": [
         {
@@ -26,7 +26,7 @@
       "rarity": "common",
       "cost": 2,
       "glyph": "弹",
-      "damageType": "physical",
+      "damageType": "firepower",
       "text": "对所有敌人造成 5 点伤害，共 2 次。",
       "effects": [
         {
@@ -97,7 +97,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "扫",
-      "damageType": "physical",
+      "damageType": "firepower",
       "text": "造成 5 点伤害，共 4 次。",
       "effects": [
         {
@@ -202,7 +202,7 @@
       "rarity": "epic",
       "cost": 3,
       "glyph": "全",
-      "damageType": "physical",
+      "damageType": "firepower",
       "text": "造成 10 点伤害，共 3 次。消耗。",
       "effects": [
         {
@@ -250,6 +250,86 @@
           "amount": 2
         }
       ]
+    },
+    {
+      "id": "delac_cannon",
+      "name": "德拉克炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "德",
+      "damageType": "light",
+      "text": "造成 16 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 16
+        }
+      ]
+    },
+    {
+      "id": "exj_freeze",
+      "name": "冷冻光束",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "冻",
+      "damageType": "light",
+      "text": "造成 7 点光线伤害，20% 几率冰冻。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 7
+        },
+        {
+          "type": "status_enemy",
+          "status": "freeze",
+          "amount": 1,
+          "chance": 20
+        }
+      ]
+    },
+    {
+      "id": "exj_heat",
+      "name": "高热光束",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "热",
+      "damageType": "light",
+      "text": "造成 10 点光线伤害，给予 2 层装甲破损。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 10
+        },
+        {
+          "type": "status_enemy",
+          "status": "vulnerable",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "max_cannon",
+      "name": "麦克斯炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "麦",
+      "damageType": "light",
+      "text": "造成 40 点光线伤害。消耗。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 40
+        }
+      ],
+      "exhaust": true
     },
     {
       "id": "t_zepellion",

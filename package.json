@@ -5,7 +5,7 @@
   "type": "module",
   "description": "迪迦 · 光之继承者 — 模板化文字肉鸽卡牌爬塔",
   "scripts": {
-    "start": "python -m http.server 8000",
+    "start": "node serve-node.mjs 8000",
     "test": "node --test tests/engine.test.mjs",
     "balance": "node tests/balance.mjs 120",
     "smoke": "node tests/browser-smoke.mjs",

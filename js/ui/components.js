@@ -5,7 +5,7 @@ import { pct } from './dom.js';
 
 export const TYPE_NAME = { attack: '攻击', skill: '战术', power: '强化', curse: '诅咒' };
 export const RARITY_NAME = { common: '普通', rare: '稀有', epic: '史诗', tiga: '光', curse: '诅咒' };
-export const DAMAGE_NAME = { physical: '物理', light: '光线', bond: '羁绊' };
+export const DAMAGE_NAME = { physical: '物理', light: '光线', firepower: '火力', bond: '羁绊' };
 
 export function topBar(app) {
   const run = app.run;
@@ -31,7 +31,7 @@ export function topBar(app) {
     h('div', { class: 'brand' }, '迪迦', h('small', {}, '光之继承者')),
     h(
       'div',
-      { class: 'tb-group hp-wrap', title: inTiga ? '迪迦生命' : '飞燕一号耐久' },
+      { class: 'tb-group hp-wrap', title: inTiga ? '迪迦生命' : `${run.mechName}耐久` },
       h('span', { class: 'tb-label' }, inTiga ? '光' : '耐久'),
       h('div', { class: 'hp-bar' }, h('i', { style: { width: `${pct(hp, maxHp)}%` } })),
       h('span', { class: 'hp-text' }, h('b', {}, hp), ` / ${maxHp}`)
@@ -274,13 +274,13 @@ export function helpModal(app) {
           'div',
           { class: 'help-section' },
           h('h4', {}, '四、大古的能力'),
-          ...([
-            ['超古代基因', '对拥有【超古代】词条的敌人伤害 +1，受到其伤害 -1。'],
-            ['既是光', '光线伤害 +1。'],
-            ['也是人', '羁绊伤害 +1。'],
-            ['根本赢不了，我听不懂', '敌人只剩一个、且自身当前耐久低于它时，伤害与速度随羁绊数量提升。'],
-          ]).map(([name, desc]) =>
-            h('div', { class: 'help-ability' }, h('b', {}, name), h('span', {}, desc))
+          h(
+            'p',
+            {},
+            '人间体的被动会同时对飞燕系机体与迪迦奥特曼生效。第一条默认解锁，其余需要光粒子在「光之继承者」面板里解锁。'
+          ),
+          ...Object.values(db.config.passiveInfo || {}).map((p) =>
+            h('div', { class: 'help-ability' }, h('b', {}, p.name), h('span', {}, p.desc))
           )
         ),
         h(
@@ -298,7 +298,31 @@ export function helpModal(app) {
             '道中机体被击毁时，大古会立即变身，但这一场无论胜负，本局都会直接结束。飞燕一号要留到最后一战。'
           )
         ),
-        h('div', { class: 'help-section' }, h('h4', {}, '六、状态'), ...statusRows)
+        h('div', { class: 'help-section' }, h('h4', {}, '六、状态'), ...statusRows),
+        h(
+          'div',
+          { class: 'help-section' },
+          h('h4', {}, '七、光粒子与机体分线'),
+          h(
+            'p',
+            {},
+            '每场战斗结束按战果结算光粒子，存入主菜单右侧的「光之继承者」面板，跨局永久保留。光粒子用来升级机体、解锁新的人间体。'
+          ),
+          h(
+            'p',
+            {},
+            '真角大古的机体路线：飞燕一号 → 飞燕二号 → 飞燕EX-J号 → 雅格迪斯号。每台机体的耐久、能量、燃油、战术卡组与协战效果都不同，开局时按当前机体生效。'
+          ),
+          h(
+            'ul',
+            {},
+            h('li', {}, '飞燕一号 · 斯特加摩托车：羁绊 > 1 时，每次攻击 20% 追加 2 点伤害。'),
+            h('li', {}, '飞燕二号 · 装甲车：奇数回合 +4 护盾，偶数回合 +3 伤害；羁绊 > 3 时两者同时生效。'),
+            h('li', {}, '飞燕EX-J号 · 皮帕坦克：敌人身上有护盾时，本回合伤害 +4。'),
+            h('li', {}, '雅格迪斯号 · 海豚号：受到致命伤害时 20% 压低 5 点，并获得 1 回合「弹药充足」（行动次数 +1）。')
+          ),
+          h('p', {}, '飞鸟信、早田进是预留人间体，内容制作中，面板上看得见但暂时无法解锁。')
+        )
       ),
   });
 }

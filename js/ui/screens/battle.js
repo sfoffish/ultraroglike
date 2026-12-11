@@ -32,7 +32,7 @@ export function battleScreen(app) {
         'div',
         { class: 'fighter player', 'data-uid': 'vehicle' },
         actor.block > 0 ? h('div', { class: 'block-badge', title: '护盾' }, actor.block) : null,
-        h('div', { class: 'fhead' }, h('div', { class: 'fname' }, b.cfg.vehicle.name), h('div', { class: 'frole' }, 'GUTS · 载具')),
+        h('div', { class: 'fhead' }, h('div', { class: 'fname' }, b.mech.name), h('div', { class: 'frole' }, 'GUTS · 载具')),
         hpBar(actor.hp, actor.maxHp, 'fbar'),
         h('div', { class: 'fbartext' }, h('span', {}, `耐久 ${actor.hp} / ${actor.maxHp}`), h('span', {}, `护盾 ${actor.block}`)),
         h(

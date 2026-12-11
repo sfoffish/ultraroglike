@@ -88,7 +88,7 @@ export function upgradeScreen(app) {
         { style: { display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: '18px' } },
         h('div', {},
           h('h2', { class: 'panel-title', style: { textAlign: 'left', marginBottom: '2px' } }, '整备'),
-          h('div', { class: 'panel-sub', style: { textAlign: 'left', marginBottom: 0 } }, '经费可以强化飞燕一号，也可以锻炼人间体。')
+          h('div', { class: 'panel-sub', style: { textAlign: 'left', marginBottom: 0 } }, `经费可以强化${run.mechName}，也可以锻炼人间体。`)
         ),
         h('div', { style: { textAlign: 'right' } },
           h('div', { class: 'budget-big' }, run.budget),
@@ -103,8 +103,8 @@ export function upgradeScreen(app) {
           { class: 'upgrade-panel panel' },
           h('img', { class: 'upgrade-art', src: app.db.config.vehicle.art, alt: '' }),
           h('div', { class: 'upgrade-head' },
-            h('h3', {}, '飞燕一号'),
-            h('span', { class: 'sub' }, fuelBond ? `燃油 +${fuelBond}（羁绊）` : 'GUTS 主力机')
+            h('h3', {}, run.mechName),
+            h('span', { class: 'sub' }, run.mech?.assist ? `协战 · ${run.mech.assist.name}` : fuelBond ? `燃油 +${fuelBond}（羁绊）` : 'GUTS 主力机')
           ),
           ...vehicleRows
         ),

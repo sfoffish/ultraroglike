@@ -15,11 +15,77 @@
         "ancient_gene",
         "light",
         "human",
-        "never_give_up"
+        "never_give_up",
+        "become_light"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
+      "unlocked": true,
+      "unlockCost": 0,
+      "mechs": [
+        "falcon1",
+        "falcon2",
+        "falcon_exj",
+        "yagdrasil"
       ],
       "art": "assets/art/daigo.png"
+    },
+    {
+      "id": "shin",
+      "name": "飞鸟信",
+      "title": "超级胜利队 / 戴拿人间体",
+      "glyph": "信",
+      "desc": "预留位：这一位人间体的机体路线与专属能力还在制作中。",
+      "enabled": false,
+      "locked": true,
+      "lockNote": "内容制作中",
+      "unlockCost": 600,
+      "passives": [],
+      "mechs": [],
+      "art": null
+    },
+    {
+      "id": "hayata",
+      "name": "早田进",
+      "title": "科学特搜队 / 初代人间体",
+      "glyph": "早",
+      "desc": "预留位：这一位人间体的机体路线与专属能力还在制作中。",
+      "enabled": false,
+      "locked": true,
+      "lockNote": "内容制作中",
+      "unlockCost": 600,
+      "passives": [],
+      "mechs": [],
+      "art": null
     }
   ],
+  "passiveInfo": {
+    "ancient_gene": {
+      "name": "超古代基因",
+      "desc": "对拥有【超古代】词条的怪兽额外造成 2 点伤害，受到它们的伤害 -2。机体与奥特曼都生效。"
+    },
+    "light": {
+      "name": "既是光",
+      "desc": "光线类伤害 +3。机体与奥特曼都生效。"
+    },
+    "human": {
+      "name": "也是人",
+      "desc": "队友羁绊造成的伤害 +5。机体与奥特曼都生效。"
+    },
+    "never_give_up": {
+      "name": "根本赢不了，我听不懂",
+      "desc": "自身当前耐久低于对方时，攻击 +羁绊数量。变身为迪迦时，受到伤害降低 floor(有效羁绊数 / 2) 点（解锁了能力的羁绊算 2 人）。"
+    },
+    "become_light": {
+      "name": "每一个人都能靠自己的力量变成光",
+      "desc": "回合开始时，有（体格 + 操纵 + 瞄准）× 4% 的几率，为自身与一名敌人赋予 1 回合光明。"
+    }
+  },
   "vehicle": {
     "id": "falcon1",
     "name": "飞燕一号",
@@ -54,6 +120,144 @@
       "missile"
     ],
     "art": "assets/art/falcon.png"
+  },
+  "mechs": [
+    {
+      "id": "falcon1",
+      "name": "飞燕一号",
+      "tier": 1,
+      "maxHp": 140,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile"
+      ],
+      "special": [],
+      "assist": {
+        "id": "stega",
+        "name": "斯特加摩托车",
+        "desc": "羁绊数量大于 1 时，每次攻击有 20% 几率额外对目标造成 2 点伤害。"
+      }
+    },
+    {
+      "id": "falcon2",
+      "name": "飞燕二号",
+      "tier": 2,
+      "maxHp": 165,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "delac_cannon",
+        "delac_cannon"
+      ],
+      "special": [
+        "delac_cannon"
+      ],
+      "assist": {
+        "id": "convoy",
+        "name": "装甲车协战",
+        "desc": "奇数回合：夏洛克车屏障提供 4 点护盾；偶数回合：德拉姆车光束炮使伤害 +3；羁绊数量大于 3 时两个效果一并启用。"
+      }
+    },
+    {
+      "id": "falcon_exj",
+      "name": "飞燕EX-J号",
+      "tier": 3,
+      "maxHp": 185,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 4,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "exj_freeze",
+        "exj_heat"
+      ],
+      "special": [
+        "exj_freeze",
+        "exj_heat"
+      ],
+      "assist": {
+        "id": "pipa",
+        "name": "皮帕坦克协战",
+        "desc": "敌方有角色身上带护盾时，本回合你造成的伤害 +4。"
+      }
+    },
+    {
+      "id": "yagdrasil",
+      "name": "雅格迪斯号",
+      "tier": 4,
+      "maxHp": 210,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "boost",
+        "max_cannon",
+        "full_salvo"
+      ],
+      "special": [
+        "max_cannon",
+        "full_salvo"
+      ],
+      "assist": {
+        "id": "dolphin",
+        "name": "海豚号协战",
+        "desc": "自身受到致命伤害时，20% 几率降低 5 点伤害，并获得 1 回合「弹药充足」：本回合行动次数 +1。"
+      }
+    }
+  ],
+  "mechCosts": [
+    0,
+    120,
+    260,
+    480
+  ],
+  "lightParticle": {
+    "battle": [
+      6,
+      10
+    ],
+    "elite": [
+      16,
+      22
+    ],
+    "boss": [
+      34,
+      44
+    ]
   },
   "human": {
     "maxLevel": 5,
@@ -250,7 +454,23 @@
       "color": "#e8d48a",
       "type": "buff",
       "decay": true,
-      "desc": "攻击无视护盾，持续 1 回合。"
+      "desc": "人类 / 机体 / 光系怪兽：本回合攻击无视护盾。其他角色改为速度 -1。"
+    },
+    "ammo": {
+      "name": "弹药充足",
+      "glyph": "弹",
+      "color": "#c9a227",
+      "type": "buff",
+      "decay": true,
+      "desc": "本回合行动次数 +1（多 1 点能量），持续 1 回合。"
+    },
+    "slow": {
+      "name": "迟缓",
+      "glyph": "迟",
+      "color": "#8490a0",
+      "type": "debuff",
+      "decay": true,
+      "desc": "速度 -1，持续 1 回合。非光系角色承受光芒时的结果。"
     },
     "petrify": {
       "name": "石化",
@@ -271,6 +491,11 @@
   },
   "afterBattleRepair": 10,
   "tags": {
+    "光": {
+      "name": "光",
+      "desc": "光之眷属：可以承受「光芒」的加护。",
+      "effects": []
+    },
     "超古代": {
       "name": "超古代",
       "desc": "超古代生物：防御 +1。",
