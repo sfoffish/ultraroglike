@@ -346,3 +346,14 @@ test('伙伴能力实际生效与 Boss 双行动', () => {
   assert.equal(final.b.enemies[0].actions, 2, '加坦杰厄应每回合 2 次行动');
   assert.ok(final.b.enemies[0].plans.length >= 1);
 });
+test('根本赢不了：自身当前耐久低于唯一敌人时触发', () => {
+  const { b } = newBattle(41, { encounter: enc('e1_gorzan') });
+  const boss = b.enemies[0];
+  b.v.hp = 100;
+  boss.hp = 50;
+  assert.equal(b.lastStand(), false);
+  b.v.hp = 40;
+  assert.equal(b.lastStand(), true);
+  boss.hp = 30;
+  assert.equal(b.lastStand(), false);
+});

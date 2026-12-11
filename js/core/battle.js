@@ -495,11 +495,8 @@ export class Battle {
     const alive = this.aliveEnemies();
     if (alive.length !== 1) return false;
     const e = alive[0];
-    return (
-      this.run.firepower < e.atk &&
-      this.run.armorLevel < e.def &&
-      this.run.speedLevel < this.speedOf(e)
-    );
+    const me = this.actor;
+    return !!(me && me.alive && me.hp < e.hp);
   }
 
   hasAbility(id) {
