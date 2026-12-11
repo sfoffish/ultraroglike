@@ -853,3 +853,32 @@ test('空中型速度 > 4 且兰帕尔特连击 > 3 → 追击高速移动给 30
   const base = run(3, 83); // 空中型速度 4，不满足「大于 4」
   assert.equal(base.fx.filter((f) => f.kind === 'followup').length, 0);
 });
+
+test('计时器闪光：普通只按每位 1 算，闪耀把晋升的羁绊算 2', () => {
+  const damageOf = (cardId, seed) => {
+    const { run, b } = newBattle(seed, { encounter: enc('e3_final') });
+    run.bonds = ['rena', 'iruma', 'shinji'];
+    run.bondAbilities = ['rena'];
+    b.transform();
+    b.switchForm('multi');
+    b.passives.ancientGene = false; // 排除超古代 +2
+    const boss = b.aliveEnemies()[0];
+    boss.def = 0;
+    boss.statuses = {};
+    boss.hp = 500;
+    b.rng.next = () => 0.99; // 不暴击
+    b.takeFx();
+    const before = boss.hp;
+    b.applyEffects(cardView(db, { id: cardId }), boss);
+    return before - boss.hp;
+  };
+
+  // 普通：12 + 3 位羁绊（晋升不加成）+ 复合型光线 1 = 16
+  assert.equal(damageOf('t_timer_flash', 90), 16);
+  assert.equal(cardView(db, { id: 't_timer_flash' }).effects[1].bondsDouble, false);
+  assert.ok(!cardView(db, { id: 't_timer_flash' }).text.includes('算 2'));
+
+  // 闪耀：30 + 3 位羁绊 + 1 位晋升额外 = 34，再 + 复合型 1 = 35
+  assert.equal(damageOf('t_timer_flash_radiant', 91), 35);
+  assert.equal(cardView(db, { id: 't_timer_flash_radiant' }).effects[1].bondsDouble, true);
+});

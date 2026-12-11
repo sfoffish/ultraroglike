@@ -156,7 +156,9 @@ export function describeEffects(db, effects = []) {
         parts.push(`自身持续回合 -${e.amount || 1}`);
         break;
       case 'damage_bond':
-        parts.push(`造成 ${e.base} 点光线伤害，每位羁绊 +1，已解锁能力的羁绊算 2`);
+        parts.push(
+          `造成 ${e.base} 点光线伤害，每位羁绊 +1` + (e.bondsDouble === false ? '' : '，已解锁能力的羁绊算 2')
+        );
         break;
       case 'block':
         parts.push(`获得 ${n} 点护盾`);

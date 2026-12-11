@@ -365,14 +365,15 @@
       "cost": 1,
       "glyph": "闪",
       "damageType": "light",
-      "text": "清除敌人全部增益，造成 12 点光线伤害；每有 1 位羁绊 +1，已解锁能力的羁绊算 2。",
+      "text": "清除敌人全部增益，造成 12 点光线伤害；每有 1 位羁绊 +1。",
       "effects": [
         {
           "type": "purge"
         },
         {
           "type": "damage_bond",
-          "base": 12
+          "base": 12,
+          "bondsDouble": false
         }
       ]
     },
@@ -395,7 +396,8 @@
         },
         {
           "type": "damage_bond",
-          "base": 30
+          "base": 30,
+          "bondsDouble": true
         }
       ]
     },

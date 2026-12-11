@@ -401,11 +401,13 @@ export class Battle {
         case 'damage_bond': {
           const t = this.resolveTarget(target);
           if (!t) break;
-          const amount =
-            e.base +
-            (this.run.bonds?.length || 0) +
-            (this.run.bondAbilities?.length || 0) +
-            (this.passives.human ? 5 : 0);
+          const bonds = this.run.bonds?.length || 0;
+          const upgraded = this.run.bondAbilities?.length || 0;
+          const bondBonus = bonds + (e.bondsDouble === false ? 0 : upgraded);
+          const amount = e.base + bondBonus + (this.passives.human ? 5 : 0);
+          if (e.bondsDouble !== false && upgraded > 0) {
+            this.logMsg(`羁绊加成 +${bondBonus}（${bonds} 位羁绊，${upgraded} 位已晋升）`);
+          }
           this.tigaAttack(t, amount, 'light');
           this.checkEnd();
           break;
