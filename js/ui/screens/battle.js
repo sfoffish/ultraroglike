@@ -171,12 +171,19 @@ export function battleScreen(app) {
     'div',
     { class: 'endturn-wrap' },
     h('button', { class: 'endturn', disabled: !canEnd, onclick: () => app.endTurn() }, '结束回合', h('small', {}, '空格')),
+    h('button', {
+      class: 'btn ghost log-toggle',
+      onclick: () => {
+        app.mobileLog = !app.mobileLog;
+        app.render();
+      },
+    }, app.mobileLog ? '收起日志' : '战斗日志'),
     h('div', { class: 'hint', style: { textAlign: 'center' } }, isTiga ? `剩余 ${actor.turnsLeft} 回合` : `牌堆 ${b.piles.draw.length} · 弃 ${b.piles.discard.length}`)
   );
 
   return h(
     'div',
-    { class: `screen battle${b.isFinal ? ' final-battle' : ''}` },
+    { class: `screen battle${b.isFinal ? ' final-battle' : ''}${app.mobileLog ? ' show-log' : ''}` },
     h('div', { class: 'battle-top' }, leftCol, enemyArea, logCol),
     targeting ? h('div', { class: 'target-hint' }, '选择目标 · 点击敌人（Esc 取消）') : null,
     b.forcedTransform && b.phase === 'tiga'

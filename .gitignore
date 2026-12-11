@@ -8,3 +8,10 @@ assets/art_hd/
 assets/raw/
 assets/ref/
 release/
+android/app/src/main/assets/www/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+*.iml

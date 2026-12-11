@@ -1643,3 +1643,264 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   .codex-detail { padding: 18px 18px 40px; }
   .codex-hero-art, .codex-hero-glyph { width: 110px; height: 140px; }
 }
+
+/* ================= 移动端适配（≤900px） ================= */
+
+.log-toggle { display: none; }
+
+@media (max-width: 900px) {
+  html, body { font-size: 14px; }
+
+  /* ---- 顶栏：换行 + 压缩 ---- */
+  .topbar {
+    height: auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 10px;
+    padding: 7px 12px;
+  }
+  .topbar .brand { font-size: 15px; letter-spacing: 2px; padding-right: 0; }
+  .topbar .brand small { display: none; }
+  .topbar .tb-spacer { display: none; }
+  .topbar .tb-group { gap: 6px; }
+  .topbar .tb-label { font-size: 10px; letter-spacing: 1px; }
+  .topbar .hp-wrap { flex: 1 1 46%; }
+  .topbar .hp-bar { min-width: 54px; }
+  .topbar .hp-text { font-size: 11px; }
+  .topbar .gold { font-size: 13px; }
+  .topbar .tb-act { order: 30; width: 100%; font-size: 10px; letter-spacing: 1px; color: var(--ink-faint); padding-top: 1px; }
+  .tb-btn { padding: 6px 10px; font-size: 11.5px; min-height: 32px; }
+  .bond-strip { flex-wrap: wrap; gap: 4px; }
+  .fuel-pips i { width: 6px; height: 12px; }
+
+  /* ---- 通用容器 ---- */
+  .screen.center-screen { padding: 14px 12px; overflow-y: auto; }
+  .panel, .panel-wide { width: 100%; max-width: none; padding: 16px 14px; }
+  .panel-title { font-size: 22px; letter-spacing: 4px; }
+  .panel-sub { font-size: 12px; }
+  .btn { min-height: 46px; padding: 11px 18px; font-size: 15px; }
+  .btn.small { min-height: 38px; padding: 7px 14px; font-size: 13px; }
+  .hint { font-size: 12px; }
+
+  /* ---- 主菜单 ---- */
+  .menu { overflow-y: auto; }
+  .menu-left { width: 100%; min-width: 0; padding: 26px 18px 34px; }
+  .menu-title { font-size: clamp(46px, 16vw, 78px); letter-spacing: 8px; }
+  .menu-sub { font-size: 13px; letter-spacing: 4px; }
+  .menu-actions { gap: 10px; margin: 4px 0 0; }
+  .menu-rule { margin: 12px 0; }
+  .menu-seed { margin-top: 14px; }
+  .lp { padding: 16px 14px 12px; }
+
+  /* ---- 战斗 ---- */
+  .screen.battle { padding: 6px 10px 10px; gap: 8px; overflow-y: auto; }
+  .battle-top { flex-direction: column; gap: 8px; }
+  .player-col { width: 100%; flex-direction: row; align-items: stretch; gap: 8px; }
+  .player-col .portrait { width: 62px; flex: 0 0 62px; height: 62px; align-self: flex-start; border-radius: 8px; }
+  .player-col .portrait .pglyph { font-size: 28px; }
+  .player-col .portrait .pmark { display: none; }
+  .player-col .fighter { flex: 1 1 auto; padding: 10px 12px; }
+  .fighter .fname { font-size: 15px; letter-spacing: 1px; }
+  .fighter .frole { font-size: 9px; }
+  .fbar { height: 11px; margin-top: 8px; }
+  .fbartext { font-size: 11px; margin-top: 4px; }
+  .vehicle-stats { display: none; }
+  .fuel-gauge { height: 6px; margin-top: 4px; }
+  .status-row { gap: 4px; margin-top: 6px; }
+  .chip { font-size: 10px; padding: 1px 6px; }
+
+  .enemy-area { gap: 10px; padding: 0; justify-content: flex-start; align-items: flex-start; overflow-x: auto; }
+  .enemy-card { width: 150px; padding: 9px; }
+  .enemy-card.has-art .eart { height: 62px; }
+  .enemy-card .eglyph { height: 44px; font-size: 30px; margin-bottom: 5px; }
+  .enemy-card .ename { font-size: 14px; letter-spacing: 1px; }
+  .enemy-card .intent { font-size: 10.5px; padding: 2px 6px; min-height: 22px; margin: 5px 0 4px; }
+  .enemy-card .ebar { height: 8px; }
+  .enemy-card .enemy-stats { font-size: 10.5px; }
+  .enemy-tags { gap: 4px; }
+  .enemy-tag { font-size: 9.5px; padding: 0 5px; }
+
+  .log-col { display: none; }
+  .battle.show-log .log-col {
+    display: flex;
+    position: fixed;
+    left: 10px; right: 10px; top: 64px;
+    max-height: 46vh;
+    z-index: 30;
+    padding: 8px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: rgba(8, 10, 16, 0.97);
+    box-shadow: var(--shadow);
+  }
+  .log-toggle { display: inline-flex; justify-content: center; }
+
+  .hand-area { min-height: 0; gap: 6px; padding: 0; align-items: stretch; }
+  .energy { width: 56px; height: 56px; align-self: flex-end; font-size: 9px; }
+  .energy b { font-size: 20px; }
+  .hand {
+    flex: 1 1 auto;
+    overflow-x: auto;
+    overflow-y: hidden;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 0 2px 6px;
+  }
+  .card { width: 112px; height: 168px; padding: 7px 8px; border-radius: 8px; }
+  .card .cost { width: 20px; height: 20px; font-size: 12px; line-height: 20px; }
+  .card .cname { font-size: 11.5px; letter-spacing: 0; }
+  .card .cname.long { font-size: 10.5px; letter-spacing: 0; }
+  .card .cart { font-size: 30px; margin: 3px 0; }
+  .card .ctext { font-size: 9.5px; line-height: 1.45; }
+  .card .cfoot { font-size: 8.5px; }
+  .piles { display: none; }
+  .endturn-wrap { width: 84px; gap: 5px; margin-bottom: 0; align-self: flex-end; }
+  .endturn { padding: 10px 4px; font-size: 13px; border-radius: 8px; }
+  .endturn small { font-size: 9px; margin-top: 2px; }
+
+  /* ---- 地图 ---- */
+  .map-layout { grid-template-columns: 1fr; gap: 12px; padding: 12px; }
+  .map-side { order: -1; overflow: visible; gap: 8px; }
+  .side-panel { padding: 12px; }
+  .map-scroll { overflow-x: auto; }
+
+  /* ---- 图鉴 ---- */
+  .codex-head { flex-wrap: wrap; gap: 8px; padding: 10px 12px; }
+  .codex-title { font-size: 18px; letter-spacing: 4px; }
+  .codex-tabs { order: 3; width: 100%; overflow-x: auto; padding-bottom: 2px; }
+  .codex-tab { flex: 0 0 auto; padding: 4px 14px; font-size: 12px; letter-spacing: 1px; }
+  .codex-back { margin-left: auto; min-height: 34px; padding: 5px 12px; font-size: 12px; }
+  .codex-body { flex-direction: column; }
+  .codex-list {
+    flex: 0 0 auto;
+    width: 100%;
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    padding: 8px;
+    gap: 6px;
+  }
+  .codex-entry { flex: 0 0 auto; padding: 6px 10px; }
+  .codex-entry-text small { display: none; }
+  .codex-detail { padding: 14px 12px 40px; }
+  .codex-hero { gap: 12px; }
+  .codex-hero-art, .codex-hero-glyph { width: 82px; height: 104px; font-size: 30px; }
+  .codex-hero-name { font-size: 19px; letter-spacing: 2px; }
+  .codex-hero-sub { font-size: 11px; }
+  .codex-hero-desc { font-size: 12px; max-width: none; }
+  .codex-stats { gap: 6px; margin: 12px 0 16px; }
+  .codex-stat { padding: 4px 10px; font-size: 10px; }
+  .codex-stat b { font-size: 12px; }
+  .codex-passives { grid-template-columns: 1fr; }
+  .codex-cards .card { width: 104px; height: 156px; }
+  .codex-section h4 { font-size: 11px; }
+  .codex-move { flex-wrap: wrap; gap: 6px 10px; padding: 6px 10px; }
+  .codex-move b { min-width: 96px; }
+  .codex-move-intent { min-width: 60px; }
+
+  /* ---- 整备 / 奖励 / 事件 / 结算 / 选人 ---- */
+  .upgrade-layout { grid-template-columns: 1fr; gap: 12px; }
+  .upgrade-art { height: 118px; }
+  .bond-grid { grid-template-columns: 1fr; }
+  .bond-card { padding: 12px; }
+  .protagonist-card { width: 100%; max-width: 560px; padding: 18px 14px; }
+  .protagonist-art { height: 190px; }
+  .protagonist-name { font-size: 24px; letter-spacing: 4px; }
+  .protagonist-glyph { width: 64px; height: 64px; font-size: 28px; margin-bottom: 10px; }
+  .passive-item { font-size: 11.5px; gap: 8px; }
+  .passive-item b { min-width: 74px; }
+  .proto-mech { padding: 10px 12px; }
+  .reward-budget .n { font-size: 40px; }
+  .end-stats { gap: 12px; }
+  .end-title { font-size: 44px; }
+  .deck-grid .card { width: 104px; height: 156px; }
+}
+
+/* ---- 横屏手机：矮屏，压成两列 ---- */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 1000px) {
+  .topbar { padding: 4px 10px; gap: 4px 8px; }
+  .topbar .tb-act { display: none; }
+  .tb-btn { min-height: 26px; padding: 3px 8px; font-size: 11px; }
+  .topbar .brand { font-size: 13px; letter-spacing: 1px; }
+
+  .screen.battle { padding: 4px 8px 6px; gap: 6px; overflow: hidden; }
+  .battle-top { flex-direction: row; gap: 8px; min-height: 0; }
+  .player-col { width: 168px; flex: 0 0 168px; flex-direction: column; }
+  .player-col .portrait { display: none; }
+  .player-col .fighter { padding: 8px 10px; }
+  .enemy-area { align-items: flex-start; padding-top: 2px; }
+  .enemy-card { width: 164px; padding: 7px 8px; }
+  .enemy-card.has-art .eart { height: 44px; }
+  .enemy-card .eglyph { height: 30px; font-size: 22px; margin-bottom: 3px; }
+  .enemy-card .intent { font-size: 10px; padding: 1px 5px; min-height: 19px; margin: 4px 0 3px; }
+  .enemy-card .ename { font-size: 13px; }
+  .enemy-card .fbartext { font-size: 10px; margin-top: 2px; }
+  .enemy-tags, .enemy-stats { display: none; }
+  .enemy-card .ebar { height: 7px; }
+  .status-row { display: none; }
+
+  .hand-area { align-items: flex-end; }
+  .card { width: 92px; height: 130px; padding: 5px 6px; }
+  .card .cname { font-size: 10px; }
+  .card .cart { font-size: 22px; margin: 1px 0; }
+  .card .ctext { font-size: 8.5px; line-height: 1.35; }
+  .card .cfoot { font-size: 8px; }
+  .energy { width: 46px; height: 46px; }
+  .endturn-wrap { width: 76px; }
+  .endturn { padding: 8px 4px; font-size: 12px; }
+  .battle.show-log .log-col { top: 44px; max-height: 62vh; }
+  .player-col .fighter { flex: 0 0 auto; padding: 8px 10px; }
+  .fighter .fname { font-size: 14px; }
+  .fbartext { font-size: 10px; }
+  .hand-area { flex: 0 0 auto; }
+}
+
+/* ================= 主菜单光粒子摘要 + 强化页 ================= */
+
+.menu-meta {
+  display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 16px;
+  margin: 0 0 14px; font-size: 12px; letter-spacing: 1px; color: var(--ink-faint);
+}
+.menu-meta-light { display: inline-flex; align-items: baseline; gap: 5px; }
+.menu-meta-light span { color: var(--gold); font-size: 11px; }
+.menu-meta-light b { font-size: 20px; font-weight: 400; color: var(--gold-soft); letter-spacing: 1px; }
+.menu-meta-light em { font-style: normal; }
+.menu-meta-mech { color: var(--ink-dim); }
+
+.screen.meta-screen {
+  display: flex; flex-direction: column;
+  min-height: 0; height: 100%; overflow: hidden;
+  background: linear-gradient(180deg, rgba(6,8,14,.96) 0%, rgba(8,11,18,.94) 100%);
+}
+.meta-head {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 22px;
+  padding: 16px 30px; border-bottom: 1px solid var(--line-2);
+}
+.meta-title { margin: 0; font-family: var(--kai); font-size: 24px; letter-spacing: 9px; color: var(--gold-soft); font-weight: 400; }
+.meta-light { display: flex; align-items: baseline; gap: 6px; font-size: 11px; letter-spacing: 1px; color: var(--ink-faint); }
+.meta-light span { color: var(--gold); }
+.meta-light b { font-size: 20px; font-weight: 400; color: var(--ink); letter-spacing: 1px; }
+.meta-light em { font-style: normal; }
+.meta-back { margin-left: auto; }
+
+.meta-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  display: grid; grid-template-columns: 258px minmax(0, 1fr);
+  gap: 22px; padding: 20px 30px 44px; align-content: start;
+  scrollbar-width: thin;
+}
+.meta-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.meta-col-side { gap: 8px; }
+.meta-section { display: flex; flex-direction: column; gap: 8px; }
+
+@media (max-width: 900px) {
+  .menu-meta { margin-bottom: 12px; gap: 6px 12px; }
+  .meta-head { padding: 10px 12px; gap: 10px; }
+  .meta-title { font-size: 19px; letter-spacing: 5px; }
+  .meta-light b { font-size: 17px; }
+  .meta-back { min-height: 34px; padding: 5px 12px; font-size: 12px; }
+  .meta-body { grid-template-columns: 1fr; gap: 14px; padding: 14px 12px 40px; }
+  .lp-mech-assist, .lp-mech-special { font-size: 10.5px; }
+}

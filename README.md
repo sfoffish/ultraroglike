@@ -55,6 +55,24 @@ python serve.py 17321
 
 主菜单还有**「图鉴」**：分人间体 / 奥特曼 / 机体 / 怪兽四类，可以查看各自的被动、卡槽（卡组）、协战、招式与词条。
 
+光粒子的消费在独立的**「强化」**页里：主菜单点「强化」进入，可以解锁人间体被动、升级机体。
+
+---
+
+## 安卓 App
+
+`android/` 是一个纯 WebView 外壳，把整个游戏打包进 APK，**完全离线可玩**。
+
+- **自动构建**：推送到 `main` 后 GitHub Actions 会自动出包，在仓库的 **Actions → Build Android APK → 最新一次运行 → Artifacts** 下载 `ultraroge-debug-apk.zip`，解压得到 `app-debug.apk`。
+- **手动触发**：Actions 页面 → Build Android APK → Run workflow。
+- **本地构建**：装好 Android SDK 后，先 `powershell -ExecutionPolicy Bypass -File android/sync-assets.ps1` 同步网页文件，再 `gradle -p android assembleDebug`。
+
+实现要点：WebView 不能从 `file://` 加载 ES 模块，所以用一个假域名 `https://appassets.local`，在 `shouldInterceptRequest` 里直接从 APK 的 `assets/www` 读取文件；这样模块、`fetch`、`localStorage` 全部正常，而且不需要联网。
+
+手机布局：宽度 ≤ 900px 时走移动端样式——顶栏换行、战斗界面单列重排、手牌横向滑动、战斗记录改成浮层（右下角「战斗日志」按钮）；横屏矮屏再压一档。
+
+---
+
 ---
 
 ## 光粒子与机体分线

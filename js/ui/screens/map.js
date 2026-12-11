@@ -155,7 +155,7 @@ export function mapScreen(app) {
       h(
         'div',
         { class: 'side-panel panel' },
-        h('div', { class: 'side-title' }, '飞燕一号', h('span', { class: 'count' }, `耐久 ${run.vehicleHp} / ${run.vehicleMaxHp}`)),
+        h('div', { class: 'side-title' }, run.mechName, h('span', { class: 'count' }, `耐久 ${run.vehicleHp} / ${run.vehicleMaxHp}`)),
         statRow('燃油', run.vehicleUp.fuel, `续航 ${run.fuelMax} 回合`),
         statRow('防护', run.vehicleUp.armor, `护盾 +${run.armorLevel * 10}%`),
         statRow('速度', run.vehicleUp.speed, `衰减 ${Math.max(0, v.accuracyDecay - (run.speedLevel + run.bondBonus('speed')) * v.speedReduce)}%`),
