@@ -1091,3 +1091,27 @@ test('最终整备标记随存档保留', () => {
   const back = Run.fromJSON(db, JSON.parse(JSON.stringify(run.toJSON())));
   assert.equal(back.finalPrepped, true);
 });
+
+test('协战强化：皮帕破盾追加 10，海豚每回合只触发一次', () => {
+  const pipa = newBattle(110, { mechId: 'falcon_exj' }).b;
+  const e = pipa.enemies[0];
+  e.def = 0;
+  e.block = 5;
+  const before = e.hp;
+  pipa.dealDamage(e, 10, { attack: true, attacker: pipa.v });
+  assert.equal(before - e.hp, 15, '破 5 护盾后追加 10 点');
+
+  const dolphin = newBattle(111, { mechId: 'yagdrasil' }).b;
+  dolphin.v.hp = 100;
+  dolphin.v.block = 0;
+  dolphin.rng.next = () => 0;
+  const dummy = { isPlayer: false, tags: [], statuses: {} };
+  const hp0 = dolphin.v.hp;
+  dolphin.dealDamage(dolphin.v, 10, { attack: true, pierce: true, attacker: dummy });
+  assert.equal(hp0 - dolphin.v.hp, 5, '20% 触发时降低 5 点');
+  assert.equal(dolphin.v.statuses.ammo, 1);
+  const hp1 = dolphin.v.hp;
+  dolphin.dealDamage(dolphin.v, 10, { attack: true, pierce: true, attacker: dummy });
+  assert.equal(hp1 - dolphin.v.hp, 10, '同回合第二次不再减免');
+  assert.equal(dolphin.v.statuses.ammo, 1, '弹药充足不叠加');
+});

@@ -176,6 +176,7 @@ export class Battle {
     this.turn++;
     this.attackedThisTurn = false;
     this.defendedThisTurn = false;
+    this.assistUsed = {};
     if (this.hasAbility('midorikawa')) this.addStatus(this.actor, 'strength', 1);
     if (this.phase === 'vehicle') {
       this.v.block = 0;
@@ -684,15 +685,16 @@ export class Battle {
     return 4;
   }
 
-  // 海豚号：受到致命伤害时 20% 降低 5 点，并把「弹药充足」挂到下个回合。返回实际减免值。
+  // 海豚号：受到伤害时 20% 降低 5 点并获得 1 回合弹药充足；每回合最多触发一次。
   tryDolphinSave(target, loss) {
     if (this.assistId() !== 'dolphin') return 0;
     if (!target || !target.isVehicle || target.hp <= 0) return 0;
-    if (loss < target.hp) return 0;
+    if (this.assistUsed.dolphin) return 0;
     if (this.rng.next() * 100 >= 20) return 0;
+    this.assistUsed.dolphin = true;
     this.addStatus(target, 'ammo', 1);
     this.fx.push({ kind: 'assist', id: 'dolphin', name: this.assist.name });
-    this.logMsg('海豚号协战：致命伤害被压低 5 点，弹药充足');
+    this.logMsg('海豚号协战：伤害被压低 5 点，获得弹药充足');
     return 5;
   }
 
@@ -836,6 +838,7 @@ export class Battle {
       if (target === this.v) dmg = Math.max(1, dmg - 2);
       else if (target === this.tiga) dmg = Math.max(1, dmg - 5);
     }
+    const hadBlock = (target.block || 0) > 0;
     const canBlock = !opts.pierce && !opts.bond;
     let blocked = canBlock ? Math.min(target.block, dmg) : 0;
     // 海豚号协战：致命一击被压低的 5 点
@@ -845,8 +848,20 @@ export class Battle {
       blocked = canBlock ? Math.min(target.block, dmg) : 0;
     }
     if (canBlock) target.block -= blocked;
+    const brokeShield = canBlock && hadBlock && blocked > 0 && target.block <= 0;
     const loss = dmg - blocked;
     target.hp -= loss;
+    if (
+      brokeShield &&
+      target.hp > 0 &&
+      this.assistId() === 'pipa' &&
+      opts.attack &&
+      (attacker === this.v || attacker === this.tiga)
+    ) {
+      this.fx.push({ kind: 'assist', id: 'pipa', name: this.assist.name, text: '击破护盾' });
+      this.logMsg(`皮帕坦克协战：击破${target.name}的护盾，追加 10 点伤害`);
+      this.dealDamage(target, 10, { attack: true, pierce: true, type: 'physical', sources: ['皮帕坦克'] });
+    }
     if (opts.attack && target.hp > 0 && attacker) this.triggerAttackedTags(target, attacker);
     this.fx.push({
       kind: 'damage',
