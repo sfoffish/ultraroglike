@@ -248,7 +248,10 @@ export class Battle {
     if (this.phase === 'vehicle' && this.v.energy === 0 && this.refueling) {
       // 补给回合：直接结束
     }
-    for (const c of this.piles.hand) this.piles.discard.push(c);
+    for (const c of this.piles.hand) {
+      if (c.mode === 'tiga') this.piles.tigaDiscard.push(c);
+      else this.piles.discard.push(c);
+    }
     this.piles.hand = [];
     const target = this.actor;
     this.decayStatuses(target);
@@ -315,7 +318,11 @@ export class Battle {
     this.lastChainHits = 0;
     this.applyEffects(view, target);
     if (this.phase === 'tiga' || this.phase === 'vehicle') this.resolveFollowup(view, target);
-    if (view.exhaust || view.type === 'power') this.piles.exhaust.push(inst);
+    if (inst.mode === 'tiga') {
+      // 奥特曼形态的卡池循环使用：打出的卡回到专属弃牌堆，抽空后洗回
+      if (view.exhaust) this.piles.exhaust.push(inst);
+      else this.piles.tigaDiscard.push(inst);
+    } else if (view.exhaust || view.type === 'power') this.piles.exhaust.push(inst);
     else this.piles.discard.push(inst);
     this.checkEnd();
     return { ok: true, view };
@@ -957,7 +964,10 @@ export class Battle {
     this.logMsg(`${this.run.tigaName}切换为${FORM_NAME[form] || form}`);
     // 只想守护你：切换形态时获得 10 护盾
     if (this.passives.onlyProtectYou) this.gainBlock(this.tiga, 10);
-    for (const c of this.piles.hand) this.piles.discard.push(c);
+    for (const c of this.piles.hand) {
+      if (c.mode === 'tiga') this.piles.tigaDiscard.push(c);
+      else this.piles.discard.push(c);
+    }
     this.piles.hand = [];
     this.resetTigaPiles(form);
     this.drawTigaHand();

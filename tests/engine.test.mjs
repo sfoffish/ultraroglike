@@ -985,3 +985,23 @@ test('光明：无法获得力量，也不再无视护盾', () => {
   const loss = b.dealDamage(e, 10, { attack: true, attacker: b.v });
   assert.equal(loss, 0, '光明不再无视护盾');
 });
+test('奥特曼卡池循环：打出的卡回到专属弃牌堆，抽空后洗回', () => {
+  const { b } = newBattle(61, { encounter: enc('e3_final') });
+  b.transform();
+  b.tiga.energy = 99;
+  const idx = b.piles.hand.findIndex((_, i) => b.canPlay(i).ok);
+  assert.ok(idx >= 0);
+  const played = b.piles.hand[idx];
+  assert.ok(b.playCard(idx).ok);
+  assert.ok(b.piles.tigaDiscard.some((c) => c.uid === played.uid), '打出的奥特曼卡应进入专属弃牌堆');
+  assert.ok(!b.piles.discard.some((c) => c.uid === played.uid), '不应卡在普通弃牌堆');
+
+  const unplayed = b.piles.hand[0];
+  b.endTurn();
+  if (b.phase === 'tiga') {
+    assert.ok(b.piles.tigaDiscard.some((c) => c.uid === unplayed.uid), '回合结束的奥特曼手牌也应回到专属弃牌堆');
+    b.piles.tigaDraw = [];
+    b.drawTigaHand();
+    assert.equal(b.piles.hand.length, db.config.tiga.handSize || 4, '抽空后应洗回而不是断抽');
+  }
+});
