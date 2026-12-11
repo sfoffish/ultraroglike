@@ -1084,3 +1084,10 @@ test('力量每回合自然下降一层', () => {
   b.endTurn();
   assert.equal(b.v.statuses.strength, 2, '回合结束力量 -1');
 });
+
+test('最终整备标记随存档保留', () => {
+  const run = new Run(db, 95, { mechId: 'yagdrasil' });
+  run.finalPrepped = true;
+  const back = Run.fromJSON(db, JSON.parse(JSON.stringify(run.toJSON())));
+  assert.equal(back.finalPrepped, true);
+});

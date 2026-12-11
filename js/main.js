@@ -27,6 +27,7 @@ import { battleScreen } from './ui/screens/battle.js';
 import { rewardScreen } from './ui/screens/reward.js';
 import { upgradeScreen } from './ui/screens/upgrade.js';
 import { restScreen } from './ui/screens/rest.js';
+import { finalPrepScreen } from './ui/screens/finalPrep.js';
 import { eventScreen } from './ui/screens/event.js';
 import { endScreen } from './ui/screens/end.js';
 import { codexScreen } from './ui/screens/codex.js';
@@ -77,6 +78,7 @@ class App {
       case 'reward': el = rewardScreen(this); break;
       case 'upgrade': el = upgradeScreen(this); break;
       case 'rest': el = restScreen(this); break;
+      case 'finalPrep': el = finalPrepScreen(this); break;
       case 'event': el = eventScreen(this); break;
       case 'end': el = endScreen(this); break;
       case 'codex': el = codexScreen(this); break;
@@ -446,6 +448,13 @@ class App {
         this.render();
         return;
       }
+      if (node.type === 'boss' && enc.kind === 'final' && !this.run.finalPrepped) {
+        this.payload = { node, enc };
+        this.screen = 'finalPrep';
+        this.save();
+        this.render();
+        return;
+      }
       this.handScroll = 0;
     this.battle = new Battle({ run: this.run, encounter: enc, db: this.db, rng: new Rng(randomSeed()) });
       this.battle.start();
@@ -744,6 +753,36 @@ class App {
   }
 
   // ---------- 休息 ----------
+
+  prepUpgrade() {
+    this.upgradeReturn = 'finalPrep';
+    this.modal = null;
+    this.screen = 'upgrade';
+    this.save();
+    this.render();
+  }
+
+  startFinalBattle() {
+    const { node, enc } = this.payload || {};
+    if (!enc) {
+      this.screen = 'map';
+      this.render();
+      return;
+    }
+    this.payload = null;
+    this.run.finalPrepped = true;
+    this.handScroll = 0;
+    this.battle = new Battle({ run: this.run, encounter: enc, db: this.db, rng: new Rng(randomSeed()) });
+    this.battle.start();
+    this.screen = 'battle';
+    this.selected = -1;
+    this.busy = false;
+    this.save();
+    this.render();
+    const fx = this.battle.takeFx();
+    if (fx.length) this.playFx(fx, () => this.render());
+    banner(enc.name, '最终决战', 1600);
+  }
 
   restHeal() {
     const n = this.run.restHealAmount();

@@ -37,6 +37,7 @@ export class Run {
     this.path = [];
     this.stats = { floors: 0, battles: 0, elites: 0, budgetEarned: 0, cardsPlayed: 0, startedAt: Date.now() };
     this.victory = false;
+    this.finalPrepped = false;
     this.defeated = false;
     this.ensureAct();
   }
@@ -305,6 +306,7 @@ export class Run {
       bondAbilities: this.bondAbilities,
       lightEarned: this.lightEarned,
       lightAwarded: this.lightAwarded,
+      finalPrepped: this.finalPrepped,
       budget: this.budget,
       vehicleUp: this.vehicleUp,
       humanUp: this.humanUp,
@@ -353,6 +355,7 @@ export class Run {
     run.bondAbilities = data.bondAbilities || [];
     run.lightEarned = data.lightEarned || 0;
     run.lightAwarded = !!data.lightAwarded;
+    run.finalPrepped = !!data.finalPrepped;
     run.vehicleMaxHp = data.vehicleMaxHp || run.mech.maxHp;
     run.vehicleHp = data.vehicleHp != null ? data.vehicleHp : run.vehicleMaxHp;
     run.deck = data.deck || run.mech.deck.map((id) => ({ id }));

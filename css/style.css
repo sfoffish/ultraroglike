@@ -2017,3 +2017,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 .bond-info-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 6px; line-height: 1.7; }
 .bond-info-row .chip { flex: 0 0 auto; }
 .bond-info-foot { margin-top: 2px; }
+
+/* 最终整备 */
+.prep-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 22px; margin: 4px 0 8px; color: var(--ink-2); font-size: 13px; }
+.prep-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 16px; }
