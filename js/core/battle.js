@@ -411,15 +411,25 @@ export class Battle {
           break;
         }
         case 'lose_turn': {
-          if (this.phase !== 'tiga' || !this.tiga) break;
+          if (!this.tiga) break;
           const n = e.amount || 1;
           this.tiga.turnsLeft = Math.max(0, this.tiga.turnsLeft - n);
           this.fx.push({ kind: 'turn', amount: -n });
           this.logMsg(`光的持续回合 -${n}（剩余 ${this.tiga.turnsLeft}）`);
           if (this.tiga.turnsLeft <= 0) {
-            this.phase = 'lost';
-            this.logMsg('能量耗尽，光熄灭了');
-            this.fx.push({ kind: 'defeat', reason: 'time' });
+            const cleared = this.enemies.every((en) => !en.alive);
+            if (cleared) {
+              // 光熄灭的同时把对方打倒了 —— 先判胜
+              if (this.phase !== 'won') {
+                this.phase = 'won';
+                this.logMsg('最后一刻击倒了敌人');
+                this.fx.push({ kind: 'victory' });
+              }
+            } else if (this.phase !== 'won') {
+              this.phase = 'lost';
+              this.logMsg('能量耗尽，光熄灭了');
+              this.fx.push({ kind: 'defeat', reason: 'time' });
+            }
           }
           break;
         }

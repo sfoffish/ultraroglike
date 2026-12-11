@@ -746,3 +746,36 @@ test('迪拉修姆光流：体格满 + 残血才追击强力哉佩利敖', () =>
   assert.equal(lowPhysique.dmg, 20 + 4 * 3 + 1, '体格不满 5 级不追击');
   assert.equal(lowPhysique.turnsSpent, 0);
 });
+
+test('强力哉佩利敖：回合归零但同归于尽时判胜，没打死才判负', () => {
+  const runCase = (bossHp, seed) => {
+    const { run, b } = newBattle(seed, { encounter: enc('e3_final') });
+    run.humanUp.physique = 5;
+    b.transform();
+    b.switchForm('power');
+    b.passives.ancientGene = false;
+    const boss = b.aliveEnemies()[0];
+    boss.def = 0;
+    boss.statuses = {};
+    boss.hp = bossHp;
+    b.tiga.turnsLeft = 1; // 追击后归零
+    b.tiga.hp = Math.floor(b.tiga.maxHp * 0.4);
+    b.rng.next = () => 0.99; // 不暴击
+    b.piles.hand = [{ uid: 'h1', id: 't_deracium', mode: 'tiga' }];
+    b.tiga.energy = 3;
+    b.playCard(0, boss.uid);
+    return { b, boss };
+  };
+
+  // 迪拉修姆 36 打不死 70 血的 Boss，追击补死 → 判胜
+  const win = runCase(70, 76);
+  assert.equal(win.boss.alive, false);
+  assert.equal(win.b.tiga.turnsLeft, 0);
+  assert.equal(win.b.phase, 'won', '同归于尽应判胜');
+
+  // 血够厚没打死 → 回合归零判负
+  const lose = runCase(500, 77);
+  assert.equal(lose.boss.alive, true);
+  assert.equal(lose.b.tiga.turnsLeft, 0);
+  assert.equal(lose.b.phase, 'lost');
+});
