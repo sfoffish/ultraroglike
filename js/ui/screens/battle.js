@@ -127,7 +127,7 @@ export function battleScreen(app) {
         h(
           'div',
           { class: 'enemy-stats' },
-          h('span', {}, `攻 ${e.atk}`),
+          h('span', { title: `暴击率 ${Math.round(b.enemyCritChance?.(e) || 0)}%` }, `攻 ${e.atk}`),
           h('span', {}, `防 ${e.def}`),
           h('span', {}, `速 ${e.spd}`)
         ),

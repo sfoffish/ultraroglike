@@ -659,6 +659,10 @@ export class Battle {
     return this.run.hasBond('nakajima') ? 1 : 0;
   }
 
+  enemyCritChance(e) {
+    return Math.max(0, (e.atk || 0) * (2 - 0.2 * (this.run.vehicleUp.armor || 0)));
+  }
+
   hitChance(hitIndex) {
     const decay = Math.max(
       0,
@@ -1322,7 +1326,9 @@ export class Battle {
         let d = m.damage + (e.statuses.strength || 0) + (e.tagAtk || 0);
         if (e.statuses.weak) d = Math.floor(d * 0.75);
         if (target.statuses.vulnerable) d = Math.floor(d * 1.5);
-        this.dealDamage(target, Math.max(1, d), { attack: true, attacker: e, type: 'physical' });
+        const crit = this.rng.next() * 100 < this.enemyCritChance(e);
+        if (crit) d *= 2;
+        this.dealDamage(target, Math.max(1, d), { attack: true, attacker: e, type: 'physical', crit });
       }
     }
     if (m.block) this.gainBlock(e, m.block);

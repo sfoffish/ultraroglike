@@ -1261,3 +1261,21 @@ test('绿川麻衣：数据分析随机削一种，最喜欢戴拿锁住自身�
   assert.equal(adv.v.statuses.energy, 3, '能源不衰减');
   assert.equal(adv.v.statuses.firepower, 3, '炮火不衰减');
 });
+
+test('怪物 ATK 为暴击率，暴击伤害 ×2', () => {
+  const { b } = newBattle(170, { passives: [] });
+  const e = b.enemies[0];
+  e.tags = [];
+  e.atk = 10;
+  e.statuses = {};
+  e.move = { id: 'test', name: '测试攻击', damage: 10 };
+  b.v.hp = 200;
+  b.v.block = 0;
+  b.run.vehicleUp.armor = 0;
+  assert.equal(b.enemyCritChance(e), 20, '护甲 0：每点 ATK 2% 暴击');
+  b.rng.next = () => 0;
+  b.enemyAct(e);
+  assert.equal(b.v.hp, 180, '暴击伤害 ×2');
+  b.run.vehicleUp.armor = 5;
+  assert.equal(b.enemyCritChance(e), 10, '护甲 5：每点 ATK 1% 暴击');
+});
