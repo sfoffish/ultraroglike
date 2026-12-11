@@ -16,8 +16,8 @@
 2. 手动：
 
 ```bash
-python serve.py 8000
-# 打开 http://127.0.0.1:8000（已禁用缓存，刷新即可看到改动）
+python serve.py 17321
+# 打开 http://127.0.0.1:17321（已禁用缓存，刷新即可看到改动）
 ```
 
 推荐 Chrome / Edge。存档在浏览器 `localStorage`。
@@ -31,7 +31,7 @@ python serve.py 8000
 ```bash
 git clone https://github.com/sfoffish/ultraroglike.git
 cd ultraroglike
-python serve.py 8000
+python serve.py 17321
 ```
 
 - 需要先在这台电脑上登录 GitHub（私有仓库；用 Git Credential Manager 或 `gh auth login`）。

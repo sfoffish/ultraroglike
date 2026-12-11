@@ -1,5 +1,5 @@
 // 浏览器端冒烟测试：用 CDP 驱动真实页面跑完整流程，收集运行时报错并截图。
-// 运行前需要本地服务器（python -m http.server 8000）与 Chrome。
+// 运行前需要本地服务器（python -m http.server 17321）与 Chrome。
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const PORT = 9333;
-const PAGE_URL = 'http://127.0.0.1:8000/?still=1';
+const PAGE_URL = 'http://127.0.0.1:17321/?still=1';
 const OUT = path.join(root, 'shots', 'smoke');
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -69,7 +69,7 @@ async function findTarget() {
   for (let i = 0; i < 60; i++) {
     try {
       const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
-      const page = list.find((t) => t.type === 'page' && t.url.includes('127.0.0.1:8000'));
+      const page = list.find((t) => t.type === 'page' && t.url.includes('127.0.0.1:17321'));
       if (page?.webSocketDebuggerUrl) return page;
     } catch (e) {}
     await wait(250);

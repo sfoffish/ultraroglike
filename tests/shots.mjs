@@ -22,7 +22,7 @@ const chrome = spawn(
     `--remote-debugging-port=${PORT}`,
     `--user-data-dir=${path.join(root, '.chrome-shots')}`,
     '--window-size=1600,1000',
-    'http://127.0.0.1:8000/?still=1',
+    'http://127.0.0.1:17321/?still=1',
   ],
   { stdio: 'ignore' }
 );
@@ -62,7 +62,7 @@ async function main() {
   for (let i = 0; i < 60; i++) {
     try {
       const list = await (await fetch(`http://127.0.0.1:${PORT}/json/list`)).json();
-      const page = list.find((t) => t.type === 'page' && t.url.includes('127.0.0.1:8000'));
+      const page = list.find((t) => t.type === 'page' && t.url.includes('127.0.0.1:17321'));
       if (page?.webSocketDebuggerUrl) {
         ws = new WebSocket(page.webSocketDebuggerUrl);
         await new Promise((res, rej) => {
