@@ -1216,3 +1216,22 @@ test('胜利神鹰未分离协战：未击破护盾追加 5 点', () => {
   b.dealDamage(e, 10, { attack: true, attacker: b.v });
   assert.equal(100 - e.hp, 0, '分离形态不再触发未破盾追伤');
 });
+
+test('力量/能源/炮火分别只加成对应伤害类型，并每回合衰减', () => {
+  const { b } = newBattle(150, { passives: [] });
+  const e = b.enemies[0];
+  e.def = 0;
+  e.tags = [];
+  b.addStatus(b.v, 'strength', 3);
+  assert.equal(b.vehicleDamage(10, e, 'physical'), 13);
+  assert.equal(b.vehicleDamage(10, e, 'light'), 10);
+  assert.equal(b.vehicleDamage(10, e, 'firepower'), 10);
+  b.addStatus(b.v, 'energy', 2);
+  assert.equal(b.vehicleDamage(10, e, 'light'), 12);
+  b.addStatus(b.v, 'firepower', 4);
+  assert.equal(b.vehicleDamage(10, e, 'firepower'), 14);
+  b.endTurn();
+  assert.equal(b.v.statuses.strength, 2);
+  assert.equal(b.v.statuses.energy, 1);
+  assert.equal(b.v.statuses.firepower, 3);
+});

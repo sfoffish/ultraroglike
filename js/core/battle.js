@@ -781,8 +781,12 @@ export class Battle {
     const firepowerScale = opts.skipFirepower ? 0 : (this.cfg.vehicle.firepowerScale / 100) * this.run.vehicleUp.firepower;
     let d = Math.floor(base * (1 + firepowerScale));
     if (this.run.vehicleUp.firepower > 0) src.push('火力');
-    d += this.v.statuses.strength || 0;
-    if (this.v.statuses.strength) src.push('力量');
+    const typeKey = damageType === 'physical' ? 'strength' : damageType === 'light' ? 'energy' : damageType === 'firepower' ? 'firepower' : null;
+    if (typeKey) {
+      const st = this.v.statuses[typeKey] || 0;
+      d += st;
+      if (st) src.push({ strength: '力量', energy: '能源', firepower: '炮火' }[typeKey]);
+    }
     if (this.turnDamageBonus) { d += this.turnDamageBonus; src.push('德拉姆车'); }
     const pipa = this.pipaBonus();
     if (pipa) { d += pipa; src.push('皮帕坦克'); }
@@ -812,8 +816,12 @@ export class Battle {
     if (this.tiga.form === 'power' && damageType === 'physical') { d += 1; src.push('力量型'); }
     if (enemy.tags.includes('超古代') && this.passives.ancientGene) { d += 2; src.push('超古代基因'); }
     if (this.passives.neverGiveUp && this.outmatched()) { d += this.run.bondCount(); src.push('根本赢不了'); }
-    d += this.tiga.statuses.strength || 0;
-    if (this.tiga.statuses.strength) src.push('力量');
+    const typeKey = damageType === 'physical' ? 'strength' : damageType === 'light' ? 'energy' : damageType === 'firepower' ? 'firepower' : null;
+    if (typeKey) {
+      const st = this.tiga.statuses[typeKey] || 0;
+      d += st;
+      if (st) src.push({ strength: '力量', energy: '能源', firepower: '炮火' }[typeKey]);
+    }
     if (this.hasAbility('yazumi') && this.tiga.turnsLeft <= 1) { d *= 2; src.push('我怎么可能不怕死呢'); }
     if (this.tiga.statuses.weak) d = Math.floor(d * 0.75);
     if (this.lightPiercesDefense(this.actor)) src.push('光明');
@@ -1075,7 +1083,7 @@ export class Battle {
   }
 
   decayStatuses(target) {
-    for (const key of ['strength', 'vulnerable', 'weak', 'imbalance', 'light', 'radiance', 'slow', 'ammo', 'lifesteal']) {
+    for (const key of ['strength', 'energy', 'firepower', 'vulnerable', 'weak', 'imbalance', 'light', 'radiance', 'slow', 'ammo', 'lifesteal']) {
       if (target.statuses[key]) {
         target.statuses[key] -= 1;
         if (target.statuses[key] <= 0) delete target.statuses[key];

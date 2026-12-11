@@ -528,7 +528,7 @@
       "color": "#e0674f",
       "type": "buff",
       "decay": true,
-      "desc": "攻击伤害 +1/层，每回合结束自然减少 1 层。"
+      "desc": "物理攻击伤害 +1/层，每回合结束自然减少 1 层。"
     },
     "dexterity": {
       "name": "护盾强化",
@@ -665,6 +665,22 @@
       "type": "debuff",
       "decay": false,
       "desc": "行动时只恢复 1 点能量；敌人则本回合只行动 1 次。"
+    },
+    "energy": {
+      "name": "能源",
+      "glyph": "能",
+      "color": "#6fa3d9",
+      "type": "buff",
+      "decay": true,
+      "desc": "光线攻击伤害 +1/层，每回合结束自然减少 1 层。"
+    },
+    "firepower": {
+      "name": "炮火",
+      "glyph": "炮",
+      "color": "#d98a4f",
+      "type": "buff",
+      "decay": true,
+      "desc": "火力攻击伤害 +1/层，每回合结束自然减少 1 层。"
     }
   },
   "map": {
