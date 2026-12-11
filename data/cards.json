@@ -27,11 +27,11 @@
       "cost": 2,
       "glyph": "弹",
       "damageType": "firepower",
-      "text": "对所有敌人造成 5 点伤害，共 2 次。",
+      "text": "对所有敌人造成 6 点伤害，共 2 次。",
       "effects": [
         {
           "type": "damage_all",
-          "amount": 5,
+          "amount": 6,
           "times": 2
         }
       ]
@@ -45,11 +45,11 @@
       "cost": 1,
       "glyph": "光",
       "damageType": "light",
-      "text": "造成 9 点光线伤害。",
+      "text": "造成 7 点光线伤害。",
       "effects": [
         {
           "type": "damage",
-          "amount": 9
+          "amount": 7
         }
       ]
     },

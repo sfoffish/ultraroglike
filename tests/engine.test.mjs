@@ -301,6 +301,9 @@ test('卡牌调整：火神炮 8×3 / 2 费，导弹群攻，防御机动 8 盾'
   assert.ok(v.text.includes('3 次'));
   const m = cardView(db, { id: 'missile' });
   assert.ok(m.text.includes('所有敌人'));
+  assert.ok(m.text.includes('6 点伤害'), '导弹齐射应为 6 点');
+  const l = cardView(db, { id: 'laser' });
+  assert.ok(l.text.includes('7 点'), '激光炮应为 7 点');
   const e = cardView(db, { id: 'evade' });
   assert.ok(e.text.includes('8 点护盾'));
 });
