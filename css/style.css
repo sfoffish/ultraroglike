@@ -1904,3 +1904,31 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   .meta-body { grid-template-columns: 1fr; gap: 14px; padding: 14px 12px 40px; }
   .lp-mech-assist, .lp-mech-special { font-size: 10.5px; }
 }
+
+/* 卡面底部标签：窄卡时省略而不是溢出 */
+.card .cfoot { gap: 4px; }
+.card .cfoot span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card .cfoot .tag { flex: 0 1 auto; text-align: right; }
+
+/* 短屏竖屏：再压一档，保证手牌完整可见 */
+@media (max-width: 900px) and (orientation: portrait) and (max-height: 790px) {
+  .screen.battle { padding: 4px 8px 6px; gap: 6px; overflow: hidden; }
+  .player-col .fighter { padding: 8px 10px; }
+  .fighter .fname { font-size: 14px; }
+  .fbar { height: 9px; margin-top: 6px; }
+  .fbartext { font-size: 10px; margin-top: 3px; }
+  .enemy-card { width: 128px; padding: 7px; }
+  .enemy-card.has-art .eart { height: 46px; }
+  .enemy-card .ename { font-size: 12.5px; }
+  .enemy-card .intent { font-size: 9.5px; margin: 4px 0 3px; min-height: 19px; }
+  .enemy-tags, .enemy-stats { display: none; }
+  .card { width: 98px; height: 148px; padding: 5px 6px; }
+  .card .cname { font-size: 10.5px; }
+  .card .cart { font-size: 24px; margin: 2px 0; }
+  .card .ctext { font-size: 8.5px; line-height: 1.35; }
+  .card .cfoot { font-size: 8px; letter-spacing: 0; }
+  .energy { width: 48px; height: 48px; }
+  .endturn-wrap { width: 74px; }
+  .endturn { padding: 8px 4px; font-size: 12px; }
+  .log-toggle { font-size: 10.5px; padding: 4px 6px; }
+}

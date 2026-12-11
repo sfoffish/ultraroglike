@@ -37,6 +37,10 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
+        // 关键：不开启这两个开关，WebView 会忽略 <meta viewport>，
+        // 按 980px 的桌面宽度渲染，媒体查询失效，手机上会挤成一团。
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);

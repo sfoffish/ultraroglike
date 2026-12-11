@@ -54,7 +54,6 @@ export function topBar(app) {
     h(
       'div',
       { class: 'tb-group' },
-      h('button', { class: 'tb-btn', onclick: () => app.showUpgrade(), title: '整备：用经费强化载具与人间体' }, '整备'),
       h('button', { class: 'tb-btn', onclick: () => app.showDeck(), title: '查看战术卡' }, '卡组'),
       h('button', { class: 'tb-btn', onclick: () => app.showHelp(), title: '玩法说明' }, '说明'),
       h('button', { class: 'tb-btn', onclick: () => app.confirmMenus(), title: '返回主菜单' }, '菜单')
@@ -127,7 +126,7 @@ export function cardEl(app, inst, opts = {}) {
         [
           view.damageType ? DAMAGE_NAME[view.damageType] : '',
           view.exhaust ? '消耗' : '',
-          view.unplayable ? '无法使用' : '',
+          view.unplayable ? '封印' : '',
         ]
           .filter(Boolean)
           .join(' · ')

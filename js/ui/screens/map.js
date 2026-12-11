@@ -148,7 +148,6 @@ export function mapScreen(app) {
         h(
           'div',
           { style: { display: 'flex', gap: '8px', marginTop: '12px' } },
-          h('button', { class: 'btn small gold', style: { flex: '1' }, onclick: () => app.showUpgrade() }, '整备'),
           h('button', { class: 'btn small ghost', style: { flex: '1' }, onclick: () => app.showDeck() }, `卡组 ${run.deck.length}`)
         )
       ),

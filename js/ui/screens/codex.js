@@ -313,27 +313,32 @@ export function codexScreen(app) {
   const entries = entriesFor(app, tab);
   const selId = entries.some((e) => e.id === app.codexSel) ? app.codexSel : entries[0]?.id;
 
+  const detail = h('div', { class: 'codex-detail' }, detailFor(app, tab, selId));
+
   const list = h('div', { class: 'codex-list' });
   for (const e of entries) {
-    list.appendChild(
-      h(
-        'button',
-        {
-          class: `codex-entry ${e.id === selId ? 'active' : ''} ${e.locked ? 'locked' : ''}`,
-          onclick: () => {
-            app.codexSel = e.id;
-            app.render();
-          },
+    const btn = h(
+      'button',
+      {
+        class: `codex-entry ${e.id === selId ? 'active' : ''} ${e.locked ? 'locked' : ''}`,
+        onclick: () => {
+          if (app.codexSel === e.id) return;
+          app.codexSel = e.id;
+          // 只换右侧详情，不整页重绘 —— 左侧列表的滚动位置保持不变
+          for (const child of list.children) child.classList.toggle('active', child === btn);
+          detail.replaceChildren(detailFor(app, tab, e.id));
+          detail.scrollTop = 0;
         },
-        h('span', { class: 'codex-entry-glyph' }, e.glyph),
-        h(
-          'span',
-          { class: 'codex-entry-text' },
-          h('b', {}, e.name),
-          e.sub ? h('small', {}, e.sub) : null
-        )
+      },
+      h('span', { class: 'codex-entry-glyph' }, e.glyph),
+      h(
+        'span',
+        { class: 'codex-entry-text' },
+        h('b', {}, e.name),
+        e.sub ? h('small', {}, e.sub) : null
       )
     );
+    list.appendChild(btn);
   }
 
   return h(
@@ -363,6 +368,6 @@ export function codexScreen(app) {
       ),
       h('button', { class: 'btn ghost codex-back', onclick: () => app.closeCodex() }, '返回')
     ),
-    h('div', { class: 'codex-body' }, list, h('div', { class: 'codex-detail' }, detailFor(app, tab, selId)))
+    h('div', { class: 'codex-body' }, list, detail)
   );
 }
