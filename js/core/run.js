@@ -65,9 +65,16 @@ export class Run {
     return this.mech.name;
   }
 
-  // 当前人间体变身后的奥特曼名字（模板里配置，缺省用「奥特曼」）
+  // 当前人间体变身后的奥特曼名字（优先取人间体配置，回退到模板里的全局名字）
   get tigaName() {
-    return this.db.config.tiga?.name || '奥特曼';
+    const def = this.db.config.protagonists?.find((p) => p.id === this.protagonist);
+    return def?.ultraman || this.db.config.tiga?.name || '奥特曼';
+  }
+
+  // 当前人间体的变身器名字（每位人间体各不相同，缺省用「变身器」）
+  get deviceName() {
+    const def = this.db.config.protagonists?.find((p) => p.id === this.protagonist);
+    return def?.device || '变身器';
   }
 
   get firepower() { return this.vehicleUp.firepower; }

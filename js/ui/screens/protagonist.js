@@ -19,17 +19,18 @@ export function protagonistScreen(app) {
       h('div', { class: 'protagonist-name' }, p.name),
       h('div', { class: 'protagonist-title' }, p.title),
       h('div', { class: 'protagonist-desc' }, p.desc),
-      mech
-        ? h(
-            'div',
-            { class: 'proto-mech' },
-            h('div', { class: 'pm-head' }, `机体 · ${mech.name}`),
-            h('div', { class: 'pm-stats' }, `耐久 ${mech.maxHp} · 能量 ${mech.energy} · 抽 ${mech.draw} · 燃油 ${mech.fuelBase}`),
-            mech.assist
-              ? h('div', { class: 'pm-assist' }, h('b', {}, `协战 · ${mech.assist.name}`), h('span', {}, `　${mech.assist.desc}`))
-              : null
-          )
-        : null,
+      h(
+        'div',
+        { class: 'proto-mech' },
+        h('div', { class: 'pm-head' }, `变身器 · ${p.device || '变身器'}`),
+        h('div', { class: 'pm-stats' }, `变身之后 · ${p.ultraman || '奥特曼'}`),
+        mech
+          ? h('div', { class: 'pm-stats' }, `机体 · ${mech.name}　耐久 ${mech.maxHp} · 能量 ${mech.energy} · 抽 ${mech.draw} · 燃油 ${mech.fuelBase}`)
+          : null,
+        mech && mech.assist
+          ? h('div', { class: 'pm-assist' }, h('b', {}, `协战 · ${mech.assist.name}`), h('span', {}, `　${mech.assist.desc}`))
+          : null
+      ),
       h(
         'div',
         { class: 'passive-list' },

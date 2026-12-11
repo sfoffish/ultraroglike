@@ -67,7 +67,7 @@ export function battleScreen(app) {
         'div',
         { class: 'fighter player tiga-panel', 'data-uid': 'vehicle' },
         actor.block > 0 ? h('div', { class: 'block-badge', title: '护盾' }, actor.block) : null,
-        h('div', { class: 'fhead' }, h('div', { class: 'fname' }, b.cfg.tiga.name), h('div', { class: 'frole' }, '光之巨人')),
+        h('div', { class: 'fhead' }, h('div', { class: 'fname' }, run.tigaName), h('div', { class: 'frole' }, '光之巨人')),
         hpBar(actor.hp, actor.maxHp, 'fbar'),
         h('div', { class: 'fbartext' }, h('span', {}, `生命 ${actor.hp} / ${actor.maxHp}`), h('span', { class: 'crit-badge' }, `暴击 ${run.critChance}%`)),
         h(
