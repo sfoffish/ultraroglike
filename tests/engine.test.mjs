@@ -638,13 +638,13 @@ test('光明：光系攻击无视防御，其他角色无法获得力量', () =>
   assert.equal(b.tiga.statuses.light, 1);
 });
 
-test('变成光：按（体格+操纵+瞄准）×4% 触发，自身与一名敌人获得光明', () => {
+test('变成光：按（体格+操纵+瞄准）×4% 触发，敌我所有角色获得光明', () => {
   const hit = newBattle(56, { passives: ['become_light'] });
   hit.run.humanUp = { physique: 1, control: 1, aim: 1 }; // 12%
   hit.b.rng.next = () => 0.11;
   hit.b.rollBecomeLight();
   assert.equal(hit.b.v.statuses.light, 1, '自身获得光明');
-  assert.equal(hit.b.enemies[0].statuses.light, 1, '敌人也获得光明');
+  for (const e of hit.b.aliveEnemies()) assert.equal(e.statuses.light, 1, '每个敌人都获得光明');
 
   const miss = newBattle(57, { passives: ['become_light'] });
   miss.run.humanUp = { physique: 1, control: 1, aim: 1 };

@@ -731,8 +731,7 @@ export class Battle {
     this.fx.push({ kind: 'passive', name: '变成光' });
     this.logMsg(`每一个人都能靠自己的力量变成光！（${chance}%）`);
     this.applyLight(this.actor);
-    const alive = this.aliveEnemies();
-    if (alive.length) this.applyLight(this.rng.pick(alive));
+    for (const e of this.aliveEnemies()) this.applyLight(e);
   }
 
   dealDamage(target, amount, opts = {}) {
