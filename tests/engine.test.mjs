@@ -341,10 +341,11 @@ test('伙伴能力：200 经费解锁，不改变羁绊基础伤害与 Boss 招�
 test('加坦杰厄招式强化与怪兽词条增益', () => {
   const t = db.enemies.get('boss_gatanothor');
   const tent = t.moves.find((m) => m.id === 'tentacle');
-  assert.equal(tent.damage, 15);
+  assert.equal(tent.damage, 10);
   assert.equal(tent.times, 3);
   assert.equal(t.moves.find((m) => m.id === 'petrify').damage, 40);
   assert.equal(t.moves.find((m) => m.id === 'petrify').cost, 2);
+  assert.equal(t.moves.find((m) => m.id === 'petrify').chance, 35);
 
   const plant = newBattle(6, { encounter: enc('e3_spawn') });
   assert.ok(plant.b.tagEffects(plant.b.enemies[0]).some((f) => f.type === 'regen'), '齐杰拉应有植物再生');

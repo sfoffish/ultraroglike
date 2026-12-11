@@ -690,7 +690,7 @@
           "id": "tentacle",
           "name": "触手",
           "intent": "attack",
-          "damage": 15,
+          "damage": 10,
           "times": 3,
           "weight": 30
         },
@@ -703,7 +703,7 @@
           "cost": 2,
           "status": "petrify",
           "amount": 1,
-          "chance": 50
+          "chance": 35
         },
         {
           "id": "black_fog",
