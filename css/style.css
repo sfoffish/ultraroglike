@@ -1341,3 +1341,30 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 .screen.map-layout {
   background: linear-gradient(rgba(5,8,12,.78), rgba(5,8,12,.92)), url(../assets/bg/city.jpg) center / cover fixed;
 }
+
+/* 状态悬停提示 */
+.status-tip {
+  position: fixed;
+  z-index: 9999;
+  max-width: 300px;
+  padding: 9px 12px;
+  border-radius: 7px;
+  background: rgba(8, 12, 18, 0.97);
+  border: 1px solid rgba(201, 162, 39, 0.42);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+  pointer-events: none;
+  font-size: 12px;
+}
+.status-tip.show { opacity: 1; transform: none; }
+.status-tip b {
+  display: block;
+  color: var(--gold-soft);
+  font-family: var(--kai);
+  font-size: 13px;
+  letter-spacing: 1px;
+  margin-bottom: 3px;
+}
+.status-tip span { display: block; color: var(--ink-2); line-height: 1.7; white-space: pre-line; }

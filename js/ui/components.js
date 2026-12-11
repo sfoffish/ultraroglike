@@ -82,10 +82,12 @@ export function statusChips(app, statuses) {
   for (const [key, value] of Object.entries(statuses || {})) {
     if (!value) continue;
     const info = cfg[key] || { name: key, glyph: key[0], color: '#999', desc: '' };
+    const title = `${info.name}${value > 1 ? ` ×${value}` : ''}`;
+    const tip = `${title}\n${info.desc || ''}`;
     wrap.appendChild(
       h(
         'span',
-        { class: 'chip', style: { '--c': info.color }, title: `${info.name}：${info.desc}\n当前 ${value} 层` },
+        { class: 'chip', style: { '--c': info.color }, 'data-tip': tip, title: tip },
         h('b', {}, value),
         info.name
       )

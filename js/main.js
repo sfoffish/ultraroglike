@@ -3,6 +3,7 @@ import { loadDatabase, cardView } from './core/data.js';
 import { Run } from './core/run.js';
 import { Battle } from './core/battle.js';
 import { Rng, randomSeed, hashSeed } from './core/rng.js';
+import { initTooltip } from './ui/tooltip.js';
 import { h, pct } from './ui/dom.js';
 import { topBar, toast, banner, showPopup, hitFlash, deckModal, helpModal, setModal, cardEl, bondModal } from './ui/components.js';
 import { menuScreen } from './ui/screens/menu.js';
@@ -896,4 +897,5 @@ App.prototype.demo = function (kind) {
   }
 };
 
+initTooltip();
 boot();

@@ -30,7 +30,7 @@ export function menuScreen(app) {
       h('div', { class: 'menu-rule' }),
       actions,
       h('div', { class: 'menu-seed' }, '种子', seedInput),
-      h('div', { class: 'menu-foot' }, '飞燕一号 · 经费整备 · 迪迦变身　·　build 2026-12-11 · 14')
+      h('div', { class: 'menu-foot' }, '飞燕一号 · 经费整备 · 迪迦变身　·　build 2026-12-11 · 15')
     ),
     h(
       'div',
