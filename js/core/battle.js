@@ -1,4 +1,4 @@
-// 战斗引擎：飞燕一号载具战 + 最终战迪迦形态战。纯逻辑，UI 只播放 takeFx()。
+// 战斗引擎：机体战 + 最终战奥特曼形态战。纯逻辑，UI 只播放 takeFx()。
 import { Rng } from './rng.js';
 import { cardView, FORM_NAME } from './data.js';
 
@@ -218,9 +218,9 @@ export class Battle {
       if (this.tiga.statuses.petrify <= 0) delete this.tiga.statuses.petrify;
       this.tiga.energy = 0;
       this.fx.push({ kind: 'skip', target: this.tiga.uid, status: 'petrify' });
-      this.logMsg('迪迦被石化，无法行动');
+      this.logMsg(`${this.cfg.tiga.name}被石化，无法行动`);
     }
-    this.logMsg(`—— 迪迦第 ${this.cfg.tiga.baseTurns + this.run.humanUp.control - this.tiga.turnsLeft + 1} 回合 · 剩余 ${this.tiga.turnsLeft} ——`);
+    this.logMsg(`—— ${this.cfg.tiga.name}第 ${this.cfg.tiga.baseTurns + this.run.humanUp.control - this.tiga.turnsLeft + 1} 回合 · 剩余 ${this.tiga.turnsLeft} ——`);
     this.rollBecomeLight();
     this.drawTigaHand();
   }
@@ -255,7 +255,7 @@ export class Battle {
       this.tiga.turnsLeft--;
       if (this.tiga.turnsLeft <= 0) {
         this.phase = 'lost';
-        this.logMsg('迪迦的能量耗尽，光熄灭了');
+        this.logMsg(`${this.cfg.tiga.name}的能量耗尽，光熄灭了`);
         this.fx.push({ kind: 'defeat', reason: 'time' });
         return this.fx;
       }
@@ -667,7 +667,7 @@ export class Battle {
           this.pendingTransform = true;
           if (!this.isFinal) {
             this.forcedTransform = true;
-            this.logMsg(`${this.mech.name}被击落！大古举起了神光棒——`);
+            this.logMsg(`${this.mech.name}被击落！${this.run.name}举起了变身器——`);
           } else {
             this.logMsg(`${this.mech.name}坠毁了……`);
           }
@@ -806,8 +806,8 @@ export class Battle {
     });
     this.logMsg(
       this.forcedTransform
-        ? `${this.mech.name}的残骸坠向海面。大古举起神光棒——迪迦奥特曼，登场！`
-        : '大古举起了神光棒——迪迦奥特曼，登场！'
+        ? `${this.mech.name}的残骸坠向海面。${this.run.name}举起变身器——${this.cfg.tiga.name}，登场！`
+        : `${this.run.name}举起了变身器——${this.cfg.tiga.name}，登场！`
     );
     this.beginPlayerTurn(true);
   }
@@ -816,7 +816,7 @@ export class Battle {
     if (!this.tiga || !this.cfg.tiga.decks[form]) return;
     this.tiga.form = form;
     this.fx.push({ kind: 'form', form });
-    this.logMsg(`迪迦切换为${FORM_NAME[form] || form}`);
+    this.logMsg(`${this.cfg.tiga.name}切换为${FORM_NAME[form] || form}`);
     for (const c of this.piles.hand) this.piles.discard.push(c);
     this.piles.hand = [];
     this.resetTigaPiles(form);

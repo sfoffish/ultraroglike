@@ -86,7 +86,7 @@ function validate(db) {
     }
   }
   for (const [form, ids] of Object.entries(db.config.tiga.decks)) {
-    for (const id of ids) if (!db.cards.has(id)) warn(`迪迦 ${form} 形态缺少卡牌：${id}`);
+    for (const id of ids) if (!db.cards.has(id)) warn(`${db.config.tiga.name || '奥特曼'} ${form} 形态缺少卡牌：${id}`);
   }
   for (const c of db.cardList) {
     for (const e of c.effects) {

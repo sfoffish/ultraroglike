@@ -603,7 +603,7 @@ class App {
           break;
         case 'transform':
           at(t, () => {
-            banner('迪迦', e.forced ? `${this.run?.mechName || '载具'}坠毁 · 光之代价` : '光之巨人 · 登场', 1700);
+            banner(this.run?.tigaName || '奥特曼', e.forced ? `${this.run?.mechName || '载具'}坠毁 · 光之代价` : '光之巨人 · 登场', 1700);
             document.body.classList.add('flash');
             setTimeout(() => document.body.classList.remove('flash'), 420);
           });

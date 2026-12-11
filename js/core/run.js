@@ -65,6 +65,11 @@ export class Run {
     return this.mech.name;
   }
 
+  // 当前人间体变身后的奥特曼名字（模板里配置，缺省用「奥特曼」）
+  get tigaName() {
+    return this.db.config.tiga?.name || '奥特曼';
+  }
+
   get firepower() { return this.vehicleUp.firepower; }
   get armorLevel() { return this.vehicleUp.armor; }
   get speedLevel() { return this.vehicleUp.speed; }
