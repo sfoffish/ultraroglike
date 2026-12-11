@@ -377,16 +377,22 @@ test('伙伴能力实际生效与 Boss 双行动', () => {
   assert.equal(final.b.enemies[0].actions, 2, '加坦杰厄应每回合 2 次行动');
   assert.ok(final.b.enemies[0].plans.length >= 1);
 });
-test('根本赢不了：耐久低于对方时攻击 +羁绊数，迪迦减伤按有效羁绊折算', () => {
+test('根本赢不了：耐久低于所有敌人耐久之和时攻击 +羁绊数，迪迦减伤按有效羁绊折算', () => {
   const { b } = newBattle(41, { bonds: ['rena', 'iruma'], passives: ['ancient_gene', 'never_give_up'] });
-  const enemy = { tags: [], def: 0, statuses: {}, hp: 50, alive: true };
-  b.v.hp = 100;
-  assert.equal(b.outmatched(enemy), false);
+  for (const e of b.enemies) {
+    e.hp = 10;
+    e.maxHp = 10;
+    e.def = 0;
+  }
+  const enemy = b.aliveEnemies()[0];
+  const total = b.aliveEnemies().reduce((s, e) => s + e.hp, 0);
+  b.v.hp = total + 10;
+  assert.equal(b.outmatched(), false);
   const low = b.vehicleDamage(10, enemy);
-  b.v.hp = 40;
-  assert.equal(b.outmatched(enemy), true);
+  b.v.hp = Math.max(1, total - 1);
+  assert.equal(b.outmatched(), true);
   const high = b.vehicleDamage(10, enemy);
-  assert.equal(high - low, 2, '耐久低于对方时应 +羁绊数量');
+  assert.equal(high - low, 2, '耐久低于敌方总和时应 +羁绊数量');
 
   // 迪迦形态：2 位羁绊 → floor(2/2) = 1 点减伤
   const finalB = newBattle(43, {

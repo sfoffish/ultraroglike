@@ -735,7 +735,7 @@ export class Battle {
     if (pipa) { d += pipa; src.push('皮帕坦克'); }
     if (enemy.tags.includes('超古代') && this.passives.ancientGene) { d += 2; src.push('超古代基因'); }
     if (damageType === 'light' && this.passives.light) { d += 3; src.push('既是光'); }
-    if (this.passives.neverGiveUp && this.outmatched(enemy)) { d += this.run.bondCount(); src.push('根本赢不了'); }
+    if (this.passives.neverGiveUp && this.outmatched()) { d += this.run.bondCount(); src.push('根本赢不了'); }
     if (this.hasAbility('rena')) { const extra = Math.floor(this.run.speedTotal * 0.4); if (extra > 0) { d += extra; src.push('飞的更高'); } }
     if (this.hasAbility('nakajima')) {
       const sp = this.run.speedTotal + this.speedTemp + this.bondSpeed();
@@ -757,7 +757,7 @@ export class Battle {
     if (this.tiga.form === 'multi' && damageType === 'light') { d += 1; src.push('复合型'); }
     if (this.tiga.form === 'power' && damageType === 'physical') { d += 1; src.push('力量型'); }
     if (enemy.tags.includes('超古代') && this.passives.ancientGene) { d += 2; src.push('超古代基因'); }
-    if (this.passives.neverGiveUp && this.outmatched(enemy)) { d += this.run.bondCount(); src.push('根本赢不了'); }
+    if (this.passives.neverGiveUp && this.outmatched()) { d += this.run.bondCount(); src.push('根本赢不了'); }
     d += this.tiga.statuses.strength || 0;
     if (this.tiga.statuses.strength) src.push('力量');
     if (this.hasAbility('yazumi') && this.tiga.turnsLeft <= 1) { d *= 2; src.push('我怎么可能不怕死呢'); }
@@ -772,10 +772,11 @@ export class Battle {
   }
 
   // 根本赢不了：自身当前耐久低于对方时，攻击力提升
-  outmatched(enemy) {
+  outmatched() {
     const me = this.actor;
-    if (!me || !me.alive || !enemy || !enemy.alive) return false;
-    return me.hp < enemy.hp;
+    if (!me || !me.alive) return false;
+    const total = this.aliveEnemies().reduce((sum, e) => sum + Math.max(0, e.hp), 0);
+    return total > 0 && me.hp < total;
   }
 
   // 有效羁绊数：解锁了能力的羁绊视为 2 人
