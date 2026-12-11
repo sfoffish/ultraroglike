@@ -145,6 +145,8 @@ export function battleScreen(app) {
 
   // ---- 手牌 ----
   const hand = h('div', { class: `hand ${b.piles.hand.length <= 4 ? 'few' : ''} ${isTiga ? 'tiga-hand' : ''}` });
+  hand.addEventListener('scroll', () => { app.handScroll = hand.scrollLeft; }, { passive: true });
+  requestAnimationFrame(() => { hand.scrollLeft = app.handScroll || 0; });
   b.piles.hand.forEach((inst, i) => {
     const view = cardView(app.db, inst);
     const blocked = view.unplayable || view.cost > actor.energy || b.refueling || (b.phase !== 'vehicle' && b.phase !== 'tiga');

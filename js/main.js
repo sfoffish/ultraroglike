@@ -54,6 +54,7 @@ class App {
     this.codexTab = 'host';
     this.codexSel = null;
     this.mobileLog = false;
+  this.handScroll = 0;
   }
 
   // ---------- 渲染 ----------
@@ -432,7 +433,8 @@ class App {
         this.render();
         return;
       }
-      this.battle = new Battle({ run: this.run, encounter: enc, db: this.db, rng: new Rng(randomSeed()) });
+      this.handScroll = 0;
+    this.battle = new Battle({ run: this.run, encounter: enc, db: this.db, rng: new Rng(randomSeed()) });
       this.battle.start();
       this.screen = 'battle';
       this.selected = -1;

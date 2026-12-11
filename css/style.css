@@ -1932,3 +1932,29 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   .endturn { padding: 8px 4px; font-size: 12px; }
   .log-toggle { font-size: 10.5px; padding: 4px 6px; }
 }
+
+/* 手机端卡牌：费用徽章放进卡面，避免被横向滚动容器裁掉 */
+@media (max-width: 1000px) {
+  .hand, .hand .card { touch-action: pan-x; }
+  .card .cost {
+    top: 4px;
+    left: 4px;
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+    line-height: 18px;
+    border-width: 1px;
+  }
+  .card .cname { padding-left: 0; margin-top: 2px; }
+}
+
+/* 小屏手机：再压卡牌高度，保证整张卡在屏幕内 */
+@media (max-width: 900px) and (orientation: portrait) and (max-height: 700px) {
+  .card { width: 96px; height: 132px; padding: 4px 5px; }
+  .card .cname { font-size: 9.5px; }
+  .card .cart { height: 30px; font-size: 18px; margin: 1px 0; }
+  .card .ctext { font-size: 8px; line-height: 1.28; }
+  .card .cfoot { display: none; }
+  .hand-area { padding-top: 2px; padding-bottom: 2px; }
+  .energy { width: 44px; height: 44px; }
+}
