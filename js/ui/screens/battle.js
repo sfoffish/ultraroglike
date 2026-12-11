@@ -149,7 +149,7 @@ export function battleScreen(app) {
   requestAnimationFrame(() => { hand.scrollLeft = app.handScroll || 0; });
   b.piles.hand.forEach((inst, i) => {
     const view = cardView(app.db, inst);
-    const blocked = view.unplayable || view.cost > actor.energy || b.refueling || (b.phase !== 'vehicle' && b.phase !== 'tiga');
+    const blocked = view.unplayable || view.cost > actor.energy || (b.phase === 'vehicle' && b.refueling) || (b.phase !== 'vehicle' && b.phase !== 'tiga');
     hand.appendChild(cardEl(app, inst, { selected: app.selected === i, disabled: blocked, energyBlocked: blocked, onClick: () => app.clickCard(i) }));
   });
 
@@ -191,7 +191,7 @@ export function battleScreen(app) {
     b.forcedTransform && b.phase === 'tiga'
       ? h('div', { class: 'oath-hint' }, '光之代价 · 本场结束后，本局结束')
       : null,
-    b.refueling ? h('div', { class: 'refuel-banner' }, '补给中 · 本回合无法行动') : null,
+    b.phase === 'vehicle' && b.refueling ? h('div', { class: 'refuel-banner' }, '补给中 · 本回合无法行动') : null,
     h('div', { class: 'hand-area' }, energy, hand, piles, endTurn)
   );
 }

@@ -953,3 +953,13 @@ test('飞鸟信被动：绝不会逃避（耐久见底 20% 不判负）', () => 
   none.b.dealDamage(none.b.v, 10, { attack: true, attacker: none.b.enemies[0] });
   assert.equal(none.b.v.hp, 0);
 });
+
+test('最终战燃油耗尽触发变身时清除补给状态', () => {
+  const { b } = newBattle(51, { encounter: enc('e3_final') });
+  b.fuel = 0;
+  b.refueling = true;
+  b.transform();
+  assert.equal(b.phase, 'tiga');
+  assert.equal(b.refueling, false);
+  assert.equal(b.piles.hand.length, 4);
+});

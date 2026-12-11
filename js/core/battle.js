@@ -916,6 +916,7 @@ export class Battle {
 
   transform() {
     this.phase = 'tiga';
+    this.refueling = false;
     this.pendingTransform = false;
     const maxHp = this.run.tigaMaxHp;
     this.tiga = {

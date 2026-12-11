@@ -25,6 +25,8 @@ export class Run {
     this.vehicleUp = { fuel: 0, armor: 0, speed: 0, firepower: 0 };
     this.humanUp = { physique: 0, control: 0, aim: 0 };
     this.bondAbilities = [];
+    this.lightEarned = 0;
+    this.lightAwarded = false;
     const mech = this.mech;
     this.vehicleMaxHp = mech.maxHp;
     this.vehicleHp = this.vehicleMaxHp;
@@ -298,6 +300,8 @@ export class Run {
       passives: this.passives,
       bonds: this.bonds,
       bondAbilities: this.bondAbilities,
+      lightEarned: this.lightEarned,
+      lightAwarded: this.lightAwarded,
       budget: this.budget,
       vehicleUp: this.vehicleUp,
       humanUp: this.humanUp,
@@ -344,6 +348,8 @@ export class Run {
     run.vehicleUp = data.vehicleUp || { fuel: 0, armor: 0, speed: 0, firepower: 0 };
     run.humanUp = { physique: 0, control: 0, aim: 0, ...(data.humanUp || {}) };
     run.bondAbilities = data.bondAbilities || [];
+    run.lightEarned = data.lightEarned || 0;
+    run.lightAwarded = !!data.lightAwarded;
     run.vehicleMaxHp = data.vehicleMaxHp || run.mech.maxHp;
     run.vehicleHp = data.vehicleHp != null ? data.vehicleHp : run.vehicleMaxHp;
     run.deck = data.deck || run.mech.deck.map((id) => ({ id }));

@@ -224,10 +224,18 @@ class App {
 
   // ---------- 光粒子 / 机体 / 人间体 ----------
 
-  awardLightFor(node) {
-    if (!this.meta) this.meta = loadMeta();
+  accumulateLightFor(node) {
     const kind = node?.type === 'boss' ? 'boss' : node?.type === 'elite' ? 'elite' : 'battle';
     const n = rollLight(this.db, this.run.rng, kind);
+    this.run.lightEarned = (this.run.lightEarned || 0) + n;
+    return n;
+  }
+
+  settleLight() {
+    if (!this.run || this.run.lightAwarded) return 0;
+    this.run.lightAwarded = true;
+    if (!this.meta) this.meta = loadMeta();
+    const n = Math.max(0, this.run.lightEarned || 0);
     awardLight(this.meta, n);
     saveMeta(this.meta);
     return n;
@@ -394,7 +402,8 @@ class App {
         const won = this.run.advanceAct();
         if (won) {
           this.clearSave();
-          this.payload = { win: true };
+          const settled = this.settleLight();
+          this.payload = { win: true, light: settled };
           this.screen = 'end';
           this.render();
           return;
@@ -679,14 +688,15 @@ class App {
     const node = this.run.currentNode;
     this.battle = null;
     this.selected = -1;
-    const light = this.awardLightFor(node);
+    const light = this.accumulateLightFor(node);
 
     // 道中机体被击毁：变身打完这一场后，无论胜负本局都结束
     if (forcedTransform) {
       this.run.stats.battles++;
       this.run.defeated = phase !== 'won';
       this.clearSave();
-      this.payload = { win: phase === 'won', reason: 'transform', node, light };
+      const settled = this.settleLight();
+      this.payload = { win: phase === 'won', reason: 'transform', node, light: settled };
       this.screen = 'end';
       this.render();
       return;
@@ -695,7 +705,8 @@ class App {
     if (phase === 'lost') {
       this.run.defeated = true;
       this.clearSave();
-      this.payload = { win: false, reason: 'defeat', light };
+      const settled = this.settleLight();
+      this.payload = { win: false, reason: 'defeat', light: settled };
       this.screen = 'end';
       this.render();
       return;
@@ -774,7 +785,8 @@ class App {
     if (this.run.vehicleHp <= 0) {
       this.run.defeated = true;
       this.clearSave();
-      this.payload = { win: false };
+      const settled = this.settleLight();
+      this.payload = { win: false, light: settled };
       this.screen = 'end';
       this.render();
       return;

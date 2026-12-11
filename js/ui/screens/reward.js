@@ -20,7 +20,7 @@ export function rewardScreen(app) {
       h('div', { class: 'panel-sub' }, sub),
       h('div', { class: 'reward-budget' }, h('div', { class: 'n' }, `+${reward.budget}`), h('div', { class: 'l' }, '经费')),
       reward.light
-        ? h('div', { class: 'reward-light' }, h('span', {}, '✦'), h('b', {}, `+${reward.light}`), h('em', {}, '光粒子'))
+        ? h('div', { class: 'reward-light' }, h('span', {}, '✦'), h('b', {}, `+${reward.light}`), h('em', {}, '光粒子 · 本局结束结算'))
         : null,
       h('div', { class: 'hint', style: { textAlign: 'center', marginBottom: reward.repair ? '6px' : '22px' } },
         `当前经费 ${app.run.budget} · 耐久 ${app.run.vehicleHp} / ${app.run.vehicleMaxHp}`),
