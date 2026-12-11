@@ -600,6 +600,14 @@ class App {
           at(t, () => banner(e.name, '人间体被动', 900));
           t += 300 * scale;
           break;
+        case 'followup':
+          at(t, () => banner(e.name, '追击', 1000));
+          t += 420 * scale;
+          break;
+        case 'turn':
+          at(t, () => toast(`持续回合 ${e.amount}`));
+          t += 120 * scale;
+          break;
         case 'enemy_move':
           t += 200 * scale;
           break;

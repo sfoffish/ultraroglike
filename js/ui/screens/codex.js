@@ -203,7 +203,11 @@ function ultraDetail(app, id) {
         h('div', { class: 'codex-form-note', style: { '--fc': FORM_COLOR[form] || '#9b6bd6' } }, form === 'sky' ? '速度 +1' : form === 'power' ? '物理伤害 +1' : '光线伤害 +1'),
         cardGrid(app, cfg.decks[form])
       )
-    )
+    ),
+    (() => {
+      const hidden = (db.cardList || []).filter((c) => c.mode === 'tiga' && c.hidden);
+      return hidden.length ? section('特殊卡（平时抽不到，由其他卡追击触发）', cardGrid(app, hidden.map((c) => c.id))) : null;
+    })()
   );
 }
 

@@ -707,3 +707,42 @@ test('迪拉修姆光流：20 + 体格×3', () => {
   b.applyEffects(view, boss);
   assert.equal(before - boss.hp, 30, '29 + 力量型 1');
 });
+
+test('迪拉修姆光流：体格满 + 残血才追击强力哉佩利敖', () => {
+  const special = cardView(db, { id: 't_power_zepellion' });
+  assert.equal(special.damageType, 'light');
+  assert.equal(special.hidden, true, '强力哉佩利敖不应出现在牌堆里');
+
+  const setup = (physique, hpPct, seed) => {
+    const { run, b } = newBattle(seed, { encounter: enc('e3_final') });
+    run.humanUp.physique = physique;
+    b.transform();
+    b.switchForm('power');
+    b.passives.ancientGene = false; // 排除超古代 +2
+    const boss = b.aliveEnemies()[0];
+    boss.def = 0;
+    boss.statuses = {};
+    boss.hp = 500;
+    b.tiga.hp = Math.floor(b.tiga.maxHp * hpPct);
+    b.rng.next = () => 0.99; // 不暴击
+    b.piles.hand = [{ uid: 'h1', id: 't_deracium', mode: 'tiga' }];
+    b.tiga.energy = 3;
+    b.takeFx();
+    const turnsBefore = b.tiga.turnsLeft;
+    b.playCard(0, boss.uid);
+    return { b, dmg: 500 - boss.hp, turnsSpent: turnsBefore - b.tiga.turnsLeft };
+  };
+
+  // 迪拉修姆 20+5×3=35（力量型 +1 = 36）+ 追击 40+登场回合数 1 = 41
+  const hit = setup(5, 0.4, 72);
+  assert.equal(hit.dmg, 36 + 41);
+  assert.equal(hit.turnsSpent, 1, '强力哉佩利敖应让持续回合 -1');
+
+  const healthy = setup(5, 0.9, 73);
+  assert.equal(healthy.dmg, 36, '生命高于 50% 不追击');
+  assert.equal(healthy.turnsSpent, 0);
+
+  const lowPhysique = setup(4, 0.4, 74);
+  assert.equal(lowPhysique.dmg, 20 + 4 * 3 + 1, '体格不满 5 级不追击');
+  assert.equal(lowPhysique.turnsSpent, 0);
+});

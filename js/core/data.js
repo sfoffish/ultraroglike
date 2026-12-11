@@ -13,7 +13,7 @@ const KNOWN_EFFECTS = new Set([
   'bond_damage_all', 'speed_temp', 'speed', 'crit',
   'max_hp', 'gold', 'gamble', 'budget',
   'add_card_random', 'add_curse', 'add_bond', 'add_bond_random', 'choose_upgrade', 'choose_remove',
-  'damage_bonus', 'gold_bonus', 'shop_discount', 'lethal_save', 'rest_bonus', 'first_turn_energy',
+  'lose_turn', 'damage_bonus', 'gold_bonus', 'shop_discount', 'lethal_save', 'rest_bonus', 'first_turn_energy',
 ]);
 
 export async function loadDatabase(baseUrl = 'data') {
@@ -93,6 +93,7 @@ function validate(db) {
       if (!KNOWN_EFFECTS.has(e.type)) warn(`卡牌 ${c.id} 含有未知效果：${e.type}`);
     }
     if (c.damageType && !DAMAGE_TYPES.has(c.damageType)) warn(`卡牌 ${c.id} 的伤害类型未知：${c.damageType}`);
+    if (c.followup?.card && !db.cards.has(c.followup.card)) warn(`卡牌 ${c.id} 的追击卡不存在：${c.followup.card}`);
   }
   for (const enc of db.encounters) {
     for (const id of enc.enemies) if (!db.enemies.has(id)) warn(`遭遇 ${enc.id} 缺少敌人：${id}`);
@@ -150,6 +151,9 @@ export function describeEffects(db, effects = []) {
         break;
       case 'damage_physique':
         parts.push(`造成 ${e.base} + 体格×${e.scale || 1} 点物理伤害`);
+        break;
+      case 'lose_turn':
+        parts.push(`自身持续回合 -${e.amount || 1}`);
         break;
       case 'damage_bond':
         parts.push(`造成 ${e.base} 点光线伤害，每位羁绊 +1，已解锁能力的羁绊算 2`);
@@ -230,6 +234,8 @@ export function cardView(db, inst) {
     exhaust: !!c.exhaust,
     innate: !!c.innate,
     unplayable: !!c.unplayable,
+    hidden: !!c.hidden,
+    followup: c.followup || null,
     target: needsTarget(effects),
   };
 }

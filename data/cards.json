@@ -507,6 +507,38 @@
           "base": 20,
           "scale": 3
         }
+      ],
+      "followup": {
+        "card": "t_power_zepellion",
+        "require": {
+          "physique": 5,
+          "hpBelowPct": 50
+        }
+      }
+    },
+    {
+      "id": "t_power_zepellion",
+      "name": "强力哉佩利敖光线",
+      "mode": "tiga",
+      "form": "multi",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "强",
+      "damageType": "light",
+      "hidden": true,
+      "unplayable": true,
+      "text": "造成 40 + 登场回合数 点光线伤害，然后自身持续回合 -1。",
+      "effects": [
+        {
+          "type": "damage_turns",
+          "base": 40,
+          "offset": 1
+        },
+        {
+          "type": "lose_turn",
+          "amount": 1
+        }
       ]
     },
     {

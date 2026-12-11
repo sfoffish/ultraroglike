@@ -295,10 +295,29 @@ export class Battle {
       if (!target) target = this.aliveEnemies()[0];
     }
     this.applyEffects(view, target);
+    if (this.phase === 'tiga' || this.phase === 'vehicle') this.resolveFollowup(view, target);
     if (view.exhaust || view.type === 'power') this.piles.exhaust.push(inst);
     else this.piles.discard.push(inst);
     this.checkEnd();
     return { ok: true, view };
+  }
+
+  // 追击：卡牌满足条件时，立刻自动追加打出另一张卡（不消耗能量、不进牌堆）
+  resolveFollowup(view, target) {
+    const f = view.followup;
+    if (!f || !f.card) return;
+    const need = f.require || {};
+    if (need.physique != null && (this.run.humanUp.physique || 0) < need.physique) return;
+    if (need.hpBelowPct != null) {
+      const me = this.actor;
+      if (!me || !me.maxHp) return;
+      if (me.hp * 100 >= me.maxHp * need.hpBelowPct) return;
+    }
+    if (!this.db.cards.get(f.card)) return;
+    const fv = cardView(this.db, { id: f.card });
+    this.fx.push({ kind: 'followup', name: fv.name });
+    this.logMsg(`追击「${fv.name}」`);
+    this.applyEffects(fv, this.resolveTarget(target));
   }
 
   applyEffects(view, target) {
@@ -379,7 +398,7 @@ export class Battle {
         case 'damage_turns': {
           const t = this.resolveTarget(target);
           if (!t) break;
-          const used = Math.max(0, this.run.tigaTurns - this.tiga.turnsLeft);
+          const used = Math.max(0, this.run.tigaTurns - this.tiga.turnsLeft) + (e.offset || 0);
           this.tigaAttack(t, e.base + used, view.damageType || 'light');
           this.checkEnd();
           break;
@@ -389,6 +408,19 @@ export class Battle {
           const amount = (e.base || 0) + (this.run.humanUp.physique || 0) * (e.scale || 1);
           this.tigaAttack(t, amount, view.damageType || 'physical');
           this.checkEnd();
+          break;
+        }
+        case 'lose_turn': {
+          if (this.phase !== 'tiga' || !this.tiga) break;
+          const n = e.amount || 1;
+          this.tiga.turnsLeft = Math.max(0, this.tiga.turnsLeft - n);
+          this.fx.push({ kind: 'turn', amount: -n });
+          this.logMsg(`光的持续回合 -${n}（剩余 ${this.tiga.turnsLeft}）`);
+          if (this.tiga.turnsLeft <= 0) {
+            this.phase = 'lost';
+            this.logMsg('能量耗尽，光熄灭了');
+            this.fx.push({ kind: 'defeat', reason: 'time' });
+          }
           break;
         }
         case 'damage_chain': {
