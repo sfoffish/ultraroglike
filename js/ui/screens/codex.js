@@ -99,6 +99,76 @@ function section(title, ...children) {
   return h('div', { class: 'codex-section' }, h('h4', {}, title), ...children);
 }
 
+// 追击条件 → 中文说明。字段与 Battle.resolveFollowup 的判定一一对应。
+function requireText(db, req = {}) {
+  const parts = [];
+  if (req.form) parts.push(`当前为${FORM_NAME[req.form] || req.form}`);
+  if (req.status) parts.push(`自身处于「${db.config.statuses?.[req.status]?.name || req.status}」`);
+  if (req.physique != null) parts.push(`人间体体格 ≥ ${req.physique}`);
+  if (req.hpBelowPct != null) parts.push(`自身生命低于 ${req.hpBelowPct}%`);
+  if (req.speedAbove != null) parts.push(`当前速度 > ${req.speedAbove}`);
+  if (req.chainHitsAbove != null) parts.push(`本次连击命中 > ${req.chainHitsAbove}`);
+  return parts.join('，');
+}
+
+// 追击关系索引：追击卡 id → [{ card, require }]
+function followupSources(db) {
+  const map = new Map();
+  for (const c of db.cardList || []) {
+    const f = c.followup;
+    if (!f?.card) continue;
+    if (!map.has(f.card)) map.set(f.card, []);
+    map.get(f.card).push({ card: c, require: f.require || {} });
+  }
+  return map;
+}
+
+function followupSection(app) {
+  const db = app.db;
+  const hidden = (db.cardList || []).filter((c) => c.mode === 'tiga' && c.hidden);
+  if (!hidden.length) return null;
+  const sources = followupSources(db);
+  return section(
+    '追击卡（平时抽不到，满足条件时自动追击打出）',
+    h(
+      'div',
+      { class: 'codex-followups' },
+      ...hidden.map((c) => {
+        const list = sources.get(c.id) || [];
+        return h(
+          'div',
+          { class: 'codex-followup' },
+          cardEl(app, { id: c.id }, {}),
+          h(
+            'div',
+            { class: 'codex-followup-info' },
+            h('div', { class: 'codex-followup-label' }, '触发条件'),
+            list.length
+              ? h(
+                  'ul',
+                  { class: 'codex-followup-list' },
+                  ...list.map((s) => {
+                    const cond = requireText(db, s.require);
+                    return h(
+                      'li',
+                      {},
+                      '使用「',
+                      h('b', {}, s.card.name),
+                      '」后',
+                      cond ? `，若满足：${cond}` : '',
+                      ' → 自动打出这张卡'
+                    );
+                  })
+                )
+              : h('div', { class: 'hint' }, '没有追击来源，只能通过其它方式获得。'),
+            h('div', { class: 'codex-followup-note' }, '追击不消耗能量、不进入牌堆，本场战斗可重复触发。')
+          )
+        );
+      })
+    )
+  );
+}
+
 function hostDetail(app, id) {
   const db = app.db;
   const meta = app.meta || { protagonists: {} };
@@ -236,10 +306,7 @@ function ultraDetail(app, id) {
         cardGrid(app, cfg.decks[form])
       )
     ),
-    (() => {
-      const hidden = (db.cardList || []).filter((c) => c.mode === 'tiga' && c.hidden);
-      return hidden.length ? section('特殊卡（平时抽不到，由其他卡追击触发）', cardGrid(app, hidden.map((c) => c.id))) : null;
-    })()
+    followupSection(app)
   );
 }
 

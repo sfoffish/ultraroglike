@@ -1622,6 +1622,19 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 .codex-cards { justify-content: flex-start; gap: 10px; }
 .codex-form-note { margin: -3px 0 9px; font-size: 11px; letter-spacing: 1px; color: var(--fc, var(--gold-soft)); }
 
+/* 追击卡：卡面 + 触发条件说明 */
+.codex-followups { display: flex; flex-direction: column; gap: 16px; }
+.codex-followup { display: flex; align-items: flex-start; gap: 18px; }
+.codex-followup .card { width: 148px; height: 218px; cursor: default; }
+.codex-followup .card:hover { transform: none; box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35); }
+.codex-followup-info { flex: 1 1 auto; min-width: 0; padding-top: 2px; }
+.codex-followup-label { font-size: 10px; letter-spacing: 2px; color: var(--gold-soft); }
+.codex-followup-list { margin: 7px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.codex-followup-list li { position: relative; padding-left: 14px; font-size: 12.5px; line-height: 1.75; color: var(--ink-2); }
+.codex-followup-list li::before { content: '▸'; position: absolute; left: 0; color: var(--gold-soft); }
+.codex-followup-list b { font-weight: 400; color: var(--ink); }
+.codex-followup-note { margin-top: 9px; font-size: 11px; line-height: 1.65; color: var(--ink-faint); }
+
 .codex-tags { display: flex; flex-wrap: wrap; gap: 6px; }
 .codex-tag { padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line-2); font-size: 11px; color: var(--ink-2); }
 
@@ -1795,6 +1808,9 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   .codex-stat b { font-size: 12px; }
   .codex-passives { grid-template-columns: 1fr; }
   .codex-cards .card { width: 104px; height: 156px; }
+  .codex-followup { flex-direction: column; gap: 10px; }
+  .codex-followup .card { width: 104px; height: 156px; }
+  .codex-followup-list li { font-size: 12px; }
   .codex-section h4 { font-size: 11px; }
   .codex-move { flex-wrap: wrap; gap: 6px 10px; padding: 6px 10px; }
   .codex-move b { min-width: 96px; }
