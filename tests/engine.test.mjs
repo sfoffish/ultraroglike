@@ -24,6 +24,7 @@ import {
   nextPassive,
   passiveCost,
   unlockPassive,
+  unlockProtagonist,
 } from '../js/core/meta.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -36,7 +37,7 @@ const enc = (id) => db.encounters.find((e) => e.id === id);
 
 function newBattle(seed = 1, opts = {}) {
   const run = new Run(db, seed, {
-    protagonist: 'daigo',
+    protagonist: opts.protagonist || 'daigo',
     bonds: opts.bonds || [],
     mechId: opts.mechId,
     passives: opts.passives,
@@ -473,20 +474,24 @@ test('光粒子：结算、升级机体、扣费与上限', () => {
   assert.equal(res.reason, '已是最高级机体');
 });
 
-test('人间体：大古默认解锁，飞鸟信与早田进为不可解锁的预留位', () => {
+test('人间体：大古默认解锁，飞鸟信可用光粒子解锁，早田进为预留位', () => {
   const meta = emptyMeta();
   assert.equal(protagonistUnlocked(meta, db, 'daigo'), true);
   assert.equal(protagonistUnlocked(meta, db, 'shin'), false);
   assert.equal(protagonistUnlocked(meta, db, 'hayata'), false);
   const defs = db.config.protagonists;
   assert.equal(defs.length, 3);
-  assert.equal(defs.find((p) => p.id === 'shin').locked, true);
+  assert.equal(defs.find((p) => p.id === 'shin').locked, false);
   assert.equal(defs.find((p) => p.id === 'hayata').locked, true);
-  // 即使给满光粒子也不能解锁预留位
+  // 光粒子只够解锁，不会自动解锁预留位
   awardLight(meta, 99999);
   const normalized = normalizeMeta(JSON.parse(JSON.stringify(meta)));
   assert.equal(normalized.light, 99999);
   assert.equal(protagonistUnlocked(normalized, db, 'shin'), false);
+  const res = unlockProtagonist(normalized, db, 'shin');
+  assert.equal(res.ok, true);
+  assert.equal(protagonistUnlocked(normalized, db, 'shin'), true);
+  assert.equal(normalized.protagonists.shin.owned[0], 'eagle_alpha');
 });
 
 test('光粒子：奖励区间来自模板', () => {
@@ -1012,4 +1017,32 @@ test('奥特曼卡池循环：打出的卡回到专属弃牌堆，抽空后洗�
     b.drawTigaHand();
     assert.equal(b.piles.hand.length, db.config.tiga.handSize || 4, '抽空后应洗回而不是断抽');
   }
+});
+
+test('黑暗的支配者：受击 30% 能量吸收并给攻击者 2 点侵蚀', () => {
+  const { b } = newBattle(70, { encounter: enc('e3_final') });
+  const boss = b.enemies[0];
+  b.rng.next = () => 0; // 必定触发
+  b.dealDamage(boss, 10, { attack: true, pierce: true, attacker: b.v });
+  assert.equal(boss.statuses.energy_absorb, 1);
+  assert.equal(b.v.statuses.poison, 2);
+  const before = boss.hp;
+  b.dealDamage(boss, 10, { attack: true, pierce: true, attacker: b.v });
+  assert.equal(before - boss.hp, 7, '能量吸收期间伤害降低 30%');
+});
+
+test('飞鸟机体：四机与协战效果', () => {
+  const shin = db.config.protagonists.find((p) => p.id === 'shin');
+  assert.deepEqual(shin.mechs, ['eagle_alpha', 'sperio', 'eagle', 'kurakof']);
+  const alpha = newBattle(71, { protagonist: 'shin', mechId: 'eagle_alpha' }).b;
+  alpha.beginPlayerTurn();
+  assert.equal(alpha.v.block, 3, '塞雷特巡逻车每回合 3 护盾');
+  const sperio = newBattle(72, { protagonist: 'shin', mechId: 'sperio' }).b;
+  assert.equal(sperio.v.block, 6, '康纳利 07 开局 6 护盾');
+  const kura = newBattle(73, { protagonist: 'shin', mechId: 'kurakof' }).b;
+  const totalBefore = kura.aliveEnemies().reduce((s, e) => s + e.hp, 0);
+  kura.fuel = 3;
+  kura.mg5Strike();
+  const totalAfter = kura.aliveEnemies().reduce((s, e) => s + e.hp, 0);
+  assert.equal(totalBefore - totalAfter, 3, 'MG5 按剩余燃油造成伤害');
 });

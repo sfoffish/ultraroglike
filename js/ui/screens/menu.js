@@ -44,7 +44,7 @@ export function menuScreen(app) {
       ),
       actions,
       h('div', { class: 'menu-seed' }, '种子', seedInput),
-      h('div', { class: 'menu-foot' }, '光粒子 · 机体分线 · 迪迦变身　·　build 2026-12-11 · 37')
+      h('div', { class: 'menu-foot' }, '光粒子 · 机体分线 · 迪迦变身　·　build 2026-12-11 · 38')
     ),
     h(
       'div',

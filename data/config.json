@@ -45,10 +45,9 @@
       "glyph": "信",
       "device": "闪光剑",
       "ultraman": "戴拿奥特曼",
-      "desc": "预留位：这一位人间体的机体路线与专属能力还在制作中。",
+      "desc": "超级胜利队的新人，驾驶胜利神鹰系列战机，变身为戴拿奥特曼。",
       "enabled": false,
-      "locked": true,
-      "lockNote": "机体与奥特曼卡组制作中",
+      "locked": false,
       "unlockCost": 600,
       "passives": [
         "immortal_asuka",
@@ -64,7 +63,12 @@
         320,
         480
       ],
-      "mechs": [],
+      "mechs": [
+        "eagle_alpha",
+        "sperio",
+        "eagle",
+        "kurakof"
+      ],
       "art": "assets/art/shin.png",
       "banner": "assets/art/shin_banner.png"
     },
@@ -283,6 +287,125 @@
         "desc": "自身受到致命伤害时，20% 几率降低 5 点伤害，并获得 1 回合「弹药充足」：本回合行动次数 +1。"
       },
       "art": "assets/art/yagdrasil.png"
+    },
+    {
+      "id": "eagle_alpha",
+      "name": "胜利神鹰α号",
+      "tier": 1,
+      "maxHp": 135,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile"
+      ],
+      "special": [],
+      "assist": {
+        "id": "sereg",
+        "name": "塞雷特巡逻车",
+        "desc": "每回合开始时获得 3 点护盾。"
+      },
+      "art": "assets/art/eagle_alpha.png"
+    },
+    {
+      "id": "sperio",
+      "name": "斯佩里奥号",
+      "tier": 2,
+      "maxHp": 160,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "delac_cannon"
+      ],
+      "special": [
+        "delac_cannon"
+      ],
+      "assist": {
+        "id": "connery",
+        "name": "康纳利07",
+        "desc": "战斗开始时获得 6 点护盾。"
+      },
+      "art": "assets/art/sperio.png"
+    },
+    {
+      "id": "eagle",
+      "name": "胜利神鹰号",
+      "tier": 3,
+      "maxHp": 185,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 4,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "delac_cannon",
+        "max_cannon"
+      ],
+      "special": [
+        "max_cannon"
+      ],
+      "assist": {
+        "id": "dig",
+        "name": "胜利掘进机",
+        "desc": "奇数回合获得 4 点护盾；偶数回合伤害 +3。"
+      },
+      "art": "assets/art/eagle.png"
+    },
+    {
+      "id": "kurakof",
+      "name": "库拉克呼号",
+      "tier": 4,
+      "maxHp": 210,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "max_cannon",
+        "full_salvo"
+      ],
+      "special": [
+        "max_cannon",
+        "full_salvo"
+      ],
+      "assist": {
+        "id": "mg5",
+        "name": "MG5",
+        "desc": "回合结束时，对随机敌人造成等同于自身剩余燃油（回合数）的伤害。"
+      },
+      "art": "assets/art/kurakof.png"
     }
   ],
   "mechCosts": [
@@ -525,6 +648,14 @@
       "type": "debuff",
       "decay": true,
       "desc": "跳过下一次行动。"
+    },
+    "energy_absorb": {
+      "name": "能量吸收",
+      "glyph": "吸",
+      "color": "#9b7fd0",
+      "type": "buff",
+      "decay": true,
+      "desc": "受到攻击时伤害降低 30%，持续 1 回合。"
     }
   },
   "map": {
@@ -579,6 +710,20 @@
         {
           "type": "shield",
           "amount": 6
+        }
+      ]
+    },
+    "黑暗的支配者": {
+      "name": "黑暗的支配者",
+      "desc": "每次受到攻击时，30% 获得 1 回合能量吸收，并令攻击者获得 2 点侵蚀。",
+      "effects": [
+        {
+          "type": "on_attacked",
+          "chance": 30,
+          "selfStatus": "energy_absorb",
+          "selfAmount": 1,
+          "attackerStatus": "poison",
+          "attackerAmount": 2
         }
       ]
     }

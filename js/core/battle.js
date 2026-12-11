@@ -160,6 +160,7 @@ export class Battle {
     }
     for (const e of this.enemies) this.rollIntent(e);
     this.beginPlayerTurn(true);
+    this.applyStartAssist();
     return this.fx;
   }
 
@@ -238,6 +239,8 @@ export class Battle {
       this.fx.push({ kind: 'skip', target: this.tiga.uid, status: 'petrify' });
       this.logMsg(`${this.run.tigaName}被石化，无法行动`);
     }
+    this.tickPoison(this.tiga);
+    if (this.checkEnd()) return;
     this.logMsg(`—— ${this.run.tigaName}第 ${this.cfg.tiga.baseTurns + this.run.humanUp.control - this.tiga.turnsLeft + 1} 回合 · 剩余 ${this.tiga.turnsLeft} ——`);
     this.rollBecomeLight();
     this.drawTigaHand();
@@ -272,6 +275,7 @@ export class Battle {
     } else if (this.phase === 'vehicle') {
       this.fuel = Math.max(0, this.fuel - 1);
     }
+    if (this.mg5Strike() && this.checkEnd()) return this.fx;
     if (this.phase === 'tiga') {
       this.tiga.turnsLeft--;
       if (this.tiga.turnsLeft <= 0) {
@@ -598,11 +602,33 @@ export class Battle {
   }
 
   // 装甲车协战：奇数回合夏洛克车屏障 +4 护盾；偶数回合德拉姆车光束炮 +3 伤害；羁绊 > 3 时两者同时生效。
+  applyStartAssist() {
+    if (this.assistId() !== 'connery') return;
+    this.gainBlock(this.v, 6);
+    this.fx.push({ kind: 'assist', id: 'connery', name: this.assist.name, text: '开局侦察护盾' });
+  }
+
   applyTurnAssist() {
     if (this.phase !== 'vehicle') return;
-    if (this.assistId() !== 'convoy') return;
-    const both = this.run.bondCount() > 3;
+    const id = this.assistId();
     const odd = this.turn % 2 === 1;
+    if (id === 'sereg') {
+      this.gainBlock(this.v, 3);
+      this.fx.push({ kind: 'assist', id: 'sereg', name: this.assist.name, text: '巡逻车护盾' });
+      return;
+    }
+    if (id === 'dig') {
+      if (odd) {
+        this.gainBlock(this.v, 4);
+        this.fx.push({ kind: 'assist', id: 'dig', name: this.assist.name, text: '掘进机护盾' });
+      } else {
+        this.turnDamageBonus += 3;
+        this.fx.push({ kind: 'assist', id: 'dig', name: this.assist.name, text: '掘进机钻头' });
+      }
+      return;
+    }
+    if (id !== 'convoy') return;
+    const both = this.run.bondCount() > 3;
     if (odd || both) {
       this.gainBlock(this.v, 4);
       this.fx.push({ kind: 'assist', id: 'convoy', name: this.assist.name, text: '夏洛克车屏障' });
@@ -611,6 +637,18 @@ export class Battle {
       this.turnDamageBonus += 3;
       this.fx.push({ kind: 'assist', id: 'convoy', name: this.assist.name, text: '德拉姆车光束炮' });
     }
+  }
+
+  mg5Strike() {
+    if (this.phase !== 'vehicle' || this.assistId() !== 'mg5') return false;
+    if (this.fuel <= 0) return false;
+    const alive = this.aliveEnemies();
+    if (!alive.length) return false;
+    const target = this.rng.pick(alive);
+    this.fx.push({ kind: 'assist', id: 'mg5', name: this.assist.name, text: `MG5 炮击 ${this.fuel}` });
+    this.logMsg(`MG5 协战：对${target.name}造成 ${this.fuel} 点伤害`);
+    this.dealDamage(target, this.fuel, { attack: true, type: 'physical', sources: ['MG5'] });
+    return true;
   }
 
   // 斯特加摩托车：羁绊数量 > 1 时，每次攻击 20% 追加一次 2 点伤害。
@@ -734,6 +772,17 @@ export class Battle {
     for (const e of this.aliveEnemies()) this.applyLight(e);
   }
 
+  triggerAttackedTags(target, attacker) {
+    for (const f of this.tagEffects(target)) {
+      if (f.type !== 'on_attacked') continue;
+      if (this.rng.next() * 100 >= (f.chance || 0)) continue;
+      if (f.selfStatus) this.addStatus(target, f.selfStatus, f.selfAmount || 1);
+      if (f.attackerStatus) this.addStatus(attacker, f.attackerStatus, f.attackerAmount || 1);
+      this.fx.push({ kind: 'tag', target: target.uid, tag: '黑暗的支配者' });
+      this.logMsg(`${target.name} 发动「黑暗的支配者」：能量吸收，${attacker.name} 获得 ${f.attackerAmount || 0} 点侵蚀`);
+    }
+  }
+
   dealDamage(target, amount, opts = {}) {
     if (!target || target.alive === false || amount <= 0) return 0;
     let dmg = amount;
@@ -753,6 +802,12 @@ export class Battle {
       if (target === this.v) dmg = Math.max(1, dmg - 2);
       else if (target === this.tiga) dmg = Math.max(1, dmg - 5);
     }
+    if (opts.attack && target.statuses?.energy_absorb) {
+      const before = dmg;
+      dmg = Math.max(1, Math.ceil(dmg * 0.7));
+      this.fx.push({ kind: 'status', target: target.uid, status: 'energy_absorb', amount: 0 });
+      this.logMsg(`${target.name} 能量吸收：伤害 ${before} → ${dmg}`);
+    }
     const canBlock = !opts.pierce && !opts.bond;
     let blocked = canBlock ? Math.min(target.block, dmg) : 0;
     // 海豚号协战：致命一击被压低的 5 点
@@ -764,6 +819,7 @@ export class Battle {
     if (canBlock) target.block -= blocked;
     const loss = dmg - blocked;
     target.hp -= loss;
+    if (opts.attack && target.hp > 0 && attacker) this.triggerAttackedTags(target, attacker);
     this.fx.push({
       kind: 'damage',
       target: target.uid,
@@ -868,7 +924,7 @@ export class Battle {
   }
 
   decayStatuses(target) {
-    for (const key of ['vulnerable', 'weak', 'imbalance', 'light', 'slow', 'ammo']) {
+    for (const key of ['vulnerable', 'weak', 'imbalance', 'light', 'slow', 'ammo', 'energy_absorb']) {
       if (target.statuses[key]) {
         target.statuses[key] -= 1;
         if (target.statuses[key] <= 0) delete target.statuses[key];
