@@ -69,7 +69,7 @@ export class Battle {
     const t = this.db.enemies.get(id);
     if (!t) throw new Error(`未知敌人：${id}`);
     const hp = this.rng.int(t.hp[0], t.hp[1]);
-    return {
+    const e = {
       uid: 'e' + ++this.uidSeq,
       tid: id,
       name: t.name,
@@ -89,6 +89,26 @@ export class Battle {
       lastUse: {},
       alive: true,
     };
+    this.applyTagStats(e);
+    return e;
+  }
+
+  tagEffects(e) {
+    const defs = this.cfg.tags || {};
+    return (e.tags || []).flatMap((t) => defs[t]?.effects || []);
+  }
+
+  applyTagStats(e) {
+    e.tagAtk = 0;
+    for (const f of this.tagEffects(e)) {
+      if (f.type === 'def') e.def += f.amount;
+      else if (f.type === 'spd') e.spd += f.amount;
+      else if (f.type === 'atk') e.tagAtk += f.amount;
+      else if (f.type === 'hpPct') {
+        e.maxHp = Math.round(e.maxHp * (1 + f.amount / 100));
+        e.hp = e.maxHp;
+      }
+    }
   }
 
   buildPiles() {
@@ -123,6 +143,9 @@ export class Battle {
           this.drawCards(e.amount);
         }
       }
+    }
+    for (const en of this.enemies) {
+      for (const f of this.tagEffects(en)) if (f.type === 'shield') this.gainBlock(en, f.amount);
     }
     for (const e of this.enemies) this.rollIntent(e);
     this.beginPlayerTurn(true);
@@ -659,6 +682,8 @@ export class Battle {
       e.block = 0;
       this.enemyAct(e);
       if (this.checkEnd()) break;
+      const regen = this.tagEffects(e).filter((f) => f.type === 'regen').reduce((n, f) => n + f.amount, 0);
+      if (regen > 0 && e.hp < e.maxHp) this.heal(e, regen);
       this.decayStatuses(e);
       this.rollIntent(e);
     }
@@ -677,7 +702,7 @@ export class Battle {
       const target = this.actor;
       for (let i = 0; i < (m.times || 1); i++) {
         if (!target.alive) break;
-        let d = m.damage + (e.statuses.strength || 0);
+        let d = m.damage + (e.statuses.strength || 0) + (e.tagAtk || 0);
         if (e.statuses.weak) d = Math.floor(d * 0.75);
         if (target.statuses.vulnerable) d = Math.floor(d * 1.5);
         this.dealDamage(target, Math.max(1, d), { attack: true, attacker: e, type: 'physical' });
@@ -694,7 +719,7 @@ export class Battle {
   enemyAttackPreview(e) {
     const m = e.move;
     if (!m || !m.damage) return 0;
-    let d = m.damage + (e.statuses.strength || 0);
+    let d = m.damage + (e.statuses.strength || 0) + (e.tagAtk || 0);
     if (e.statuses.weak) d = Math.floor(d * 0.75);
     if (this.actor.statuses.vulnerable) d = Math.floor(d * 1.5);
     return Math.max(1, d);

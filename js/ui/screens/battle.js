@@ -111,7 +111,15 @@ export function battleScreen(app) {
           e.block > 0 ? h('span', { class: 'block-badge', style: { position: 'static' }, title: '护盾' }, e.block) : null
         ),
         e.tags.length
-          ? h('div', { class: 'enemy-tags' }, ...e.tags.map((t) => h('span', { class: 'enemy-tag' }, t)))
+          ? h(
+              'div',
+              { class: 'enemy-tags' },
+              ...e.tags.map((t) => {
+                const info = b.cfg.tags?.[t];
+                const tip = info ? `${info.name}\n${info.desc}` : t;
+                return h('span', { class: 'enemy-tag', 'data-tip': tip, title: tip }, t);
+              })
+            )
           : null,
         h('div', { class: 'intent' }, e.alive ? h('span', { class: `i-dot ${dotClass}` }) : null, e.alive ? `意图 · ${b.intentText(e)}` : '已倒下'),
         hpBar(e.hp, e.maxHp, 'ebar'),

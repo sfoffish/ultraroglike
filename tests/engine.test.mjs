@@ -301,3 +301,20 @@ test('强化羁绊：只强化羁绊伤害，不强化加坦杰厄', () => {
   assert.equal(rena.b.speedOf(target), target.spd - 1);
   assert.ok(target.maxHp - target.hp >= 10);
 });
+
+test('加坦杰厄招式强化与怪兽词条增益', () => {
+  const t = db.enemies.get('boss_gatanothor');
+  const tent = t.moves.find((m) => m.id === 'tentacle');
+  assert.equal(tent.damage, 15);
+  assert.equal(tent.times, 3);
+  assert.equal(t.moves.find((m) => m.id === 'petrify').damage, 80);
+
+  const plant = newBattle(6, { encounter: enc('e3_spawn') });
+  assert.ok(plant.b.tagEffects(plant.b.enemies[0]).some((f) => f.type === 'regen'), '齐杰拉应有植物再生');
+
+  const voidBattle = newBattle(7, { encounter: enc('e3_elite_priest') });
+  assert.equal(voidBattle.b.enemies[0].block, 6, '艾能美那应有次元屏障');
+
+  const alien = newBattle(8, { encounter: db.encounters.find((e) => e.enemies.includes('yanakagi')) });
+  assert.equal(alien.b.enemies[0].spd, db.enemies.get('yanakagi').spd + 1, '宇宙词条应 +1 速度');
+});

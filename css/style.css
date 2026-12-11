@@ -1368,3 +1368,6 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   margin-bottom: 3px;
 }
 .status-tip span { display: block; color: var(--ink-2); line-height: 1.7; white-space: pre-line; }
+
+/* 词条悬停提示 */
+.enemy-tag { cursor: help; }

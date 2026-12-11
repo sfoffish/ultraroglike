@@ -678,7 +678,7 @@
           "id": "corrode",
           "name": "黑暗侵蚀",
           "intent": "attack_debuff",
-          "damage": 11,
+          "damage": 15,
           "status": "weak",
           "amount": 2,
           "weight": 30
@@ -687,7 +687,7 @@
           "id": "tentacle",
           "name": "触手",
           "intent": "attack",
-          "damage": 6,
+          "damage": 15,
           "times": 3,
           "weight": 30
         },
@@ -695,15 +695,16 @@
           "id": "petrify",
           "name": "石化光线",
           "intent": "attack",
-          "damage": 16,
-          "weight": 20
+          "damage": 80,
+          "weight": 20,
+          "cooldown": 2
         },
         {
           "id": "abyss",
           "name": "深渊",
           "intent": "attack",
-          "damage": 7,
-          "times": 5,
+          "damage": 15,
+          "times": 3,
           "weight": 20,
           "maxHpPct": 50
         }

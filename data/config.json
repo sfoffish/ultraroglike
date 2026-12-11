@@ -240,5 +240,47 @@
     "fuel": "燃油：每次行动消耗 1 点；耗尽后需要 1 回合补给，补给回合无法行动。",
     "accuracy": "连射命中：第一次 100% 命中，之后每段 -30% 命中；速度每级降低 6% 衰减。"
   },
-  "afterBattleRepair": 10
+  "afterBattleRepair": 10,
+  "tags": {
+    "超古代": {
+      "name": "超古代",
+      "desc": "超古代生物：防御 +1。",
+      "effects": [
+        {
+          "type": "def",
+          "amount": 1
+        }
+      ]
+    },
+    "植物": {
+      "name": "植物",
+      "desc": "植物生命：回合结束回复 2 点耐久。",
+      "effects": [
+        {
+          "type": "regen",
+          "amount": 2
+        }
+      ]
+    },
+    "宇宙": {
+      "name": "宇宙",
+      "desc": "宇宙适应：速度 +1。",
+      "effects": [
+        {
+          "type": "spd",
+          "amount": 1
+        }
+      ]
+    },
+    "异次元": {
+      "name": "异次元",
+      "desc": "次元屏障：战斗开始时获得 6 点护盾。",
+      "effects": [
+        {
+          "type": "shield",
+          "amount": 6
+        }
+      ]
+    }
+  }
 }
