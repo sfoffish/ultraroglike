@@ -249,7 +249,7 @@
           "weight": 30
         }
       ],
-      "art": "assets/art/gakuma.png"
+      "art": "assets/art/gakuma_alpha.png"
     },
     {
       "id": "boss_gorzan",
@@ -302,7 +302,7 @@
           "maxHpPct": 50
         }
       ],
-      "art": "assets/art/gorzan.png"
+      "art": "assets/art/boss_gorzan.png"
     },
     {
       "id": "kyriel_flame",
@@ -344,7 +344,7 @@
           "weight": 25
         }
       ],
-      "art": "assets/art/kyriel.png"
+      "art": "assets/art/kyriel_flame.png"
     },
     {
       "id": "zoga_king",
@@ -387,7 +387,7 @@
           "weight": 20
         }
       ],
-      "art": "assets/art/zoga.png"
+      "art": "assets/art/zoga_king.png"
     },
     {
       "id": "sunakage",
@@ -525,7 +525,7 @@
           "maxHpPct": 50
         }
       ],
-      "art": "assets/art/kyriel.png"
+      "art": "assets/art/boss_kyriel.png"
     },
     {
       "id": "zoga_swarm",
@@ -568,7 +568,7 @@
           "weight": 20
         }
       ],
-      "art": "assets/art/zoga.png"
+      "art": "assets/art/zoga_swarm.png"
     },
     {
       "id": "qijiela",

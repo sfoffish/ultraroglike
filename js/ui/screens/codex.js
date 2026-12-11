@@ -274,10 +274,15 @@ function monsterDetail(app, id) {
           '词条',
           h(
             'div',
-            { class: 'codex-tags' },
+            { class: 'codex-tag-list' },
             ...tags.map((t) => {
               const info = db.config.tags?.[t];
-              return h('span', { class: 'codex-tag', title: info?.desc || '' }, info?.name || t);
+              return h(
+                'div',
+                { class: 'codex-tag-row' },
+                h('span', { class: 'codex-tag' }, info?.name || t),
+                h('span', { class: 'codex-tag-desc' }, info?.desc || '无额外效果')
+              );
             })
           )
         )
