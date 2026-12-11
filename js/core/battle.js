@@ -890,8 +890,10 @@ export class Battle {
       }
     }
     if (this.run.hasBond('kouda') && !this.defendedThisTurn) {
-      this.addStatus(actor, 'strength', 2);
-      this.logMsg('滑翔机突进：本回合没有防御，获得 2 层力量');
+      const key = this.rng.pick(['strength', 'energy', 'firepower']);
+      this.addStatus(actor, key, 1);
+      const label = { strength: '力量', energy: '能源', firepower: '炮火' }[key];
+      this.logMsg(`滑翔机突进：本回合没有防御，随机获得 1 层${label}`);
     }
     if (this.hasAbility('yumimura') && !this.attackedThisTurn) {
       this.fx.push({ kind: 'assist', id: 'yumimura', name: '勇敢之人的手' });

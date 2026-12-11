@@ -1136,7 +1136,8 @@ test('飞鸟羁绊基础能力：六个基础技能都生效', () => {
   const kouda = newBattle(122, { protagonist: 'shin', mechId: 'kurakof', bonds: ['kouda'] }).b;
   kouda.defendedThisTurn = false;
   kouda.applyEndTurnBonds();
-  assert.equal(kouda.v.statuses.strength, 2, '滑翔机突进：没防御获得 2 力量');
+  const koudaGain = ['strength', 'energy', 'firepower'].reduce((s, k) => s + (kouda.v.statuses[k] || 0), 0);
+  assert.equal(koudaGain, 1, '滑翔机突进：没防御随机获得 1 层');
 
   const yumi = newBattle(123, { protagonist: 'shin', mechId: 'kurakof', bonds: ['yumimura'] }).b;
   yumi.v.block = 0;
