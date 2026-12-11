@@ -108,6 +108,7 @@ function hostDetail(app, id) {
   const owned = new Set(unlockedPassives(meta, db, id));
   const mechs = mechList(db, id);
   const ownedMechs = ownedMechIds(meta, db, id);
+  const bonds = db.bondList.filter((b) => (b.protagonist || 'daigo') === id);
 
   return h(
     'div',
@@ -164,6 +165,37 @@ function hostDetail(app, id) {
             )
           )
         : h('p', { class: 'hint' }, '内容制作中。')
+    ),
+    section(
+      '羁绊',
+      bonds.length
+        ? h(
+            'div',
+            { class: 'codex-bonds' },
+            ...bonds.map((b) =>
+              h(
+                'div',
+                { class: 'codex-bond' },
+                h(
+                  'div',
+                  { class: 'codex-bond-head' },
+                  h('span', { class: 'codex-bond-glyph' }, b.glyph || '绊'),
+                  h('span', { class: 'codex-bond-name' }, b.name),
+                  h('span', { class: 'codex-bond-role' }, b.role || '')
+                ),
+                h('div', { class: 'codex-bond-desc' }, b.desc || ''),
+                b.abilityName
+                  ? h(
+                      'div',
+                      { class: 'codex-bond-ability' },
+                      h('b', {}, `羁绊能力「${b.abilityName}」`),
+                      h('span', {}, b.abilityDesc || '')
+                    )
+                  : null
+              )
+            )
+          )
+        : h('p', { class: 'hint' }, '这一位人间体还没有羁绊。')
     )
   );
 }
