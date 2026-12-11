@@ -114,7 +114,7 @@
     },
     {
       "id": "e1_elite_alpha",
-      "name": "加库玛·双角",
+      "name": "加库玛β·双角",
       "act": 1,
       "kind": "elite",
       "enemies": [
@@ -139,7 +139,7 @@
     },
     {
       "id": "e1_boss",
-      "name": "哥尔赞·强化",
+      "name": "火焰哥尔赞",
       "act": 1,
       "kind": "boss",
       "enemies": [
@@ -223,7 +223,7 @@
     },
     {
       "id": "e2_boss",
-      "name": "基里艾洛德·支配者",
+      "name": "基里艾洛德人Ⅱ·强力",
       "act": 2,
       "kind": "boss",
       "enemies": [
