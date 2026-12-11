@@ -189,7 +189,8 @@
         "id": "stega",
         "name": "斯特加摩托车",
         "desc": "羁绊数量大于 1 时，每次攻击有 20% 几率额外对目标造成 2 点伤害。"
-      }
+      },
+      "art": "assets/art/falcon.png"
     },
     {
       "id": "falcon2",
@@ -218,7 +219,8 @@
         "id": "convoy",
         "name": "装甲车协战",
         "desc": "奇数回合：夏洛克车屏障提供 4 点护盾；偶数回合：德拉姆车光束炮使伤害 +3；羁绊数量大于 3 时两个效果一并启用。"
-      }
+      },
+      "art": "assets/art/falcon2.png"
     },
     {
       "id": "falcon_exj",
@@ -248,7 +250,8 @@
         "id": "pipa",
         "name": "皮帕坦克协战",
         "desc": "敌方有角色身上带护盾时，本回合你造成的伤害 +4。"
-      }
+      },
+      "art": "assets/art/exj.png"
     },
     {
       "id": "yagdrasil",
@@ -278,7 +281,8 @@
         "id": "dolphin",
         "name": "海豚号协战",
         "desc": "自身受到致命伤害时，20% 几率降低 5 点伤害，并获得 1 回合「弹药充足」：本回合行动次数 +1。"
-      }
+      },
+      "art": "assets/art/yagdrasil.png"
     }
   ],
   "mechCosts": [

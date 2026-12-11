@@ -14,7 +14,7 @@ export function battleScreen(app) {
   const leftCol = h('div', { class: 'player-col' });
   const unitArt = isTiga
     ? b.cfg.tiga.forms?.[actor.form]?.art || b.cfg.tiga.art
-    : b.cfg.vehicle.art;
+    : b.mech?.art || b.cfg.vehicle.art;
   leftCol.appendChild(
     h(
       'div',
