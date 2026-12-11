@@ -963,3 +963,13 @@ test('最终战燃油耗尽触发变身时清除补给状态', () => {
   assert.equal(b.refueling, false);
   assert.equal(b.piles.hand.length, 4);
 });
+test('炮类卡牌：德拉克 1 费，麦克斯/全弹发射写明消耗与护盾', () => {
+  const delac = cardView(db, { id: 'delac_cannon' });
+  assert.equal(delac.cost, 1);
+  assert.ok(delac.text.includes('1 能量'));
+  const max = cardView(db, { id: 'max_cannon' });
+  assert.ok(max.text.includes('3 能量'));
+  const full = cardView(db, { id: 'full_salvo' });
+  assert.ok(full.text.includes('自动护盾'));
+  assert.ok(full.effects.some((e) => e.type === 'status_self' && e.status === 'power_block' && e.amount === 5));
+});

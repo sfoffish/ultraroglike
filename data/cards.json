@@ -203,12 +203,17 @@
       "cost": 3,
       "glyph": "全",
       "damageType": "firepower",
-      "text": "造成 10 点伤害，共 3 次。消耗。",
+      "text": "消耗 3 能量，造成 10 点伤害×3；获得 5 层自动护盾。打出后消耗。",
       "effects": [
         {
           "type": "damage",
           "amount": 10,
           "times": 3
+        },
+        {
+          "type": "status_self",
+          "status": "power_block",
+          "amount": 5
         }
       ],
       "exhaust": true
@@ -257,10 +262,10 @@
       "mode": "vehicle",
       "type": "attack",
       "rarity": "rare",
-      "cost": 2,
+      "cost": 1,
       "glyph": "德",
       "damageType": "light",
-      "text": "造成 16 点光线伤害。",
+      "text": "消耗 1 能量，造成 16 点光线伤害。",
       "effects": [
         {
           "type": "damage",
@@ -322,7 +327,7 @@
       "cost": 3,
       "glyph": "麦",
       "damageType": "light",
-      "text": "造成 40 点光线伤害。消耗。",
+      "text": "消耗 3 能量，造成 40 点光线伤害。打出后消耗。",
       "effects": [
         {
           "type": "damage",
