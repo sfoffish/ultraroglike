@@ -584,8 +584,8 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "拳",
-      "damageType": "light",
-      "text": "造成 12 点光线伤害。",
+      "damageType": "physical",
+      "text": "造成 12 点伤害。",
       "effects": [
         {
           "type": "damage",
@@ -602,8 +602,8 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "切",
-      "damageType": "light",
-      "text": "造成 6 点光线伤害，共 3 次。",
+      "damageType": "physical",
+      "text": "造成 6 点伤害，共 3 次。",
       "effects": [
         {
           "type": "damage",

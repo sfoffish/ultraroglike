@@ -358,7 +358,7 @@ export class Battle {
         case 'damage_pierce': {
           const t = this.resolveTarget(target);
           if (t) {
-            this.dealDamage(t, this.vehicleDamage(e.amount, t), { attack: true, pierce: true, type: 'physical' });
+            this.dealDamage(t, this.vehicleDamage(e.amount, t, view.damageType), { attack: true, pierce: true, type: view.damageType || 'physical' });
             this.tryStega(t);
           }
           this.checkEnd();
@@ -388,7 +388,7 @@ export class Battle {
           if (!t) break;
           const spd = this.tiga ? this.tiga.speed + (this.tiga.form === 'sky' ? 1 : 0) : 0;
           const diff = Math.max(0, spd - this.speedOf(t));
-          this.tigaAttack(t, e.amount + diff * 5, 'physical');
+          this.tigaAttack(t, e.amount + diff * 5, view.damageType || 'physical');
           this.checkEnd();
           break;
         }
