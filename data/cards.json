@@ -347,18 +347,47 @@
           "type": "damage_turns",
           "base": 15
         }
-      ]
+      ],
+      "followup": {
+        "card": "t_timer_flash_radiant",
+        "require": {
+          "status": "light"
+        }
+      }
     },
     {
       "id": "t_timer_flash",
+      "name": "计时器闪光",
+      "mode": "tiga",
+      "form": "multi",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "闪",
+      "damageType": "light",
+      "text": "清除敌人全部增益，造成 12 点光线伤害；每有 1 位羁绊 +1，已解锁能力的羁绊算 2。",
+      "effects": [
+        {
+          "type": "purge"
+        },
+        {
+          "type": "damage_bond",
+          "base": 12
+        }
+      ]
+    },
+    {
+      "id": "t_timer_flash_radiant",
       "name": "闪耀计时器闪光",
       "mode": "tiga",
       "form": "multi",
       "type": "attack",
       "rarity": "tiga",
-      "cost": 3,
-      "glyph": "闪",
+      "cost": 0,
+      "glyph": "耀",
       "damageType": "light",
+      "hidden": true,
+      "unplayable": true,
       "text": "清除敌人全部增益，造成 30 点光线伤害；每有 1 位羁绊 +1，已解锁能力的羁绊算 2。",
       "effects": [
         {
@@ -367,6 +396,25 @@
         {
           "type": "damage_bond",
           "base": 30
+        }
+      ]
+    },
+    {
+      "id": "t_high_speed_move",
+      "name": "高速移动",
+      "mode": "tiga",
+      "form": "sky",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "速",
+      "hidden": true,
+      "unplayable": true,
+      "text": "获得 30 点护盾。",
+      "effects": [
+        {
+          "type": "block",
+          "amount": 30
         }
       ]
     },
@@ -447,7 +495,15 @@
           "speedScale": 10,
           "decay": 20
         }
-      ]
+      ],
+      "followup": {
+        "card": "t_high_speed_move",
+        "require": {
+          "form": "sky",
+          "speedAbove": 4,
+          "chainHitsAbove": 3
+        }
+      }
     },
     {
       "id": "t_form_multi",

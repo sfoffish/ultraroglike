@@ -779,3 +779,77 @@ test('强力哉佩利敖：回合归零但同归于尽时判胜，没打死才�
   assert.equal(lose.b.tiga.turnsLeft, 0);
   assert.equal(lose.b.phase, 'lost');
 });
+
+test('计时器闪光改名与数值，闪耀计时器闪光 / 高速移动为隐藏卡', () => {
+  const flash = cardView(db, { id: 't_timer_flash' });
+  assert.equal(flash.name, '计时器闪光');
+  assert.equal(flash.cost, 1);
+  assert.equal(flash.effects.find((e) => e.type === 'damage_bond').base, 12);
+
+  const radiant = cardView(db, { id: 't_timer_flash_radiant' });
+  assert.equal(radiant.name, '闪耀计时器闪光');
+  assert.equal(radiant.hidden, true);
+  assert.equal(radiant.effects.find((e) => e.type === 'damage_bond').base, 30);
+
+  const move = cardView(db, { id: 't_high_speed_move' });
+  assert.equal(move.name, '高速移动');
+  assert.equal(move.hidden, true);
+  const decks = Object.values(db.config.tiga.decks).flat();
+  assert.ok(!decks.includes('t_timer_flash_radiant'));
+  assert.ok(!decks.includes('t_high_speed_move'));
+});
+
+test('光明状态下使用哉佩利敖光线 → 追击闪耀计时器闪光', () => {
+  const mk = () => {
+    const { b } = newBattle(80, { encounter: enc('e3_final') });
+    b.transform();
+    b.switchForm('multi');
+    b.passives.ancientGene = false;
+    const boss = b.aliveEnemies()[0];
+    boss.def = 0;
+    boss.statuses = {};
+    boss.hp = 500;
+    b.rng.next = () => 0.99; // 不暴击
+    b.piles.hand = [{ uid: 'h1', id: 't_zepellion', mode: 'tiga' }];
+    b.tiga.energy = 3;
+    b.takeFx();
+    return { b, boss };
+  };
+
+  const withLight = mk();
+  withLight.b.tiga.statuses.light = 1;
+  withLight.b.playCard(0, withLight.boss.uid);
+  assert.equal(withLight.b.fx.filter((f) => f.kind === 'followup').length, 1, '有光明应追击');
+
+  const noLight = mk();
+  noLight.b.playCard(0, noLight.boss.uid);
+  assert.equal(noLight.b.fx.filter((f) => f.kind === 'followup').length, 0, '没光明不追击');
+});
+
+test('空中型速度 > 4 且兰帕尔特连击 > 3 → 追击高速移动给 30 护盾', () => {
+  const run = (speed, seed) => {
+    const { b } = newBattle(seed, { encounter: enc('e3_final') });
+    b.transform();
+    b.switchForm('sky');
+    b.tiga.speed = speed; // 空中型再 +1
+    const boss = b.aliveEnemies()[0];
+    boss.hp = 500;
+    boss.def = 0;
+    b.rng.next = () => 0; // 连发全成功
+    b.piles.hand = [{ uid: 'h1', id: 't_lampart', mode: 'tiga' }];
+    b.tiga.energy = 3;
+    b.takeFx();
+    b.playCard(0, boss.uid);
+    return b;
+  };
+
+  const fast = run(5, 81); // 空中型速度 6 > 4，连击 5 > 3
+  assert.equal(fast.fx.filter((f) => f.kind === 'followup').length, 1);
+  assert.ok(fast.tiga.block >= 30, `应获得 30 护盾，实际 ${fast.tiga.block}`);
+
+  const slow = run(4, 82); // 空中型速度 5 > 4 仍触发
+  assert.equal(slow.fx.filter((f) => f.kind === 'followup').length, 1);
+
+  const base = run(3, 83); // 空中型速度 4，不满足「大于 4」
+  assert.equal(base.fx.filter((f) => f.kind === 'followup').length, 0);
+});

@@ -33,6 +33,7 @@ export class Battle {
     this.speedTemp = 0;
     this.turnDamageBonus = 0;
     this.assistUsed = {};
+    this.lastChainHits = 0;
     this.fuel = run.fuelMax;
     this.fuelMax = run.fuelMax;
 
@@ -294,6 +295,7 @@ export class Battle {
       target = this.enemies.find((e) => e.uid === targetUid && e.alive);
       if (!target) target = this.aliveEnemies()[0];
     }
+    this.lastChainHits = 0;
     this.applyEffects(view, target);
     if (this.phase === 'tiga' || this.phase === 'vehicle') this.resolveFollowup(view, target);
     if (view.exhaust || view.type === 'power') this.piles.exhaust.push(inst);
@@ -313,11 +315,24 @@ export class Battle {
       if (!me || !me.maxHp) return;
       if (me.hp * 100 >= me.maxHp * need.hpBelowPct) return;
     }
+    if (need.form && (!this.tiga || this.tiga.form !== need.form)) return;
+    if (need.status) {
+      const me = this.actor;
+      if (!me || !me.statuses || !me.statuses[need.status]) return;
+    }
+    if (need.speedAbove != null && !(this.actorSpeed() > need.speedAbove)) return;
+    if (need.chainHitsAbove != null && !((this.lastChainHits || 0) > need.chainHitsAbove)) return;
     if (!this.db.cards.get(f.card)) return;
     const fv = cardView(this.db, { id: f.card });
     this.fx.push({ kind: 'followup', name: fv.name });
     this.logMsg(`追击「${fv.name}」`);
     this.applyEffects(fv, this.resolveTarget(target));
+  }
+
+  // 奥特曼当前速度（空中型 +1）
+  actorSpeed() {
+    if (!this.tiga) return 0;
+    return this.tiga.speed + (this.tiga.form === 'sky' ? 1 : 0);
   }
 
   applyEffects(view, target) {
@@ -438,9 +453,11 @@ export class Battle {
           if (!first) break;
           const baseChance = e.baseChance ?? 25;
           const speedScale = e.speedScale ?? 10;
-          const decay = e.decay ?? 30;
-          const speed = this.tiga ? this.tiga.speed + (this.tiga.form === 'sky' ? 1 : 0) : 0;
+          const decay = e.decay ?? 20;
+          const speed = this.actorSpeed();
+          let hits = 1;
           this.tigaAttack(first, e.amount, view.damageType || 'light');
+          this.lastChainHits = hits;
           if (this.checkEnd()) return;
           let chance = Math.min(100, baseChance + speed * speedScale);
           let guard = 0;
@@ -448,8 +465,10 @@ export class Battle {
             if (this.rng.next() * 100 >= chance) break;
             const t = this.resolveTarget(first);
             if (!t) break;
-            this.logMsg(`兰帕尔特光弹连发（${chance}%）`);
+            this.logMsg(`${view.name}连发（${chance}%）`);
             this.tigaAttack(t, e.amount, view.damageType || 'light');
+            hits++;
+            this.lastChainHits = hits;
             if (this.checkEnd()) return;
             chance -= decay;
           }
