@@ -438,14 +438,14 @@
       "cost": 2,
       "glyph": "兰",
       "damageType": "light",
-      "text": "造成 8 点光线伤害；随后有（25% + 速度×10）的几率再打一次，每次连发的几率 -30%。",
+      "text": "造成 9 点光线伤害；随后有（25% + 速度×10）的几率再打一次，每次连发的几率 -20%。",
       "effects": [
         {
           "type": "damage_chain",
-          "amount": 8,
+          "amount": 9,
           "baseChance": 25,
           "speedScale": 10,
-          "decay": 30
+          "decay": 20
         }
       ]
     },

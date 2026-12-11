@@ -682,6 +682,6 @@ test('兰帕尔特光弹：光线伤害 + 按速度连发，迪拉修姆保持�
   b.takeFx();
   b.applyEffects(view, boss);
   const hits = b.fx.filter((f) => f.kind === 'damage' && f.target === boss.uid).length;
-  // 首发 + 25+4*10=65% / 35% / 5% 三次连发
-  assert.equal(hits, 4);
+  // 首发 + 25+4*10=65% / 45% / 25% / 5% 四次连发
+  assert.equal(hits, 5);
 });
