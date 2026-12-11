@@ -663,7 +663,8 @@ export class Battle {
     if (this.hasAbility('rena')) { const extra = Math.floor(this.run.speedTotal * 0.4); if (extra > 0) { d += extra; src.push('飞的更高'); } }
     if (this.hasAbility('yazumi') && this.fuel <= 1) { d *= 2; src.push('我怎么可能不怕死呢'); }
     if (this.v.statuses.weak) d = Math.floor(d * 0.75);
-    d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
+    if (this.lightPiercesDefense(this.actor)) src.push('光明');
+    else d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
     if (enemy.statuses.vulnerable) d = Math.floor(d * 1.5);
     this._sources = src;
     return d;
@@ -681,7 +682,8 @@ export class Battle {
     if (this.tiga.statuses.strength) src.push('力量');
     if (this.hasAbility('yazumi') && this.tiga.turnsLeft <= 1) { d *= 2; src.push('我怎么可能不怕死呢'); }
     if (this.tiga.statuses.weak) d = Math.floor(d * 0.75);
-    d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
+    if (this.lightPiercesDefense(this.actor)) src.push('光明');
+    else d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
     if (enemy.statuses.vulnerable) d = Math.floor(d * 1.5);
     const crit = this.rng.next() * 100 < this.run.critChance;
     if (crit) { d *= 2; src.push('暴击'); }
@@ -705,10 +707,18 @@ export class Battle {
     return (this.run.bondAbilities || []).includes(id);
   }
 
-  // 光明（debuff）：无法获得力量
+  // 光明：机体 / 人类 / 奥特曼 / 光系怪兽 攻击无视防御；其他角色无法获得力量
+  isLightAttuned(actor) {
+    return !!(actor && (actor.isVehicle || actor.isTiga || actor.isHuman || (actor.tags || []).includes('光')));
+  }
+
   applyLight(target) {
     if (!target || target.alive === false) return;
     this.addStatus(target, 'light', 1);
+  }
+
+  lightPiercesDefense(actor) {
+    return !!(actor && actor.statuses?.light && this.isLightAttuned(actor));
   }
 
   // 每一个人都能靠自己的力量变成光：回合开始按（体格+操纵+瞄准）×4% 触发
@@ -720,6 +730,7 @@ export class Battle {
     if (this.rng.next() * 100 >= chance) return;
     this.fx.push({ kind: 'passive', name: '变成光' });
     this.logMsg(`每一个人都能靠自己的力量变成光！（${chance}%）`);
+    this.applyLight(this.actor);
     const alive = this.aliveEnemies();
     if (alive.length) this.applyLight(this.rng.pick(alive));
   }
@@ -770,7 +781,7 @@ export class Battle {
       if (this.rng.next() * 100 < 30) this.cleanseOne(target);
     }
     if (loss > 0 && this.hasAbility('munakata') && attacker && (attacker === this.v || attacker === this.tiga)) {
-      if (this.rng.next() * 100 < 30) this.applyLight(target);
+      if (this.rng.next() * 100 < 30) this.applyLight(attacker);
     }
     // 绝不会逃避：机体耐久见底时，有 20% 几率不立刻判负
     if (
@@ -847,7 +858,7 @@ export class Battle {
 
   addStatus(target, key, amount) {
     if (!target || !key || !amount) return;
-    if (key === 'strength' && target.statuses?.light) {
+    if (key === 'strength' && target.statuses?.light && !this.isLightAttuned(target)) {
       this.fx.push({ kind: 'status_block', target: target.uid, status: key });
       this.logMsg(`${target.name} 被光明笼罩，无法获得力量`);
       return;

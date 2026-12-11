@@ -609,17 +609,22 @@ test('超古代基因：奥特曼受到超古代伤害也 -2', () => {
   assert.equal(before - b.tiga.hp, 18);
 });
 
-test('光明：所有目标都变成无法获得力量的 debuff', () => {
+test('光明：光系攻击无视防御，其他角色无法获得力量', () => {
   const { b } = newBattle(55, { passives: ['ancient_gene'] });
+  const normal = b.enemies[0];
+  normal.def = 5;
+  const base = b.vehicleDamage(20, normal, 'physical');
   b.applyLight(b.v);
   assert.equal(b.v.statuses.light, 1);
+  const pierce = b.vehicleDamage(20, normal, 'physical');
+  assert.ok(pierce > base, '机体带光明攻击应无视防御');
+  b.addStatus(b.v, 'strength', 3);
+  assert.equal(b.v.statuses.strength, 3, '光系角色仍可获得力量');
 
-  const normal = b.enemies[0];
   b.applyLight(normal);
   assert.equal(normal.statuses.light, 1);
-  assert.equal(normal.statuses.slow, undefined);
   b.addStatus(normal, 'strength', 3);
-  assert.equal(normal.statuses.strength || 0, 0, '光明期间无法获得力量');
+  assert.equal(normal.statuses.strength || 0, 0, '非光系角色无法获得力量');
 
   const lightEnemy = { uid: 'x', tags: ['光'], alive: true, statuses: {}, hp: 10, spd: 5 };
   b.applyLight(lightEnemy);
@@ -627,17 +632,16 @@ test('光明：所有目标都变成无法获得力量的 debuff', () => {
 
   b.transform();
   b.applyLight(b.tiga);
-  assert.equal(b.tiga.statuses.light, 1, '奥特曼也要吃到光');
+  assert.equal(b.tiga.statuses.light, 1);
 });
 
-test('变成光：按（体格+操纵+瞄准）×4% 触发，使一名敌人获得光明', () => {
+test('变成光：按（体格+操纵+瞄准）×4% 触发，自身与一名敌人获得光明', () => {
   const hit = newBattle(56, { passives: ['become_light'] });
   hit.run.humanUp = { physique: 1, control: 1, aim: 1 }; // 12%
   hit.b.rng.next = () => 0.11;
   hit.b.rollBecomeLight();
-  assert.equal(hit.b.v.statuses.light, undefined, '不应给自己挂 debuff');
-  const enemy = hit.b.enemies[0];
-  assert.equal(enemy.statuses.light, 1, '敌人要吃到光明');
+  assert.equal(hit.b.v.statuses.light, 1, '自身获得光明');
+  assert.equal(hit.b.enemies[0].statuses.light, 1, '敌人也获得光明');
 
   const miss = newBattle(57, { passives: ['become_light'] });
   miss.run.humanUp = { physique: 1, control: 1, aim: 1 };
@@ -649,6 +653,7 @@ test('变成光：按（体格+操纵+瞄准）×4% 触发，使一名敌人获�
   heavy.run.humanUp = { physique: 5, control: 5, aim: 5 }; // 60%
   heavy.b.rng.next = () => 0.59;
   heavy.b.rollBecomeLight();
+  assert.equal(heavy.b.v.statuses.light, 1);
   assert.equal(heavy.b.enemies[0].statuses.light, 1);
 });
 
