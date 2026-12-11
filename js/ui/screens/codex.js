@@ -1,0 +1,364 @@
+// 图鉴：人间体 / 奥特曼 / 机体 / 怪兽。开局界面进入，纯查看，不改任何状态。
+import { h } from '../dom.js';
+import { cardEl } from '../components.js';
+import { FORM_NAME, FORM_COLOR } from '../../core/data.js';
+import { unlockedPassives, protagonistUnlocked, mechList, ownedMechIds } from '../../core/meta.js';
+
+const TABS = [
+  { id: 'host', label: '人间体' },
+  { id: 'ultra', label: '奥特曼' },
+  { id: 'mech', label: '机体' },
+  { id: 'monster', label: '怪兽' },
+];
+
+const INTENT_LABEL = {
+  attack: '攻击',
+  defend: '防御',
+  buff: '强化',
+  debuff: '干扰',
+  attack_debuff: '攻击 + 干扰',
+  attack_block: '攻击 + 防御',
+  attack_heal: '攻击 + 回复',
+  heal: '回复',
+};
+
+function moveText(db, m) {
+  const parts = [];
+  if (m.damage) parts.push(m.times > 1 ? `攻击 ${m.damage}×${m.times}` : `攻击 ${m.damage}`);
+  if (m.block) parts.push(`护盾 ${m.block}`);
+  if (m.heal) parts.push(`回复 ${m.heal}`);
+  if (m.status) {
+    const s = db.config.statuses[m.status]?.name || m.status;
+    parts.push(`${s} ${m.amount > 0 ? '+' : ''}${m.amount}`);
+  }
+  if (m.cost > 1) parts.push(`消耗 ${m.cost} 行动`);
+  return parts.join(' · ') || '—';
+}
+
+function entriesFor(app, tab) {
+  const db = app.db;
+  if (tab === 'host') {
+    return (db.config.protagonists || []).map((p) => ({
+      id: p.id,
+      name: p.name,
+      glyph: p.glyph || '人',
+      sub: p.title || '',
+      locked: !!p.locked,
+    }));
+  }
+  if (tab === 'ultra') {
+    const seen = new Set();
+    const out = [];
+    for (const p of db.config.protagonists || []) {
+      const name = p.ultraman;
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      const implemented = name === db.config.tiga?.name;
+      out.push({ id: name, name, glyph: name.slice(0, 1), sub: implemented ? '已实装' : '内容制作中', locked: !implemented });
+    }
+    return out;
+  }
+  if (tab === 'mech') {
+    return (db.config.mechs || []).map((m) => ({
+      id: m.id,
+      name: m.name,
+      glyph: `T${m.tier}`,
+      sub: m.assist ? m.assist.name : '',
+      locked: false,
+    }));
+  }
+  return [...db.enemies.values()].map((e) => ({
+    id: e.id,
+    name: e.name,
+    glyph: e.glyph || e.name.slice(0, 1),
+    sub: e.tags?.length ? e.tags.join(' / ') : '',
+    locked: false,
+  }));
+}
+
+function cardGrid(app, ids) {
+  const grid = h('div', { class: 'deck-grid codex-cards' });
+  for (const id of ids || []) {
+    if (!app.db.cards.get(id)) continue;
+    grid.appendChild(cardEl(app, { id }, {}));
+  }
+  return grid;
+}
+
+function statRow(pairs) {
+  return h(
+    'div',
+    { class: 'codex-stats' },
+    ...pairs.filter(([, v]) => v != null && v !== '').map(([k, v]) =>
+      h('div', { class: 'codex-stat' }, h('span', {}, k), h('b', {}, String(v)))
+    )
+  );
+}
+
+function section(title, ...children) {
+  return h('div', { class: 'codex-section' }, h('h4', {}, title), ...children);
+}
+
+function hostDetail(app, id) {
+  const db = app.db;
+  const meta = app.meta || { protagonists: {} };
+  const p = (db.config.protagonists || []).find((x) => x.id === id);
+  if (!p) return h('p', { class: 'hint' }, '没有这位人间体。');
+  const info = db.config.passiveInfo || {};
+  const owned = new Set(unlockedPassives(meta, db, id));
+  const mechs = mechList(db, id);
+  const ownedMechs = ownedMechIds(meta, db, id);
+
+  return h(
+    'div',
+    { class: 'codex-detail-inner' },
+    h(
+      'div',
+      { class: 'codex-hero' },
+      p.art ? h('img', { class: 'codex-hero-art', src: p.art, alt: '' }) : h('div', { class: 'codex-hero-glyph' }, p.glyph || '人'),
+      h(
+        'div',
+        { class: 'codex-hero-info' },
+        h('div', { class: 'codex-hero-name' }, p.name, p.locked ? h('span', { class: 'codex-badge locked' }, p.lockNote || '未开放') : null),
+        h('div', { class: 'codex-hero-sub' }, p.title || ''),
+        h('div', { class: 'codex-hero-desc' }, p.desc || '')
+      )
+    ),
+    statRow([
+      ['变身器', p.device || '变身器'],
+      ['变身后', p.ultraman || '奥特曼'],
+      ['可用机体', mechs.length ? `${ownedMechs.length} / ${mechs.length} 台` : '内容制作中'],
+    ]),
+    section(
+      '被动',
+      p.passives?.length
+        ? h(
+            'div',
+            { class: 'codex-passives' },
+            ...p.passives.map((key) => {
+              const info2 = info[key] || { name: key, desc: '' };
+              const on = owned.has(key);
+              return h(
+                'div',
+                { class: `codex-passive ${on ? 'owned' : 'locked'}` },
+                h('div', { class: 'codex-passive-head' }, h('b', {}, info2.name), h('span', {}, on ? '已解锁' : '未解锁')),
+                h('div', { class: 'codex-passive-desc' }, info2.desc)
+              );
+            })
+          )
+        : h('p', { class: 'hint' }, '这一位人间体的被动还在制作中。')
+    ),
+    section(
+      '机体路线',
+      mechs.length
+        ? h(
+            'div',
+            { class: 'codex-route' },
+            ...mechs.map((m, i) =>
+              h(
+                'span',
+                { class: `codex-route-item ${ownedMechs.includes(m.id) ? 'owned' : ''}` },
+                i > 0 ? h('em', {}, '→') : null,
+                m.name
+              )
+            )
+          )
+        : h('p', { class: 'hint' }, '内容制作中。')
+    )
+  );
+}
+
+function ultraDetail(app, id) {
+  const db = app.db;
+  const cfg = db.config.tiga || {};
+  if (id !== cfg.name) {
+    return h('div', { class: 'codex-detail-inner' }, h('p', { class: 'hint center' }, '这位奥特曼的内容还在制作中。'));
+  }
+  const forms = Object.keys(cfg.decks || {});
+  return h(
+    'div',
+    { class: 'codex-detail-inner' },
+    h(
+      'div',
+      { class: 'codex-hero' },
+      cfg.art ? h('img', { class: 'codex-hero-art', src: cfg.art, alt: '' }) : h('div', { class: 'codex-hero-glyph' }, '光'),
+      h(
+        'div',
+        { class: 'codex-hero-info' },
+        h('div', { class: 'codex-hero-name' }, cfg.name || '奥特曼'),
+        h('div', { class: 'codex-hero-sub' }, '最终战的形态'),
+        h('div', { class: 'codex-hero-desc' }, '机体坠毁或燃油耗尽后变身登场。生命、回合与暴击由人间体的体格 / 操纵 / 瞄准决定。')
+      )
+    ),
+    statRow([
+      ['生命', `机体基础耐久 ×${cfg.hpMultiplier || 2}`],
+      ['存在回合', `${cfg.baseTurns || 3} 回合`],
+      ['基础暴击', `${cfg.baseCrit || 20}%`],
+      ['每回合能量', cfg.energy || 3],
+      ['每回合手牌', cfg.handSize || 4],
+    ]),
+    ...forms.map((form) =>
+      section(
+        `${FORM_NAME[form] || form} · 卡槽`,
+        h('div', { class: 'codex-form-note', style: { '--fc': FORM_COLOR[form] || '#9b6bd6' } }, form === 'sky' ? '速度 +1' : form === 'power' ? '物理伤害 +1' : '光线伤害 +1'),
+        cardGrid(app, cfg.decks[form])
+      )
+    )
+  );
+}
+
+function mechDetail(app, id) {
+  const db = app.db;
+  const m = (db.config.mechs || []).find((x) => x.id === id);
+  if (!m) return h('p', { class: 'hint' }, '没有这台机体。');
+  const special = (m.special || []).map((sid) => db.cards.get(sid)?.name || sid);
+  return h(
+    'div',
+    { class: 'codex-detail-inner' },
+    h(
+      'div',
+      { class: 'codex-hero' },
+      m.art ? h('img', { class: 'codex-hero-art', src: m.art, alt: '' }) : h('div', { class: 'codex-hero-glyph' }, `T${m.tier}`),
+      h(
+        'div',
+        { class: 'codex-hero-info' },
+        h('div', { class: 'codex-hero-name' }, m.name, h('span', { class: 'codex-badge' }, `T${m.tier}`)),
+        h('div', { class: 'codex-hero-sub' }, m.assist ? `协战 · ${m.assist.name}` : ''),
+        h('div', { class: 'codex-hero-desc' }, m.assist?.desc || '')
+      )
+    ),
+    statRow([
+      ['耐久', m.maxHp],
+      ['每回合能量', m.energy],
+      ['每回合抽牌', m.draw],
+      ['燃油', m.fuelBase],
+    ]),
+    special.length ? section('特有卡', h('div', { class: 'codex-tags' }, ...special.map((s) => h('span', { class: 'codex-tag' }, s)))) : null,
+    section('卡槽', cardGrid(app, m.deck))
+  );
+}
+
+function monsterDetail(app, id) {
+  const db = app.db;
+  const e = db.enemies.get(id);
+  if (!e) return h('p', { class: 'hint' }, '没有这只怪兽。');
+  const tags = e.tags || [];
+  return h(
+    'div',
+    { class: 'codex-detail-inner' },
+    h(
+      'div',
+      { class: 'codex-hero' },
+      e.art ? h('img', { class: 'codex-hero-art', src: e.art, alt: '' }) : h('div', { class: 'codex-hero-glyph' }, e.glyph || e.name.slice(0, 1)),
+      h(
+        'div',
+        { class: 'codex-hero-info' },
+        h('div', { class: 'codex-hero-name' }, e.name),
+        h('div', { class: 'codex-hero-sub' }, `第 ${e.act || 1} 幕`),
+        h('div', { class: 'codex-hero-desc' }, e.desc || '')
+      )
+    ),
+    statRow([
+      ['耐久', Array.isArray(e.hp) ? `${e.hp[0]} – ${e.hp[1]}` : e.hp],
+      ['攻击', e.atk],
+      ['防御', e.def],
+      ['速度', e.spd],
+      ['每回合行动', e.actions && e.actions > 1 ? `${e.actions} 次` : null],
+    ]),
+    tags.length
+      ? section(
+          '词条',
+          h(
+            'div',
+            { class: 'codex-tags' },
+            ...tags.map((t) => {
+              const info = db.config.tags?.[t];
+              return h('span', { class: 'codex-tag', title: info?.desc || '' }, info?.name || t);
+            })
+          )
+        )
+      : null,
+    section(
+      '招式',
+      h(
+        'div',
+        { class: 'codex-moves' },
+        ...(e.moves || []).map((m) =>
+          h(
+            'div',
+            { class: 'codex-move' },
+            h('b', {}, m.name),
+            h('span', { class: 'codex-move-intent' }, INTENT_LABEL[m.intent] || m.intent || ''),
+            h('span', { class: 'codex-move-effect' }, moveText(db, m))
+          )
+        )
+      )
+    )
+  );
+}
+
+function detailFor(app, tab, id) {
+  if (tab === 'host') return hostDetail(app, id);
+  if (tab === 'ultra') return ultraDetail(app, id);
+  if (tab === 'mech') return mechDetail(app, id);
+  return monsterDetail(app, id);
+}
+
+export function codexScreen(app) {
+  const tab = app.codexTab || 'host';
+  const entries = entriesFor(app, tab);
+  const selId = entries.some((e) => e.id === app.codexSel) ? app.codexSel : entries[0]?.id;
+
+  const list = h('div', { class: 'codex-list' });
+  for (const e of entries) {
+    list.appendChild(
+      h(
+        'button',
+        {
+          class: `codex-entry ${e.id === selId ? 'active' : ''} ${e.locked ? 'locked' : ''}`,
+          onclick: () => {
+            app.codexSel = e.id;
+            app.render();
+          },
+        },
+        h('span', { class: 'codex-entry-glyph' }, e.glyph),
+        h(
+          'span',
+          { class: 'codex-entry-text' },
+          h('b', {}, e.name),
+          e.sub ? h('small', {}, e.sub) : null
+        )
+      )
+    );
+  }
+
+  return h(
+    'div',
+    { class: 'screen codex-screen' },
+    h(
+      'div',
+      { class: 'codex-head' },
+      h('h2', { class: 'codex-title' }, '图鉴'),
+      h(
+        'div',
+        { class: 'codex-tabs' },
+        ...TABS.map((t) =>
+          h(
+            'button',
+            {
+              class: `codex-tab ${t.id === tab ? 'active' : ''}`,
+              onclick: () => {
+                app.codexTab = t.id;
+                app.codexSel = null;
+                app.render();
+              },
+            },
+            t.label
+          )
+        )
+      ),
+      h('button', { class: 'btn ghost codex-back', onclick: () => app.closeCodex() }, '返回')
+    ),
+    h('div', { class: 'codex-body' }, list, h('div', { class: 'codex-detail' }, detailFor(app, tab, selId)))
+  );
+}

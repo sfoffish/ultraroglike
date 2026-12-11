@@ -29,6 +29,7 @@ import { upgradeScreen } from './ui/screens/upgrade.js';
 import { restScreen } from './ui/screens/rest.js';
 import { eventScreen } from './ui/screens/event.js';
 import { endScreen } from './ui/screens/end.js';
+import { codexScreen } from './ui/screens/codex.js';
 
 const SAVE_KEY = 'ultraman_tiga.run.v2';
 
@@ -49,6 +50,8 @@ class App {
     this.postBattleNode = null;
     this.meta = null;
     this.metaProtagonist = 'daigo';
+    this.codexTab = 'host';
+    this.codexSel = null;
   }
 
   // ---------- 渲染 ----------
@@ -57,7 +60,7 @@ class App {
     const root = document.getElementById('app');
     if (!root) return;
     while (root.firstChild) root.removeChild(root.firstChild);
-    if (this.run && this.screen !== 'menu' && this.screen !== 'end' && this.screen !== 'protagonist' && this.screen !== 'bond') {
+    if (this.run && this.screen !== 'menu' && this.screen !== 'end' && this.screen !== 'protagonist' && this.screen !== 'bond' && this.screen !== 'codex') {
       const bar = topBar(this);
       if (bar) root.appendChild(bar);
     }
@@ -73,6 +76,7 @@ class App {
       case 'rest': el = restScreen(this); break;
       case 'event': el = eventScreen(this); break;
       case 'end': el = endScreen(this); break;
+      case 'codex': el = codexScreen(this); break;
       default: el = h('div', { class: 'screen' }, '未知界面');
     }
     root.appendChild(el);
@@ -276,6 +280,20 @@ class App {
     this.screen = 'menu';
     this.modal = null;
     this.battle = null;
+    this.render();
+  }
+
+  openCodex() {
+    if (!this.meta) this.meta = loadMeta();
+    this.screen = 'codex';
+    this.codexTab = this.codexTab || 'host';
+    this.codexSel = null;
+    this.modal = null;
+    this.render();
+  }
+
+  closeCodex() {
+    this.screen = 'menu';
     this.render();
   }
 

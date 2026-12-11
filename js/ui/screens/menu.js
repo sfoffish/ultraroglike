@@ -160,6 +160,7 @@ export function menuScreen(app) {
       h('button', { class: 'btn', onclick: () => app.continueRun() }, `继续作战 · ${save.actName} 第 ${save.floor} 层`)
     );
   }
+  actions.appendChild(h('button', { class: 'btn ghost', onclick: () => app.openCodex() }, '图鉴'));
   actions.appendChild(h('button', { class: 'btn ghost', onclick: () => app.showHelp() }, '作战手册'));
 
   const seedInput = h('input', {
