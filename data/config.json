@@ -446,7 +446,7 @@
   "tiga": {
     "name": "迪迦奥特曼",
     "hpMultiplier": 2,
-    "baseTurns": 3,
+    "baseTurns": 4,
     "baseCrit": 20,
     "energy": 3,
     "handSize": 4,

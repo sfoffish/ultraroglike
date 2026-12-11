@@ -186,7 +186,7 @@ test('最终战：燃油耗尽后变身迪迦', () => {
   assert.equal(b.phase, 'tiga');
   assert.equal(b.tiga.maxHp, run.tigaMaxHp);
   assert.equal(b.tiga.maxHp, 280);
-  assert.equal(b.tiga.turnsLeft, 3);
+  assert.equal(b.tiga.turnsLeft, run.tigaTurns);
   assert.equal(b.piles.hand.length, 4);
 });
 
@@ -201,7 +201,7 @@ test('最终战：体格/操纵/瞄准影响迪迦', () => {
     },
   });
   assert.equal(run.tigaMaxHp, Math.floor(280 * 1.2));
-  assert.equal(run.tigaTurns, 4);
+  assert.equal(run.tigaTurns, 5);
   assert.equal(run.critChance, 30);
   for (let i = 0; i < 3; i++) {
     b.endTurn();
@@ -209,7 +209,7 @@ test('最终战：体格/操纵/瞄准影响迪迦', () => {
   }
   assert.equal(b.phase, 'tiga');
   assert.equal(b.tiga.maxHp, Math.floor(280 * 1.2));
-  assert.equal(b.tiga.turnsLeft, 4);
+  assert.equal(b.tiga.turnsLeft, run.tigaTurns);
 });
 
 test('迪迦形态切换：手牌换成对应形态', () => {
