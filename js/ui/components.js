@@ -28,7 +28,7 @@ export function topBar(app) {
   return h(
     'div',
     { class: 'topbar' },
-    h('div', { class: 'brand' }, '迪迦', h('small', {}, '光之羁绊')),
+    h('div', { class: 'brand' }, '光之羁绊', h('small', {}, 'ULTRA')),
     h(
       'div',
       { class: 'tb-group hp-wrap', title: inTiga ? `${run.tigaName || '奥特曼'}生命` : `${run.mechName}耐久` },

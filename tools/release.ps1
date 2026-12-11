@@ -56,7 +56,7 @@ $buildLabel = "build $(Get-Date -Format 'yyyy-MM-dd') · v$Version"
 
 if ($DryRun) {
     Info "[DryRun] 将修改 $gradle 与 $menu"
-    Info "[DryRun] 将重建 release\迪迦-光之羁绊-$tag.zip"
+    Info "[DryRun] 将重建 release\光之羁绊-$tag.zip"
     Info "[DryRun] 将提交、打标签 $tag、推送、等 CI、建 Release"
     Ok 'DryRun 结束，未写入任何文件'
     exit 0
@@ -72,7 +72,7 @@ $menuText = $menuText -replace 'build \d{4}-\d{2}-\d{2} · [^''<]*', $buildLabel
 Ok '版本号已写入'
 
 # ---------- 重建网页包 ----------
-$zipName = "迪迦-光之羁绊-$tag.zip"
+$zipName = "光之羁绊-$tag.zip"
 $zipPath = Join-Path $root "release\$zipName"
 $stage = Join-Path $env:TEMP ("ultraroge-release-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
 $out = Join-Path $stage '光之羁绊'
@@ -200,7 +200,7 @@ $relBody = @"
 **Android**：``ultraroge-$tag-debug.apk``（Android 8.0+，允许未知来源安装即可，无需联网）
 **Windows / 浏览器**：``$zipName``，解压后双击 ``开始游戏.bat``
 "@
-$relPayload = @{ tag_name = $tag; name = "迪迦 · 光之羁绊 $tag"; body = $relBody; draft = $false; prerelease = $false } | ConvertTo-Json
+$relPayload = @{ tag_name = $tag; name = "光之羁绊 $tag"; body = $relBody; draft = $false; prerelease = $false } | ConvertTo-Json
 $release = Invoke-RestMethod @irm -Uri "$apiBase/releases" -Method Post -Body $relPayload -ContentType 'application/json'
 Ok "Release 已创建：$($release.html_url)"
 
