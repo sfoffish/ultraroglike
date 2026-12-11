@@ -251,6 +251,16 @@ class App {
     this.render();
   }
 
+  unlockBondAbility(id) {
+    const bond = this.run.unlockBondAbility(id);
+    if (!bond) {
+      toast('经费不足，或该伙伴能力已解锁');
+      return;
+    }
+    toast(`解锁「${bond.abilityName}」`);
+    this.save();
+    this.render();
+  }
   buyUpgrade(kind, key) {
     const run = this.run;
     const before = run.upgradeLevel(kind, key);
@@ -432,7 +442,12 @@ class App {
         case 'damage': {
           const d = t;
           at(d, () => {
-            if (e.amount > 0) showPopup(e.target, `-${e.amount}${e.crit ? '!' : ''}`, e.crit ? 'crit' : '');
+            if (e.amount > 0)
+              showPopup(
+                e.target,
+                `-${e.amount}${e.crit ? '!' : ''}${e.sources && e.sources.length ? ' [' + e.sources.join('+') + ']' : ''}`,
+                e.crit ? 'crit' : ''
+              );
             else if (e.blocked > 0) showPopup(e.target, `挡 ${e.blocked}`, 'block');
             if (e.amount > 0) hitFlash(e.target);
           });
@@ -455,6 +470,14 @@ class App {
           at(t, () => showPopup('vehicle', `燃油 +${e.amount}`, 'block'));
           t += 90 * scale;
           break;
+        case 'cleanse': {
+          at(t, () => {
+            const name = this.db.config.statuses[e.status]?.name || e.status;
+            showPopup(e.target, `解除${name}`, 'status');
+          });
+          t += 110 * scale;
+          break;
+        }
         case 'status':
           at(t, () => {
             const name = this.db.config.statuses[e.status]?.name || e.status;
@@ -467,7 +490,7 @@ class App {
           t += 110 * scale;
           break;
         case 'skip':
-          at(t, () => showPopup(e.target, e.status === 'freeze' ? '冻结' : '麻痹', 'block'));
+          at(t, () => showPopup(e.target, e.status === 'freeze' ? '冻结' : e.status === 'petrify' ? '石化' : '麻痹', 'block'));
           t += 120 * scale;
           break;
         case 'bond':
@@ -567,8 +590,7 @@ class App {
 
   finishReward() {
     this.upgradeReturn = 'postBattle';
-    this.screen = 'upgrade';
-    this.render();
+    this.finishUpgrade();
   }
 
   skipUpgrade() {
@@ -583,6 +605,15 @@ class App {
     const healed = this.run.repair(n);
     toast(`回复 ${healed} 点耐久`);
     this.leaveRest();
+  }
+
+  restUpgrade() {
+    this.run.clearCurrent();
+    this.postBattleNode = null;
+    this.upgradeReturn = 'map';
+    this.screen = 'upgrade';
+    this.save();
+    this.render();
   }
 
   leaveRest() {

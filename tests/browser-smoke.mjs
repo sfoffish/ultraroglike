@@ -153,7 +153,7 @@ async function main() {
     },
     async handleScreen() {
       const a = window.__app;
-      if (a.screen === 'reward') { a.finishReward(); await this.wait(60); a.finishUpgrade(); await this.wait(80); return 'reward'; }
+      if (a.screen === 'reward') { a.finishReward(); await this.wait(60); return 'reward'; }
       if (a.screen === 'upgrade') { a.finishUpgrade(); await this.wait(60); return 'upgrade'; }
       if (a.screen === 'event') {
         a.chooseEvent(0);
@@ -246,6 +246,7 @@ async function main() {
   const rewardTest = await evaluate(`(() => {
     const a = window.__app;
     a.finishReward();
+    a.showUpgrade();
     return { screen: a.screen, budget: a.run.budget };
   })()`);
   await wait(200);
@@ -372,15 +373,19 @@ async function main() {
     const a = window.__app;
     const b = a.battle;
     b.fxScale = 0.05;
-    const idx = b.piles.hand.findIndex(c => c.id === 't_form_sky');
-    const res = b.playCard(idx, null);
+    b.piles.hand = [
+      { uid: 'smoke1', id: 't_zepellion', mode: 'tiga' },
+      { uid: 'smoke2', id: 't_form_sky', mode: 'tiga' },
+    ];
+    b.tiga.energy = 3;
+    const res = b.playCard(1, null);
     return { ok: res.ok, form: b.tiga.form, hand: b.piles.hand.map(c => c.id) };
   })()`);
   await wait(300);
   await shot('10-final-sky');
   if (!formTest.ok) fail('形态切换卡无法使用');
   if (formTest.form !== 'sky') fail('形态未切换为空中型');
-  if (!formTest.hand.includes('t_freeze_beam')) fail('空中型手牌不正确');
+  if (formTest.hand.length !== 4) fail('空中型手牌数量不正确');
 
   // 8. 帮助
   await evaluate(`(() => { window.__app.showHelp(); return true; })()`);

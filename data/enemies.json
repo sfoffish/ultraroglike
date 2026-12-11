@@ -661,8 +661,8 @@
       "glyph": "邪",
       "act": 3,
       "hp": [
-        220,
-        220
+        120,
+        120
       ],
       "atk": 16,
       "def": 6,
@@ -681,7 +681,7 @@
           "damage": 15,
           "status": "weak",
           "amount": 2,
-          "weight": 30
+          "weight": 20
         },
         {
           "id": "tentacle",
@@ -695,21 +695,38 @@
           "id": "petrify",
           "name": "石化光线",
           "intent": "attack",
-          "damage": 80,
-          "weight": 20,
-          "cooldown": 2
+          "damage": 40,
+          "weight": 15,
+          "cost": 2,
+          "status": "petrify",
+          "amount": 1,
+          "chance": 50
         },
         {
-          "id": "abyss",
-          "name": "深渊",
+          "id": "black_fog",
+          "name": "黑雾",
+          "intent": "debuff",
+          "status": "poison",
+          "amount": 3,
+          "weight": 15
+        },
+        {
+          "id": "shield",
+          "name": "护盾",
+          "intent": "defend",
+          "block": 25,
+          "weight": 10
+        },
+        {
+          "id": "claw",
+          "name": "巨钳打击",
           "intent": "attack",
-          "damage": 15,
-          "times": 3,
-          "weight": 20,
-          "maxHpPct": 50
+          "damage": 25,
+          "weight": 10
         }
       ],
-      "art": "assets/art/gatanothor.png"
+      "art": "assets/art/gatanothor.png",
+      "actions": 2
     },
     {
       "id": "silvergon",

@@ -28,8 +28,7 @@ export function rewardScreen(app) {
       h(
         'div',
         { class: 'reward-actions' },
-        h('button', { class: 'btn ghost', onclick: () => app.skipUpgrade() }, '直接继续'),
-        h('button', { class: 'btn primary', onclick: () => app.finishReward() }, '前往整备')
+        h('button', { class: 'btn primary', onclick: () => app.finishReward() }, '返回地图')
       )
     )
   );

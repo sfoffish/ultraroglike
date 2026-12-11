@@ -197,32 +197,6 @@
       "weight": 8
     },
     {
-      "id": "e2_gijera_king",
-      "name": "鬼剑与俯冲",
-      "act": 2,
-      "kind": "normal",
-      "enemies": [
-        "sunakage",
-        "zoga_king"
-      ],
-      "minFloor": 5,
-      "maxFloor": 9,
-      "weight": 7
-    },
-    {
-      "id": "e2_flame_gijera",
-      "name": "炎与鬼气",
-      "act": 2,
-      "kind": "normal",
-      "enemies": [
-        "kyriel_flame",
-        "sunakage"
-      ],
-      "minFloor": 6,
-      "maxFloor": 9,
-      "weight": 7
-    },
-    {
       "id": "e2_elite_dark",
       "name": "邪恶迪迦",
       "act": 2,

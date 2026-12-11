@@ -25,10 +25,10 @@ export function restScreen(app) {
         ),
         h(
           'div',
-          { class: 'rest-card', onclick: () => app.leaveRest() },
-          h('div', { class: 'r-glyph' }, '发'),
-          h('div', { class: 'r-title' }, '立即出击'),
-          h('div', { class: 'r-desc' }, '不修了，直接赶下一场。')
+          { class: 'rest-card', onclick: () => app.restUpgrade() },
+          h('div', { class: 'r-glyph' }, '强'),
+          h('div', { class: 'r-title' }, '进行强化'),
+          h('div', { class: 'r-desc' }, '不维修，改为在机库里强化一次。')
         )
       )
     )

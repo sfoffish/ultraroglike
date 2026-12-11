@@ -14,7 +14,9 @@
           "status": "imbalance",
           "duration": 3
         }
-      ]
+      ],
+      "abilityName": "飞的更高",
+      "abilityDesc": "攻击会额外附加战机速度的 40% 伤害。"
     },
     {
       "id": "shinjoh",
@@ -28,7 +30,9 @@
           "type": "speed",
           "amount": 1
         }
-      ]
+      ],
+      "abilityName": "作为人类活下去",
+      "abilityDesc": "受到攻击时，30% 几率解除自身一个异常状态。"
     },
     {
       "id": "iruma",
@@ -42,7 +46,9 @@
           "type": "block",
           "amount": 6
         }
-      ]
+      ],
+      "abilityName": "我也不再相信命运",
+      "abilityDesc": "获得护盾时，数值 +50%。"
     },
     {
       "id": "munakata",
@@ -56,7 +62,9 @@
           "type": "bond_damage_all",
           "amount": 5
         }
-      ]
+      ],
+      "abilityName": "普通市民的感谢之意",
+      "abilityDesc": "战机与迪迦攻击时，30% 几率获得 1 回合光明（攻击无视护盾）。"
     },
     {
       "id": "horii",
@@ -70,7 +78,9 @@
           "type": "fuel",
           "amount": 1
         }
-      ]
+      ],
+      "abilityName": "人心中除了黑暗还有光明",
+      "abilityDesc": "战机受到的伤害 -2，迪迦受到的单次伤害 -5。"
     },
     {
       "id": "yazumi",
@@ -84,7 +94,9 @@
           "type": "draw",
           "amount": 1
         }
-      ]
+      ],
+      "abilityName": "我怎么可能不怕死呢",
+      "abilityDesc": "战机燃油耗尽或迪迦最后一回合时，伤害翻倍。"
     }
   ]
 }

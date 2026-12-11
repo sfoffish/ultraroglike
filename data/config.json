@@ -81,19 +81,32 @@
         "t_form_sky",
         "t_form_power",
         "t_zepellion",
-        "t_timer_flash"
+        "t_timer_flash",
+        "t_chop",
+        "t_chop",
+        "t_punch",
+        "t_punch",
+        "t_slice"
       ],
       "sky": [
         "t_form_multi",
         "t_form_power_2",
         "t_freeze_beam",
-        "t_lampart"
+        "t_lampart",
+        "t_air_chop",
+        "t_air_chop",
+        "t_flash_burst",
+        "t_flash_burst"
       ],
       "power": [
         "t_form_multi_2",
         "t_form_sky_2",
         "t_shock_fist",
-        "t_deracium"
+        "t_deracium",
+        "t_spin",
+        "t_spin",
+        "t_bounce",
+        "t_bounce"
       ]
     },
     "art": "assets/art/tiga_multi.png",
@@ -230,6 +243,22 @@
       "type": "debuff",
       "decay": true,
       "desc": "速度 -1，持续 3 回合。"
+    },
+    "light": {
+      "name": "光明",
+      "glyph": "光",
+      "color": "#e8d48a",
+      "type": "buff",
+      "decay": true,
+      "desc": "攻击无视护盾，持续 1 回合。"
+    },
+    "petrify": {
+      "name": "石化",
+      "glyph": "石",
+      "color": "#8c8c8c",
+      "type": "debuff",
+      "decay": true,
+      "desc": "跳过下一次行动。"
     }
   },
   "map": {
@@ -282,5 +311,6 @@
         }
       ]
     }
-  }
+  },
+  "bondAbilityCost": 500
 }

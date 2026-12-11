@@ -193,14 +193,18 @@ test('迪迦形态切换：手牌换成对应形态', () => {
   }
   assert.equal(b.phase, 'tiga');
   assert.equal(b.tiga.form, 'multi');
-  const ids = b.piles.hand.map((c) => c.id);
-  assert.ok(ids.includes('t_zepellion'));
-  const idx = b.piles.hand.findIndex((c) => c.id === 't_form_sky');
-  const res = b.playCard(idx, null);
+  b.piles.hand = [
+    { uid: 'x1', id: 't_zepellion', mode: 'tiga' },
+    { uid: 'x2', id: 't_form_sky', mode: 'tiga' },
+  ];
+  b.tiga.energy = 3;
+  const res = b.playCard(1, null);
   assert.ok(res.ok);
   assert.equal(b.tiga.form, 'sky');
   const skyIds = b.piles.hand.map((c) => c.id);
-  assert.ok(skyIds.includes('t_freeze_beam'));
+  assert.equal(skyIds.length, 4);
+  const skyDeck = db.config.tiga.decks.sky;
+  assert.ok(skyIds.every((id) => skyDeck.includes(id)));
   assert.ok(!skyIds.includes('t_zepellion'));
 });
 
@@ -274,20 +278,21 @@ test('卡牌调整：火神炮 8×3 / 2 费，导弹群攻，防御机动 8 盾'
   const e = cardView(db, { id: 'evade' });
   assert.ok(e.text.includes('8 点护盾'));
 });
-test('强化羁绊：只强化羁绊伤害，不强化加坦杰厄', () => {
+test('伙伴能力：500 经费解锁，不改变羁绊基础伤害与 Boss 招式', () => {
   const finalEnc = db.encounters.find((e) => e.kind === 'final');
   const { run, b } = newBattle(3, {
     bonds: ['munakata'],
     encounter: finalEnc,
     setup: (r) => {
-      r.humanUp.bond = 5;
+      r.budget = 600;
+      r.unlockBondAbility('munakata');
     },
   });
-  assert.equal(run.bondPower, 2);
+  assert.deepEqual(run.bondAbilities, ['munakata']);
+  assert.equal(run.budget, 100);
   const boss = b.enemies[0];
-  assert.ok(boss.maxHp - boss.hp >= 10, `羁绊伤害应被强化，实际 ${boss.maxHp - boss.hp}`);
+  assert.ok(boss.maxHp - boss.hp >= 6, `羁绊基础伤害应保持，实际 ${boss.maxHp - boss.hp}`);
 
-  // 加坦杰厄仍然只用原本的招式
   const original = new Set(db.enemies.get('boss_gatanothor').moves.map((m) => m.id));
   for (let i = 0; i < 30; i++) {
     b.rollIntent(boss);
@@ -307,7 +312,8 @@ test('加坦杰厄招式强化与怪兽词条增益', () => {
   const tent = t.moves.find((m) => m.id === 'tentacle');
   assert.equal(tent.damage, 15);
   assert.equal(tent.times, 3);
-  assert.equal(t.moves.find((m) => m.id === 'petrify').damage, 80);
+  assert.equal(t.moves.find((m) => m.id === 'petrify').damage, 40);
+  assert.equal(t.moves.find((m) => m.id === 'petrify').cost, 2);
 
   const plant = newBattle(6, { encounter: enc('e3_spawn') });
   assert.ok(plant.b.tagEffects(plant.b.enemies[0]).some((f) => f.type === 'regen'), '齐杰拉应有植物再生');
@@ -317,4 +323,26 @@ test('加坦杰厄招式强化与怪兽词条增益', () => {
 
   const alien = newBattle(8, { encounter: db.encounters.find((e) => e.enemies.includes('yanakagi')) });
   assert.equal(alien.b.enemies[0].spd, db.enemies.get('yanakagi').spd + 1, '宇宙词条应 +1 速度');
+});
+test('伙伴能力实际生效与 Boss 双行动', () => {
+  const iruma = newBattle(31, { bonds: ['iruma'], setup: (r) => { r.budget = 500; r.unlockBondAbility('iruma'); } });
+  const before = iruma.b.v.block;
+  iruma.b.gainBlock(iruma.b.v, 10);
+  assert.equal(iruma.b.v.block - before, 15, '居间惠应让护盾 +50%');
+
+  const horii = newBattle(32, { bonds: ['horii'], encounter: enc('e3_spawn'), setup: (r) => { r.budget = 500; r.unlockBondAbility('horii'); } });
+  const hp0 = horii.b.v.hp;
+  horii.b.dealDamage(horii.b.v, 10, { attack: true, attacker: horii.b.enemies[0] });
+  assert.equal(hp0 - horii.b.v.hp, 8, '崛井应让战机伤害 -2');
+
+  const rena = newBattle(33, { bonds: ['rena'], setup: (r) => { r.budget = 500; r.vehicleUp.speed = 5; r.unlockBondAbility('rena'); } });
+  assert.equal(rena.b.vehicleDamage(10, { tags: [], def: 0, statuses: {} }), 12, '丽娜应附加速度 40% 伤害');
+
+  const yazumi = newBattle(34, { bonds: ['yazumi'], setup: (r) => { r.budget = 500; r.unlockBondAbility('yazumi'); } });
+  yazumi.b.fuel = 1;
+  assert.ok(yazumi.b.vehicleDamage(10, { tags: [], def: 0, statuses: {} }) >= 20, '野瑞应在最后燃油回合翻倍');
+
+  const final = newBattle(35, { encounter: enc('e3_final') });
+  assert.equal(final.b.enemies[0].actions, 2, '加坦杰厄应每回合 2 次行动');
+  assert.ok(final.b.enemies[0].plans.length >= 1);
 });

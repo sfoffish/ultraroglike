@@ -15,7 +15,8 @@ export class Run {
     this.bonds = opts.bonds ? [...opts.bonds] : [];
     this.budget = 0;
     this.vehicleUp = { fuel: 0, armor: 0, speed: 0, firepower: 0 };
-    this.humanUp = { physique: 0, control: 0, aim: 0, bond: 0 };
+    this.humanUp = { physique: 0, control: 0, aim: 0 };
+    this.bondAbilities = [];
     this.vehicleMaxHp = db.config.vehicle.maxHp;
     this.vehicleHp = this.vehicleMaxHp;
     this.deck = db.config.vehicle.deck.map((id) => ({ id }));
@@ -47,14 +48,6 @@ export class Run {
   get critChance() {
     const cfg = this.db.config;
     return cfg.tiga.baseCrit + this.humanUp.aim * cfg.human.aimCrit + this.bondBonus('crit');
-  }
-
-  get bondLevel() {
-    return this.humanUp.bond || 0;
-  }
-
-  get bondPower() {
-    return 1 + (this.db.config.human.bondScale / 100) * this.bondLevel;
   }
 
   get tigaMaxHp() {
@@ -90,6 +83,22 @@ export class Run {
     if (!this.db.bonds.has(id)) return false;
     this.bonds.push(id);
     return true;
+  }
+
+  canUnlockBondAbility(id) {
+    const cost = this.db.config.bondAbilityCost || 500;
+    return this.bonds.includes(id) && !this.bondAbilities.includes(id) && this.budget >= cost;
+  }
+
+  unlockBondAbility(id) {
+    if (!this.canUnlockBondAbility(id)) return null;
+    this.budget -= this.db.config.bondAbilityCost || 500;
+    this.bondAbilities.push(id);
+    return this.db.bonds.get(id);
+  }
+
+  advancedBondCount() {
+    return this.bondAbilities.length;
   }
 
   // ---------- 强化 ----------
@@ -240,6 +249,7 @@ export class Run {
       protagonist: this.protagonist,
       name: this.name,
       bonds: this.bonds,
+      bondAbilities: this.bondAbilities,
       budget: this.budget,
       vehicleUp: this.vehicleUp,
       humanUp: this.humanUp,
@@ -276,7 +286,8 @@ export class Run {
     run.bonds = data.bonds || [];
     run.budget = data.budget || 0;
     run.vehicleUp = data.vehicleUp || { fuel: 0, armor: 0, speed: 0, firepower: 0 };
-    run.humanUp = { physique: 0, control: 0, aim: 0, bond: 0, ...(data.humanUp || {}) };
+    run.humanUp = { physique: 0, control: 0, aim: 0, ...(data.humanUp || {}) };
+    run.bondAbilities = data.bondAbilities || [];
     run.vehicleMaxHp = data.vehicleMaxHp || db.config.vehicle.maxHp;
     run.vehicleHp = data.vehicleHp != null ? data.vehicleHp : run.vehicleMaxHp;
     run.deck = data.deck || db.config.vehicle.deck.map((id) => ({ id }));

@@ -75,9 +75,6 @@ export function upgradeScreen(app) {
       `迪迦存在 ${run.tigaTurns} 回合`, `迪迦存在 ${run.tigaTurns + hc.controlTurns} 回合`),
     row(app, 'human', 'aim', '瞄准', '最终战暴击',
       `暴击 ${run.critChance}%`, `暴击 ${run.critChance + hc.aimCrit}%`),
-    row(app, 'human', 'bond', '强化羁绊', '羁绊伤害/护盾 +20%/级',
-      `羁绊强度 ${100 + run.humanUp.bond * 20}%`,
-      `羁绊强度 ${100 + (run.humanUp.bond + 1) * 20}%`),
   ];
 
   return h(
@@ -120,6 +117,34 @@ export function upgradeScreen(app) {
             h('span', { class: 'sub' }, '最终战生效')
           ),
           ...humanRows
+        )
+      ),
+      h(
+        'div',
+        { class: 'panel bond-ability-panel' },
+        h('div', { class: 'upgrade-head' },
+          h('h3', {}, '伙伴能力'),
+          h('span', { class: 'sub' }, `${app.db.config.bondAbilityCost || 500} 经费解锁一位伙伴的新能力`)
+        ),
+        h('div', { class: 'bond-ability-grid' },
+          ...run.bonds.map((id) => {
+            const b = app.db.bonds.get(id);
+            if (!b) return null;
+            const unlocked = run.bondAbilities.includes(id);
+            const can = run.canUnlockBondAbility(id);
+            return h('div', { class: `bond-ability ${unlocked ? 'unlocked' : ''}` },
+              h('div', { class: 'ba-head' },
+                h('span', { class: 'ba-glyph' }, b.glyph),
+                h('div', {}, h('b', {}, b.name), h('small', {}, b.abilityName))
+              ),
+              h('p', {}, b.abilityDesc),
+              h('button', {
+                class: `btn small ${unlocked ? '' : 'gold'}`,
+                disabled: unlocked || !can,
+                onclick: () => app.unlockBondAbility(id),
+              }, unlocked ? '已解锁' : `${app.db.config.bondAbilityCost || 500} 经费解锁`)
+            );
+          })
         )
       ),
       h(

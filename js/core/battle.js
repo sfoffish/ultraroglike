@@ -88,6 +88,8 @@ export class Battle {
       uses: {},
       lastUse: {},
       alive: true,
+      actions: t.actions || 1,
+      plans: [],
     };
     this.applyTagStats(e);
     return e;
@@ -120,25 +122,24 @@ export class Battle {
 
   start() {
     this.logMsg(`遭遇「${this.encounter.name}」`);
-    const bondPower = this.run.bondPower || 1;
     for (const b of this.bonds) {
       if (b.trigger !== 'combat_start') continue;
       for (const e of b.effects) {
         if (e.type === 'bond_damage_all') {
-          const amount = Math.round(e.amount * bondPower) + (this.passives.human ? 1 : 0);
+          const amount = e.amount + (this.passives.human ? 1 : 0);
           this.fx.push({ kind: 'bond', name: b.name });
           for (const en of this.aliveEnemies()) this.dealDamage(en, amount, { bond: true });
         } else if (e.type === 'bond_damage_fastest') {
           const alive = this.aliveEnemies();
           if (alive.length) {
             const target = alive.reduce((a, x) => (this.speedOf(x) > this.speedOf(a) ? x : a));
-            const amount = Math.round(e.amount * bondPower) + (this.passives.human ? 1 : 0);
+            const amount = e.amount + (this.passives.human ? 1 : 0);
             this.fx.push({ kind: 'bond', name: b.name });
             this.dealDamage(target, amount, { bond: true });
             if (e.status) this.addStatus(target, e.status, e.duration || 3);
           }
         } else if (e.type === 'block') {
-          this.gainBlock(this.v, Math.round(e.amount * bondPower));
+          this.gainBlock(this.v, e.amount);
         } else if (e.type === 'draw') {
           this.drawCards(e.amount);
         }
@@ -176,6 +177,13 @@ export class Battle {
       }
       this.refueling = false;
       this.v.energy = this.v.energyMax;
+      if (this.v.statuses.petrify) {
+        this.v.statuses.petrify -= 1;
+        if (this.v.statuses.petrify <= 0) delete this.v.statuses.petrify;
+        this.v.energy = 0;
+        this.fx.push({ kind: 'skip', target: this.v.uid, status: 'petrify' });
+        this.logMsg('飞燕一号被石化，无法行动');
+      }
       this.logMsg(`—— 第 ${this.turn} 回合 · 剩余燃油 ${this.fuel} ——`);
       this.tickPoison(this.v);
       if (this.checkEnd()) return;
@@ -195,6 +203,13 @@ export class Battle {
       return;
     }
     this.tiga.energy = this.cfg.tiga.energy;
+    if (this.tiga.statuses.petrify) {
+      this.tiga.statuses.petrify -= 1;
+      if (this.tiga.statuses.petrify <= 0) delete this.tiga.statuses.petrify;
+      this.tiga.energy = 0;
+      this.fx.push({ kind: 'skip', target: this.tiga.uid, status: 'petrify' });
+      this.logMsg('迪迦被石化，无法行动');
+    }
     this.logMsg(`—— 迪迦第 ${this.cfg.tiga.baseTurns + this.run.humanUp.control - this.tiga.turnsLeft + 1} 回合 · 剩余 ${this.tiga.turnsLeft} ——`);
     this.drawTigaHand();
   }
@@ -335,7 +350,22 @@ export class Battle {
           this.checkEnd();
           break;
         }
-        case 'damage_speed_diff': {
+        case 'damage_bond': {
+          const t = this.resolveTarget(target);
+          if (!t) break;
+          const amount = e.base + (this.run.bonds?.length || 0) + (this.run.bondAbilities?.length || 0);
+          this.tigaAttack(t, amount, 'light');
+          this.checkEnd();
+          break;
+        }
+        case 'damage_turns': {
+          const t = this.resolveTarget(target);
+          if (!t) break;
+          const used = Math.max(0, this.run.tigaTurns - this.tiga.turnsLeft);
+          this.tigaAttack(t, e.base + used, view.damageType || 'light');
+          this.checkEnd();
+          break;
+        }        case 'damage_speed_diff': {
           const t = this.resolveTarget(target);
           if (!t) break;
           const spd = this.tiga
@@ -425,30 +455,40 @@ export class Battle {
   }
 
   vehicleDamage(base, enemy) {
+    const src = [];
     let d = Math.floor(base * (1 + (this.cfg.vehicle.firepowerScale / 100) * this.run.vehicleUp.firepower));
+    if (this.run.vehicleUp.firepower > 0) src.push('火力');
     d += this.v.statuses.strength || 0;
-    if (enemy.tags.includes('超古代') && this.passives.ancientGene) d += 1;
-    if (this.passives.neverGiveUp && this.lastStand()) d += this.run.bondCount();
+    if (this.v.statuses.strength) src.push('力量');
+    if (enemy.tags.includes('超古代') && this.passives.ancientGene) { d += 1; src.push('超古代基因'); }
+    if (this.passives.neverGiveUp && this.lastStand()) { d += this.run.bondCount(); src.push('根本赢不了'); }
+    if (this.hasAbility('rena')) { const extra = Math.floor(this.run.speedTotal * 0.4); if (extra > 0) { d += extra; src.push('飞的更高'); } }
+    if (this.hasAbility('yazumi') && this.fuel <= 1) { d *= 2; src.push('我怎么可能不怕死呢'); }
     if (this.v.statuses.weak) d = Math.floor(d * 0.75);
     d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
     if (enemy.statuses.vulnerable) d = Math.floor(d * 1.5);
+    this._sources = src;
     return d;
   }
 
   tigaAttack(enemy, base, damageType) {
+    const src = [];
     let d = base;
-    if (damageType === 'light') d += this.passives.light ? 1 : 0;
-    if (this.tiga.form === 'multi' && damageType === 'light') d += 1;
-    if (this.tiga.form === 'power' && damageType === 'physical') d += 1;
-    if (enemy.tags.includes('超古代')) d += 1;
-    if (this.passives.neverGiveUp && this.lastStand()) d += this.run.bondCount();
+    if (damageType === 'light' && this.passives.light) { d += 1; src.push('既是光'); }
+    if (this.tiga.form === 'multi' && damageType === 'light') { d += 1; src.push('复合型'); }
+    if (this.tiga.form === 'power' && damageType === 'physical') { d += 1; src.push('力量型'); }
+    if (enemy.tags.includes('超古代')) { d += 1; src.push('超古代基因'); }
+    if (this.passives.neverGiveUp && this.lastStand()) { d += this.run.bondCount(); src.push('根本赢不了'); }
     d += this.tiga.statuses.strength || 0;
+    if (this.tiga.statuses.strength) src.push('力量');
+    if (this.hasAbility('yazumi') && this.tiga.turnsLeft <= 1) { d *= 2; src.push('我怎么可能不怕死呢'); }
     if (this.tiga.statuses.weak) d = Math.floor(d * 0.75);
     d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
     if (enemy.statuses.vulnerable) d = Math.floor(d * 1.5);
     const crit = this.rng.next() * 100 < this.run.critChance;
-    if (crit) d *= 2;
-    this.dealDamage(enemy, d, { attack: true, type: damageType, crit });
+    if (crit) { d *= 2; src.push('暴击'); }
+    this._sources = src;
+    this.dealDamage(enemy, d, { attack: true, type: damageType, crit, sources: src });
   }
 
   lastStand() {
@@ -462,16 +502,28 @@ export class Battle {
     );
   }
 
+  hasAbility(id) {
+    return (this.run.bondAbilities || []).includes(id);
+  }
+
   dealDamage(target, amount, opts = {}) {
     if (!target || target.alive === false || amount <= 0) return 0;
     let dmg = amount;
+    const isPlayerTarget = target === this.v || target === this.tiga;
+    const attacker = opts.attacker || (isPlayerTarget ? null : this.actor);
+    const sources = opts.sources || (isPlayerTarget ? [] : this._sources || []);
+    const lightPierce = !!(attacker && attacker.statuses && attacker.statuses.light);
     if (target.isVehicle && opts.attack) {
       // 超古代基因：受到超古代敌人伤害 -1
       const e = opts.attacker;
       if (this.passives.ancientGene && e && e.tags?.includes('超古代')) dmg = Math.max(1, dmg - 1);
     }
+    if (opts.attack && this.hasAbility('horii') && attacker && attacker.isPlayer === false) {
+      if (target === this.v) dmg = Math.max(1, dmg - 2);
+      else if (target === this.tiga) dmg = Math.max(1, dmg - 5);
+    }
     let blocked = 0;
-    if (!opts.pierce && !opts.bond) {
+    if (!opts.pierce && !opts.bond && !lightPierce) {
       blocked = Math.min(target.block, dmg);
       target.block -= blocked;
     }
@@ -484,9 +536,16 @@ export class Battle {
       blocked,
       crit: !!opts.crit,
       type: opts.type || 'physical',
+      sources,
     });
     if (loss > 0 && opts.attacker && opts.attacker.statuses?.lifesteal) {
       this.heal(target, opts.attacker.statuses.lifesteal);
+    }
+    if (loss > 0 && this.hasAbility('shinjoh') && isPlayerTarget) {
+      if (this.rng.next() * 100 < 30) this.cleanseOne(target);
+    }
+    if (loss > 0 && this.hasAbility('munakata') && attacker && (attacker === this.v || attacker === this.tiga)) {
+      if (this.rng.next() * 100 < 30) this.addStatus(attacker, 'light', 1);
     }
     if (target.hp <= 0) {
       target.hp = 0;
@@ -530,8 +589,19 @@ export class Battle {
     if (!target || amount <= 0) return;
     let add = amount + (target.statuses.dexterity || 0);
     if (target.isVehicle) add = Math.floor(amount * (1 + (this.cfg.vehicle.armorScale / 100) * this.run.armorLevel)) + (target.statuses.dexterity || 0);
+    if ((target === this.v || target === this.tiga) && this.hasAbility('iruma')) add = Math.round(add * 1.5);
+    if (target !== this.v && target !== this.tiga && target.tags?.includes('超古代')) add += 1;
     target.block += add;
     this.fx.push({ kind: 'block', target: target.uid, amount: add });
+  }
+
+  cleanseOne(target) {
+    const keys = ['poison', 'weak', 'vulnerable', 'imbalance', 'freeze', 'paralyze', 'petrify'];
+    const key = keys.find((k) => target.statuses[k]);
+    if (!key) return;
+    delete target.statuses[key];
+    this.fx.push({ kind: 'cleanse', target: target.uid, status: key });
+    this.logMsg(解除 );
   }
 
   addStatus(target, key, amount) {
@@ -542,7 +612,7 @@ export class Battle {
   }
 
   decayStatuses(target) {
-    for (const key of ['vulnerable', 'weak', 'imbalance']) {
+    for (const key of ['vulnerable', 'weak', 'imbalance', 'light']) {
       if (target.statuses[key]) {
         target.statuses[key] -= 1;
         if (target.statuses[key] <= 0) delete target.statuses[key];
@@ -636,13 +706,31 @@ export class Battle {
     this.logMsg(`迪迦切换为${FORM_NAME[form] || form}`);
     for (const c of this.piles.hand) this.piles.discard.push(c);
     this.piles.hand = [];
+    this.resetTigaPiles(form);
     this.drawTigaHand();
   }
 
+  resetTigaPiles(form) {
+    this.tigaUid = this.tigaUid || 0;
+    const ids = this.cfg.tiga.decks[form] || [];
+    this.piles.tigaDraw = this.rng.shuffle(ids.map((id) => ({ uid: `tg${++this.tigaUid}`, id, mode: 'tiga' })));
+    this.piles.tigaDiscard = [];
+  }
+
   drawTigaHand() {
-    const ids = this.cfg.tiga.decks[this.tiga.form] || [];
-    let uid = 0;
-    this.piles.hand = ids.map((id) => ({ uid: `t${this.turn}_${++uid}`, id, mode: 'tiga' }));
+    if (!this.piles.tigaDraw) this.resetTigaPiles(this.tiga.form);
+    for (const c of this.piles.hand) if (c.mode === 'tiga') this.piles.tigaDiscard.push(c);
+    this.piles.hand = [];
+    const size = this.cfg.tiga.handSize || 4;
+    for (let i = 0; i < size; i++) {
+      if (!this.piles.tigaDraw.length) {
+        this.piles.tigaDraw = this.rng.shuffle(this.piles.tigaDiscard);
+        this.piles.tigaDiscard = [];
+      }
+      const c = this.piles.tigaDraw.pop();
+      if (!c) break;
+      this.piles.hand.push(c);
+    }
     this.fx.push({ kind: 'redraw' });
   }
 
@@ -663,8 +751,23 @@ export class Battle {
       if (m.cooldown && e.lastUse[m.id] != null && e.turnCount - e.lastUse[m.id] < m.cooldown) return false;
       return true;
     });
-    const pool = candidates.length ? candidates : moves;
-    e.move = this.rng.weighted(pool, (m) => m.weight || 1) || pool[0] || null;
+    const base = candidates.length ? candidates : moves;
+    let left = e.actions || 1;
+    const plans = [];
+    let guard = 0;
+    while (left > 0 && guard++ < 6) {
+      let pool = base.filter((m) => (m.cost || 1) <= left);
+      if (!pool.length) break;
+      if (plans.length && plans[plans.length - 1].damage) {
+        const utility = pool.filter((m) => !m.damage);
+        if (utility.length) pool = utility;
+      }
+      const m = this.rng.weighted(pool, (x) => x.weight || 1) || pool[0];
+      plans.push(m);
+      left -= m.cost || 1;
+    }
+    e.plans = plans;
+    e.move = plans[0] || null;
   }
 
   enemyPhase() {
@@ -680,7 +783,12 @@ export class Battle {
         continue;
       }
       e.block = 0;
-      this.enemyAct(e);
+      const plans = e.plans && e.plans.length ? e.plans : [e.move];
+      for (const m of plans) {
+        if (!m || this.checkEnd()) break;
+        e.move = m;
+        this.enemyAct(e);
+      }
       if (this.checkEnd()) break;
       const regen = this.tagEffects(e).filter((f) => f.type === 'regen').reduce((n, f) => n + f.amount, 0);
       if (regen > 0 && e.hp < e.maxHp) this.heal(e, regen);
@@ -716,8 +824,7 @@ export class Battle {
     }
   }
 
-  enemyAttackPreview(e) {
-    const m = e.move;
+  enemyAttackPreview(e, m = e.move) {
     if (!m || !m.damage) return 0;
     let d = m.damage + (e.statuses.strength || 0) + (e.tagAtk || 0);
     if (e.statuses.weak) d = Math.floor(d * 0.75);
@@ -725,12 +832,11 @@ export class Battle {
     return Math.max(1, d);
   }
 
-  intentText(e) {
-    const m = e.move;
-    if (!m) return '……';
+  moveText(e, m) {
+    if (!m) return '';
     const parts = [];
     if (m.damage) {
-      const dmg = this.enemyAttackPreview(e);
+      const dmg = this.enemyAttackPreview(e, m);
       parts.push(m.times > 1 ? `攻击 ${dmg}×${m.times}` : `攻击 ${dmg}`);
     }
     if (m.block) parts.push(`防御 ${m.block}`);
@@ -740,6 +846,11 @@ export class Battle {
       parts.push(`${name} ${m.amount > 0 ? '+' : ''}${m.amount}`);
     }
     return parts.join(' · ') || INTENT_LABEL[m.intent] || m.name;
+  }
+
+  intentText(e) {
+    const plans = e.plans && e.plans.length ? e.plans : [e.move];
+    return plans.filter(Boolean).map((m) => this.moveText(e, m)).join(' + ') || '……';
   }
 
   // ---------- 结算 ----------

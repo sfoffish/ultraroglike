@@ -261,11 +261,11 @@
       "cost": 2,
       "glyph": "哉",
       "damageType": "light",
-      "text": "造成 30 点光线伤害。",
+      "text": "造成 15 点光线伤害，本场迪迦每经过 1 回合再 +1。",
       "effects": [
         {
-          "type": "damage",
-          "amount": 30
+          "type": "damage_turns",
+          "base": 15
         }
       ]
     },
@@ -276,17 +276,17 @@
       "form": "multi",
       "type": "attack",
       "rarity": "tiga",
-      "cost": 2,
+      "cost": 3,
       "glyph": "闪",
       "damageType": "light",
-      "text": "清除敌人的全部增益，造成 16 点光线伤害。",
+      "text": "清除敌人全部增益，造成 30 点光线伤害；每有 1 位羁绊 +1，已解锁能力的羁绊算 2。",
       "effects": [
         {
           "type": "purge"
         },
         {
-          "type": "damage",
-          "amount": 16
+          "type": "damage_bond",
+          "base": 30
         }
       ]
     },
@@ -297,7 +297,7 @@
       "form": "multi",
       "type": "skill",
       "rarity": "tiga",
-      "cost": 0,
+      "cost": 1,
       "glyph": "空",
       "text": "变为空中型：速度 +1，重新抽取空中型的卡牌。",
       "effects": [
@@ -314,7 +314,7 @@
       "form": "multi",
       "type": "skill",
       "rarity": "tiga",
-      "cost": 0,
+      "cost": 1,
       "glyph": "力",
       "text": "变为力量型：物理伤害 +1，重新抽取力量型的卡牌。",
       "effects": [
@@ -334,7 +334,7 @@
       "cost": 1,
       "glyph": "冻",
       "damageType": "light",
-      "text": "造成 8 点光线伤害，冻结敌人 1 回合。",
+      "text": "造成 8 点光线伤害，20% 几率冰冻。",
       "effects": [
         {
           "type": "damage",
@@ -343,7 +343,8 @@
         {
           "type": "status_enemy",
           "status": "freeze",
-          "amount": 1
+          "amount": 1,
+          "chance": 20
         }
       ]
     },
@@ -372,7 +373,7 @@
       "form": "sky",
       "type": "skill",
       "rarity": "tiga",
-      "cost": 0,
+      "cost": 1,
       "glyph": "复",
       "text": "变为复合型：光线伤害 +1，重新抽取复合型的卡牌。",
       "effects": [
@@ -392,7 +393,7 @@
       "cost": 1,
       "glyph": "拳",
       "damageType": "physical",
-      "text": "造成 16 点物理伤害，50% 几率使敌人麻痹。",
+      "text": "造成 16 点伤害，20% 几率麻痹。",
       "effects": [
         {
           "type": "damage",
@@ -402,7 +403,7 @@
           "type": "status_enemy",
           "status": "paralyze",
           "amount": 1,
-          "chance": 50
+          "chance": 20
         }
       ]
     },
@@ -431,7 +432,7 @@
       "form": "sky",
       "type": "skill",
       "rarity": "tiga",
-      "cost": 0,
+      "cost": 1,
       "glyph": "力",
       "text": "变为力量型：物理伤害 +1，重新抽取力量型的卡牌。",
       "effects": [
@@ -448,7 +449,7 @@
       "form": "power",
       "type": "skill",
       "rarity": "tiga",
-      "cost": 0,
+      "cost": 1,
       "glyph": "空",
       "text": "变为空中型：速度 +1，重新抽取空中型的卡牌。",
       "effects": [
@@ -465,13 +466,148 @@
       "form": "power",
       "type": "skill",
       "rarity": "tiga",
-      "cost": 0,
+      "cost": 1,
       "glyph": "复",
       "text": "变为复合型：光线伤害 +1，重新抽取复合型的卡牌。",
       "effects": [
         {
           "type": "switch_form",
           "form": "multi"
+        }
+      ]
+    },
+    {
+      "id": "t_chop",
+      "name": "复合手刀",
+      "mode": "tiga",
+      "form": "multi",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "刀",
+      "damageType": "physical",
+      "text": "造成 8 点伤害，共 2 次。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 8,
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "t_punch",
+      "name": "光芒拳击",
+      "mode": "tiga",
+      "form": "multi",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "拳",
+      "damageType": "light",
+      "text": "造成 12 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 12
+        }
+      ]
+    },
+    {
+      "id": "t_slice",
+      "name": "迪迦切割",
+      "mode": "tiga",
+      "form": "multi",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "切",
+      "damageType": "light",
+      "text": "造成 6 点光线伤害，共 3 次。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 6,
+          "times": 3
+        }
+      ]
+    },
+    {
+      "id": "t_air_chop",
+      "name": "空中手刀",
+      "mode": "tiga",
+      "form": "sky",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "空",
+      "damageType": "physical",
+      "text": "造成 7 点伤害，共 2 次。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 7,
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "t_flash_burst",
+      "name": "闪光爆破",
+      "mode": "tiga",
+      "form": "sky",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "爆",
+      "damageType": "light",
+      "text": "造成 10 点光线伤害，给予 1 层装甲破损。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 10
+        },
+        {
+          "type": "status_enemy",
+          "status": "vulnerable",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "t_spin",
+      "name": "旋转攻击",
+      "mode": "tiga",
+      "form": "power",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "旋",
+      "damageType": "physical",
+      "text": "造成 8 点伤害，共 2 次。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 8,
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "t_bounce",
+      "name": "弹射光波",
+      "mode": "tiga",
+      "form": "power",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "弹",
+      "damageType": "light",
+      "text": "造成 11 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 11
         }
       ]
     }

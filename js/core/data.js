@@ -4,7 +4,7 @@
 export const DATA_FILES = ['config', 'cards', 'enemies', 'encounters', 'bonds', 'events', 'acts'];
 
 const KNOWN_EFFECTS = new Set([
-  'damage', 'damage_all', 'damage_random', 'damage_pierce', 'damage_speed_diff',
+  'damage', 'damage_all', 'damage_random', 'damage_pierce', 'damage_speed_diff', 'damage_turns', 'damage_bond',
   'block', 'draw', 'energy', 'heal', 'lose_hp', 'fuel',
   'status_self', 'status_enemy', 'status_all', 'purge', 'switch_form',
   'bond_damage_all', 'speed_temp', 'speed', 'crit',
@@ -127,6 +127,12 @@ export function describeEffects(db, effects = []) {
       case 'damage_speed_diff':
         parts.push(`造成 ${n} 点物理伤害，速度差每点 +5`);
         break;
+      case 'damage_turns':
+        parts.push(`造成 ${e.base} 点光线伤害，本场每经过 1 回合 +1`);
+        break;
+      case 'damage_bond':
+        parts.push(`造成 ${e.base} 点光线伤害，每位羁绊 +1，已解锁能力的羁绊算 2`);
+        break;
       case 'block':
         parts.push(`获得 ${n} 点护盾`);
         break;
@@ -176,7 +182,7 @@ export function describeEffects(db, effects = []) {
 
 export function needsTarget(effects = []) {
   return effects.some((e) =>
-    ['damage', 'damage_pierce', 'damage_speed_diff', 'status_enemy'].includes(e.type)
+    ['damage', 'damage_pierce', 'damage_speed_diff', 'damage_turns', 'damage_bond', 'status_enemy'].includes(e.type)
   );
 }
 
