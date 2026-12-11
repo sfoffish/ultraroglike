@@ -530,8 +530,8 @@
       "glyph": "力",
       "color": "#e0674f",
       "type": "buff",
-      "decay": false,
-      "desc": "每点使造成的伤害 +1。"
+      "decay": true,
+      "desc": "攻击伤害 +1/层，每回合结束自然减少 1 层。"
     },
     "dexterity": {
       "name": "护盾强化",

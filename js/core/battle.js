@@ -955,7 +955,7 @@ export class Battle {
   }
 
   decayStatuses(target) {
-    for (const key of ['vulnerable', 'weak', 'imbalance', 'light', 'slow', 'ammo', 'lifesteal']) {
+    for (const key of ['strength', 'vulnerable', 'weak', 'imbalance', 'light', 'slow', 'ammo', 'lifesteal']) {
       if (target.statuses[key]) {
         target.statuses[key] -= 1;
         if (target.statuses[key] <= 0) delete target.statuses[key];

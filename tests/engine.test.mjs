@@ -1076,3 +1076,10 @@ test('飞鸟羁绊：只招募飞鸟系，能力按新效果生效', () => {
   e.def = 0;
   assert.ok(naka.vehicleDamage(10, e, 'physical') >= 16, '出色的矛盾：速度 7 时 +6 伤害');
 });
+
+test('力量每回合自然下降一层', () => {
+  const { b } = newBattle(90, { encounter: enc('e3_final') });
+  b.addStatus(b.v, 'strength', 3);
+  b.endTurn();
+  assert.equal(b.v.statuses.strength, 2, '回合结束力量 -1');
+});
