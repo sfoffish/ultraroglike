@@ -189,10 +189,12 @@ export class Battle {
     this.assistUsed = {};
     if (this.run.hasBond('midorikawa')) {
       for (const e of this.aliveEnemies()) {
-        if (!e.statuses.strength) continue;
-        e.statuses.strength -= 1;
-        if (e.statuses.strength <= 0) delete e.statuses.strength;
-        this.fx.push({ kind: 'status', target: e.uid, status: 'strength', amount: -1 });
+        const keys = ['strength', 'energy', 'firepower'].filter((k) => (e.statuses[k] || 0) > 0);
+        if (!keys.length) continue;
+        const key = this.rng.pick(keys);
+        e.statuses[key] -= 1;
+        if (e.statuses[key] <= 0) delete e.statuses[key];
+        this.fx.push({ kind: 'status', target: e.uid, status: key, amount: -1 });
       }
     }
     if (this.hasAbility('midorikawa')) this.addStatus(this.actor, 'strength', 1);
@@ -1084,6 +1086,13 @@ export class Battle {
 
   decayStatuses(target) {
     for (const key of ['strength', 'energy', 'firepower', 'vulnerable', 'weak', 'imbalance', 'light', 'radiance', 'slow', 'ammo', 'lifesteal']) {
+      if (
+        (target === this.v || target === this.tiga) &&
+        this.hasAbility('midorikawa') &&
+        ['strength', 'energy', 'firepower'].includes(key)
+      ) {
+        continue;
+      }
       if (target.statuses[key]) {
         target.statuses[key] -= 1;
         if (target.statuses[key] <= 0) delete target.statuses[key];

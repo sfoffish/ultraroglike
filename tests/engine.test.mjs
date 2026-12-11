@@ -1235,3 +1235,28 @@ test('力量/能源/炮火分别只加成对应伤害类型，并每回合衰减
   assert.equal(b.v.statuses.energy, 1);
   assert.equal(b.v.statuses.firepower, 3);
 });
+
+test('绿川麻衣：数据分析随机削一种，最喜欢戴拿锁住自身层数', () => {
+  const { b } = newBattle(160, { protagonist: 'shin', mechId: 'eagle', bonds: ['midorikawa'] });
+  const e = b.enemies[0];
+  b.addStatus(e, 'strength', 2);
+  b.addStatus(e, 'energy', 2);
+  b.addStatus(e, 'firepower', 2);
+  b.beginPlayerTurn();
+  const total = (e.statuses.strength || 0) + (e.statuses.energy || 0) + (e.statuses.firepower || 0);
+  assert.equal(total, 5, '三种里随机削 1 层');
+
+  const adv = newBattle(161, {
+    protagonist: 'shin',
+    mechId: 'eagle',
+    bonds: ['midorikawa'],
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('midorikawa'); },
+  }).b;
+  adv.v.statuses.strength = 3;
+  adv.v.statuses.energy = 3;
+  adv.v.statuses.firepower = 3;
+  adv.decayStatuses(adv.v);
+  assert.equal(adv.v.statuses.strength, 3, '力量不衰减');
+  assert.equal(adv.v.statuses.energy, 3, '能源不衰减');
+  assert.equal(adv.v.statuses.firepower, 3, '炮火不衰减');
+});

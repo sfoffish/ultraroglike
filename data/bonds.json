@@ -169,11 +169,11 @@
       "name": "绿川麻衣·数据分析",
       "glyph": "舞",
       "role": "超级胜利队通讯员",
-      "desc": "敌方有力量时，每回合减少其 1 层。",
+      "desc": "如果敌方有力量/能源/炮火层数，每回合随机削弱其中一种 1 层。",
       "trigger": "passive",
       "effects": [],
       "abilityName": "我最喜欢的戴拿",
-      "abilityDesc": "每回合开始时，获得 1 层力量。",
+      "abilityDesc": "自身的力量/能源/炮火层数不会自然下降。",
       "protagonist": "shin"
     }
   ]
