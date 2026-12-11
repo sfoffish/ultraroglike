@@ -100,12 +100,9 @@ export function bondInfoModal(app, id) {
           { class: 'bond-info-sec' },
           h('h4', {}, '总体效果'),
           h('p', {}, b.desc || ''),
-          h('p', { class: 'hint' }, `基础：${hasBase ? `${trigger}触发` : b.baseAbilityName ? '常驻基础能力' : '无额外基础效果（提供 1 名羁绊人数）'}`),
-          b.baseAbilityName
-            ? h('p', { class: 'hint' }, `基础能力「${b.baseAbilityName}」：${b.baseAbilityDesc || ''}`)
-            : null,
+          h('p', { class: 'hint' }, `基础：${hasBase ? `${trigger}触发` : '无额外基础效果（提供 1 名羁绊人数）'}`),
           b.abilityName
-            ? h('p', { class: 'hint' }, `进阶能力「${b.abilityName}」：${b.abilityDesc || ''}`)
+            ? h('p', { class: 'hint' }, `羁绊能力「${b.abilityName}」：${b.abilityDesc || ''}`)
             : null
         ),
         h(
@@ -115,13 +112,13 @@ export function bondInfoModal(app, id) {
           h(
             'div',
             { class: 'bond-info-row' },
-            h('span', { class: 'chip' }, '基础能力'),
-            h('span', {}, b.baseAbilityName ? `「${b.baseAbilityName}」：${b.baseAbilityDesc || ''}` : hasBase ? b.desc : '无额外基础能力（只提供 1 名羁绊人数）')
+            h('span', { class: 'chip' }, '基础'),
+            h('span', {}, b.desc || '无额外基础效果（只提供 1 名羁绊人数）')
           ),
           h(
             'div',
             { class: 'bond-info-row' },
-            h('span', { class: 'chip' }, '进阶能力'),
+            h('span', { class: 'chip' }, '能力'),
             h(
               'span',
               {},

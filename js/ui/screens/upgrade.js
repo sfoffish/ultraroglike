@@ -137,10 +137,7 @@ export function upgradeScreen(app) {
                 h('span', { class: 'ba-glyph' }, b.glyph),
                 h('div', {}, h('b', {}, b.name), h('small', {}, b.abilityName))
               ),
-              b.baseAbilityName
-                ? h('p', { class: 'hint' }, `基础「${b.baseAbilityName}」：${b.baseAbilityDesc || ''}`)
-                : null,
-              h('p', {}, `进阶「${b.abilityName}」：${b.abilityDesc}`),
+              h('p', {}, `羁绊能力「${b.abilityName}」：${b.abilityDesc}`),
               h('button', {
                 class: `btn small ${unlocked ? '' : 'gold'}`,
                 disabled: unlocked || !can,

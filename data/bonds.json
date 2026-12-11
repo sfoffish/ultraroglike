@@ -109,84 +109,72 @@
       "name": "喜比刚助·胜利神鹰龙卷雷鸣",
       "glyph": "喜",
       "role": "超级胜利队队长",
-      "desc": "把胜利神鹰交到你手上的男人。",
+      "desc": "暴击时额外造成 5 点伤害。",
       "trigger": "passive",
       "effects": [],
       "abilityName": "战士不是孤胆英雄",
       "abilityDesc": "「龙卷雷鸣」造成的伤害额外附加已招募的羁绊人数。",
-      "protagonist": "shin",
-      "baseAbilityName": "胜利飞鹰龙卷雷鸣",
-      "baseAbilityDesc": "触发暴击时，额外造成 5 点伤害。"
+      "protagonist": "shin"
     },
     {
       "id": "yumimura",
       "name": "由美村良·守护之曲",
       "glyph": "良",
       "role": "超级胜利队王牌飞行员",
-      "desc": "嘴硬心软的前辈，总在训练时把你打醒。",
+      "desc": "回合结束时若没有进行攻击，本回合获得的护盾 +30%。",
       "trigger": "passive",
       "effects": [],
       "abilityName": "勇敢之人的手",
       "abilityDesc": "本回合结束时若没有进行攻击，解除自身一个异常状态。",
-      "protagonist": "shin",
-      "baseAbilityName": "守护之曲",
-      "baseAbilityDesc": "本回合结束时若没有进行攻击，本回合获得的护盾 +30%。"
+      "protagonist": "shin"
     },
     {
       "id": "nakajima",
       "name": "中岛勉·线路整改",
       "glyph": "岛",
       "role": "超级胜利队整备天才",
-      "desc": "一边自称天才，一边把战机调到最好。",
+      "desc": "速度 +1。",
       "trigger": "passive",
       "effects": [],
       "abilityName": "出色的矛盾",
       "abilityDesc": "速度超过 5 时，每超过 1 点，造成的伤害 +3。",
-      "protagonist": "shin",
-      "baseAbilityName": "线路整改",
-      "baseAbilityDesc": "速度 +1。"
+      "protagonist": "shin"
     },
     {
       "id": "kouda",
       "name": "幸田敏行·滑翔机突进",
       "glyph": "幸",
       "role": "超级胜利队副队长",
-      "desc": "温和可靠的副队长，总在关键时刻补位。",
+      "desc": "回合结束时若没有进行防御，获得 2 层力量。",
       "trigger": "passive",
       "effects": [],
       "abilityName": "成为左右手的人",
       "abilityDesc": "本回合结束时若没有进行防御，获得 2 点护盾。",
-      "protagonist": "shin",
-      "baseAbilityName": "滑翔机突进",
-      "baseAbilityDesc": "本回合结束时若没有进行防御，获得 2 层力量。"
+      "protagonist": "shin"
     },
     {
       "id": "kariya",
       "name": "狩矢幸平·库拉克呼主炮支援",
       "glyph": "狩",
       "role": "超级胜利队王牌射手",
-      "desc": "嘴不饶人，但主炮从不落空。",
+      "desc": "精英或关底敌人出现时，直接造成 20 点伤害。",
       "trigger": "passive",
       "effects": [],
       "abilityName": "飞鸟换回的生命",
       "abilityDesc": "因敌方技能导致燃油或奥特曼存在回合减少时，立即对该敌人造成 20 点伤害。",
-      "protagonist": "shin",
-      "baseAbilityName": "库拉克呼主炮支援",
-      "baseAbilityDesc": "强力敌人或关底敌人出现时，直接造成 20 点伤害。"
+      "protagonist": "shin"
     },
     {
       "id": "midorikawa",
       "name": "绿川麻衣·数据分析",
       "glyph": "舞",
       "role": "超级胜利队通讯员",
-      "desc": "把怪兽数据整理成你看得懂的东西。",
+      "desc": "敌方有力量时，每回合减少其 1 层。",
       "trigger": "passive",
       "effects": [],
       "abilityName": "我最喜欢的戴拿",
       "abilityDesc": "每回合开始时，获得 1 层力量。",
-      "protagonist": "shin",
-      "baseAbilityName": "数据分析",
-      "baseAbilityDesc": "敌方有力量时，每回合减少其 1 层。"
+      "protagonist": "shin"
     }
   ]
 }
