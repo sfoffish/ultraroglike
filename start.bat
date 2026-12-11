@@ -1,33 +1,52 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
+
+rem 想换端口只改这一行（比如被占用时改成 8010）
+set "PORT=8000"
+
 echo ==========================================
 echo   迪迦 . 光之继承者
-echo   本地地址: http://127.0.0.1:8000
+echo   本地地址: http://127.0.0.1:%PORT%
 echo   关闭本窗口即可停止服务器
-echo   已禁用缓存：改完代码刷新即可看到
 echo ==========================================
 echo.
-start "" /b cmd /c "timeout /t 1 >nul & start http://127.0.0.1:8000"
 
-rem 实测 python 是否真能执行：Windows 应用商店的 python.exe 只是占位符，会以 9009 退出
+rem 依次尝试 Python / Node / PowerShell，谁先能用就用谁
 python -c "import sys" >nul 2>nul
-if errorlevel 1 goto use_node
+if not errorlevel 1 goto use_python
+where node >nul 2>nul
+if not errorlevel 1 goto use_node
+where powershell >nul 2>nul
+if not errorlevel 1 goto use_ps
+goto no_runtime
 
-python serve.py 8000
+:use_python
+call :openbrowser 1
+echo 使用 Python 启动...
+python serve.py %PORT%
 goto end
 
 :use_node
-where node >nul 2>nul
-if errorlevel 1 goto no_runtime
-echo 未找到可用的 Python，改用 Node 启动...
-node serve-node.mjs 8000
+call :openbrowser 1
+echo 使用 Node 启动...
+node serve-node.mjs %PORT%
 goto end
+
+:use_ps
+call :openbrowser 3
+echo 使用 PowerShell 启动（无需安装 Python 或 Node）...
+powershell -NoProfile -ExecutionPolicy Bypass -File serve.ps1 %PORT%
+goto end
+
+:openbrowser
+start "" /b cmd /c "timeout /t %1 >nul & start http://127.0.0.1:%PORT%"
+goto :eof
 
 :no_runtime
 echo.
-echo [错误] 没有找到可用的 Python 或 Node.js，无法启动本地服务器。
-echo 安装其中一个即可：Node.js https://nodejs.org/  或  Python https://www.python.org/
+echo [错误] 没有找到可用的 Python / Node / PowerShell，无法启动本地服务器。
+echo 这个游戏需要 Windows 10 / 11，请把整个文件夹解压后双击 开始游戏.bat。
 echo.
 
 :end
