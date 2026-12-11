@@ -698,12 +698,10 @@ export class Battle {
     return (this.run.bondAbilities || []).includes(id);
   }
 
-  // 光明：人类 / 机体 / 奥特曼 / 光系怪兽吃「攻击无视护盾」，其他角色改为速度 -1
+  // 光明（debuff）：无法获得力量
   applyLight(target) {
     if (!target || target.alive === false) return;
-    const attuned = !!target.isVehicle || !!target.isTiga || (target.tags || []).includes('光');
-    if (attuned) this.addStatus(target, 'light', 1);
-    else this.addStatus(target, 'slow', 1);
+    this.addStatus(target, 'light', 1);
   }
 
   // 每一个人都能靠自己的力量变成光：回合开始按（体格+操纵+瞄准）×4% 触发
@@ -713,10 +711,8 @@ export class Battle {
     const chance = (up.physique + up.control + up.aim) * 4;
     if (chance <= 0) return;
     if (this.rng.next() * 100 >= chance) return;
-    const me = this.actor;
     this.fx.push({ kind: 'passive', name: '变成光' });
     this.logMsg(`每一个人都能靠自己的力量变成光！（${chance}%）`);
-    this.applyLight(me);
     const alive = this.aliveEnemies();
     if (alive.length) this.applyLight(this.rng.pick(alive));
   }
@@ -727,7 +723,6 @@ export class Battle {
     const isPlayerTarget = target === this.v || target === this.tiga;
     const attacker = opts.attacker || (isPlayerTarget ? null : this.actor);
     const sources = opts.sources || (isPlayerTarget ? [] : this._sources || []);
-    const lightPierce = !!(attacker && attacker.statuses && attacker.statuses.light);
     if (opts.attack && isPlayerTarget && this.passives.ancientGene && opts.attacker?.tags?.includes('超古代')) {
       // 超古代基因：受到超古代怪兽的伤害 -2（机体与奥特曼都生效）
       dmg = Math.max(1, dmg - 2);
@@ -741,7 +736,7 @@ export class Battle {
       if (target === this.v) dmg = Math.max(1, dmg - 2);
       else if (target === this.tiga) dmg = Math.max(1, dmg - 5);
     }
-    const canBlock = !opts.pierce && !opts.bond && !lightPierce;
+    const canBlock = !opts.pierce && !opts.bond;
     let blocked = canBlock ? Math.min(target.block, dmg) : 0;
     // 海豚号协战：致命一击被压低的 5 点
     const saved = opts.attack ? this.tryDolphinSave(target, dmg - blocked) : 0;
@@ -768,7 +763,7 @@ export class Battle {
       if (this.rng.next() * 100 < 30) this.cleanseOne(target);
     }
     if (loss > 0 && this.hasAbility('munakata') && attacker && (attacker === this.v || attacker === this.tiga)) {
-      if (this.rng.next() * 100 < 30) this.addStatus(attacker, 'light', 1);
+      if (this.rng.next() * 100 < 30) this.applyLight(target);
     }
     // 绝不会逃避：机体耐久见底时，有 20% 几率不立刻判负
     if (
@@ -845,6 +840,11 @@ export class Battle {
 
   addStatus(target, key, amount) {
     if (!target || !key || !amount) return;
+    if (key === 'strength' && target.statuses?.light) {
+      this.fx.push({ kind: 'status_block', target: target.uid, status: key });
+      this.logMsg(`${target.name} 被光明笼罩，无法获得力量`);
+      return;
+    }
     target.statuses[key] = (target.statuses[key] || 0) + amount;
     if (target.statuses[key] <= 0) delete target.statuses[key];
     this.fx.push({ kind: 'status', target: target.uid, status: key, amount });

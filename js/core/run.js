@@ -134,13 +134,13 @@ export class Run {
   }
 
   canUnlockBondAbility(id) {
-    const cost = this.db.config.bondAbilityCost || 500;
+    const cost = this.db.config.bondAbilityCost || 200;
     return this.bonds.includes(id) && !this.bondAbilities.includes(id) && this.budget >= cost;
   }
 
   unlockBondAbility(id) {
     if (!this.canUnlockBondAbility(id)) return null;
-    this.budget -= this.db.config.bondAbilityCost || 500;
+    this.budget -= this.db.config.bondAbilityCost || 200;
     this.bondAbilities.push(id);
     return this.db.bonds.get(id);
   }

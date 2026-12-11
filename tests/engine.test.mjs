@@ -304,7 +304,7 @@ test('卡牌调整：火神炮 8×3 / 2 费，导弹群攻，防御机动 8 盾'
   const e = cardView(db, { id: 'evade' });
   assert.ok(e.text.includes('8 点护盾'));
 });
-test('伙伴能力：500 经费解锁，不改变羁绊基础伤害与 Boss 招式', () => {
+test('伙伴能力：200 经费解锁，不改变羁绊基础伤害与 Boss 招式', () => {
   const finalEnc = db.encounters.find((e) => e.kind === 'final');
   const { run, b } = newBattle(3, {
     bonds: ['munakata'],
@@ -315,7 +315,7 @@ test('伙伴能力：500 经费解锁，不改变羁绊基础伤害与 Boss 招�
     },
   });
   assert.deepEqual(run.bondAbilities, ['munakata']);
-  assert.equal(run.budget, 100);
+  assert.equal(run.budget, 400);
   const boss = b.enemies[0];
   // 默认只解锁第一条被动（超古代基因），羁绊基础伤害保持 5
   assert.equal(boss.maxHp - boss.hp, 5, `羁绊基础伤害应保持，实际 ${boss.maxHp - boss.hp}`);
@@ -609,15 +609,17 @@ test('超古代基因：奥特曼受到超古代伤害也 -2', () => {
   assert.equal(before - b.tiga.hp, 18);
 });
 
-test('光明：人类 / 机体 / 奥特曼 / 光系怪兽吃增益，其他角色吃速度 -1', () => {
+test('光明：所有目标都变成无法获得力量的 debuff', () => {
   const { b } = newBattle(55, { passives: ['ancient_gene'] });
   b.applyLight(b.v);
   assert.equal(b.v.statuses.light, 1);
 
-  const normal = b.enemies[0]; // 哥尔赞，没有光词条
+  const normal = b.enemies[0];
   b.applyLight(normal);
-  assert.equal(normal.statuses.slow, 1);
-  assert.equal(normal.statuses.light, undefined);
+  assert.equal(normal.statuses.light, 1);
+  assert.equal(normal.statuses.slow, undefined);
+  b.addStatus(normal, 'strength', 3);
+  assert.equal(normal.statuses.strength || 0, 0, '光明期间无法获得力量');
 
   const lightEnemy = { uid: 'x', tags: ['光'], alive: true, statuses: {}, hp: 10, spd: 5 };
   b.applyLight(lightEnemy);
@@ -628,14 +630,14 @@ test('光明：人类 / 机体 / 奥特曼 / 光系怪兽吃增益，其他角�
   assert.equal(b.tiga.statuses.light, 1, '奥特曼也要吃到光');
 });
 
-test('变成光：按（体格+操纵+瞄准）×4% 触发，给双方光明', () => {
+test('变成光：按（体格+操纵+瞄准）×4% 触发，使一名敌人获得光明', () => {
   const hit = newBattle(56, { passives: ['become_light'] });
   hit.run.humanUp = { physique: 1, control: 1, aim: 1 }; // 12%
   hit.b.rng.next = () => 0.11;
   hit.b.rollBecomeLight();
-  assert.equal(hit.b.v.statuses.light, 1);
+  assert.equal(hit.b.v.statuses.light, undefined, '不应给自己挂 debuff');
   const enemy = hit.b.enemies[0];
-  assert.ok(enemy.statuses.slow || enemy.statuses.light, '对面也要吃到光芒');
+  assert.equal(enemy.statuses.light, 1, '敌人要吃到光明');
 
   const miss = newBattle(57, { passives: ['become_light'] });
   miss.run.humanUp = { physique: 1, control: 1, aim: 1 };
@@ -647,7 +649,7 @@ test('变成光：按（体格+操纵+瞄准）×4% 触发，给双方光明', (
   heavy.run.humanUp = { physique: 5, control: 5, aim: 5 }; // 60%
   heavy.b.rng.next = () => 0.59;
   heavy.b.rollBecomeLight();
-  assert.equal(heavy.b.v.statuses.light, 1);
+  assert.equal(heavy.b.enemies[0].statuses.light, 1);
 });
 
 test('伤害类型：火神炮与导弹是火力类，既是光只加成光线', () => {
@@ -972,4 +974,14 @@ test('炮类卡牌：德拉克 1 费，麦克斯/全弹发射写明消耗与护�
   const full = cardView(db, { id: 'full_salvo' });
   assert.ok(full.text.includes('自动护盾'));
   assert.ok(full.effects.some((e) => e.type === 'status_self' && e.status === 'power_block' && e.amount === 5));
+});
+test('光明：无法获得力量，也不再无视护盾', () => {
+  const { b } = newBattle(52, { encounter: enc('e3_final') });
+  const e = b.aliveEnemies()[0];
+  b.addStatus(e, 'light', 1);
+  b.addStatus(e, 'strength', 5);
+  assert.equal(e.statuses.strength || 0, 0, '光明期间不应获得力量');
+  e.block = 50;
+  const loss = b.dealDamage(e, 10, { attack: true, attacker: b.v });
+  assert.equal(loss, 0, '光明不再无视护盾');
 });
