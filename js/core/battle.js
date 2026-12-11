@@ -144,6 +144,13 @@ export class Battle {
           const amount = e.amount + (this.passives.human ? 5 : 0);
           this.fx.push({ kind: 'bond', name: b.name });
           for (const en of this.aliveEnemies()) this.dealDamage(en, amount, { bond: true });
+          for (const s of e.statuses || []) {
+            for (const en of this.aliveEnemies()) {
+              if (this.rng.next() * 100 >= (s.chance || 0)) continue;
+              this.addStatus(en, s.status, s.amount || 1);
+              this.logMsg(`${b.name}：${en.name} 附加 ${this.cfg.statuses?.[s.status]?.name || s.status}`);
+            }
+          }
         } else if (e.type === 'bond_damage_fastest') {
           const alive = this.aliveEnemies();
           if (alive.length) {

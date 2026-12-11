@@ -58,12 +58,24 @@
       "name": "宗方诚一·飞燕EX号冷热光束",
       "glyph": "宗",
       "role": "GUTS 副队长",
-      "desc": "战斗开始时，飞燕EX号发射冷热光束，对所有敌人造成 5 点羁绊伤害。",
+      "desc": "战斗开始时，飞燕EX号发射冷热光束，对所有敌人造成 5 点羁绊伤害；30% 几率附带 1 层装甲破损，15% 几率冻结 1 回合。",
       "trigger": "combat_start",
       "effects": [
         {
           "type": "bond_damage_all",
-          "amount": 5
+          "amount": 5,
+          "statuses": [
+            {
+              "status": "vulnerable",
+              "chance": 30,
+              "amount": 1
+            },
+            {
+              "status": "freeze",
+              "chance": 15,
+              "amount": 1
+            }
+          ]
         }
       ],
       "abilityName": "普通市民的感谢之意",

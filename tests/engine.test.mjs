@@ -1279,3 +1279,21 @@ test('怪物 ATK 为暴击率，暴击伤害 ×2', () => {
   b.run.vehicleUp.armor = 5;
   assert.equal(b.enemyCritChance(e), 10, '护甲 5：每点 ATK 1% 暴击');
 });
+
+test('宗方冷热光束：30% 破甲、15% 冻结', () => {
+  const run = new Run(db, 180, { bonds: ['munakata'], mechId: 'falcon1' });
+  const b = new Battle({ run, encounter: enc('e1_gorzan'), db, rng: new Rng(1) });
+  b.rng.next = () => 0;
+  b.start();
+  const e = b.aliveEnemies()[0];
+  assert.equal(e.statuses.vulnerable, 1, '30% 破甲');
+  assert.equal(e.statuses.freeze, 1, '15% 冻结');
+
+  const run2 = new Run(db, 181, { bonds: ['munakata'], mechId: 'falcon1' });
+  const b2 = new Battle({ run: run2, encounter: enc('e1_gorzan'), db, rng: new Rng(1) });
+  b2.rng.next = () => 0.99;
+  b2.start();
+  const e2 = b2.aliveEnemies()[0];
+  assert.equal(e2.statuses.vulnerable, undefined);
+  assert.equal(e2.statuses.freeze, undefined);
+});
