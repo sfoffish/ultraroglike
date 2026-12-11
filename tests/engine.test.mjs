@@ -1195,3 +1195,24 @@ test('胜利神鹰分离形态与新卡：三机齐射 / 眩晕 / 居韦恩炮',
   g.applyEffects(cardView(db, { id: 'gyuvern_cannon' }), ge);
   assert.equal(gh - ge.hp, 19, '居韦恩炮对眩晕目标 15×1.25');
 });
+
+test('胜利神鹰未分离协战：未击破护盾追加 5 点', () => {
+  const { b } = newBattle(140, { protagonist: 'shin', mechId: 'eagle' });
+  const e = b.enemies[0];
+  e.def = 0;
+  e.block = 20;
+  const before = e.hp;
+  b.dealDamage(e, 10, { attack: true, attacker: b.v });
+  assert.equal(before - e.hp, 5, '护盾未破：追加 5 点穿透伤害');
+
+  e.block = 5;
+  e.hp = 100;
+  b.dealDamage(e, 10, { attack: true, attacker: b.v });
+  assert.equal(100 - e.hp, 5, '击破护盾时不追加');
+
+  b.enterSeparated();
+  e.block = 20;
+  e.hp = 100;
+  b.dealDamage(e, 10, { attack: true, attacker: b.v });
+  assert.equal(100 - e.hp, 0, '分离形态不再触发未破盾追伤');
+});

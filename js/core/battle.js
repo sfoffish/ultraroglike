@@ -24,6 +24,7 @@ export class Battle {
     this.isFinal = encounter.kind === 'final';
     this.phase = 'vehicle'; // vehicle | tiga | won | lost
     this.separated = false;
+    this.digBonusUsed = false;
     this.turn = 0;
     this.fx = [];
     this.log = [];
@@ -342,6 +343,7 @@ export class Battle {
   }
 
   playCard(index, targetUid) {
+    this.digBonusUsed = false;
     const check = this.canPlay(index);
     if (!check.ok) return check;
     const inst = this.piles.hand[index];
@@ -714,16 +716,6 @@ export class Battle {
       this.fx.push({ kind: 'assist', id: 'sereg', name: this.assist.name, text: '巡逻车护盾' });
       return;
     }
-    if (id === 'dig') {
-      if (odd) {
-        this.gainBlock(this.v, 4);
-        this.fx.push({ kind: 'assist', id: 'dig', name: this.assist.name, text: '掘进机护盾' });
-      } else {
-        this.turnDamageBonus += 3;
-        this.fx.push({ kind: 'assist', id: 'dig', name: this.assist.name, text: '掘进机钻头' });
-      }
-      return;
-    }
     if (id !== 'convoy') return;
     const both = this.run.bondCount() > 3;
     if (odd || both) {
@@ -958,7 +950,21 @@ export class Battle {
       this.logMsg(`皮帕坦克协战：击破${target.name}的护盾，追加 10 点伤害`);
       this.dealDamage(target, 10, { attack: true, pierce: true, type: 'physical', sources: ['皮帕坦克'] });
     }
-    if (opts.attack && target.hp > 0 && attacker) this.triggerAttackedTags(target, attacker);
+    if (
+      opts.attack &&
+      !opts.assistBonus &&
+      target.hp > 0 &&
+      (target.block || 0) > 0 &&
+      this.assistId() === 'dig' &&
+      !this.separated &&
+      (attacker === this.v || attacker === this.tiga)
+    ) {
+      this.digBonusUsed = true;
+      this.fx.push({ kind: 'assist', id: 'dig', name: this.assist.name, text: '护盾未破' });
+      this.logMsg(`胜利掘进机协战：${target.name}的护盾未被击破，追加 5 点伤害`);
+      this.dealDamage(target, 5, { attack: true, pierce: true, type: 'physical', sources: ['胜利掘进机'], assistBonus: true });
+    }
+    if (opts.attack && !opts.assistBonus && target.hp > 0 && attacker) this.triggerAttackedTags(target, attacker);
     this.fx.push({
       kind: 'damage',
       target: target.uid,
