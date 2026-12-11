@@ -37,10 +37,10 @@ export function battleScreen(app) {
         h('div', { class: 'fbartext' }, h('span', {}, `耐久 ${actor.hp} / ${actor.maxHp}`), h('span', {}, `护盾 ${actor.block}`)),
         h(
           'div',
-          { style: { marginTop: '10px' } },
+          { class: 'fuel-block', style: { marginTop: '10px' } },
           h(
             'div',
-            { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' } },
+            { class: 'fuel-head', style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' } },
             h('span', { class: 'tb-label' }, '燃油'),
             h('span', { style: { color: b.fuel <= 1 ? 'var(--red)' : 'var(--blue)', fontSize: '12px' } }, `${b.fuel} / ${b.fuelMax}`)
           ),

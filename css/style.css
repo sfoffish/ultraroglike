@@ -1958,3 +1958,46 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   .hand-area { padding-top: 2px; padding-bottom: 2px; }
   .energy { width: 44px; height: 44px; }
 }
+
+/* 手机战斗：机体面板压到与立绘同高，给怪兽区让出空间 */
+@media (max-width: 900px) {
+  .player-col .portrait { width: 68px; flex: 0 0 68px; height: 68px; }
+  .player-col .fighter {
+    height: 68px;
+    padding: 5px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    overflow: hidden;
+  }
+  .fighter .fhead { margin: 0; }
+  .fighter .fname { font-size: 12.5px; line-height: 1.15; }
+  .fighter .frole { display: none; }
+  .fbar { height: 7px; margin-top: 2px; }
+  .fbartext { display: none; }
+  .fuel-gauge { height: 4px; margin-top: 2px; }
+  .status-row { margin-top: 2px; max-height: 19px; overflow: hidden; }
+  .enemy-card.has-art .eart { height: 84px; }
+}
+
+@media (max-width: 900px) {
+  .player-col .fighter .fhead { margin: 0; }
+  .player-col .fighter .fname { font-size: 12px; line-height: 1.1; }
+  .player-col .fighter .frole { display: none; }
+  .player-col .fighter .fbartext { display: none; }
+  .player-col .fighter .status-row { max-height: 16px; overflow: hidden; }
+  .player-col .fighter .status-chip, .player-col .fighter .chip { font-size: 9px; padding: 0 5px; }
+}
+
+@media (max-width: 900px) {
+  .player-col .fighter > * { flex-shrink: 0; }
+  .player-col .fighter .fuel-block { margin-top: 2px !important; }
+  .player-col .fighter .fuel-head { display: none !important; }
+  .player-col .fighter .fuel-gauge { height: 4px; margin-top: 0; }
+}
+
+@media (max-width: 900px) {
+  .enemy-card.has-art .eart { height: 110px; }
+  .enemy-card { width: 158px; }
+}
