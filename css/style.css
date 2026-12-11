@@ -2006,3 +2006,14 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 .codex-tag-list { display: flex; flex-direction: column; gap: 6px; }
 .codex-tag-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .codex-tag-desc { font-size: 11.5px; line-height: 1.6; color: var(--ink-2); }
+
+/* 羁绊详情 */
+.bond { cursor: pointer; }
+.bond-info { display: flex; flex-direction: column; gap: 16px; min-width: min(560px, 84vw); }
+.bond-info-head { display: flex; align-items: center; gap: 12px; }
+.bond-info-sec { border-top: 1px solid var(--line); padding-top: 10px; }
+.bond-info-sec h4 { margin: 0 0 6px; font-size: 13px; letter-spacing: 2px; color: var(--gold-soft); font-weight: 500; }
+.bond-info-sec p { margin: 0 0 4px; line-height: 1.7; }
+.bond-info-row { display: flex; gap: 10px; align-items: flex-start; margin-top: 6px; line-height: 1.7; }
+.bond-info-row .chip { flex: 0 0 auto; }
+.bond-info-foot { margin-top: 2px; }

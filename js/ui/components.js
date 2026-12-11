@@ -66,9 +66,77 @@ export function bondStrip(app) {
   for (const id of app.run.bonds) {
     const b = app.db.bonds.get(id);
     if (!b) continue;
-    wrap.appendChild(h('div', { class: 'bond', title: `${b.name} · ${b.role}\n${b.desc}` }, b.glyph || '绊'));
+    wrap.appendChild(
+      h(
+        'div',
+        { class: 'bond', title: `${b.name} · ${b.role}\n${b.desc}`, onclick: () => app.showBondInfo?.(id) },
+        b.glyph || '绊'
+      )
+    );
   }
   return wrap;
+}
+
+export function bondInfoModal(app, id) {
+  const b = app.db.bonds.get(id);
+  if (!b) return;
+  const unlocked = !!app.run?.bondAbilities?.includes(id);
+  const hasBase = (b.effects || []).length > 0;
+  const trigger = { combat_start: '战斗开始时', passive: '常驻', on_attack: '攻击时', turn_start: '回合开始时' }[b.trigger] || '常驻';
+  setModal(app, {
+    title: '羁绊详情',
+    build: () =>
+      h(
+        'div',
+        { class: 'bond-info' },
+        h(
+          'div',
+          { class: 'bond-info-head' },
+          h('div', { class: 'bond-glyph' }, b.glyph || '绊'),
+          h('div', {}, h('div', { class: 'bond-name' }, b.name), h('div', { class: 'bond-role' }, b.role))
+        ),
+        h(
+          'div',
+          { class: 'bond-info-sec' },
+          h('h4', {}, '总体效果'),
+          h('p', {}, b.desc || ''),
+          h('p', { class: 'hint' }, `基础：${hasBase ? `${trigger}触发` : '无额外基础效果（提供 1 名羁绊人数）'}`),
+          b.abilityName
+            ? h('p', { class: 'hint' }, `羁绊能力「${b.abilityName}」：${b.abilityDesc || ''}`)
+            : null
+        ),
+        h(
+          'div',
+          { class: 'bond-info-sec' },
+          h('h4', {}, '当前实现效果'),
+          h(
+            'div',
+            { class: 'bond-info-row' },
+            h('span', { class: 'chip' }, '基础'),
+            h('span', {}, hasBase ? b.desc : '无额外基础效果（只提供 1 名羁绊人数）')
+          ),
+          h(
+            'div',
+            { class: 'bond-info-row' },
+            h('span', { class: 'chip' }, '能力'),
+            h(
+              'span',
+              {},
+              unlocked
+                ? `已解锁「${b.abilityName}」：${b.abilityDesc || ''}`
+                : hasBase
+                  ? `未解锁${b.abilityName ? `「${b.abilityName}」` : ''}，当前仅基础效果生效（整备花 200 经费解锁）`
+                  : `未解锁${b.abilityName ? `「${b.abilityName}」` : ''}，当前无额外效果（整备花 200 经费解锁）`
+            )
+          )
+        ),
+        h(
+          'div',
+          { class: 'bond-info-foot hint' },
+          `已招募 ${app.run?.bonds?.length || 0} 名羁绊 · 有效羁绊 ${app.battle?.effectiveBonds?.() ?? 0}`
+        )
+      ),
+  });
 }
 
 export function hpBar(hp, max, cls = 'fbar') {

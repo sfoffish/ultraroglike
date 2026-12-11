@@ -18,7 +18,7 @@ import {
 } from './core/meta.js';
 import { initTooltip } from './ui/tooltip.js';
 import { h, pct } from './ui/dom.js';
-import { topBar, toast, banner, showPopup, hitFlash, deckModal, helpModal, setModal, cardEl, bondModal } from './ui/components.js';
+import { topBar, toast, banner, showPopup, hitFlash, deckModal, helpModal, setModal, cardEl, bondModal, bondInfoModal } from './ui/components.js';
 import { menuScreen } from './ui/screens/menu.js';
 import { protagonistScreen } from './ui/screens/protagonist.js';
 import { bondScreen } from './ui/screens/bond.js';
@@ -342,6 +342,10 @@ class App {
   showDeck() {
     const mech = this.run?.mech;
     deckModal(this, { title: `战术卡组 · ${this.run.deck.length} 张`, note: `${mech?.name || '载具'}的固定武装，不会随战斗增加。` });
+  }
+
+  showBondInfo(id) {
+    bondInfoModal(this, id);
   }
 
   showBonds() {
