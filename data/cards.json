@@ -437,12 +437,15 @@
       "rarity": "tiga",
       "cost": 2,
       "glyph": "兰",
-      "damageType": "physical",
-      "text": "造成 8 点物理伤害，速度每高于敌人 1 点额外 +5 点。",
+      "damageType": "light",
+      "text": "造成 8 点光线伤害；随后有（25% + 速度×10）的几率再打一次，每次连发的几率 -30%。",
       "effects": [
         {
-          "type": "damage_speed_diff",
-          "amount": 8
+          "type": "damage_chain",
+          "amount": 8,
+          "baseChance": 25,
+          "speedScale": 10,
+          "decay": 30
         }
       ]
     },

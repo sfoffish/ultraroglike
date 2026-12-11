@@ -666,3 +666,22 @@ test('伤害类型：火神炮与导弹是火力类，既是光只加成光线',
   assert.equal(withP.vehicleDamage(10, dummy, 'firepower') - without.vehicleDamage(10, dummy, 'firepower'), 0);
   assert.equal(withP.vehicleDamage(10, dummy, 'physical') - without.vehicleDamage(10, dummy, 'physical'), 0);
 });
+
+test('兰帕尔特光弹：光线伤害 + 按速度连发，迪拉修姆保持物理', () => {
+  const view = cardView(db, { id: 't_lampart' });
+  assert.equal(view.damageType, 'light');
+  assert.equal(view.effects[0].type, 'damage_chain');
+  assert.equal(view.target, true);
+  assert.equal(db.cards.get('t_deracium').damageType, 'physical');
+
+  const { b } = newBattle(70, { encounter: enc('e3_final'), passives: ['ancient_gene'] });
+  b.transform();
+  b.switchForm('sky'); // 空中型速度 +1 → 4
+  const boss = b.aliveEnemies()[0];
+  b.rng.next = () => 0; // 连发判定全部成功
+  b.takeFx();
+  b.applyEffects(view, boss);
+  const hits = b.fx.filter((f) => f.kind === 'damage' && f.target === boss.uid).length;
+  // 首发 + 25+4*10=65% / 35% / 5% 三次连发
+  assert.equal(hits, 4);
+});

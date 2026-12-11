@@ -383,7 +383,29 @@ export class Battle {
           this.tigaAttack(t, e.base + used, view.damageType || 'light');
           this.checkEnd();
           break;
-        }        case 'damage_speed_diff': {
+        }        case 'damage_chain': {
+          const first = this.resolveTarget(target);
+          if (!first) break;
+          const baseChance = e.baseChance ?? 25;
+          const speedScale = e.speedScale ?? 10;
+          const decay = e.decay ?? 30;
+          const speed = this.tiga ? this.tiga.speed + (this.tiga.form === 'sky' ? 1 : 0) : 0;
+          this.tigaAttack(first, e.amount, view.damageType || 'light');
+          if (this.checkEnd()) return;
+          let chance = Math.min(100, baseChance + speed * speedScale);
+          let guard = 0;
+          while (chance > 0 && guard++ < 10) {
+            if (this.rng.next() * 100 >= chance) break;
+            const t = this.resolveTarget(first);
+            if (!t) break;
+            this.logMsg(`兰帕尔特光弹连发（${chance}%）`);
+            this.tigaAttack(t, e.amount, view.damageType || 'light');
+            if (this.checkEnd()) return;
+            chance -= decay;
+          }
+          break;
+        }
+        case 'damage_speed_diff': {
           const t = this.resolveTarget(target);
           if (!t) break;
           const spd = this.tiga ? this.tiga.speed + (this.tiga.form === 'sky' ? 1 : 0) : 0;
