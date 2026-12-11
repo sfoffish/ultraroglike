@@ -33,7 +33,7 @@ export function menuScreen(app) {
       'div',
       { class: 'menu-left' },
       h('h1', { class: 'menu-title' }, h('span', {}, '迪'), h('span', {}, '迦')),
-      h('div', { class: 'menu-sub' }, '光之继承者 · 文字爬塔'),
+      h('div', { class: 'menu-sub' }, '飞燕与光 · 文字爬塔'),
       h('div', { style: { color: 'var(--ink-faint)', fontSize: '12px', letterSpacing: '6px', marginBottom: '18px' } }, '那一年，我们都变成了光'),
       h('div', { class: 'menu-rule' }),
       h(
@@ -44,7 +44,7 @@ export function menuScreen(app) {
       ),
       actions,
       h('div', { class: 'menu-seed' }, '种子', seedInput),
-      h('div', { class: 'menu-foot' }, '光粒子 · 机体分线 · 迪迦变身　·　build 2026-12-11 · 29')
+      h('div', { class: 'menu-foot' }, '光粒子 · 机体分线 · 迪迦变身　·　build 2026-12-11 · 30')
     ),
     h(
       'div',

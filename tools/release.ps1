@@ -1,4 +1,4 @@
-﻿# 一键发版：升版本号 -> 重建网页包 -> 提交打标签 -> 等 CI 出 APK -> 建 Release 上传
+# 一键发版：升版本号 -> 重建网页包 -> 提交打标签 -> 等 CI 出 APK -> 建 Release 上传
 #
 # 用法：
 #   powershell -ExecutionPolicy Bypass -File tools\release.ps1 -Version 0.3.0
@@ -56,7 +56,7 @@ $buildLabel = "build $(Get-Date -Format 'yyyy-MM-dd') · v$Version"
 
 if ($DryRun) {
     Info "[DryRun] 将修改 $gradle 与 $menu"
-    Info "[DryRun] 将重建 release\迪迦-光之继承者-$tag.zip"
+    Info "[DryRun] 将重建 release\迪迦-光之羁绊-$tag.zip"
     Info "[DryRun] 将提交、打标签 $tag、推送、等 CI、建 Release"
     Ok 'DryRun 结束，未写入任何文件'
     exit 0
@@ -72,17 +72,17 @@ $menuText = $menuText -replace 'build \d{4}-\d{2}-\d{2} · [^''<]*', $buildLabel
 Ok '版本号已写入'
 
 # ---------- 重建网页包 ----------
-$zipName = "迪迦-光之继承者-$tag.zip"
+$zipName = "迪迦-光之羁绊-$tag.zip"
 $zipPath = Join-Path $root "release\$zipName"
 $stage = Join-Path $env:TEMP ("ultraroge-release-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
-$out = Join-Path $stage '光之继承者'
+$out = Join-Path $stage '光之羁绊'
 New-Item -ItemType Directory -Path $out -Force | Out-Null
 
 Copy-Item (Join-Path $root 'index.html') -Destination $out
 foreach ($f in @('serve.py', 'serve-node.mjs', 'serve.ps1')) { Copy-Item (Join-Path $root $f) -Destination $out }
 Copy-Item (Join-Path $root 'start.bat') -Destination (Join-Path $out '开始游戏.bat')
 foreach ($d in @('css', 'js', 'data', 'assets')) { Copy-Item (Join-Path $root $d) -Destination $out -Recurse }
-$readme = Join-Path $root 'release\光之继承者\说明.txt'
+$readme = Join-Path $root 'release\光之羁绊\说明.txt'
 if (Test-Path $readme) { Copy-Item $readme -Destination $out }
 
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
@@ -200,7 +200,7 @@ $relBody = @"
 **Android**：``ultraroge-$tag-debug.apk``（Android 8.0+，允许未知来源安装即可，无需联网）
 **Windows / 浏览器**：``$zipName``，解压后双击 ``开始游戏.bat``
 "@
-$relPayload = @{ tag_name = $tag; name = "迪迦 · 光之继承者 $tag"; body = $relBody; draft = $false; prerelease = $false } | ConvertTo-Json
+$relPayload = @{ tag_name = $tag; name = "迪迦 · 光之羁绊 $tag"; body = $relBody; draft = $false; prerelease = $false } | ConvertTo-Json
 $release = Invoke-RestMethod @irm -Uri "$apiBase/releases" -Method Post -Body $relPayload -ContentType 'application/json'
 Ok "Release 已创建：$($release.html_url)"
 

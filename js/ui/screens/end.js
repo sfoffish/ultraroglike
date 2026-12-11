@@ -52,7 +52,7 @@ export function endScreen(app) {
       stat('种子', run.seed)
     ),
     payload.light
-      ? h('div', { class: 'end-light' }, h('span', {}, '✦'), h('b', {}, `+${payload.light}`), h('em', {}, '光粒子 · 已存入光之继承者'))
+      ? h('div', { class: 'end-light' }, h('span', {}, '✦'), h('b', {}, `+${payload.light}`), h('em', {}, '光粒子 · 已存入光之羁绊'))
       : null,
     h(
       'div',
