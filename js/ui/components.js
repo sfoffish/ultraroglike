@@ -339,7 +339,7 @@ export function bondModal(app, onPick) {
     title: '选择羁绊',
     build: () => {
       const grid = h('div', { class: 'bond-grid' });
-      for (const b of app.db.bondList) {
+      for (const b of app.db.bondList.filter((x) => (x.protagonist || 'daigo') === (app.run?.protagonist || 'daigo'))) {
         const owned = app.run.hasBond(b.id);
         grid.appendChild(
           h(

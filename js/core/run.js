@@ -127,8 +127,11 @@ export class Run {
   }
 
   addBond(id) {
-    if (!id || this.bonds.includes(id) || this.bonds.length >= this.db.bondList.length) return false;
-    if (!this.db.bonds.has(id)) return false;
+    if (!id || this.bonds.includes(id) || !this.db.bonds.has(id)) return false;
+    const bond = this.db.bonds.get(id);
+    if ((bond.protagonist || 'daigo') !== this.protagonist) return false;
+    const pool = this.db.bondList.filter((b) => (b.protagonist || 'daigo') === this.protagonist);
+    if (this.bonds.length >= pool.length) return false;
     this.bonds.push(id);
     return true;
   }

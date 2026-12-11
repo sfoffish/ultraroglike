@@ -364,10 +364,12 @@
         "missile",
         "missile",
         "delac_cannon",
-        "max_cannon"
+        "max_cannon",
+        "tornado"
       ],
       "special": [
-        "max_cannon"
+        "max_cannon",
+        "tornado"
       ],
       "assist": {
         "id": "dig",
@@ -394,11 +396,13 @@
         "missile",
         "missile",
         "max_cannon",
-        "full_salvo"
+        "full_salvo",
+        "tornado"
       ],
       "special": [
         "max_cannon",
-        "full_salvo"
+        "full_salvo",
+        "tornado"
       ],
       "assist": {
         "id": "mg5",

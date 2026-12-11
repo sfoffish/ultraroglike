@@ -56,7 +56,7 @@ function newBattle(seed = 1, opts = {}) {
 test('模板可加载且无校验警告', () => {
   assert.equal(db.warnings.length, 0, db.warnings.join('\n'));
   assert.ok(db.cardList.length >= 20);
-  assert.equal(db.bondList.length, 6);
+  assert.equal(db.bondList.length, 12);
   assert.equal(db.acts.length, 3);
   assert.ok(db.encounters.find((e) => e.kind === 'final'));
 });
@@ -1046,4 +1046,33 @@ test('飞鸟机体：四机与协战效果', () => {
   kura.mg5Strike();
   const totalAfter = kura.aliveEnemies().reduce((s, e) => s + e.hp, 0);
   assert.equal(totalBefore - totalAfter, 3, 'MG5 按剩余燃油造成伤害');
+});
+
+test('飞鸟羁绊：只招募飞鸟系，能力按新效果生效', () => {
+  const run = new Run(db, 80, { protagonist: 'shin', mechId: 'eagle_alpha' });
+  assert.equal(run.addBond('rena'), false, '飞鸟不能招募大古的羁绊');
+  assert.equal(run.addBond('hibiki'), true);
+
+  const midori = newBattle(81, { protagonist: 'shin', mechId: 'kurakof', bonds: ['midorikawa'], setup: (r) => { r.budget = 1000; r.unlockBondAbility('midorikawa'); } }).b;
+  assert.equal(midori.v.statuses.strength, 1, '我最喜欢的戴拿：开局 1 层力量');
+  midori.beginPlayerTurn();
+  assert.equal(midori.v.statuses.strength, 2, '每回合再 +1 层');
+
+  const kouda = newBattle(82, { protagonist: 'shin', mechId: 'eagle_alpha', bonds: ['kouda'], setup: (r) => { r.budget = 1000; r.unlockBondAbility('kouda'); } }).b;
+  kouda.v.block = 0;
+  kouda.defendedThisTurn = false;
+  kouda.applyEndTurnBonds();
+  assert.equal(kouda.v.block, 2, '成为左右手的人：没防御则 +2 护盾');
+
+  const yumi = newBattle(83, { protagonist: 'shin', mechId: 'kurakof', bonds: ['yumimura'], setup: (r) => { r.budget = 1000; r.unlockBondAbility('yumimura'); } }).b;
+  yumi.addStatus(yumi.v, 'poison', 2);
+  yumi.attackedThisTurn = false;
+  yumi.applyEndTurnBonds();
+  assert.equal(yumi.v.statuses.poison, undefined, '勇敢之人的手：没攻击则解除一个异常');
+
+  const naka = newBattle(84, { protagonist: 'shin', mechId: 'eagle_alpha', bonds: ['nakajima'], setup: (r) => { r.budget = 1000; r.unlockBondAbility('nakajima'); r.vehicleUp.speed = 5; } }).b;
+  naka.speedTemp = 2;
+  const e = naka.enemies[0];
+  e.def = 0;
+  assert.ok(naka.vehicleDamage(10, e, 'physical') >= 16, '出色的矛盾：速度 7 时 +6 伤害');
 });

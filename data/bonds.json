@@ -16,7 +16,8 @@
         }
       ],
       "abilityName": "飞的更高",
-      "abilityDesc": "攻击会额外附加战机速度的 40% 伤害。"
+      "abilityDesc": "攻击会额外附加战机速度的 40% 伤害。",
+      "protagonist": "daigo"
     },
     {
       "id": "shinjoh",
@@ -32,7 +33,8 @@
         }
       ],
       "abilityName": "作为人类活下去",
-      "abilityDesc": "受到攻击时，30% 几率解除自身一个异常状态。"
+      "abilityDesc": "受到攻击时，30% 几率解除自身一个异常状态。",
+      "protagonist": "daigo"
     },
     {
       "id": "iruma",
@@ -48,7 +50,8 @@
         }
       ],
       "abilityName": "我也不再相信命运",
-      "abilityDesc": "获得护盾时，数值 +50%。"
+      "abilityDesc": "获得护盾时，数值 +50%。",
+      "protagonist": "daigo"
     },
     {
       "id": "munakata",
@@ -64,7 +67,8 @@
         }
       ],
       "abilityName": "普通市民的感谢之意",
-      "abilityDesc": "战机与迪迦攻击时，30% 获得 1 回合光明（攻击无视防御）。"
+      "abilityDesc": "战机与迪迦攻击时，30% 获得 1 回合光明（攻击无视防御）。",
+      "protagonist": "daigo"
     },
     {
       "id": "horii",
@@ -80,7 +84,8 @@
         }
       ],
       "abilityName": "人心中除了黑暗还有光明",
-      "abilityDesc": "战机受到的伤害 -2，迪迦受到的单次伤害 -5。"
+      "abilityDesc": "战机受到的伤害 -2，迪迦受到的单次伤害 -5。",
+      "protagonist": "daigo"
     },
     {
       "id": "yazumi",
@@ -96,7 +101,80 @@
         }
       ],
       "abilityName": "我怎么可能不怕死呢",
-      "abilityDesc": "战机燃油耗尽或迪迦最后一回合时，伤害翻倍。"
+      "abilityDesc": "战机燃油耗尽或迪迦最后一回合时，伤害翻倍。",
+      "protagonist": "daigo"
+    },
+    {
+      "id": "hibiki",
+      "name": "喜比刚助·胜利神鹰龙卷雷鸣",
+      "glyph": "喜",
+      "role": "超级胜利队队长",
+      "desc": "把胜利神鹰交到你手上的男人。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "战士不是孤胆英雄",
+      "abilityDesc": "「龙卷雷鸣」造成的伤害额外附加已招募的羁绊人数。",
+      "protagonist": "shin"
+    },
+    {
+      "id": "yumimura",
+      "name": "由美村良·守护之曲",
+      "glyph": "良",
+      "role": "超级胜利队王牌飞行员",
+      "desc": "嘴硬心软的前辈，总在训练时把你打醒。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "勇敢之人的手",
+      "abilityDesc": "本回合结束时若没有进行攻击，解除自身一个异常状态。",
+      "protagonist": "shin"
+    },
+    {
+      "id": "nakajima",
+      "name": "中岛勉·线路整改",
+      "glyph": "岛",
+      "role": "超级胜利队整备天才",
+      "desc": "一边自称天才，一边把战机调到最好。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "出色的矛盾",
+      "abilityDesc": "速度超过 5 时，每超过 1 点，造成的伤害 +3。",
+      "protagonist": "shin"
+    },
+    {
+      "id": "kouda",
+      "name": "幸田敏行·滑翔机突进",
+      "glyph": "幸",
+      "role": "超级胜利队副队长",
+      "desc": "温和可靠的副队长，总在关键时刻补位。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "成为左右手的人",
+      "abilityDesc": "本回合结束时若没有进行防御，获得 2 点护盾。",
+      "protagonist": "shin"
+    },
+    {
+      "id": "kariya",
+      "name": "狩矢幸平·库拉克呼主炮支援",
+      "glyph": "狩",
+      "role": "超级胜利队王牌射手",
+      "desc": "嘴不饶人，但主炮从不落空。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "飞鸟换回的生命",
+      "abilityDesc": "因敌方技能导致燃油或奥特曼存在回合减少时，立即对该敌人造成 20 点伤害。",
+      "protagonist": "shin"
+    },
+    {
+      "id": "midorikawa",
+      "name": "绿川麻衣·数据分析",
+      "glyph": "舞",
+      "role": "超级胜利队通讯员",
+      "desc": "把怪兽数据整理成你看得懂的东西。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "我最喜欢的戴拿",
+      "abilityDesc": "每回合开始时，获得 1 层力量。",
+      "protagonist": "shin"
     }
   ]
 }

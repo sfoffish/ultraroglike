@@ -33,6 +33,8 @@ export class Battle {
     this.forcedTransform = false;
     this.speedTemp = 0;
     this.turnDamageBonus = 0;
+    this.attackedThisTurn = false;
+    this.defendedThisTurn = false;
     this.assistUsed = {};
     this.lastChainHits = 0;
     this.fuel = run.fuelMax;
@@ -172,6 +174,9 @@ export class Battle {
 
   beginPlayerTurn(first = false) {
     this.turn++;
+    this.attackedThisTurn = false;
+    this.defendedThisTurn = false;
+    if (this.hasAbility('midorikawa')) this.addStatus(this.actor, 'strength', 1);
     if (this.phase === 'vehicle') {
       this.v.block = 0;
       this.speedTemp = 0;
@@ -258,6 +263,7 @@ export class Battle {
     this.piles.hand = [];
     const target = this.actor;
     this.decayStatuses(target);
+    this.applyEndTurnBonds();
 
     this.enemyPhase();
     if (this.checkEnd()) return this.fx;
@@ -368,6 +374,7 @@ export class Battle {
       switch (e.type) {
         case 'damage': {
           const hits = e.times || 1;
+          const bonus = e.bondBonus && this.hasAbility('hibiki') ? (this.run.bonds?.length || 0) : 0;
           for (let i = 0; i < hits; i++) {
             const t = this.resolveTarget(target);
             if (!t) break;
@@ -377,9 +384,9 @@ export class Battle {
                 this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
                 continue;
               }
-              this.vehicleStrike(t, e.amount, view);
+              this.vehicleStrike(t, e.amount + bonus, view);
             } else {
-              this.tigaAttack(t, e.amount, view.damageType);
+              this.tigaAttack(t, e.amount + bonus, view.damageType);
             }
             if (this.checkEnd()) return;
           }
@@ -461,6 +468,15 @@ export class Battle {
           this.tiga.turnsLeft = Math.max(0, this.tiga.turnsLeft - n);
           this.fx.push({ kind: 'turn', amount: -n });
           this.logMsg(`光的持续回合 -${n}（剩余 ${this.tiga.turnsLeft}）`);
+          if (this.hasAbility('kariya')) {
+            const punish = this.aliveEnemies()[0];
+            if (punish) {
+              this.fx.push({ kind: 'assist', id: 'kariya', name: '飞鸟换回的生命' });
+              this.logMsg(`飞鸟换回的生命：对${punish.name}造成 20 点伤害`);
+              this.dealDamage(punish, 20, { attack: true, type: 'physical', sources: ['飞鸟换回的生命'] });
+              if (this.checkEnd()) return;
+            }
+          }
           if (this.tiga.turnsLeft <= 0) {
             const cleared = this.enemies.every((en) => !en.alive);
             if (cleared) {
@@ -699,6 +715,10 @@ export class Battle {
     if (damageType === 'light' && this.passives.light) { d += 3; src.push('既是光'); }
     if (this.passives.neverGiveUp && this.outmatched(enemy)) { d += this.run.bondCount(); src.push('根本赢不了'); }
     if (this.hasAbility('rena')) { const extra = Math.floor(this.run.speedTotal * 0.4); if (extra > 0) { d += extra; src.push('飞的更高'); } }
+    if (this.hasAbility('nakajima')) {
+      const sp = this.run.speedTotal + this.speedTemp;
+      if (sp > 5) { d += (sp - 5) * 3; src.push('出色的矛盾'); }
+    }
     if (this.hasAbility('yazumi') && this.fuel <= 1) { d *= 2; src.push('我怎么可能不怕死呢'); }
     if (this.v.statuses.weak) d = Math.floor(d * 0.75);
     if (this.lightPiercesDefense(this.actor)) src.push('光明');
@@ -772,6 +792,19 @@ export class Battle {
     for (const e of this.aliveEnemies()) this.applyLight(e);
   }
 
+  applyEndTurnBonds() {
+    const actor = this.actor;
+    if (this.hasAbility('yumimura') && !this.attackedThisTurn) {
+      this.fx.push({ kind: 'assist', id: 'yumimura', name: '勇敢之人的手' });
+      this.cleanseOne(actor);
+    }
+    if (this.hasAbility('kouda') && !this.defendedThisTurn) {
+      this.gainBlock(actor, 2);
+      this.fx.push({ kind: 'assist', id: 'kouda', name: '成为左右手的人', text: '护盾 +2' });
+      this.logMsg('成为左右手的人：本回合没有防御，获得 2 点护盾');
+    }
+  }
+
   triggerAttackedTags(target, attacker) {
     for (const f of this.tagEffects(target)) {
       if (f.type !== 'on_attacked') continue;
@@ -788,6 +821,7 @@ export class Battle {
     let dmg = amount;
     const isPlayerTarget = target === this.v || target === this.tiga;
     const attacker = opts.attacker || (isPlayerTarget ? null : this.actor);
+    if (opts.attack && attacker && (attacker === this.v || attacker === this.tiga)) this.attackedThisTurn = true;
     const sources = opts.sources || (isPlayerTarget ? [] : this._sources || []);
     if (opts.attack && isPlayerTarget && this.passives.ancientGene && opts.attacker?.tags?.includes('超古代')) {
       // 超古代基因：受到超古代怪兽的伤害 -2（机体与奥特曼都生效）
@@ -895,6 +929,7 @@ export class Battle {
     }
     if (target !== this.v && target !== this.tiga && target.tags?.includes('超古代')) add += 1;
     target.block += add;
+    if (target === this.v || target === this.tiga) this.defendedThisTurn = true;
     this.fx.push({ kind: 'block', target: target.uid, amount: add });
   }
 

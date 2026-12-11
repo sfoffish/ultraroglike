@@ -823,7 +823,7 @@ class App {
           break;
         }
         case 'add_bond_random': {
-          const pool = this.db.bondList.filter((b) => !this.run.hasBond(b.id));
+          const pool = this.db.bondList.filter((b) => (b.protagonist || 'daigo') === this.run.protagonist && !this.run.hasBond(b.id));
           if (pool.length) {
             const b = this.run.rng.pick(pool);
             this.run.addBond(b.id);

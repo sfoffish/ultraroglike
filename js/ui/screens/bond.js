@@ -1,7 +1,8 @@
 import { h } from '../dom.js';
 
 export function bondScreen(app) {
-  const bond = app.db.bondList;
+  const protagonist = app.pendingProtagonist || 'daigo';
+  const bond = app.db.bondList.filter((b) => (b.protagonist || 'daigo') === protagonist);
   return h(
     'div',
     { class: 'screen center-screen bond-screen' },

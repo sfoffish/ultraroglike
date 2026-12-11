@@ -789,6 +789,24 @@
           "amount": 11
         }
       ]
+    },
+    {
+      "id": "tornado",
+      "name": "龙卷雷鸣",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 2,
+      "glyph": "龙",
+      "damageType": "light",
+      "text": "造成 18 点光线伤害；解锁「战士不是孤胆英雄」后额外附加羁绊人数。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 18,
+          "bondBonus": true
+        }
+      ]
     }
   ]
 }
