@@ -334,7 +334,7 @@ export class Battle {
       this.tiga.statuses.stun -= 1;
       if (this.tiga.statuses.stun <= 0) delete this.tiga.statuses.stun;
       this.fx.push({ kind: 'skip', target: this.tiga.uid, status: 'stun' });
-      this.logMsg('迪迦处于眩晕：本回合只恢复 1 点能量');
+      this.logMsg(`${this.run.tigaName}处于眩晕：本回合只恢复 1 点能量`);
     }
     if (this.tiga.statuses.petrify) {
       this.tiga.statuses.petrify -= 1;
