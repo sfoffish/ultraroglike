@@ -1122,11 +1122,12 @@
       "mode": "vehicle",
       "type": "attack",
       "rarity": "rare",
-      "cost": 1,
+      "cost": 2,
       "glyph": "扇",
       "damageType": "physical",
-      "text": "造成 6 点物理伤害，并给予 3 回合「风化」。",
+      "text": "对所有敌人造成 8 点伤害；对目标造成 6 点物理伤害，并给予 3 回合「风化」。",
       "effects": [
+        { "type": "damage_all", "amount": 8 },
         { "type": "damage", "amount": 6 },
         { "type": "status_enemy", "status": "weathering", "amount": 3 }
       ]
