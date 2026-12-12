@@ -222,3 +222,25 @@ test('遭遇按剧本分池：两条剧本互不串味', () => {
   assert.ok(frontierIds.every((id) => id.startsWith('f1_')), `第一幕只该出斯菲亚遭遇：${frontierIds.join(',')}`);
 });
 
+test('太阳系毁灭：第四幕道中坠机不变身，古兰斯菲亚战保留变身', () => {
+  const act4 = db.encounters.filter((e) => (e.scenario || 'glory') === 'frontier' && e.act === 4);
+  for (const e of act4.filter((x) => x.kind !== 'final')) {
+    assert.equal(e.noTransformOnCrash, true, `${e.id} 应当不给变身机会`);
+  }
+  assert.equal(enc('f4_boss').noTransformOnCrash, undefined, '首领战保留变身');
+
+  const run = newRun(difficulty('frontier', 'hard').acts, { scenarioId: 'frontier', difficulty: 'hard' });
+
+  const road = newBattle(run, 'f4_beast');
+  assert.equal(road.noTransformOnCrash, true);
+  road.dealDamage(road.v, 999, { attack: true, attacker: road.enemies[0] });
+  assert.equal(road.phase, 'lost', '道中坠机直接判负');
+  assert.equal(road.pendingTransform, false);
+
+  const finalB = newBattle(run, 'f4_boss');
+  finalB.dealDamage(finalB.v, 999, { attack: true, attacker: finalB.enemies[0] });
+  assert.equal(finalB.pendingTransform, true, '古兰斯菲亚战仍然可以变身');
+  assert.notEqual(finalB.phase, 'lost');
+});
+
+

@@ -595,7 +595,8 @@
       "enemies": ["sphere"],
       "minFloor": 1,
       "maxFloor": 8,
-      "weight": 8
+      "weight": 8,
+      "noTransformOnCrash": true
     },
     {
       "id": "f4_beast",
@@ -606,7 +607,8 @@
       "enemies": ["sphere_beast"],
       "minFloor": 1,
       "maxFloor": 8,
-      "weight": 10
+      "weight": 10,
+      "noTransformOnCrash": true
     },
     {
       "id": "f4_pack",
@@ -617,7 +619,8 @@
       "enemies": ["sphere", "sphere", "sphere"],
       "minFloor": 3,
       "maxFloor": 8,
-      "weight": 8
+      "weight": 8,
+      "noTransformOnCrash": true
     },
     {
       "id": "f4_mixed",
@@ -628,7 +631,8 @@
       "enemies": ["sphere_beast", "sphere_beast"],
       "minFloor": 5,
       "maxFloor": 8,
-      "weight": 8
+      "weight": 8,
+      "noTransformOnCrash": true
     },
     {
       "id": "f4_elite",
@@ -639,7 +643,8 @@
       "enemies": ["sphere_shell"],
       "minFloor": 4,
       "maxFloor": 8,
-      "weight": 10
+      "weight": 10,
+      "noTransformOnCrash": true
     },
     {
       "id": "f4_boss",
