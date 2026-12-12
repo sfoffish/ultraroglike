@@ -19,7 +19,7 @@ function diffCard(app, scenario, d) {
     },
     h('div', { class: 'diff-head' }, h('b', { class: 'diff-name' }, d.name), h('span', { class: 'diff-acts' }, `${acts.length} 幕`)),
     h('div', { class: 'diff-tagline' }, d.tagline || ''),
-    h('div', { class: 'diff-desc' }, d.desc || ''),
+    d.desc ? h('div', { class: 'diff-desc' }, d.desc) : null,
     h(
       'div',
       { class: 'diff-foot' },
