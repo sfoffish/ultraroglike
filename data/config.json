@@ -776,6 +776,11 @@
     "anesthetic",
     "armor_patch",
     "tactical_read",
-    "empty_magazine"
+    "empty_magazine",
+    "twin_cannon",
+    "incendiary",
+    "emergency_armor",
+    "tactical_reload",
+    "preburn"
   ]
 }

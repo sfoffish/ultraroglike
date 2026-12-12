@@ -626,6 +626,11 @@ export class Battle {
         case 'heal':
           this.heal(this.actor, e.amount);
           break;
+        case 'heal_pct': {
+          const n = Math.floor((this.actor.maxHp * (e.amount || 0)) / 100);
+          if (n > 0) this.heal(this.actor, n);
+          break;
+        }
         case 'lose_hp':
           this.dealDamage(this.actor, e.amount, {});
           break;

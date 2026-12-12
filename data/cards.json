@@ -958,7 +958,7 @@
       "mode": "vehicle",
       "type": "skill",
       "rarity": "common",
-      "cost": 0,
+      "cost": 1,
       "glyph": "油",
       "text": "立即补充 2 点燃油。消耗。",
       "exhaust": true,
@@ -999,8 +999,11 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "补",
-      "text": "获得 8 点护盾。",
-      "effects": [{ "type": "block", "amount": 8 }]
+      "text": "获得 8 点护盾，并恢复 3% 耐久。",
+      "effects": [
+        { "type": "block", "amount": 8 },
+        { "type": "heal_pct", "amount": 3 }
+      ]
     },
     {
       "id": "tactical_read",
@@ -1023,6 +1026,69 @@
       "glyph": "空",
       "text": "本回合所有卡的消耗 -1。",
       "effects": [{ "type": "cost_down", "amount": 1 }]
+    },
+    {
+      "id": "twin_cannon",
+      "name": "双联装炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 2,
+      "glyph": "联",
+      "damageType": "firepower",
+      "text": "造成 7 点伤害，共 2 次。",
+      "effects": [{ "type": "damage", "amount": 7, "times": 2 }]
+    },
+    {
+      "id": "incendiary",
+      "name": "燃烧弹",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 2,
+      "glyph": "燃",
+      "damageType": "firepower",
+      "text": "造成 9 点伤害，给予 3 层侵蚀。",
+      "effects": [
+        { "type": "damage", "amount": 9 },
+        { "type": "status_enemy", "status": "poison", "amount": 3 }
+      ]
+    },
+    {
+      "id": "emergency_armor",
+      "name": "应急装甲",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 2,
+      "glyph": "急",
+      "text": "获得 12 点护盾。",
+      "effects": [{ "type": "block", "amount": 12 }]
+    },
+    {
+      "id": "tactical_reload",
+      "name": "战术装填",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "装",
+      "text": "抽 3 张战术卡。",
+      "effects": [{ "type": "draw", "amount": 3 }]
+    },
+    {
+      "id": "preburn",
+      "name": "预燃",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "预",
+      "text": "补充 1 点燃油，获得 2 层火力。",
+      "effects": [
+        { "type": "fuel", "amount": 1 },
+        { "type": "status_self", "status": "firepower", "amount": 2 }
+      ]
     }
   ]
 }

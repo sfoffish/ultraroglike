@@ -352,9 +352,20 @@ test('道中补给：五张候选卡只从本机自有牌与补给池里抽', ()
   for (const id of kuraOpts) assert.ok(!foreign.has(id), `混进了别机体的特有卡：${id}`);
 
   // 新卡都在补给池里
-  for (const id of ['fire_tune', 'phys_train', 'param_tune', 'fuel_save', 'strong_beam', 'anesthetic']) {
+  for (const id of [
+    'fire_tune', 'phys_train', 'param_tune', 'fuel_save', 'strong_beam', 'anesthetic',
+    'armor_patch', 'tactical_read', 'empty_magazine',
+    'twin_cannon', 'incendiary', 'emergency_armor', 'tactical_reload', 'preburn',
+  ]) {
     assert.ok(pool.has(id), `补给池缺少 ${id}`);
   }
+
+  // 按需求核对过的数值
+  assert.equal(db.cards.get('fuel_save').cost, 1, '燃油节约 1 费');
+  const patch = db.cards.get('armor_patch');
+  assert.equal(patch.effects.find((e) => e.type === 'block').amount, 8);
+  assert.equal(patch.effects.find((e) => e.type === 'heal_pct').amount, 3);
+  assert.equal(db.cards.get('empty_magazine').cost, 2);
 });
 
 

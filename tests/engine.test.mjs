@@ -1321,3 +1321,14 @@ test('空仓战法：本回合所有卡消耗 -1，回合开始恢复', () => {
   b.beginPlayerTurn();
   assert.equal(b.costDown, 0, '新回合减费清零');
 });
+test('装甲修补：8 点护盾，并恢复 3% 耐久', () => {
+  const { b } = newBattle(201);
+  b.v.energy = 5;
+  b.v.hp = 100;
+  b.piles.hand = [{ uid: 'patch', id: 'armor_patch', mode: 'vehicle' }];
+
+  const res = b.playCard(0, null);
+  assert.equal(res.ok, true);
+  assert.equal(b.v.block, 8, '护盾 8');
+  assert.equal(b.v.hp, 104, '140 耐久的 3% = 4');
+});
