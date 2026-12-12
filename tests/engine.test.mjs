@@ -57,7 +57,7 @@ test('模板可加载且无校验警告', () => {
   assert.equal(db.warnings.length, 0, db.warnings.join('\n'));
   assert.ok(db.cardList.length >= 20);
   assert.equal(db.bondList.length, 12);
-  assert.equal(db.acts.length, 8, '两条剧本各四幕');
+  assert.equal(db.acts.length, 12, '三条剧本各四幕');
   assert.ok(db.encounters.find((e) => e.kind === 'final'));
 });
 

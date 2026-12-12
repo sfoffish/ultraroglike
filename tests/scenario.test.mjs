@@ -52,7 +52,9 @@ test('剧本数据：两条剧本各两档难度，星星只有名字', () => {
 
   const stars = scenario('five_stars');
   assert.ok(stars, '应有「散落在银河的五颗星」');
-  assert.equal(stars.enabled, false, '星星暂不开放');
+  assert.equal(stars.enabled, true, '五颗星已开放');
+  assert.deepEqual(stars.difficulties.map((d) => d.id), ['normal', 'hard']);
+  assert.equal(difficulty('five_stars', 'hard').requires, 'normal');
 });
 
 test('简单模式三幕：打完第三幕即通关', () => {
@@ -264,6 +266,50 @@ test('探寻新领域 · 编成：奈奥扎尔斯单打或与希尔巴贡同场�
   const monsWithSilvergon = db.encounters.filter((e) => e.enemies.includes('mons') && e.enemies.includes('silvergon'));
   assert.equal(monsWithSilvergon.length, 0, '莫斯阿甲不再和希尔巴贡同场');
 });
+
+test('散落在银河的五颗星：三幕首领与第四幕强博王', () => {
+  assert.deepEqual(difficulty('five_stars', 'normal').acts, ['s1', 's2', 's3']);
+  assert.deepEqual(difficulty('five_stars', 'hard').acts, ['s1', 's2', 's3', 's4']);
+
+  const run = newRun(difficulty('five_stars', 'normal').acts, { scenarioId: 'five_stars' });
+  assert.equal(run.act.title, '打击侵略');
+  assert.deepEqual(enc('s1_boss').enemies, ['zetton']);
+  run.advanceAct();
+  assert.equal(run.act.title, '暗杀赛文');
+  assert.deepEqual(enc('s2_boss').enemies, ['guts', 'guts'], '噶次星人成对出现');
+  run.advanceAct();
+  assert.equal(run.act.title, '宇宙战争');
+  assert.deepEqual(enc('s3_boss').enemies, ['black_king', 'nackle'], '布莱克王与纳克尔星人同场');
+  assert.equal(run.advanceAct(), true, '三幕打完即通关');
+});
+
+test('五颗星 · 强敌与第四幕：希波利特星人、强博王', () => {
+  assert.deepEqual(enc('s1_elite').enemies, ['gomora']);
+  assert.deepEqual(enc('s2_elite').enemies, ['king_joe']);
+  assert.deepEqual(enc('s3_elite').enemies, ['bemstar']);
+  assert.deepEqual(enc('s4_elite').enemies, ['hipporit']);
+  for (const id of ['s1_elite', 's2_elite', 's3_elite', 's4_elite']) {
+    assert.equal(enc(id).kind, 'elite', `${id} 应当是强敌`);
+  }
+
+  const run = newRun(difficulty('five_stars', 'hard').acts, { scenarioId: 'five_stars', difficulty: 'hard' });
+  run.actIndex = 3;
+  run.ensureAct();
+  assert.equal(run.act.title, '你是未来的艾斯');
+  assert.equal(enc('s4_boss').kind, 'final');
+  assert.deepEqual(enc('s4_boss').enemies, ['jumbo_king']);
+
+  const roster = new Set(db.encounters.filter((e) => e.scenario === 'five_stars').flatMap((e) => e.enemies));
+  for (const id of [
+    'baltan', 'bemular', 'dada',
+    'mecha_seven', 'dino_tank', 'pandon',
+    'takkong', 'saurus_king', 'seagorath', 'seamons',
+    'ace_killer', 'doragori', 'vakishim',
+  ]) {
+    assert.ok(roster.has(id), `五颗星缺少怪兽 ${id}`);
+  }
+});
+
 
 
 

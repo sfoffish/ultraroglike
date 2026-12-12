@@ -812,6 +812,273 @@
       "maxFloor": 8,
       "weight": 9,
       "noTransformOnCrash": true
+    },
+    {
+      "id": "s1_baltan",
+      "name": "巴尔坦",
+      "scenario": "five_stars",
+      "act": 1,
+      "kind": "normal",
+      "enemies": ["baltan"],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "s1_bemular",
+      "name": "百慕拉",
+      "scenario": "five_stars",
+      "act": 1,
+      "kind": "normal",
+      "enemies": ["bemular"],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "s1_dada",
+      "name": "达达",
+      "scenario": "five_stars",
+      "act": 1,
+      "kind": "normal",
+      "enemies": ["dada"],
+      "minFloor": 2,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "s1_baltan_pair",
+      "name": "巴尔坦兄弟",
+      "scenario": "five_stars",
+      "act": 1,
+      "kind": "normal",
+      "enemies": ["baltan", "baltan"],
+      "minFloor": 5,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "s1_pair",
+      "name": "百慕拉与达达",
+      "scenario": "five_stars",
+      "act": 1,
+      "kind": "normal",
+      "enemies": ["bemular", "dada"],
+      "minFloor": 6,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "s1_elite",
+      "name": "哥莫拉",
+      "scenario": "five_stars",
+      "act": 1,
+      "kind": "elite",
+      "enemies": ["gomora"],
+      "minFloor": 4,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "s1_boss",
+      "name": "杰顿",
+      "scenario": "five_stars",
+      "act": 1,
+      "kind": "boss",
+      "enemies": ["zetton"],
+      "weight": 1
+    },
+    {
+      "id": "s2_mecha",
+      "name": "机械赛文",
+      "scenario": "five_stars",
+      "act": 2,
+      "kind": "normal",
+      "enemies": ["mecha_seven"],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "s2_tank",
+      "name": "恐龙战车",
+      "scenario": "five_stars",
+      "act": 2,
+      "kind": "normal",
+      "enemies": ["dino_tank"],
+      "minFloor": 2,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "s2_pandon",
+      "name": "双头庞敦",
+      "scenario": "five_stars",
+      "act": 2,
+      "kind": "normal",
+      "enemies": ["pandon"],
+      "minFloor": 2,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "s2_pair",
+      "name": "机械赛文与恐龙战车",
+      "scenario": "five_stars",
+      "act": 2,
+      "kind": "normal",
+      "enemies": ["mecha_seven", "dino_tank"],
+      "minFloor": 5,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "s2_elite",
+      "name": "金古桥",
+      "scenario": "five_stars",
+      "act": 2,
+      "kind": "elite",
+      "enemies": ["king_joe"],
+      "minFloor": 4,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "s2_boss",
+      "name": "噶次星人",
+      "scenario": "five_stars",
+      "act": 2,
+      "kind": "boss",
+      "enemies": ["guts", "guts"],
+      "weight": 1
+    },
+    {
+      "id": "s3_takkong",
+      "name": "特贡",
+      "scenario": "five_stars",
+      "act": 3,
+      "kind": "normal",
+      "enemies": ["takkong"],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "s3_saurus",
+      "name": "萨沃尔斯王三世",
+      "scenario": "five_stars",
+      "act": 3,
+      "kind": "normal",
+      "enemies": ["saurus_king"],
+      "minFloor": 2,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "s3_twins",
+      "name": "西格拉斯与西蒙斯",
+      "scenario": "five_stars",
+      "act": 3,
+      "kind": "normal",
+      "enemies": ["seagorath", "seamons"],
+      "minFloor": 3,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "s3_pair",
+      "name": "特贡与萨沃尔斯王三世",
+      "scenario": "five_stars",
+      "act": 3,
+      "kind": "normal",
+      "enemies": ["takkong", "saurus_king"],
+      "minFloor": 5,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "s3_elite",
+      "name": "贝蒙斯坦",
+      "scenario": "five_stars",
+      "act": 3,
+      "kind": "elite",
+      "enemies": ["bemstar"],
+      "minFloor": 4,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "s3_boss",
+      "name": "布莱克王与纳克尔星人",
+      "scenario": "five_stars",
+      "act": 3,
+      "kind": "boss",
+      "enemies": ["black_king", "nackle"],
+      "weight": 1
+    },
+    {
+      "id": "s4_killer",
+      "name": "艾斯杀手",
+      "scenario": "five_stars",
+      "act": 4,
+      "kind": "normal",
+      "enemies": ["ace_killer"],
+      "minFloor": 1,
+      "maxFloor": 8,
+      "weight": 9
+    },
+    {
+      "id": "s4_doragori",
+      "name": "多拉格里",
+      "scenario": "five_stars",
+      "act": 4,
+      "kind": "normal",
+      "enemies": ["doragori"],
+      "minFloor": 1,
+      "maxFloor": 8,
+      "weight": 9
+    },
+    {
+      "id": "s4_vakishim",
+      "name": "巴克西姆",
+      "scenario": "five_stars",
+      "act": 4,
+      "kind": "normal",
+      "enemies": ["vakishim"],
+      "minFloor": 2,
+      "maxFloor": 8,
+      "weight": 9
+    },
+    {
+      "id": "s4_pair",
+      "name": "巴克西姆与多拉格里",
+      "scenario": "five_stars",
+      "act": 4,
+      "kind": "normal",
+      "enemies": ["vakishim", "doragori"],
+      "minFloor": 4,
+      "maxFloor": 8,
+      "weight": 8
+    },
+    {
+      "id": "s4_elite",
+      "name": "希波利特星人",
+      "scenario": "five_stars",
+      "act": 4,
+      "kind": "elite",
+      "enemies": ["hipporit"],
+      "minFloor": 4,
+      "maxFloor": 8,
+      "weight": 10
+    },
+    {
+      "id": "s4_boss",
+      "name": "强博王",
+      "scenario": "five_stars",
+      "act": 4,
+      "kind": "final",
+      "enemies": ["jumbo_king"],
+      "weight": 1
     }
   ]
 }

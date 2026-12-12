@@ -57,12 +57,28 @@
     {
       "id": "five_stars",
       "name": "散落在银河的五颗星",
-      "subtitle": "敬请期待",
+      "subtitle": "昭和群星 · 银河的五个战场",
       "glyph": "星",
-      "desc": "五颗星散在五片星域，故事还没有写完。",
+      "desc": "巴尔坦、杰顿、噶次、纳克尔……散在银河各处的老对手同时动了。五颗星的光，要在这里一起亮。",
       "art": "",
-      "enabled": false,
-      "difficulties": []
+      "enabled": true,
+      "difficulties": [
+        {
+          "id": "normal",
+          "name": "简单",
+          "tagline": "本篇三幕",
+          "desc": "打击侵略、暗杀赛文、宇宙战争——三幕打完，五颗星的光才算站稳。",
+          "acts": ["s1", "s2", "s3"]
+        },
+        {
+          "id": "hard",
+          "name": "困难",
+          "tagline": "追加第四幕 · 你是未来的艾斯",
+          "desc": "强博王站在尽头。第四幕道中是艾斯杀手、多拉格里、巴克西姆这一档，希波利特星人也在。",
+          "requires": "normal",
+          "acts": ["s1", "s2", "s3", "s4"]
+        }
+      ]
     }
   ]
 }

@@ -65,6 +65,38 @@
       "events": ["ruins", "yazumi_analysis", "rena_comm", "iruma_order", "horii_tune", "supply_drop"],
       "noTransformText": "权藤参谋的光能量只够撑最后一次战斗，这里没有第二次变身。",
       "intro": "斯菲亚把整颗星球包进了黑暗里。这一次，赌注是整个太阳系。"
+    },
+    {
+      "id": "s1", "name": "第一幕", "title": "打击侵略",
+      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 50, "elite": 9, "event": 16, "shop": 8, "rest": 11, "treasure": 6 },
+      "boss": "s1_boss",
+      "events": ["shinjoh_train", "iruma_order", "munakata_sniper", "horii_tune", "supply_drop", "rena_comm"],
+      "intro": "银河另一头的侵略者开始集结。杰顿的名字，这一次写在最前面。"
+    },
+    {
+      "id": "s2", "name": "第二幕", "title": "暗杀赛文",
+      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 51, "elite": 10, "event": 15, "shop": 8, "rest": 10, "treasure": 6 },
+      "boss": "s2_boss",
+      "events": ["munakata_sniper", "ruins", "yazumi_analysis", "supply_drop", "horii_tune", "iruma_order"],
+      "intro": "有人把枪口对准了赛文。暗杀名单上，你排第几个？"
+    },
+    {
+      "id": "s3", "name": "第三幕", "title": "宇宙战争",
+      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 52, "elite": 11, "event": 15, "shop": 7, "rest": 10, "treasure": 5 },
+      "boss": "s3_boss",
+      "events": ["ruins", "iruma_order", "yazumi_analysis", "horii_tune", "supply_drop", "rena_comm"],
+      "intro": "布莱克王与纳克尔星人的舰队压了过来。这一仗，整个宇宙都在看。"
+    },
+    {
+      "id": "s4", "name": "第四幕", "title": "你是未来的艾斯",
+      "floors": 8, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 54, "elite": 12, "event": 13, "shop": 7, "rest": 9, "treasure": 5 },
+      "boss": "s4_boss",
+      "events": ["ruins", "yazumi_analysis", "rena_comm", "iruma_order", "horii_tune", "supply_drop"],
+      "intro": "五颗星的光在这里交汇。强博王站在尽头，等着看你会成为谁。"
     }
   ]
 }
