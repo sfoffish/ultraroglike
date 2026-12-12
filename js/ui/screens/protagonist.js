@@ -23,8 +23,8 @@ function profileCard(app, p, ctx) {
     h(
       'div',
       { class: 'proto-mech' },
-      h('div', { class: 'pm-head' }, `变身器 · ${p.device || '待补'}`),
-      h('div', { class: 'pm-stats' }, `变身之后 · ${p.ultraman || '待补'}`),
+      h('div', { class: 'pm-head' }, `${p.ultraman ? '变身器' : '道具'} · ${p.device || '待补'}`),
+      h('div', { class: 'pm-stats' }, p.ultraman ? `变身之后 · ${p.ultraman}` : '形态 · 不变身'),
       mech
         ? h('div', { class: 'pm-stats' }, `机体 · ${mech.name}　耐久 ${mech.maxHp} · 能量 ${mech.energy} · 抽 ${mech.draw} · 燃油 ${mech.fuelBase}`)
         : h('div', { class: 'pm-stats' }, '机体 · 尚未配置'),
