@@ -1137,7 +1137,7 @@
       "final": true,
       "desc": "斯菲亚的本体，一颗吞掉光的黑色球体。它要把太阳系一起带走。",
       "moves": [
-        { "id": "bolt", "name": "斯菲亚光弹", "intent": "attack", "damage": 19, "weight": 30 },
+        { "id": "bolt", "name": "斯菲亚侵蚀", "intent": "attack_debuff", "damage": 19, "status": "vulnerable", "amount": 1, "weight": 30 },
         { "id": "abyss", "name": "黑洞", "intent": "debuff", "status": "poison", "amount": 3, "weight": 20 },
         { "id": "gravity", "name": "引力场", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 20 },
         { "id": "shield", "name": "斯菲亚屏障", "intent": "defend", "block": 25, "weight": 20 }

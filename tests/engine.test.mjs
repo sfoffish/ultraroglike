@@ -1626,4 +1626,10 @@ test('斯菲亚召唤：首次登场必召唤，之后每 4 回合跳行动召�
   for (const e of b.enemies) e.plans = [];
   b.enemyPhase();
   assert.equal(b.enemies.length, before + 1, '第 4 回合召唤 1 只');
+
+  // 斯菲亚光弹改名并附带 1 回合装甲破损
+  const bolt = db.enemies.get('grand_sphere').moves.find((m) => m.id === 'bolt');
+  assert.equal(bolt.name, '斯菲亚侵蚀');
+  assert.equal(bolt.status, 'vulnerable');
+  assert.equal(bolt.amount, 1);
 });
