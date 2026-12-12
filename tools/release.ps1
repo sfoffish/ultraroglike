@@ -128,6 +128,9 @@ $apiBase = "https://api.github.com/repos/$repo"
 $irm = @{ Headers = $headers }
 if ($Proxy) { $irm['Proxy'] = $Proxy }
 
+# Windows PowerShell 5.1 默认没加载 System.Net.Http，显式引入
+try { Add-Type -AssemblyName System.Net.Http -ErrorAction Stop } catch { Fail '加载 System.Net.Http 失败，请确认 .NET Framework 4.5+ 可用。' }
+
 $httpHandler = New-Object System.Net.Http.HttpClientHandler
 $httpHandler.AllowAutoRedirect = $false
 if ($Proxy) {
