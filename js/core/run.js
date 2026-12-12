@@ -158,14 +158,20 @@ export class Run {
     return true;
   }
 
+  // 羁绊进阶的价格：奥特曼并不是神会让它减半
+  get bondAbilityCost() {
+    const base = this.db.config.bondAbilityCost || 200;
+    return (this.passives || []).includes('not_god') ? Math.floor(base * 0.5) : base;
+  }
+
   canUnlockBondAbility(id) {
-    const cost = this.db.config.bondAbilityCost || 200;
+    const cost = this.bondAbilityCost;
     return this.bonds.includes(id) && !this.bondAbilities.includes(id) && this.budget >= cost;
   }
 
   unlockBondAbility(id) {
     if (!this.canUnlockBondAbility(id)) return null;
-    this.budget -= this.db.config.bondAbilityCost || 200;
+    this.budget -= this.bondAbilityCost;
     this.bondAbilities.push(id);
     return this.db.bonds.get(id);
   }

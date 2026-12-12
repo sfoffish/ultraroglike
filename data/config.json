@@ -104,7 +104,8 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": ["beginning", "too_strong", "not_god", "two_lives", "goodbye_ultra"],
+      "passiveCosts": [0, 120, 200, 320, 480],
       "mechs": [],
       "art": "assets/art/hayata.png",
       "banner": "assets/art/hayata_banner.png"
@@ -680,6 +681,26 @@
     "just_like_you": {
       "name": "恰如你我",
       "desc": "被暴击时，获得相当于该次伤害 25% 的护盾。"
+    },
+    "beginning": {
+      "name": "一切的开始",
+      "desc": "战斗第一回合，额外抽两张卡。"
+    },
+    "too_strong": {
+      "name": "奥特曼太强了",
+      "desc": "使用物理伤害卡时，得到 1 力量 1 能源。"
+    },
+    "not_god": {
+      "name": "奥特曼并不是神",
+      "desc": "羁绊进阶的价格下降 50%。"
+    },
+    "two_lives": {
+      "name": "两个生命",
+      "desc": "在最终战斗中，可以一直坚持到机体坠毁再变身奥特曼。"
+    },
+    "goodbye_ultra": {
+      "name": "再见了奥特曼",
+      "desc": "击破敌方护盾时，得到 3 力量 3 能源 3 火力。"
     }
   },
   "vehicle": {

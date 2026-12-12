@@ -1772,3 +1772,41 @@ test('meta：自定义主角的头像能存活于 normalize', () => {
   assert.equal(normalizeMeta({ ...emptyMeta(), customArt: 'http://x/a.png' }).customArt, undefined);
   assert.equal(normalizeMeta({ ...emptyMeta(), customArt: 'data:image/png;base64,' + 'A'.repeat(400000) }).customArt, undefined);
 });
+test('早田进的五条被动', () => {
+  // 一切的开始：第一回合多抽两张
+  const base = newBattle(310, { passives: [] });
+  const start = newBattle(310, { passives: ['beginning'] });
+  assert.equal(start.b.piles.hand.length, base.b.piles.hand.length + 2, '开局多两张');
+
+  // 奥特曼太强了：物理伤害卡给 1 力量 1 能源
+  const { b } = newBattle(311, { passives: ['too_strong'] });
+  b.v.energy = 5;
+  b.piles.hand = [{ uid: 'h', id: 'anesthetic', mode: 'vehicle' }];
+  assert.equal(b.playCard(0, b.aliveEnemies()[0].uid).ok, true);
+  assert.equal(b.v.statuses.strength, 1);
+  assert.equal(b.v.statuses.energy, 1);
+
+  // 奥特曼并不是神：羁绊进阶半价
+  const { run } = newBattle(312, { passives: ['not_god'] });
+  assert.equal(run.bondAbilityCost, 100, '200 打五折');
+
+  // 两个生命：最终战燃油耗尽不强制变身
+  const fin = newBattle(313, { passives: ['two_lives'], encounter: enc('e4_final') });
+  fin.b.fuel = 0;
+  fin.b.beginPlayerTurn();
+  assert.equal(fin.b.phase, 'vehicle', '有被动时撑到坠毁');
+  const noP = newBattle(313, { passives: [], encounter: enc('e4_final') });
+  noP.b.fuel = 0;
+  noP.b.beginPlayerTurn();
+  assert.equal(noP.b.phase, 'tiga', '没有被动时按原规则变身');
+
+  // 再见了奥特曼：击破护盾给 3 力量 3 能源 3 火力
+  const { b: bd } = newBattle(314, { passives: ['goodbye_ultra'] });
+  const e = bd.aliveEnemies()[0];
+  e.block = 5;
+  bd.vehicleStrike(e, 10, { damageType: 'physical' });
+  assert.equal(e.block, 0, '护盾被打穿');
+  assert.equal(bd.v.statuses.strength, 3);
+  assert.equal(bd.v.statuses.energy, 3);
+  assert.equal(bd.v.statuses.firepower, 3);
+});

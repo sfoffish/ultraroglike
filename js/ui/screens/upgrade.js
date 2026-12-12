@@ -157,7 +157,7 @@ export function upgradeScreen(app) {
         { class: 'panel bond-ability-panel' },
         h('div', { class: 'upgrade-head' },
           h('h3', {}, '伙伴能力'),
-          h('span', { class: 'sub' }, `${app.db.config.bondAbilityCost || 200} 经费解锁一位伙伴的新能力`)
+          h('span', { class: 'sub' }, `${app.run.bondAbilityCost} 经费解锁一位伙伴的新能力`)
         ),
         h('div', { class: 'bond-ability-grid' },
           ...run.bonds.map((id) => {
@@ -175,7 +175,7 @@ export function upgradeScreen(app) {
                 class: `btn small ${unlocked ? '' : 'gold'}`,
                 disabled: unlocked || !can,
                 onclick: () => app.unlockBondAbility(id),
-              }, unlocked ? '已解锁' : `${app.db.config.bondAbilityCost || 200} 经费解锁`)
+              }, unlocked ? '已解锁' : `${app.run.bondAbilityCost} 经费解锁`)
             );
           })
         )

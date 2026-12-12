@@ -73,6 +73,11 @@ export class Battle {
       lightWarrior: plist.includes('light_warrior'),
       heroNeeded: plist.includes('hero_needed'),
       justLikeYou: plist.includes('just_like_you'),
+      // 早田进
+      beginning: plist.includes('beginning'),
+      tooStrong: plist.includes('too_strong'),
+      twoLives: plist.includes('two_lives'),
+      goodbyeUltra: plist.includes('goodbye_ultra'),
     };
 
     this.v = {
@@ -275,7 +280,8 @@ export class Battle {
       this.v.block = 0;
       this.speedTemp = 0;
       if (this.fuel <= 0) {
-        if (this.isFinal) {
+        // 两个生命：最终战里燃油耗尽也不强制变身，撑到机体坠毁再说
+        if (this.isFinal && !this.passives.twoLives) {
           this.transform();
           return;
         }
@@ -324,7 +330,11 @@ export class Battle {
       if (this.checkEnd()) return;
       const pb = this.v.statuses.power_block || 0;
       if (pb) this.gainBlock(this.v, pb);
-      const drawCount = this.mech.draw + (this.v.statuses.power_draw || 0);
+      const drawCount =
+        this.mech.draw +
+        (this.v.statuses.power_draw || 0) +
+        (first && this.passives.beginning ? 2 : 0);
+      if (first && this.passives.beginning) this.logMsg('「一切的开始」：第一回合多抽 2 张卡');
       this.drawCards(drawCount);
       return;
     }
@@ -450,6 +460,15 @@ export class Battle {
     }
     this.lastChainHits = 0;
     this.applyEffects(view, target);
+    // 奥特曼太强了：使用物理伤害卡时，得到 1 力量 1 能源
+    if (this.passives.tooStrong && view.damageType === 'physical') {
+      const cur = this.actor;
+      if (cur) {
+        this.addStatus(cur, 'strength', 1);
+        this.addStatus(cur, 'energy', 1);
+        this.logMsg('「奥特曼太强了」：力量 / 能源各 +1');
+      }
+    }
     if (this.phase === 'tiga' || this.phase === 'vehicle') this.resolveFollowup(view, target);
     if (inst.mode === 'tiga') {
       // 奥特曼形态的卡池循环使用：打出的卡回到专属弃牌堆，抽空后洗回
@@ -1220,6 +1239,21 @@ export class Battle {
       this.fx.push({ kind: 'assist', id: 'pipa', name: this.assist.name, text: '击破护盾' });
       this.logMsg(`皮帕坦克协战：击破${target.name}的护盾，追加 10 点伤害`);
       this.dealDamage(target, 10, { attack: true, pierce: true, type: 'physical', sources: ['皮帕坦克'] });
+    }
+    // 再见了奥特曼：击破敌方护盾时，得到 3 力量 3 能源 3 火力
+    if (
+      brokeShield &&
+      opts.attack &&
+      !isPlayerTarget &&
+      this.passives.goodbyeUltra &&
+      attacker &&
+      (attacker === this.v || attacker === this.tiga)
+    ) {
+      this.addStatus(attacker, 'strength', 3);
+      this.addStatus(attacker, 'energy', 3);
+      this.addStatus(attacker, 'firepower', 3);
+      this.fx.push({ kind: 'assist', name: '再见了奥特曼', text: '击破护盾' });
+      this.logMsg('「再见了奥特曼」：击破护盾，力量 / 能源 / 火力各 +3');
     }
     if (
       opts.attack &&
