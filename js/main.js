@@ -3,6 +3,7 @@ import { loadDatabase, cardView } from './core/data.js';
 import { Run } from './core/run.js';
 import { Battle } from './core/battle.js';
 import { Rng, randomSeed, hashSeed } from './core/rng.js';
+import { loadLocalVersion, checkForUpdate } from './core/update.js';
 import {
   loadMeta,
   saveMeta,
@@ -17,6 +18,7 @@ import {
   unlockProtagonist,
 } from './core/meta.js';
 import { initTooltip } from './ui/tooltip.js';
+import { openUpdateModal } from './ui/update.js';
 import { h, pct } from './ui/dom.js';
 import { topBar, toast, banner, showPopup, hitFlash, deckModal, helpModal, setModal, cardEl, bondModal, bondInfoModal } from './ui/components.js';
 import { menuScreen } from './ui/screens/menu.js';
@@ -56,6 +58,8 @@ class App {
     this.codexSel = null;
     this.mobileLog = false;
   this.handScroll = 0;
+    this.version = null; // 本地 version.json 的内容
+    this.update = null; // 最近一次远端检测结果
   }
 
   // ---------- 渲染 ----------
@@ -952,12 +956,25 @@ async function boot() {
   }
   window.__booted = true;
   app.meta = loadMeta();
+  app.version = await loadLocalVersion();
   if (app.db.warnings.length) console.warn('[迪迦] 模板警告：', app.db.warnings);
 
   const params = new URLSearchParams(location.search);
   if (params.has('still')) document.body.classList.add('no-anim');
 
   app.render();
+
+  // 版本检测放后台：离线、被墙、请求失败都只当没这回事，绝不影响开局
+  if (!params.has('demo') && !params.has('still') && !params.has('noupdate')) {
+    checkForUpdate(app.version)
+      .then((res) => {
+        app.update = res;
+        if (app.screen !== 'menu') return;
+        app.render();
+        if (res.force) openUpdateModal(app); // 低于最低支持版本：直接把更新弹窗顶出来
+      })
+      .catch(() => {});
+  }
 
   const demo = params.get('demo');
   if (demo !== null) {

@@ -4,6 +4,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\release.ps1 -Version 0.3.0
 #   powershell -ExecutionPolicy Bypass -File tools\release.ps1 -Version 0.3.0 -Apk release\xxx.apk   # 用现成 APK，不等 CI
 #   powershell -ExecutionPolicy Bypass -File tools\release.ps1 -Version 0.3.0 -DryRun               # 只检查不写入
+#   ... -Notes '飞鸟四机实装;图鉴词条完善' -MinVersion 0.2.0   # 写进 version.json：更新说明、最低支持版本
 #   ... -Proxy http://127.0.0.1:7897    # 需要代理才能访问 GitHub 时
 #
 # 前置：本地已配置 github.com 凭据（git push 能直接推），工作区干净。
@@ -13,6 +14,8 @@ param(
     [Parameter(Mandatory = $true)][string]$Version,
     [string]$Apk = '',
     [string]$Proxy = '',
+    [string]$Notes = '',
+    [string]$MinVersion = '',
     [switch]$DryRun,
     [switch]$SkipWait
 )
@@ -54,8 +57,20 @@ $menu = 'js\ui\screens\menu.js'
 $menuPath = Join-Path $root $menu
 $buildLabel = "build $(Get-Date -Format 'yyyy-MM-dd') · v$Version"
 
+# ---------- version.json 取值：客户端拿它判断要不要更新 ----------
+$versionPath = Join-Path $root 'version.json'
+$prevVersion = $null
+if (Test-Path $versionPath) {
+    try { $prevVersion = Get-Content $versionPath -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $prevVersion = $null }
+}
+# 没显式指定就沿用上次的最低支持版本，避免一次发版把所有人都强制升级
+$minVer = if ($MinVersion) { $MinVersion } elseif ($prevVersion -and $prevVersion.minVersion) { $prevVersion.minVersion } else { $Version }
+if ($minVer -notmatch '^\d+\.\d+\.\d+$') { Fail "MinVersion 要写成 0.2.0 这种格式，收到：$minVer" }
+if ([version]$minVer -gt [version]$Version) { Fail "MinVersion（$minVer）不能高于本次版本 $Version" }
+
 if ($DryRun) {
     Info "[DryRun] 将修改 $gradle 与 $menu"
+    Info "[DryRun] 将改写 version.json（$Version / versionCode $($curCode + 1) / 最低 $minVer）与 package.json"
     Info "[DryRun] 将重建 release\光之羁绊-$tag.zip"
     Info "[DryRun] 将提交、打标签 $tag、推送、等 CI、建 Release"
     Ok 'DryRun 结束，未写入任何文件'
@@ -71,6 +86,28 @@ $menuText = $menuText -replace 'build \d{4}-\d{2}-\d{2} · [^''<]*', $buildLabel
 [System.IO.File]::WriteAllText($menuPath, $menuText, (New-Object System.Text.UTF8Encoding($false)))
 Ok '版本号已写入'
 
+# ---------- version.json / package.json ----------
+$noteList = @()
+if ($Notes) { $noteList = @($Notes -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
+
+$verObj = [ordered]@{
+    version    = $Version
+    code       = $curCode + 1
+    date       = (Get-Date -Format 'yyyy-MM-dd')
+    minVersion = $minVer
+    notes      = $noteList
+    apk        = "https://github.com/$repo/releases/latest/download/ultraroge-$tag-debug.apk"
+    web        = "https://github.com/$repo/releases/latest"
+}
+[System.IO.File]::WriteAllText($versionPath, ($verObj | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($false)))
+
+# package.json 的 version 以前从来没跟着升过，顺手对齐
+$pkgPath = Join-Path $root 'package.json'
+$pkgText = [System.IO.File]::ReadAllText($pkgPath, [System.Text.Encoding]::UTF8)
+$pkgText = $pkgText -replace '"version"\s*:\s*"[^"]*"', ('"version": "{0}"' -f $Version)
+[System.IO.File]::WriteAllText($pkgPath, $pkgText, (New-Object System.Text.UTF8Encoding($false)))
+Ok "version.json / package.json 已写入 $Version（最低支持 $minVer，说明 $($noteList.Count) 条）"
+
 # ---------- 重建网页包 ----------
 $zipName = "光之羁绊-$tag.zip"
 $zipPath = Join-Path $root "release\$zipName"
@@ -79,6 +116,7 @@ $out = Join-Path $stage '光之羁绊'
 New-Item -ItemType Directory -Path $out -Force | Out-Null
 
 Copy-Item (Join-Path $root 'index.html') -Destination $out
+Copy-Item (Join-Path $root 'version.json') -Destination $out   # 客户端自查版本用，必须跟着包走
 foreach ($f in @('serve.py', 'serve-node.mjs', 'serve.ps1')) { Copy-Item (Join-Path $root $f) -Destination $out }
 Copy-Item (Join-Path $root 'start.bat') -Destination (Join-Path $out '开始游戏.bat')
 foreach ($d in @('css', 'js', 'data', 'assets')) { Copy-Item (Join-Path $root $d) -Destination $out -Recurse }
@@ -224,6 +262,8 @@ function Upload-Asset($filePath, $assetName) {
 
 if ($apkPath) { Upload-Asset $apkPath "ultraroge-$tag-debug.apk" }
 Upload-Asset $zipPath "ultraroge-$tag-web.zip"
+# 挂在 Release 上，客户端就能从 releases/latest/download/version.json 读到最新版本
+Upload-Asset (Join-Path $root 'version.json') 'version.json'
 
 Write-Host ''
 Ok '发版完成'

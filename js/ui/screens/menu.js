@@ -1,10 +1,15 @@
 import { h } from '../dom.js';
 import { currentMech } from '../../core/meta.js';
+import { updateBadge, manualCheck } from '../update.js';
 
 export function menuScreen(app) {
   const save = app.loadSaveMeta();
   const meta = app.meta || { light: 0, protagonists: {} };
   const mech = currentMech(meta, app.db, app.metaProtagonist || 'daigo');
+  // 版本号来自 version.json（随包发布），点一下可以手动查更新
+  const ver = app.version || null;
+  const buildText = ver && ver.version ? `build ${ver.date || '—'} · v${ver.version}` : 'build 2026-12-11 · 60';
+  const buildEl = h('span', { class: 'menu-build', title: '点击检查更新', onclick: () => manualCheck(app) }, buildText);
 
   const actions = h('div', { class: 'menu-actions' });
   actions.appendChild(h('button', { class: 'btn primary', onclick: () => app.startNewRun() }, '新的出击'));
@@ -43,8 +48,9 @@ export function menuScreen(app) {
         h('span', { class: 'menu-meta-mech' }, mech ? `机体 · ${mech.name}` : '机体 · —')
       ),
       actions,
+      updateBadge(app),
       h('div', { class: 'menu-seed' }, '种子', seedInput),
-      h('div', { class: 'menu-foot' }, '光粒子 · 机体分线 · 迪迦变身　·　build 2026-12-11 · 60')
+      h('div', { class: 'menu-foot' }, '光粒子 · 机体分线 · 迪迦变身　·　', buildEl)
     ),
     h(
       'div',

@@ -2049,3 +2049,40 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 .codex-bond-ability { margin-top: 6px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 11px; line-height: 1.6; color: var(--ink-2); }
 .codex-bond-ability b { color: var(--gold-soft); font-weight: 500; margin-right: 6px; }
 @media (max-width: 900px) { .codex-bonds { grid-template-columns: 1fr; } }
+
+/* ---------- 版本更新 ---------- */
+.menu-build { cursor: pointer; border-bottom: 1px dashed transparent; transition: color 0.18s, border-color 0.18s; }
+.menu-build:hover { color: var(--gold-soft); border-bottom-color: rgba(201, 162, 39, 0.45); }
+
+.update-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 0 14px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid rgba(201, 162, 39, 0.42);
+  background: rgba(201, 162, 39, 0.09);
+  color: var(--gold-soft);
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 2px;
+  transition: background 0.18s, border-color 0.18s;
+}
+.update-badge:hover { background: rgba(201, 162, 39, 0.18); border-color: rgba(201, 162, 39, 0.7); }
+.update-badge.force { border-color: rgba(212, 58, 47, 0.55); background: rgba(212, 58, 47, 0.12); color: #f0a79f; }
+.update-badge.force:hover { background: rgba(212, 58, 47, 0.2); }
+.update-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+
+.update-panel { display: flex; flex-direction: column; gap: 13px; }
+.update-ver { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--ink-dim); font-size: 14px; letter-spacing: 2px; }
+.update-ver i { font-style: normal; color: var(--ink-faint); }
+.update-ver .new { color: var(--gold-soft); font-size: 21px; letter-spacing: 1px; }
+.update-notes { margin: 0; padding: 0; list-style: none; color: var(--ink-2); font-size: 13px; line-height: 1.95; }
+.update-notes li { position: relative; padding-left: 15px; }
+.update-notes li::before { content: "·"; position: absolute; left: 2px; color: var(--gold); }
+.update-hint { color: var(--ink-faint); font-size: 12px; text-align: center; letter-spacing: 1px; line-height: 1.7; }
+.update-actions { display: flex; gap: 12px; justify-content: center; margin-top: 4px; }
+

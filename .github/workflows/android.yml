@@ -11,6 +11,7 @@ on:
       - 'data/**'
       - 'assets/**'
       - 'index.html'
+      - 'version.json'
       - '.github/workflows/android.yml'
 
 jobs:
@@ -35,7 +36,7 @@ jobs:
       - name: Copy game into APK assets
         run: |
           mkdir -p android/app/src/main/assets/www
-          cp -r index.html css js data assets android/app/src/main/assets/www/
+          cp -r index.html version.json css js data assets android/app/src/main/assets/www/
 
       - name: Build debug APK
         run: gradle -p android assembleDebug --no-daemon

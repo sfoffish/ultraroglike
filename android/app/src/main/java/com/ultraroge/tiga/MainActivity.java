@@ -1,7 +1,10 @@
 package com.ultraroge.tiga;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -45,7 +48,32 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setTextZoom(100);
 
+        // 给网页一个口子：window.AndroidBridge.openExternal(url) → 系统浏览器
+        webView.addJavascriptInterface(
+                new Object() {
+                    @JavascriptInterface
+                    public void openExternal(String url) {
+                        runOnUiThread(() -> openInBrowser(url));
+                    }
+                },
+                "AndroidBridge");
+
         webView.setWebViewClient(new WebViewClient() {
+            // 导航级拦截：非 appassets.local 的 http(s) 一律开系统浏览器
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                Uri url = request.getUrl();
+                if (HOST.equals(url.getHost())) {
+                    return false;
+                }
+                String scheme = url.getScheme() == null ? "" : url.getScheme();
+                if ("http".equals(scheme) || "https".equals(scheme)) {
+                    openInBrowser(url.toString());
+                    return true;
+                }
+                return false;
+            }
+
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
                 String host = request.getUrl().getHost();
@@ -67,6 +95,20 @@ public class MainActivity extends Activity {
         });
 
         webView.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    /**
+     * 网页里的外链（更新下载、Release 页面）必须丢给系统浏览器：
+     * 直接在 WebView 里打开会把游戏页面顶掉，玩家回来就得重进。
+     */
+    private void openInBrowser(String url) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception ignored) {
+            // 没有浏览器 / URL 非法：静默失败，游戏继续
+        }
     }
 
     @Override
