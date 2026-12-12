@@ -1169,6 +1169,17 @@
       "glyph": "侦",
       "text": "获得 3 层「锐视」：每层 +5% 暴击率，每回合结束减少 1 层。",
       "effects": [{ "type": "status_self", "status": "keen_sight", "amount": 3 }]
+    },
+    {
+      "id": "all_channel",
+      "name": "全频通话",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "频",
+      "text": "对所有敌人施加 1 层「装甲破损」（受到的伤害 +50%，持续 1 回合）。",
+      "effects": [{ "type": "status_all", "status": "vulnerable", "amount": 1 }]
     }
   ]
 }

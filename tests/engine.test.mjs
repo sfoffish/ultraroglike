@@ -1477,3 +1477,14 @@ test('机体阶段同样吃暴击：人间体被动与锐视都能在战机上�
   b.vehicleStrike(e, 10, { damageType: 'physical' });
   assert.equal(before - e.hp, 20, '暴击翻倍');
 });
+test('全频通话：1 费，对全体施加 1 层装甲破损', () => {
+  const { b } = newBattle(211, { encounter: enc('e1_gorzan_melba') });
+  const [e1, e2] = b.enemies;
+  b.v.energy = 4;
+  b.piles.hand = [{ uid: 'ch', id: 'all_channel', mode: 'vehicle' }];
+
+  assert.equal(b.playCard(0, null).ok, true);
+  assert.equal(b.v.energy, 3, '1 费');
+  assert.equal(e1.statuses.vulnerable, 1);
+  assert.equal(e2.statuses.vulnerable, 1);
+});
