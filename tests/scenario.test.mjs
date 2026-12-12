@@ -251,4 +251,19 @@ test('太阳系毁灭：第四幕道中坠机不变身，古兰斯菲亚战保�
   assert.notEqual(finalB.phase, 'lost');
 });
 
+test('探寻新领域 · 编成：奈奥扎尔斯单打或与希尔巴贡同场，三幕强敌换成撒旦拉布摩斯', () => {
+  assert.deepEqual(enc('f2_nezaros').enemies, ['nezaros']);
+  assert.deepEqual(enc('f3_nezaros').enemies, ['nezaros']);
+  assert.deepEqual(enc('f4_nezaros').enemies, ['nezaros'], '奈奥扎尔斯会单独出现');
+  assert.deepEqual(enc('f4_duo').enemies, ['nezaros', 'silvergon'], '也会和希尔巴贡一起出现');
+
+  assert.deepEqual(enc('f3_satan').enemies, ['satan_lovemos']);
+  assert.equal(enc('f3_satan').kind, 'elite', '第三幕强敌是撒旦拉布摩斯');
+  assert.ok(!db.encounters.some((e) => e.id === 'f3_gregore'), '第三幕不再用古雷格尔人当强敌');
+
+  const monsWithSilvergon = db.encounters.filter((e) => e.enemies.includes('mons') && e.enemies.includes('silvergon'));
+  assert.equal(monsWithSilvergon.length, 0, '莫斯阿甲不再和希尔巴贡同场');
+});
+
+
 

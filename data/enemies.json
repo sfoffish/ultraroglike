@@ -1195,6 +1195,42 @@
         { "id": "jam", "name": "干扰波", "intent": "debuff", "status": "weak", "amount": 3, "weight": 20 },
         { "id": "guard", "name": "猎人屏障", "intent": "defend", "block": 16, "weight": 10 }
       ]
+    },
+    {
+      "id": "nezaros",
+      "name": "奈奥扎尔斯",
+      "glyph": "扎",
+      "act": 2,
+      "hp": [122, 132],
+      "atk": 16,
+      "def": 6,
+      "spd": 5,
+      "tags": ["宇宙"],
+      "desc": "斯菲亚带来的又一头凶兽。比起同类，它更懂什么时候该退、什么时候该咬。",
+      "moves": [
+        { "id": "rush", "name": "突进", "intent": "attack", "damage": 13, "weight": 40 },
+        { "id": "ray", "name": "破坏光线", "intent": "attack", "damage": 10, "times": 2, "weight": 35 },
+        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 25 }
+      ]
+    },
+    {
+      "id": "satan_lovemos",
+      "name": "撒旦拉布摩斯",
+      "glyph": "撒",
+      "act": 3,
+      "hp": [150, 160],
+      "atk": 17,
+      "def": 6,
+      "spd": 6,
+      "tags": ["宇宙"],
+      "elite": true,
+      "desc": "被斯菲亚召来的恶魔型怪兽，喜欢用火焰把整片战场烧成灰。",
+      "moves": [
+        { "id": "flame", "name": "恶魔火焰", "intent": "attack", "damage": 12, "times": 2, "weight": 40 },
+        { "id": "blast", "name": "爆炎弹", "intent": "attack", "damage": 19, "weight": 30 },
+        { "id": "curse", "name": "诅咒", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 20 },
+        { "id": "guard", "name": "炎之壁", "intent": "defend", "block": 18, "weight": 10 }
+      ]
     }
   ]
 }

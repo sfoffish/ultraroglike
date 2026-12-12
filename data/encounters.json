@@ -733,12 +733,12 @@
       "weight": 8
     },
     {
-      "id": "f3_gregore",
-      "name": "古雷格尔人",
+      "id": "f3_satan",
+      "name": "撒旦拉布摩斯",
       "scenario": "frontier",
       "act": 3,
       "kind": "elite",
-      "enemies": ["gregore"],
+      "enemies": ["satan_lovemos"],
       "minFloor": 4,
       "maxFloor": 9,
       "weight": 9
@@ -757,11 +757,11 @@
     },
     {
       "id": "f4_duo",
-      "name": "希尔巴贡与莫斯阿甲",
+      "name": "奈奥扎尔斯与希尔巴贡",
       "scenario": "frontier",
       "act": 4,
       "kind": "normal",
-      "enemies": ["silvergon", "mons"],
+      "enemies": ["nezaros", "silvergon"],
       "minFloor": 3,
       "maxFloor": 8,
       "weight": 8,
@@ -775,6 +775,40 @@
       "kind": "elite",
       "enemies": ["gregore"],
       "minFloor": 4,
+      "maxFloor": 8,
+      "weight": 9,
+      "noTransformOnCrash": true
+    },
+    {
+      "id": "f2_nezaros",
+      "name": "奈奥扎尔斯",
+      "scenario": "frontier",
+      "act": 2,
+      "kind": "normal",
+      "enemies": ["nezaros"],
+      "minFloor": 3,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "f3_nezaros",
+      "name": "奈奥扎尔斯",
+      "scenario": "frontier",
+      "act": 3,
+      "kind": "normal",
+      "enemies": ["nezaros"],
+      "minFloor": 2,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "f4_nezaros",
+      "name": "奈奥扎尔斯",
+      "scenario": "frontier",
+      "act": 4,
+      "kind": "normal",
+      "enemies": ["nezaros"],
+      "minFloor": 1,
       "maxFloor": 8,
       "weight": 9,
       "noTransformOnCrash": true
