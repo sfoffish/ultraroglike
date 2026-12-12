@@ -15,16 +15,20 @@ export class Run {
     // 剧本站几条幕：简单三幕，困难追加第四幕（超古代沉睡的光）
     this.actList = resolveActs(db, opts.acts);
     this.protagonist = opts.protagonist || 'daigo';
-    this.name = db.config.protagonists?.find((p) => p.id === this.protagonist)?.name || '真角大古';
+    const protagonistDef = db.config.protagonists?.find((p) => p.id === this.protagonist);
+    // 自定义人间体由玩家自己取名、自己挑奥特曼
+    this.name = opts.name || protagonistDef?.name || '真角大古';
+    this.ultraman = opts.ultraman || protagonistDef?.ultraman || '';
+    this.device = opts.device || protagonistDef?.device || '';
     this.mechId =
       opts.mechId ||
-      db.config.protagonists?.find((p) => p.id === this.protagonist)?.mechs?.[0] ||
+      protagonistDef?.mechs?.[0] ||
       db.config.mechs?.[0]?.id ||
       'falcon1';
     this.bonds = opts.bonds ? [...opts.bonds] : [];
     this.passives = opts.passives
       ? [...opts.passives]
-      : (db.config.protagonists?.find((p) => p.id === this.protagonist)?.passives || []).slice(0, 1);
+      : (protagonistDef?.passives || []).slice(0, 1);
     this.budget = 0;
     this.vehicleUp = { fuel: 0, armor: 0, speed: 0, firepower: 0 };
     this.humanUp = { physique: 0, control: 0, aim: 0 };
@@ -74,14 +78,27 @@ export class Run {
 
   // 当前人间体变身后的奥特曼名字（优先取人间体配置，回退到模板里的全局名字）
   get tigaName() {
-    const def = this.db.config.protagonists?.find((p) => p.id === this.protagonist);
-    return def?.ultraman || this.db.config.tiga?.name || '奥特曼';
+    return this.ultraman || this.db.config.tiga?.name || '奥特曼';
   }
 
   // 当前人间体的变身器名字（每位人间体各不相同，缺省用「变身器」）
   get deviceName() {
-    const def = this.db.config.protagonists?.find((p) => p.id === this.protagonist);
-    return def?.device || '变身器';
+    return this.device || '变身器';
+  }
+
+  // 可以招募的羁绊池：自定义主角不设限，其余按所属人间体
+  get bondPool() {
+    if (this.protagonist === 'custom') return this.db.bondList;
+    return this.db.bondList.filter((b) => (b.protagonist || 'daigo') === this.protagonist);
+  }
+
+  // 羁绊上限：自定义主角固定 6 位，其余用完自己的池子
+  get maxBonds() {
+    if (this.protagonist === 'custom') {
+      const def = this.db.config.protagonists?.find((p) => p.id === 'custom');
+      return def?.maxBonds || 6;
+    }
+    return this.bondPool.length;
   }
 
   get firepower() { return this.vehicleUp.firepower; }
@@ -134,9 +151,9 @@ export class Run {
   addBond(id) {
     if (!id || this.bonds.includes(id) || !this.db.bonds.has(id)) return false;
     const bond = this.db.bonds.get(id);
-    if ((bond.protagonist || 'daigo') !== this.protagonist) return false;
-    const pool = this.db.bondList.filter((b) => (b.protagonist || 'daigo') === this.protagonist);
-    if (this.bonds.length >= pool.length) return false;
+    // 自定义主角谁都能招；其他主角只能招自己那条线的
+    if (this.protagonist !== 'custom' && (bond.protagonist || 'daigo') !== this.protagonist) return false;
+    if (this.bonds.length >= this.maxBonds) return false;
     this.bonds.push(id);
     return true;
   }
@@ -324,6 +341,8 @@ export class Run {
       actIds: this.actList.map((a) => a.id),
       protagonist: this.protagonist,
       name: this.name,
+      ultraman: this.ultraman,
+      device: this.device,
       mechId: this.mechId,
       passives: this.passives,
       bonds: this.bonds,
@@ -367,6 +386,8 @@ export class Run {
     run.actList = resolveActs(db, data.actIds);
     run.protagonist = data.protagonist || 'daigo';
     run.name = data.name || '真角大古';
+    run.ultraman = data.ultraman || '';
+    run.device = data.device || '';
     run.mechId =
       data.mechId ||
       db.config.protagonists?.find((p) => p.id === run.protagonist)?.mechs?.[0] ||

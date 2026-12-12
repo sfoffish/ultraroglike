@@ -1142,6 +1142,36 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 .host-count { color: var(--gold-soft); letter-spacing: 3px; }
 .host-actions { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
 .host-empty .passive-item { justify-content: center; color: var(--ink-faint); }
+
+/* 自定义人间体：取名 + 挑奥特曼 */
+.custom-host-screen {
+  background: linear-gradient(rgba(5,8,12,.88), rgba(5,8,12,.95)), url(../assets/bg/command.jpg) center / cover fixed;
+}
+.custom-host-panel { width: min(760px, 96%); padding: 22px 26px; }
+.custom-label { font-size: 12px; letter-spacing: 3px; color: var(--ink-faint); margin: 14px 0 8px; }
+.custom-label:first-child { margin-top: 0; }
+.custom-name-input {
+  width: 100%; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line-2);
+  background: rgba(10, 15, 22, 0.9); color: var(--ink); font-size: 16px;
+  font-family: var(--kai); letter-spacing: 2px;
+}
+.custom-name-input:focus { outline: none; border-color: rgba(200, 85, 61, 0.7); }
+.ultra-pick-grid {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  max-height: 230px; overflow-y: auto; padding: 4px 2px 6px; scrollbar-width: thin;
+}
+.ultra-pick {
+  padding: 6px 12px; border-radius: 999px; cursor: pointer; font-size: 12px;
+  border: 1px solid var(--line); background: rgba(14, 20, 29, 0.8); color: var(--ink-2);
+  transition: color .15s, border-color .15s, background .15s;
+}
+.ultra-pick:hover { border-color: rgba(200, 85, 61, 0.5); color: var(--ink); }
+.ultra-pick.active { border-color: rgba(216, 178, 106, 0.8); color: var(--gold-soft); background: rgba(216, 178, 106, 0.1); }
+.custom-preview {
+  margin-top: 16px; padding: 10px 14px; border-radius: 8px;
+  border: 1px dashed var(--line); color: var(--ink-dim); font-size: 13px;
+}
+.custom-preview b { color: var(--gold-soft); font-family: var(--kai); letter-spacing: 2px; }
 .protagonist-glyph {
   width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 50%;
   display: grid; place-items: center; font-family: var(--kai); font-size: 40px; color: #e9eef8;

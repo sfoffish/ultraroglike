@@ -5,6 +5,25 @@
   "tagline": "那一年，我们都变成了光",
   "protagonists": [
     {
+      "id": "custom",
+      "name": "自定义主角",
+      "title": "你自己 · 人间体",
+      "glyph": "自",
+      "device": "变身器",
+      "ultraman": "",
+      "desc": "由你自己取名、自己挑一位奥特曼。羁绊完全随机，谁都可能出现在你的队伍里，最多六位。",
+      "enabled": false,
+      "locked": false,
+      "unlocked": true,
+      "custom": true,
+      "maxBonds": 6,
+      "unlockCost": 0,
+      "passives": [],
+      "mechs": ["falcon1", "falcon2", "falcon_exj", "yagdrasil"],
+      "art": "",
+      "banner": ""
+    },
+    {
       "id": "daigo",
       "name": "真角大古",
       "title": "GUTS 队员 / 迪迦人间体",

@@ -28,6 +28,7 @@ import { menuScreen } from './ui/screens/menu.js';
 import { scenarioScreen } from './ui/screens/scenario.js';
 import { difficultyScreen } from './ui/screens/difficulty.js';
 import { protagonistScreen } from './ui/screens/protagonist.js';
+import { customHostScreen } from './ui/screens/custom-host.js';
 import { bondScreen } from './ui/screens/bond.js';
 import { mapScreen } from './ui/screens/map.js';
 import { battleScreen } from './ui/screens/battle.js';
@@ -86,6 +87,7 @@ class App {
       case 'scenario': el = scenarioScreen(this); break;
       case 'difficulty': el = difficultyScreen(this); break;
       case 'protagonist': el = protagonistScreen(this); break;
+      case 'customHost': el = customHostScreen(this); break;
       case 'bond': el = bondScreen(this); break;
       case 'map': el = mapScreen(this); break;
       case 'battle': el = battleScreen(this); break;
@@ -270,6 +272,25 @@ class App {
 
   chooseProtagonist(id) {
     this.pendingProtagonist = id;
+    // 自定义人间体先让玩家填名字、挑奥特曼
+    this.screen = id === 'custom' ? 'customHost' : 'bond';
+    this.render();
+  }
+
+  confirmCustomHost() {
+    const name = (this.customNameDraft || '').trim();
+    const ultra = this.customUltraDraft || '';
+    if (!name) {
+      toast('先给自己起个名字');
+      return;
+    }
+    if (!ultra) {
+      toast('还没选要变身的奥特曼');
+      return;
+    }
+    this.pendingProtagonist = 'custom';
+    this.customName = name.slice(0, 8);
+    this.customUltra = ultra;
     this.screen = 'bond';
     this.render();
   }
@@ -286,6 +307,7 @@ class App {
   chooseBond(bondId) {
     const seed = this.parseSeed();
     const protagonist = this.pendingProtagonist || 'daigo';
+    const custom = protagonist === 'custom';
     const mech = currentMech(this.meta || { protagonists: {} }, this.db, protagonist);
     const passives = unlockedPassives(this.meta || { protagonists: {} }, this.db, protagonist);
     const diff = this.currentDifficulty();
@@ -294,6 +316,10 @@ class App {
       bonds: [bondId],
       mechId: mech?.id,
       passives,
+      // 自定义人间体：玩家取的名字与挑选的奥特曼
+      name: custom ? this.customName || '无名战士' : undefined,
+      ultraman: custom ? this.customUltra || '' : undefined,
+      device: custom ? '变身器' : undefined,
       scenarioId: this.pendingScenario || 'glory',
       difficulty: this.pendingDifficulty || 'normal',
       acts: diff?.acts || null,
@@ -1005,8 +1031,8 @@ class App {
           break;
         }
         case 'add_bond_random': {
-          const pool = this.db.bondList.filter((b) => (b.protagonist || 'daigo') === this.run.protagonist && !this.run.hasBond(b.id));
-          if (pool.length) {
+          const pool = this.run.bondPool.filter((b) => !this.run.hasBond(b.id));
+          if (pool.length && this.run.bonds.length < this.run.maxBonds) {
             const b = this.run.rng.pick(pool);
             this.run.addBond(b.id);
             summary.push(`获得羁绊「${b.name}」`);

@@ -494,9 +494,14 @@ test('人间体：大古默认解锁，飞鸟信可用光粒子解锁，早田�
   assert.equal(new Set(defs.map((p) => p.id)).size, defs.length, 'id 不能重复');
   assert.equal(defs.find((p) => p.id === 'shin').locked, false);
   assert.equal(defs.find((p) => p.id === 'hayata').locked, true);
-  // 新铺的人间体都是预留位，不能解锁
-  const reserved = defs.filter((p) => p.id !== 'daigo' && p.id !== 'shin');
+  // 新铺的人间体都是预留位，不能解锁（大古/飞鸟可用，自定义主角初始解锁）
+  const reserved = defs.filter((p) => !['daigo', 'shin', 'custom'].includes(p.id));
   assert.ok(reserved.every((p) => p.locked === true), '其余人间体都还是预留位');
+  const custom = defs.find((p) => p.id === 'custom');
+  assert.ok(custom, '有自定义人间体');
+  assert.equal(custom.unlocked, true, '自定义人间体初始解锁');
+  assert.equal(custom.locked, false);
+  assert.equal(custom.maxBonds, 6, '自定义主角最多六个羁绊');
   assert.equal(defs.filter((p) => p.enabled).length, 1, '只有大古是启用的');
   // 光粒子只够解锁，不会自动解锁预留位
   awardLight(meta, 99999);
@@ -1659,13 +1664,41 @@ test('人间体转轮：已解锁的排在前面', () => {
   const meta = emptyMeta();
   const ordered = orderedProtagonists(meta, db);
   assert.equal(ordered.length, db.config.protagonists.length, '一位不少');
-  assert.equal(ordered[0].id, 'daigo', '默认解锁的大古排第一');
+  assert.equal(ordered[0].id, 'custom', '初始解锁的自定义主角排第一');
+  assert.equal(ordered[1].id, 'daigo', '默认解锁的大古紧随其后');
 
   const m2 = emptyMeta();
   awardLight(m2, 99999);
   assert.equal(unlockProtagonist(m2, db, 'shin').ok, true);
   const o2 = orderedProtagonists(m2, db);
-  assert.equal(o2[0].id, 'daigo');
-  assert.equal(o2[1].id, 'shin', '解锁后的飞鸟紧跟在大古后面');
-  assert.ok(o2.findIndex((p) => p.id === 'hayata') > 1, '预留位被挤到后面');
+  assert.equal(o2[0].id, 'custom');
+  assert.equal(o2[1].id, 'daigo');
+  assert.equal(o2[2].id, 'shin', '解锁后的飞鸟排进已解锁组');
+  assert.ok(o2.findIndex((p) => p.id === 'hayata') > 2, '预留位被挤到后面');
+});
+test('自定义人间体：名字与奥特曼自选，羁绊随机且最多六位', () => {
+  const run = new Run(db, 7, { protagonist: 'custom', name: '测试员', ultraman: '赛文奥特曼', bonds: ['rena'] });
+  assert.equal(run.name, '测试员');
+  assert.equal(run.tigaName, '赛文奥特曼');
+  assert.equal(run.deviceName, '变身器');
+  assert.equal(run.maxBonds, 6);
+
+  // 池子里混着各家羁绊
+  const otherLine = run.bondPool.find(
+    (b) => (b.protagonist || 'daigo') === 'shin' && !run.hasBond(b.id)
+  );
+  assert.ok(otherLine, '池子里有戴拿线的羁绊');
+  assert.equal(run.addBond(otherLine.id), true, '自定义主角能招别人家的人');
+
+  // 招满六位后不能再招
+  const more = run.bondPool.filter((b) => !run.hasBond(b.id));
+  while (run.bonds.length < 6 && more.length) run.addBond(more.shift().id);
+  assert.equal(run.bonds.length, 6);
+  const extra = run.bondPool.find((b) => !run.hasBond(b.id));
+  assert.equal(run.addBond(extra.id), false, '超过六个就招不了了');
+
+  // 大古仍然只能招自己那条线
+  const daigoRun = new Run(db, 8, { protagonist: 'daigo', bonds: [] });
+  assert.equal(daigoRun.addBond(otherLine.id), false, '大古招不到戴拿线的羁绊');
+  assert.equal(daigoRun.maxBonds, 6, '大古自己也是六位');
 });
