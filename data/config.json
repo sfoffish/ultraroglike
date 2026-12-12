@@ -45,7 +45,7 @@
       "glyph": "信",
       "device": "闪光剑",
       "ultraman": "戴拿奥特曼",
-      "desc": "超级胜利队的新人，驾驶胜利神鹰系列战机，变身为戴拿奥特曼。",
+      "desc": "超级胜利队的新人，驾驶胜利神鹰战机，变身为戴拿奥特曼。",
       "enabled": false,
       "locked": false,
       "unlockCost": 600,
@@ -726,11 +726,22 @@
     },
     "植物": {
       "name": "植物",
-      "desc": "植物生命：回合结束回复 2 点耐久。",
+      "desc": "植物生命：每回合恢复 3% 耐久。",
       "effects": [
         {
           "type": "regen",
-          "amount": 2
+          "amount": 3,
+          "pct": true
+        }
+      ]
+    },
+    "融合兽": {
+      "name": "融合兽",
+      "desc": "融合兽：每回合行动次数 +1。",
+      "effects": [
+        {
+          "type": "actions",
+          "amount": 1
         }
       ]
     },

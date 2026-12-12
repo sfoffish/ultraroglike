@@ -129,11 +129,22 @@ export class Battle {
       if (f.type === 'def') e.def += f.amount;
       else if (f.type === 'spd') e.spd += f.amount;
       else if (f.type === 'atk') e.tagAtk += f.amount;
+      else if (f.type === 'actions') e.actions = (e.actions || 1) + f.amount;
       else if (f.type === 'hpPct') {
         e.maxHp = Math.round(e.maxHp * (1 + f.amount / 100));
         e.hp = e.maxHp;
       }
     }
+  }
+
+  // 词条回复：植物按最大耐久百分比回血，其余按固定值
+  regenOf(e) {
+    let total = 0;
+    for (const f of this.tagEffects(e)) {
+      if (f.type !== 'regen') continue;
+      total += f.pct ? Math.floor((e.maxHp * f.amount) / 100) : f.amount;
+    }
+    return total;
   }
 
   buildPiles() {
@@ -1424,7 +1435,7 @@ export class Battle {
         acted += 1;
       }
       if (this.checkEnd()) break;
-      const regen = this.tagEffects(e).filter((f) => f.type === 'regen').reduce((n, f) => n + f.amount, 0);
+      const regen = this.regenOf(e);
       if (regen > 0 && e.hp < e.maxHp) this.heal(e, regen);
       this.decayStatuses(e);
       this.rollIntent(e);
@@ -1456,7 +1467,12 @@ export class Battle {
     if (m.heal) this.heal(e, m.heal);
     if (m.status) {
       const self = m.intent === 'buff' || m.target === 'self';
-      this.addStatus(self ? e : this.actor, m.status, m.amount);
+      // 招式带 chance 时按几率生效（例如石化的 35%）
+      if (!self && m.chance != null && this.rng.next() * 100 >= m.chance) {
+        this.fx.push({ kind: 'resist', target: this.actor.uid, status: m.status });
+      } else {
+        this.addStatus(self ? e : this.actor, m.status, m.amount);
+      }
     }
   }
 

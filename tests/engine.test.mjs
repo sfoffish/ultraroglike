@@ -1488,3 +1488,36 @@ test('全频通话：1 费，对全体施加 1 层装甲破损', () => {
   assert.equal(e1.statuses.vulnerable, 1);
   assert.equal(e2.statuses.vulnerable, 1);
 });
+test('词条：植物每回合回 3% 耐久，融合兽行动次数 +1', () => {
+  const { b } = newBattle(212);
+  assert.equal(b.regenOf({ tags: ['植物'], maxHp: 90 }), 2, '90 的 3% = 2');
+  assert.equal(b.regenOf({ tags: ['植物'], maxHp: 200 }), 6, '200 的 3% = 6');
+
+  const fuser = { def: 0, spd: 0, maxHp: 100, tags: ['融合兽'], actions: 2, statuses: {} };
+  b.applyTagStats(fuser);
+  assert.equal(fuser.actions, 3, '融合兽每回合行动 +1');
+
+  // 迪莫杰厄：超古代 +1 防，融合兽让行动次数到 3
+  const demo = db.enemies.get('demogorgon');
+  const gatan = db.enemies.get('boss_gatanothor');
+  const fake = { def: demo.def, spd: demo.spd, maxHp: 240, tags: demo.tags, actions: demo.actions, statuses: {} };
+  b.applyTagStats(fake);
+  assert.equal(fake.actions, 3, '迪莫杰厄每回合行动 3 次');
+  assert.equal(fake.def, demo.def + 1, '超古代 +1 防御');
+  assert.ok(demo.hp[1] > gatan.hp[1], '迪莫杰厄耐久高于加坦杰厄');
+  assert.ok(demo.atk > gatan.atk, '迪莫杰厄攻击高于加坦杰厄');
+});
+
+test('敌人招式的 chance 生效：加坦杰厄石化只有 35%', () => {
+  const { b } = newBattle(213);
+  const e = b.aliveEnemies()[0];
+  e.move = { id: 'petrify', name: '石化光线', intent: 'attack', status: 'petrify', amount: 1, chance: 35 };
+
+  b.rng.next = () => 0.99;
+  b.enemyAct(e);
+  assert.equal(b.v.statuses.petrify, undefined, '没中就不该石化');
+
+  b.rng.next = () => 0;
+  b.enemyAct(e);
+  assert.equal(b.v.statuses.petrify, 1, '中了则石化 1 回合');
+});
