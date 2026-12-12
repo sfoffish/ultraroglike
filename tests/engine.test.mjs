@@ -1493,6 +1493,10 @@ test('词条：植物每回合回 3% 耐久，融合兽行动次数 +1', () => {
   assert.equal(b.regenOf({ tags: ['植物'], maxHp: 90 }), 2, '90 的 3% = 2');
   assert.equal(b.regenOf({ tags: ['植物'], maxHp: 200 }), 6, '200 的 3% = 6');
 
+  const monera = db.enemies.get('monera');
+  assert.ok(monera.tags.includes('植物'), '莫奈拉女王也带植物词条');
+  assert.equal(b.regenOf({ tags: monera.tags, maxHp: 180 }), 5, '180 的 3% = 5');
+
   const fuser = { def: 0, spd: 0, maxHp: 100, tags: ['融合兽'], actions: 2, statuses: {} };
   b.applyTagStats(fuser);
   assert.equal(fuser.actions, 3, '融合兽每回合行动 +1');
