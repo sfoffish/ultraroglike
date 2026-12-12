@@ -194,7 +194,12 @@ export class Run {
     const cfg = this.upgradeConfig(kind);
     const lvl = this.upgradeLevel(kind, key);
     if (lvl >= cfg.maxLevel) return null;
-    return cfg.costs[lvl];
+    const raw = cfg.costs[lvl];
+    // 吐血的马拉松：机体强化费用 -30%
+    if (kind === 'vehicle' && (this.passives || []).includes('blood_marathon')) {
+      return Math.floor(raw * 0.7);
+    }
+    return raw;
   }
 
   canUpgrade(kind, key) {

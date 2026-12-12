@@ -1810,3 +1810,60 @@ test('早田进的五条被动', () => {
   assert.equal(bd.v.statuses.energy, 3);
   assert.equal(bd.v.statuses.firepower, 3);
 });
+test('诸星团的五条被动', () => {
+  // 奇迹之人：第 7 回合伤害翻倍
+  const { b } = newBattle(320, { passives: ['miracle_man'] });
+  const hit = (turn) => {
+    const e = b.aliveEnemies()[0];
+    e.def = 0;
+    e.block = 0;
+    e.hp = 200;
+    b.turn = turn;
+    const before = e.hp;
+    b.vehicleStrike(e, 10, { damageType: 'physical' });
+    return before - e.hp;
+  };
+  assert.equal(hit(6), 10);
+  assert.equal(hit(7), 20, '第七回合翻倍');
+
+  // 行星观测员：对宇宙敌人 +2，受到宇宙敌人伤害 -2
+  const { b: ob } = newBattle(321, { passives: ['planet_observer'], encounter: enc('f1_sphere') });
+  const ue = ob.aliveEnemies()[0];
+  ue.def = 0;
+  ue.block = 0;
+  ue.hp = 200;
+  const beforeU = ue.hp;
+  ob.vehicleStrike(ue, 10, { damageType: 'physical' });
+  assert.equal(beforeU - ue.hp, 12, '10 + 2');
+
+  ob.v.hp = 100;
+  ob.v.block = 0;
+  const fakeAttacker = { uid: 'x', name: '斯菲亚球体', tags: ['宇宙'], isPlayer: false, statuses: {} };
+  ob.dealDamage(ob.v, 10, { attack: true, attacker: fakeAttacker });
+  assert.equal(100 - ob.v.hp, 8, '10 - 2');
+
+  // 吐血的马拉松：机体强化 -30%
+  const { run } = newBattle(322, { passives: ['blood_marathon'] });
+  const baseCost = db.config.vehicle.costs[0];
+  assert.equal(run.upgradeCost('vehicle', 'fuel'), Math.floor(baseCost * 0.7));
+  assert.equal(run.upgradeCost('human', 'physique'), db.config.human.costs[0], '人间体锻炼不打折');
+
+  // 第七号队员：六羁绊时受到伤害 -7
+  const { b: seven } = newBattle(323, {
+    passives: ['seventh_member'],
+    bonds: db.bondList.slice(0, 6).map((x) => x.id),
+  });
+  assert.equal(seven.run.bonds.length, 6);
+  seven.v.hp = 100;
+  seven.v.block = 0;
+  seven.dealDamage(seven.v, 10, { attack: true, attacker: seven.enemies[0] });
+  assert.equal(100 - seven.v.hp, 3, '10 - 7');
+
+  // 西边的启明星：耐久低于 50% 时每回合多抽 2 张
+  const { b: ms } = newBattle(324, { passives: ['morning_star'] });
+  ms.v.hp = Math.floor(ms.v.maxHp * 0.4);
+  ms.piles.discard.push(...ms.piles.hand);
+  ms.piles.hand = [];
+  ms.beginPlayerTurn();
+  assert.equal(ms.piles.hand.length, Math.min(8, ms.mech.draw + 2), '5 + 2，且不超过手上限 8');
+});

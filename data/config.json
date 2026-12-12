@@ -122,7 +122,8 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": ["miracle_man", "planet_observer", "blood_marathon", "seventh_member", "morning_star"],
+      "passiveCosts": [0, 120, 200, 320, 480],
       "mechs": [],
       "art": "",
       "banner": ""
@@ -701,6 +702,26 @@
     "goodbye_ultra": {
       "name": "再见了奥特曼",
       "desc": "击破敌方护盾时，得到 3 力量 3 能源 3 火力。"
+    },
+    "miracle_man": {
+      "name": "奇迹之人",
+      "desc": "战斗的第 7 回合，造成的伤害翻倍。"
+    },
+    "planet_observer": {
+      "name": "行星观测员",
+      "desc": "对拥有「宇宙」词条的敌人伤害 +2，受到它们的伤害 -2。"
+    },
+    "blood_marathon": {
+      "name": "吐血的马拉松",
+      "desc": "机体强化的费用下降 30%。"
+    },
+    "seventh_member": {
+      "name": "第七号队员",
+      "desc": "六位羁绊全部集齐时，受到的所有伤害 -7。"
+    },
+    "morning_star": {
+      "name": "西边的启明星",
+      "desc": "耐久低于 50% 时，每回合额外抽 2 张卡。"
     }
   },
   "vehicle": {

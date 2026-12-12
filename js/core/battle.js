@@ -78,6 +78,11 @@ export class Battle {
       tooStrong: plist.includes('too_strong'),
       twoLives: plist.includes('two_lives'),
       goodbyeUltra: plist.includes('goodbye_ultra'),
+      // 诸星团
+      miracleMan: plist.includes('miracle_man'),
+      planetObserver: plist.includes('planet_observer'),
+      seventhMember: plist.includes('seventh_member'),
+      morningStar: plist.includes('morning_star'),
     };
 
     this.v = {
@@ -333,7 +338,8 @@ export class Battle {
       const drawCount =
         this.mech.draw +
         (this.v.statuses.power_draw || 0) +
-        (first && this.passives.beginning ? 2 : 0);
+        (first && this.passives.beginning ? 2 : 0) +
+        (this.passives.morningStar && this.v.hp / this.v.maxHp < 0.5 ? 2 : 0);
       if (first && this.passives.beginning) this.logMsg('「一切的开始」：第一回合多抽 2 张卡');
       this.drawCards(drawCount);
       return;
@@ -976,6 +982,10 @@ export class Battle {
       d += pb.flat;
       src.push(...pb.sources);
     }
+    // 行星观测员：对宇宙词条的敌人 +2
+    if (this.passives.planetObserver && enemy.tags?.includes('宇宙')) { d += 2; src.push('行星观测员'); }
+    // 奇迹之人：第七回合伤害翻倍
+    if (this.passives.miracleMan && this.turn === 7) { d *= 2; src.push('奇迹之人'); }
     if (this.v.statuses.weak) d = Math.floor(d * 0.75);
     if (this.lightPiercesDefense(this.actor)) src.push('光明');
     else d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
@@ -1014,6 +1024,9 @@ export class Battle {
       d += pb.flat;
       src.push(...pb.sources);
     }
+    // 行星观测员 / 奇迹之人
+    if (this.passives.planetObserver && enemy.tags?.includes('宇宙')) { d += 2; src.push('行星观测员'); }
+    if (this.passives.miracleMan && this.turn === 7) { d *= 2; src.push('奇迹之人'); }
     if (this.tiga.statuses.weak) d = Math.floor(d * 0.75);
     if (this.lightPiercesDefense(this.actor)) src.push('光明');
     else d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
@@ -1202,6 +1215,14 @@ export class Battle {
     if (opts.attack && !isPlayerTarget) {
       const dr = this.tagValue(target, 'dr');
       if (dr > 0) dmg = Math.max(1, dmg - dr);
+    }
+    // 行星观测员：来自「宇宙」词条敌人的伤害 -2
+    if (opts.attack && isPlayerTarget && this.passives.planetObserver && opts.attacker?.tags?.includes('宇宙')) {
+      dmg = Math.max(1, dmg - 2);
+    }
+    // 第七号队员：六个羁绊齐了，受到的所有伤害 -7
+    if (opts.attack && isPlayerTarget && this.passives.seventhMember && (this.run.bonds?.length || 0) >= 6) {
+      dmg = Math.max(1, dmg - 7);
     }
     // 即使经过了几亿年漫长时光：受到的伤害 -2
     if (opts.attack && isPlayerTarget && this.passives.afterEons) {
@@ -1513,7 +1534,9 @@ export class Battle {
     if (!this.piles.tigaDraw) this.resetTigaPiles(this.tiga.form);
     for (const c of this.piles.hand) if (c.mode === 'tiga') this.piles.tigaDiscard.push(c);
     this.piles.hand = [];
-    const size = this.cfg.tiga.handSize || 4;
+    const size =
+      (this.cfg.tiga.handSize || 4) +
+      (this.passives.morningStar && this.tiga.hp / this.tiga.maxHp < 0.5 ? 2 : 0);
     for (let i = 0; i < size; i++) {
       if (!this.piles.tigaDraw.length) {
         this.piles.tigaDraw = this.rng.shuffle(this.piles.tigaDiscard);
