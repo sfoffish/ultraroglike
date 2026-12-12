@@ -123,6 +123,13 @@ export class Battle {
     return (e.tags || []).flatMap((t) => defs[t]?.effects || []);
   }
 
+  // 某个词条效果的数值合计（例如机械的减伤 2）
+  tagValue(e, type) {
+    return this.tagEffects(e)
+      .filter((f) => f.type === type)
+      .reduce((n, f) => n + (f.amount || 0), 0);
+  }
+
   applyTagStats(e) {
     e.tagAtk = 0;
     for (const f of this.tagEffects(e)) {
@@ -681,7 +688,12 @@ export class Battle {
         case 'status_enemy': {
           const t = this.resolveTarget(target);
           if (!t) break;
-          if (e.chance != null && this.rng.next() * 100 >= e.chance) {
+          // 机械：中麻痹的几率翻倍
+          let chance = e.chance;
+          if (chance != null && e.status === 'paralyze') {
+            chance = Math.min(100, chance * (1 + this.tagValue(t, 'paralyzeChance') / 100));
+          }
+          if (chance != null && this.rng.next() * 100 >= chance) {
             this.fx.push({ kind: 'resist', target: t.uid, status: e.status });
             break;
           }
@@ -1063,6 +1075,11 @@ export class Battle {
     if (opts.attack && isPlayerTarget && this.passives.ancientGene && opts.attacker?.tags?.includes('超古代')) {
       // 超古代基因：受到超古代怪兽的伤害 -2（机体与奥特曼都生效）
       dmg = Math.max(1, dmg - 2);
+    }
+    // 机械：受到的所有攻击伤害 -2
+    if (opts.attack && !isPlayerTarget) {
+      const dr = this.tagValue(target, 'dr');
+      if (dr > 0) dmg = Math.max(1, dmg - dr);
     }
     if (opts.attack && (target === this.tiga || target === this.v) && this.passives.neverGiveUp) {
       // 根本赢不了：自身受到伤害降低 floor(有效羁绊数 / 2)，机体与奥特曼都吃

@@ -1572,3 +1572,36 @@ test('杰顿招式：提颈投掷、火球带侵蚀、吸收给反击、瞬移�
   assert.equal(e.statuses.thorns, 1);
   assert.ok(e.block >= 10, '护盾 10');
 });
+test('机械词条：麻痹几率翻倍，受到攻击 -2', () => {
+  const { b } = newBattle(216, { encounter: enc('s2_mecha') });
+  const e = b.enemies[0];
+  assert.ok(e.tags.includes('机械'), '机械赛文是机械');
+
+  // 减伤：本来 10 点只吃 8 点
+  e.hp = 100;
+  e.block = 0;
+  b.dealDamage(e, 10, { attack: true });
+  assert.equal(e.hp, 92, '10 - 2 = 8');
+
+  // 麻痹：电击拳 20%，机械翻倍到 40%，所以 35% 的点也能中
+  b.transform();
+  b.tiga.statuses = {};
+  b.tiga.energy = 3;
+  b.rng.next = () => 0.35;
+  e.hp = 100;
+  e.statuses = {};
+  b.piles.hand = [{ uid: 'shock', id: 't_shock_fist', mode: 'tiga' }];
+  assert.equal(b.playCard(0, e.uid).ok, true);
+  assert.equal(e.statuses.paralyze, 1, '35% 落在翻倍后的 40% 里');
+});
+
+test('强博王：血量与招式强化', () => {
+  const j = db.enemies.get('jumbo_king');
+  assert.deepEqual(j.hp, [240, 250]);
+  assert.equal(j.atk, 20);
+  assert.equal(j.def, 9);
+  assert.equal(j.moves.find((m) => m.id === 'charge').damage, 34, '融合冲撞 34 点');
+  assert.equal(j.moves.find((m) => m.id === 'flame').damage, 24);
+  assert.equal(j.moves.find((m) => m.id === 'poison').amount, 4);
+  assert.equal(j.moves.find((m) => m.id === 'shield').block, 26);
+});

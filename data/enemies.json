@@ -1331,7 +1331,7 @@
       "atk": 15,
       "def": 6,
       "spd": 6,
-      "tags": ["宇宙"],
+      "tags": ["宇宙", "机械"],
       "desc": "照着赛文做出来的机械体。头镖是假的，杀意是真的。",
       "moves": [
         { "id": "beam", "name": "机械眼射线", "intent": "attack", "damage": 13, "weight": 40 },
@@ -1605,20 +1605,21 @@
       "name": "强博王",
       "glyph": "强",
       "act": 4,
-      "hp": [220, 230],
-      "atk": 18,
-      "def": 8,
+      "hp": [240, 250],
+      "atk": 20,
+      "def": 9,
       "spd": 4,
       "tags": ["宇宙", "融合兽"],
       "boss": true,
       "final": true,
       "desc": "由数头怪兽拼成的合成兽，每一块都还在按自己的本能行动。",
       "moves": [
-        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 19, "weight": 25 },
-        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 9, "times": 3, "weight": 30 },
-        { "id": "poison", "name": "毒雾", "intent": "debuff", "status": "poison", "amount": 3, "weight": 15 },
-        { "id": "crush", "name": "压制", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 15 },
-        { "id": "shield", "name": "甲壳", "intent": "defend", "block": 22, "weight": 15 }
+        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 24, "weight": 22 },
+        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 10, "times": 3, "weight": 28 },
+        { "id": "charge", "name": "融合冲撞", "intent": "attack", "damage": 34, "cost": 2, "weight": 16 },
+        { "id": "poison", "name": "毒雾", "intent": "attack_debuff", "damage": 8, "status": "poison", "amount": 4, "weight": 14 },
+        { "id": "crush", "name": "压制", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 10 },
+        { "id": "shield", "name": "甲壳", "intent": "defend", "block": 26, "weight": 10 }
       ],
       "actions": 2
     }
