@@ -310,6 +310,54 @@ test('五颗星 · 强敌与第四幕：希波利特星人、强博王', () => {
   }
 });
 
+test('四幕道中一律不给变身：迪迦 / 戴拿 / 五颗星', () => {
+  const lines = [
+    { scenarioId: 'glory', acts: difficulty('glory', 'hard').acts, keyWord: '神光棒' },
+    { scenarioId: 'frontier', acts: difficulty('frontier', 'hard').acts, keyWord: '权藤' },
+    { scenarioId: 'five_stars', acts: difficulty('five_stars', 'hard').acts, keyWord: '哥哥们' },
+  ];
+  for (const line of lines) {
+    const run = newRun(line.acts, { scenarioId: line.scenarioId, difficulty: 'hard' });
+    run.actIndex = 3;
+    run.ensureAct();
+    const runActs = db.encounters.filter(
+      (e) => (e.scenario || 'glory') === line.scenarioId && e.act === 4 && e.kind !== 'final'
+    );
+    assert.ok(runActs.length > 0, `${line.scenarioId} 应当有第四幕道中`);
+    for (const e of runActs) assert.equal(e.noTransformOnCrash, true, `${e.id} 应当不给变身`);
+    assert.equal(run.act.noTransformText.includes(line.keyWord), true, `${line.scenarioId} 的缘由文案不对`);
+  }
+});
+
+test('道中补给：五张候选卡只从本机自有牌与补给池里抽', () => {
+  const pool = new Set(db.config.supplyPool);
+  for (const id of pool) assert.ok(db.cards.has(id), `补给池里的卡不存在：${id}`);
+
+  const run = newRun(difficulty('five_stars', 'normal').acts, { scenarioId: 'five_stars' });
+  const opts = run.supplyOptions(new Rng(42));
+  assert.equal(opts.length, 5, '固定给 5 张');
+  assert.equal(new Set(opts).size, 5, '不能重复');
+
+  const own = new Set((run.mech.deck || []).concat([...pool]));
+  for (const id of opts) assert.ok(own.has(id), `候选卡 ${id} 不该出现`);
+
+  // 换一台机体后，别的机体的特有卡也不该混进来
+  const kura = newRun(difficulty('five_stars', 'normal').acts, { mechId: 'kurakof' });
+  const kuraOpts = kura.supplyOptions(new Rng(7));
+  const foreign = new Set();
+  for (const m of db.config.mechs) {
+    if (m.id === 'kurakof') continue;
+    for (const id of m.special || []) foreign.add(id);
+  }
+  for (const id of kuraOpts) assert.ok(!foreign.has(id), `混进了别机体的特有卡：${id}`);
+
+  // 新卡都在补给池里
+  for (const id of ['fire_tune', 'phys_train', 'param_tune', 'fuel_save', 'strong_beam', 'anesthetic']) {
+    assert.ok(pool.has(id), `补给池缺少 ${id}`);
+  }
+});
+
+
 
 
 

@@ -918,6 +918,100 @@
           "bonusPct": 25
         }
       ]
+    },
+    {
+      "id": "fire_tune",
+      "name": "火力整备",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "火",
+      "text": "获得 3 层火力（火力伤害 +1/层，回合结束衰减）。",
+      "effects": [{ "type": "status_self", "status": "firepower", "amount": 3 }]
+    },
+    {
+      "id": "phys_train",
+      "name": "物理强化",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "力",
+      "text": "获得 3 层力量（物理伤害 +1/层，回合结束衰减）。",
+      "effects": [{ "type": "status_self", "status": "strength", "amount": 3 }]
+    },
+    {
+      "id": "param_tune",
+      "name": "参数调整",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "参",
+      "text": "获得 3 层能源（光线伤害 +1/层，回合结束衰减）。",
+      "effects": [{ "type": "status_self", "status": "energy", "amount": 3 }]
+    },
+    {
+      "id": "fuel_save",
+      "name": "燃油节约",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 0,
+      "glyph": "油",
+      "text": "立即补充 2 点燃油。消耗。",
+      "exhaust": true,
+      "effects": [{ "type": "fuel", "amount": 2 }]
+    },
+    {
+      "id": "strong_beam",
+      "name": "强力光束",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "束",
+      "damageType": "light",
+      "text": "造成 13 点光线伤害。",
+      "effects": [{ "type": "damage", "amount": 13 }]
+    },
+    {
+      "id": "anesthetic",
+      "name": "麻醉弹",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "麻",
+      "damageType": "physical",
+      "text": "造成 6 点伤害，35% 几率眩晕敌方 1 回合。",
+      "effects": [
+        { "type": "damage", "amount": 6 },
+        { "type": "status_enemy", "status": "stun", "amount": 1, "chance": 35 }
+      ]
+    },
+    {
+      "id": "armor_patch",
+      "name": "装甲修补",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "补",
+      "text": "获得 8 点护盾。",
+      "effects": [{ "type": "block", "amount": 8 }]
+    },
+    {
+      "id": "tactical_read",
+      "name": "战术预判",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 0,
+      "glyph": "判",
+      "text": "抽 2 张战术卡。",
+      "effects": [{ "type": "draw", "amount": 2 }]
     }
   ]
 }

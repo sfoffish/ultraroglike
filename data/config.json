@@ -766,5 +766,15 @@
       ]
     }
   },
-  "bondAbilityCost": 200
+  "bondAbilityCost": 200,
+  "supplyPool": [
+    "fire_tune",
+    "phys_train",
+    "param_tune",
+    "fuel_save",
+    "strong_beam",
+    "anesthetic",
+    "armor_patch",
+    "tactical_read"
+  ]
 }

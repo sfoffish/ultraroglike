@@ -96,6 +96,7 @@
       "weights": { "battle": 54, "elite": 12, "event": 13, "shop": 7, "rest": 9, "treasure": 5 },
       "boss": "s4_boss",
       "events": ["ruins", "yazumi_analysis", "rena_comm", "iruma_order", "horii_tune", "supply_drop"],
+      "noTransformText": "哥哥们给的能量只够撑一次变身，这里没有第二次。",
       "intro": "五颗星的光在这里交汇。强博王站在尽头，等着看你会成为谁。"
     }
   ]

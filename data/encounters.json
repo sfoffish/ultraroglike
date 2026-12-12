@@ -1025,7 +1025,8 @@
       "enemies": ["ace_killer"],
       "minFloor": 1,
       "maxFloor": 8,
-      "weight": 9
+      "weight": 9,
+      "noTransformOnCrash": true
     },
     {
       "id": "s4_doragori",
@@ -1036,7 +1037,8 @@
       "enemies": ["doragori"],
       "minFloor": 1,
       "maxFloor": 8,
-      "weight": 9
+      "weight": 9,
+      "noTransformOnCrash": true
     },
     {
       "id": "s4_vakishim",
@@ -1047,7 +1049,8 @@
       "enemies": ["vakishim"],
       "minFloor": 2,
       "maxFloor": 8,
-      "weight": 9
+      "weight": 9,
+      "noTransformOnCrash": true
     },
     {
       "id": "s4_pair",
@@ -1058,7 +1061,8 @@
       "enemies": ["vakishim", "doragori"],
       "minFloor": 4,
       "maxFloor": 8,
-      "weight": 8
+      "weight": 8,
+      "noTransformOnCrash": true
     },
     {
       "id": "s4_elite",
@@ -1069,7 +1073,8 @@
       "enemies": ["hipporit"],
       "minFloor": 4,
       "maxFloor": 8,
-      "weight": 10
+      "weight": 10,
+      "noTransformOnCrash": true
     },
     {
       "id": "s4_boss",

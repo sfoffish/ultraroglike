@@ -270,6 +270,20 @@ export class Run {
     return this.rng.weighted(list, (e) => e.weight || 1) || list[0] || null;
   }
 
+  // 道中补给：本机自带牌 + 通用补给牌，抽 5 张；绝不掺别的机体特有卡
+  supplyOptions(rng = this.rng, count = 5) {
+    const banned = new Set();
+    for (const m of this.db.config.mechs || []) {
+      if (m.id === this.mechId) continue;
+      for (const id of m.special || []) banned.add(id);
+    }
+    const pool = [];
+    for (const id of this.mech.deck || []) pool.push(id);
+    for (const id of this.db.config.supplyPool || []) pool.push(id);
+    const ids = [...new Set(pool)].filter((id) => this.db.cards.has(id) && !banned.has(id));
+    return rng.shuffle(ids).slice(0, Math.min(count, ids.length));
+  }
+
   rewardFor(node) {
     const kind = node.type === 'elite' ? 'elite' : node.type === 'boss' ? 'boss' : 'battle';
     const budget = rollBudget(this.db, this.rng, kind);

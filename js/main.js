@@ -31,6 +31,7 @@ import { bondScreen } from './ui/screens/bond.js';
 import { mapScreen } from './ui/screens/map.js';
 import { battleScreen } from './ui/screens/battle.js';
 import { rewardScreen } from './ui/screens/reward.js';
+import { supplyScreen } from './ui/screens/supply.js';
 import { upgradeScreen } from './ui/screens/upgrade.js';
 import { restScreen } from './ui/screens/rest.js';
 import { finalPrepScreen } from './ui/screens/finalPrep.js';
@@ -88,6 +89,7 @@ class App {
       case 'map': el = mapScreen(this); break;
       case 'battle': el = battleScreen(this); break;
       case 'reward': el = rewardScreen(this); break;
+      case 'supply': el = supplyScreen(this); break;
       case 'upgrade': el = upgradeScreen(this); break;
       case 'rest': el = restScreen(this); break;
       case 'finalPrep': el = finalPrepScreen(this); break;
@@ -570,8 +572,13 @@ class App {
       const budget = this.run.rng.int(this.db.config.budget.treasure[0], this.db.config.budget.treasure[1]);
       this.run.addBudget(budget);
       this.run.clearCurrent();
-      this.payload = { reward: { budget }, node };
-      this.screen = 'reward';
+      // 道中补给：经费之外，还给一次「五选二」的换牌机会
+      this.payload = {
+        node,
+        budget,
+        supply: { options: this.run.supplyOptions(this.run.rng), used: [] },
+      };
+      this.screen = 'supply';
       this.save();
       this.render();
       return;
@@ -820,6 +827,41 @@ class App {
   skipUpgrade() {
     this.upgradeReturn = 'postBattle';
     this.finishUpgrade();
+  }
+
+  // ---------- 道中补给 ----------
+
+  pickSupplyCard(id) {
+    const supply = this.payload && this.payload.supply;
+    if (!supply || supply.used.length >= 2 || supply.used.includes(id)) return;
+    const card = this.db.cards.get(id);
+    deckModal(this, {
+      title: `用「${card ? card.name : id}」替换哪张卡？`,
+      note: '点一张现有卡片换掉它，或者直接关掉窗口放弃这次替换。',
+      onPick: (index) => this.replaceDeckCard(index, id),
+    });
+  }
+
+  replaceDeckCard(index, newId) {
+    const supply = this.payload && this.payload.supply;
+    if (!supply || supply.used.length >= 2) return;
+    const inst = this.run.deck[index];
+    if (!inst) return;
+    const name = (id) => (this.db.cards.get(id) || {}).name || id;
+    this.run.deck[index] = { id: newId };
+    supply.used.push(newId);
+    this.modal = null;
+    toast(`「${name(newId)}」替换了「${name(inst.id)}」`);
+    this.save();
+    this.render();
+  }
+
+  finishSupply() {
+    this.run.clearCurrent();
+    this.payload = null;
+    this.screen = 'map';
+    this.save();
+    this.render();
   }
 
   // ---------- 休息 ----------
