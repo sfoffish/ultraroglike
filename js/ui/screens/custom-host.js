@@ -46,10 +46,10 @@ function clearAvatar(app) {
   app.render();
 }
 
-export function customHostScreen(app) {
+// 计算可选列表与当前选择（没动过下拉时用默认值，主流程也会来取这个默认值）
+export function customOptions(app) {
   const db = app.db;
   const meta = app.meta || { protagonists: {} };
-
   // 只能选「已经解锁的人间体」的奥特曼
   const ultras = [
     ...new Set(
@@ -61,10 +61,17 @@ export function customHostScreen(app) {
   // 机体从所有已解锁人间体名下的机体里选
   const mechIds = unlockedMechIds(meta, db);
   const mechs = mechIds.map((id) => db.config.mechs.find((m) => m.id === id)).filter(Boolean);
-
-  const name = app.customNameDraft ?? '你';
   const ultra = ultras.includes(app.customUltraDraft) ? app.customUltraDraft : ultras[0] || '';
   const mechId = mechs.some((m) => m.id === app.customMechDraft) ? app.customMechDraft : mechs[0]?.id || '';
+  return { ultras, mechs, ultra, mechId };
+}
+
+export function customHostScreen(app) {
+  const db = app.db;
+  const meta = app.meta || { protagonists: {} };
+  const { ultras, mechs, ultra, mechId } = customOptions(app);
+
+  const name = app.customNameDraft ?? '你';
   const art = meta.customArt || '';
 
   const fileInput = h('input', {

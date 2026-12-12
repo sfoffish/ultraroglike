@@ -28,7 +28,7 @@ import { menuScreen } from './ui/screens/menu.js';
 import { scenarioScreen } from './ui/screens/scenario.js';
 import { difficultyScreen } from './ui/screens/difficulty.js';
 import { protagonistScreen } from './ui/screens/protagonist.js';
-import { customHostScreen } from './ui/screens/custom-host.js';
+import { customHostScreen, customOptions } from './ui/screens/custom-host.js';
 import { bondScreen } from './ui/screens/bond.js';
 import { mapScreen } from './ui/screens/map.js';
 import { battleScreen } from './ui/screens/battle.js';
@@ -278,9 +278,11 @@ class App {
   }
 
   confirmCustomHost() {
-    const name = (this.customNameDraft || '').trim();
-    const ultra = this.customUltraDraft || '';
-    const mechId = this.customMechDraft || '';
+    // 玩家没动过下拉时，用界面上显示的默认选项
+    const fallback = customOptions(this);
+    const name = (this.customNameDraft ?? '你').trim();
+    const ultra = this.customUltraDraft || fallback.ultra;
+    const mechId = this.customMechDraft || fallback.mechId;
     if (!name) {
       toast('先给自己起个名字');
       return;
@@ -293,6 +295,9 @@ class App {
       toast('还没选要驾驶的机体');
       return;
     }
+    this.customNameDraft = name;
+    this.customUltraDraft = ultra;
+    this.customMechDraft = mechId;
     this.pendingProtagonist = 'custom';
     this.customName = name.slice(0, 8);
     this.customUltra = ultra;
