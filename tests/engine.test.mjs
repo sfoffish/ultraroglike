@@ -26,6 +26,7 @@ import {
   unlockPassive,
   unlockProtagonist,
   orderedProtagonists,
+  unlockedMechIds,
 } from '../js/core/meta.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -1732,4 +1733,32 @@ test('自定义主角的五条被动', () => {
   crit.v.block = 0;
   crit.dealDamage(crit.v, 20, { attack: true, crit: true, attacker: crit.enemies[0] });
   assert.equal(crit.v.block, 5, '20 的 25%');
+});
+test('自定义主角：机体从已解锁的机体里自由选', () => {
+  const meta = emptyMeta();
+  const ids = unlockedMechIds(meta, db);
+  assert.ok(ids.includes('falcon1'), '默认能选大古的飞燕一号');
+  assert.ok(!ids.includes('eagle_alpha'), '飞鸟没解锁时没有胜利神鹰α号');
+
+  const m2 = emptyMeta();
+  awardLight(m2, 99999);
+  assert.equal(unlockProtagonist(m2, db, 'shin').ok, true);
+  const ids2 = unlockedMechIds(m2, db);
+  assert.ok(ids2.includes('eagle_alpha'), '解锁飞鸟后能选胜利神鹰α号');
+
+  // 自定义主角没有固定机体路线
+  const def = db.config.protagonists.find((p) => p.id === 'custom');
+  assert.deepEqual(def.mechs, [], '自定义主角不预置机体');
+
+  // 选哪台就用哪台，跟人间体无关
+  const run = new Run(db, 9, {
+    protagonist: 'custom',
+    name: '选机者',
+    ultraman: '戴拿奥特曼',
+    mechId: 'eagle_alpha',
+    bonds: [],
+  });
+  assert.equal(run.mechId, 'eagle_alpha');
+  assert.equal(run.mech.id, 'eagle_alpha');
+  assert.equal(run.vehicleMaxHp, run.mech.maxHp);
 });

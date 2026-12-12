@@ -280,6 +280,7 @@ class App {
   confirmCustomHost() {
     const name = (this.customNameDraft || '').trim();
     const ultra = this.customUltraDraft || '';
+    const mechId = this.customMechDraft || '';
     if (!name) {
       toast('先给自己起个名字');
       return;
@@ -288,9 +289,14 @@ class App {
       toast('还没选要变身的奥特曼');
       return;
     }
+    if (!mechId) {
+      toast('还没选要驾驶的机体');
+      return;
+    }
     this.pendingProtagonist = 'custom';
     this.customName = name.slice(0, 8);
     this.customUltra = ultra;
+    this.customMech = mechId;
     this.screen = 'bond';
     this.render();
   }
@@ -314,7 +320,7 @@ class App {
     this.run = new Run(this.db, seed, {
       protagonist,
       bonds: [bondId],
-      mechId: mech?.id,
+      mechId: custom ? this.customMech : mech?.id,
       passives,
       // 自定义人间体：玩家取的名字与挑选的奥特曼
       name: custom ? this.customName || '无名战士' : undefined,

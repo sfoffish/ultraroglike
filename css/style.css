@@ -1172,6 +1172,15 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   border: 1px dashed var(--line); color: var(--ink-dim); font-size: 13px;
 }
 .custom-preview b { color: var(--gold-soft); font-family: var(--kai); letter-spacing: 2px; }
+.custom-field { margin-top: 14px; }
+.custom-field .custom-label { margin-top: 0; }
+.custom-select {
+  width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line-2);
+  background: rgba(10, 15, 22, 0.9); color: var(--ink); font-size: 14px;
+  font-family: inherit; letter-spacing: 1px; cursor: pointer;
+}
+.custom-select:focus { outline: none; border-color: rgba(200, 85, 61, 0.7); }
+.custom-note { margin-top: 6px; font-size: 11px; color: var(--ink-faint); letter-spacing: 1px; }
 .protagonist-glyph {
   width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 50%;
   display: grid; place-items: center; font-family: var(--kai); font-size: 40px; color: #e9eef8;

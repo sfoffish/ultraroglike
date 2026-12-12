@@ -138,6 +138,16 @@ export function currentMech(meta, db, protagonistId) {
   return best;
 }
 
+// 所有已解锁人间体名下「已拥有」的机体（自定义主角从这里自由挑选）
+export function unlockedMechIds(meta, db) {
+  const ids = [];
+  for (const p of db.config.protagonists || []) {
+    if (!protagonistUnlocked(meta, db, p.id)) continue;
+    for (const id of ownedMechIds(meta, db, p.id)) if (!ids.includes(id)) ids.push(id);
+  }
+  return ids;
+}
+
 export function nextMech(meta, db, protagonistId) {
   const list = mechList(db, protagonistId);
   const owned = ownedMechIds(meta, db, protagonistId);

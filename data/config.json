@@ -20,7 +20,7 @@
       "unlockCost": 0,
       "passives": ["see_star", "after_eons", "light_warrior", "hero_needed", "just_like_you"],
       "passiveCosts": [0, 120, 200, 320, 480],
-      "mechs": ["falcon1", "falcon2", "falcon_exj", "yagdrasil"],
+      "mechs": [],
       "art": "",
       "banner": ""
     },

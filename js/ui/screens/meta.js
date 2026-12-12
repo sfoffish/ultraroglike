@@ -145,7 +145,11 @@ export function metaScreen(app) {
           ),
           mechs.length
             ? h('div', { class: 'lp-mechs' }, ...mechs.map((m) => mechRow(app, m, { owned: owned.includes(m.id), current: current?.id === m.id })))
-            : h('div', { class: 'lp-empty' }, '这一位人间体的机体路线还在制作中。')
+            : h(
+                'div',
+                { class: 'lp-empty' },
+                def?.custom ? '自定义主角没有固定机体路线，出击时自由选择一台已解锁的机体。' : '这一位人间体的机体路线还在制作中。'
+              )
         )
       )
     )
