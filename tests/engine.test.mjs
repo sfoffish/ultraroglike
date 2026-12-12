@@ -1332,7 +1332,7 @@ test('装甲修补：8 点护盾，并恢复 3% 耐久', () => {
   assert.equal(b.v.block, 8, '护盾 8');
   assert.equal(b.v.hp, 104, '140 耐久的 3% = 4');
 });
-test('机动追击：伤害 = 8 + 速度等级 × 3', () => {
+test('机动追击：伤害 = 8 + 速度等级 × 1', () => {
   const { run, b } = newBattle(202);
   run.vehicleUp.speed = 2;
   b.v.energy = 5;
@@ -1347,7 +1347,7 @@ test('机动追击：伤害 = 8 + 速度等级 × 3', () => {
 
   const res = b.playCard(0, b.enemies[0].uid);
   assert.equal(res.ok, true);
-  assert.equal(base, 14, '8 + 2×3');
+  assert.equal(base, 10, '8 + 2×1');
 });
 
 test('引爆器：本回合每次攻击额外造成目标侵蚀层数的伤害', () => {
