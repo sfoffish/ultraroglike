@@ -1,6 +1,6 @@
 // 选择人间体：转轮式档案，一次看一位，左右翻页（点击箭头 / 拖动 / 方向键）。
 import { h } from '../dom.js';
-import { currentMech, unlockedPassives, protagonistUnlocked } from '../../core/meta.js';
+import { currentMech, unlockedPassives, protagonistUnlocked, orderedProtagonists } from '../../core/meta.js';
 
 function lockNote(p) {
   if (p.locked) return p.lockNote || '内容制作中';
@@ -93,8 +93,9 @@ function attachSwipe(app, el) {
 }
 
 export function protagonistScreen(app) {
-  const list = app.db.config.protagonists || [];
   const meta = app.meta || { protagonists: {} };
+  // 已解锁的人间体排在转轮前面
+  const list = orderedProtagonists(meta, app.db);
   const info = app.db.config.passiveInfo || {};
   const idx = Math.min(Math.max(app.hostIndex || 0, 0), list.length - 1);
   const p = list[idx];

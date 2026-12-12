@@ -25,6 +25,7 @@ import {
   passiveCost,
   unlockPassive,
   unlockProtagonist,
+  orderedProtagonists,
 } from '../js/core/meta.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -1639,4 +1640,18 @@ test('斯菲亚召唤：首次登场必召唤，之后每 4 回合跳行动召�
   assert.equal(bolt.name, '斯菲亚侵蚀');
   assert.equal(bolt.status, 'vulnerable');
   assert.equal(bolt.amount, 1);
+});
+test('人间体转轮：已解锁的排在前面', () => {
+  const meta = emptyMeta();
+  const ordered = orderedProtagonists(meta, db);
+  assert.equal(ordered.length, db.config.protagonists.length, '一位不少');
+  assert.equal(ordered[0].id, 'daigo', '默认解锁的大古排第一');
+
+  const m2 = emptyMeta();
+  awardLight(m2, 99999);
+  assert.equal(unlockProtagonist(m2, db, 'shin').ok, true);
+  const o2 = orderedProtagonists(m2, db);
+  assert.equal(o2[0].id, 'daigo');
+  assert.equal(o2[1].id, 'shin', '解锁后的飞鸟紧跟在大古后面');
+  assert.ok(o2.findIndex((p) => p.id === 'hayata') > 1, '预留位被挤到后面');
 });

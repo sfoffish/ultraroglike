@@ -15,6 +15,7 @@ import {
   unlockPassive,
   protagonistUnlocked,
   protagonistDef,
+  orderedProtagonists,
   unlockProtagonist,
   markScenarioCleared,
   difficultyUnlocked,
@@ -257,9 +258,10 @@ class App {
       return;
     }
     this.pendingDifficulty = id;
-    // 首次进入时把转轮停在当前启用的人间体上
+    // 首次进入时把转轮停在当前启用的人间体上（已解锁的排在前面）
     if (this.hostIndex == null) {
-      const idx = (this.db.config.protagonists || []).findIndex((p) => p.enabled);
+      const ordered = orderedProtagonists(this.meta, this.db);
+      const idx = ordered.findIndex((p) => p.enabled);
       this.hostIndex = idx >= 0 ? idx : 0;
     }
     this.screen = 'protagonist';
@@ -272,9 +274,9 @@ class App {
     this.render();
   }
 
-  // 人间体转轮：循环翻页
+  // 人间体转轮：循环翻页（已解锁的排在前面）
   cycleHost(step) {
-    const list = this.db.config.protagonists || [];
+    const list = orderedProtagonists(this.meta || loadMeta(), this.db);
     if (!list.length) return;
     const cur = Math.min(Math.max(this.hostIndex || 0, 0), list.length - 1);
     this.hostIndex = (cur + step + list.length) % list.length;

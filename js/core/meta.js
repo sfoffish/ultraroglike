@@ -89,6 +89,15 @@ export function unlockCost(meta, db, id) {
   return def?.unlockCost || 0;
 }
 
+// 人间体转轮的顺序：已解锁的排前面，其余保持原有顺序
+export function orderedProtagonists(meta, db) {
+  const list = db.config.protagonists || [];
+  const unlocked = [];
+  const locked = [];
+  for (const p of list) (protagonistUnlocked(meta, db, p.id) ? unlocked : locked).push(p);
+  return [...unlocked, ...locked];
+}
+
 export function unlockProtagonist(meta, db, id) {
   const def = protagonistDef(db, id);
   if (!def || def.locked || protagonistUnlocked(meta, db, id)) return { ok: false, reason: '不可解锁' };
