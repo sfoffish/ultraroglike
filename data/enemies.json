@@ -973,6 +973,175 @@
         { "id": "shield", "name": "黑暗障壁", "intent": "defend", "block": 20, "weight": 15 }
       ],
       "actions": 2
+    },
+    {
+      "id": "sphere",
+      "name": "斯菲亚球体",
+      "glyph": "球",
+      "act": 1,
+      "hp": [66, 74],
+      "atk": 11,
+      "def": 2,
+      "spd": 8,
+      "tags": ["宇宙"],
+      "desc": "没有固定形态的宇宙生命体。单独一只不算可怕，但它们从来不单独来。",
+      "moves": [
+        { "id": "bump", "name": "撞击", "intent": "attack", "damage": 5, "times": 3, "weight": 45 },
+        { "id": "bolt", "name": "斯菲亚光弹", "intent": "attack", "damage": 10, "weight": 35 },
+        { "id": "parasite", "name": "寄生", "intent": "debuff", "status": "weak", "amount": 2, "weight": 20 }
+      ]
+    },
+    {
+      "id": "sphere_beast",
+      "name": "斯菲亚融合兽",
+      "glyph": "融",
+      "act": 1,
+      "hp": [105, 115],
+      "atk": 14,
+      "def": 5,
+      "spd": 5,
+      "tags": ["宇宙"],
+      "desc": "被斯菲亚寄生后扭曲的怪兽。外壳上还留着原来那个生命的轮廓。",
+      "moves": [
+        { "id": "claw", "name": "融合爪", "intent": "attack", "damage": 11, "weight": 40 },
+        { "id": "bolt", "name": "斯菲亚光弹", "intent": "attack", "damage": 13, "weight": 35 },
+        { "id": "harden", "name": "甲壳硬化", "intent": "defend", "block": 14, "weight": 25 }
+      ]
+    },
+    {
+      "id": "sphere_shell",
+      "name": "斯菲亚甲壳兽",
+      "glyph": "壳",
+      "act": 1,
+      "hp": [140, 150],
+      "atk": 16,
+      "def": 8,
+      "spd": 3,
+      "tags": ["宇宙"],
+      "elite": true,
+      "desc": "层层堆叠的斯菲亚把一头巨兽裹成了要塞，正面几乎打不穿。",
+      "moves": [
+        { "id": "heavy", "name": "重击", "intent": "attack", "damage": 15, "times": 2, "weight": 45 },
+        { "id": "charge", "name": "冲撞", "intent": "attack", "damage": 20, "weight": 30 },
+        { "id": "shell", "name": "甲壳", "intent": "defend", "block": 20, "weight": 25 }
+      ]
+    },
+    {
+      "id": "reicubas",
+      "name": "雷丘巴斯",
+      "glyph": "雷",
+      "act": 1,
+      "hp": [150, 160],
+      "atk": 16,
+      "def": 6,
+      "spd": 5,
+      "tags": ["宇宙"],
+      "boss": true,
+      "desc": "沉睡在深海要塞里的宇宙海兽。要塞上浮，是它醒来的信号。",
+      "moves": [
+        { "id": "rush", "name": "深海突袭", "intent": "attack", "damage": 12, "times": 2, "weight": 40 },
+        { "id": "bolt", "name": "斯菲亚光弹", "intent": "attack", "damage": 16, "weight": 30 },
+        { "id": "tide", "name": "潮汐压制", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 20 },
+        { "id": "shell", "name": "要塞甲壳", "intent": "defend", "block": 18, "weight": 10 }
+      ]
+    },
+    {
+      "id": "monera",
+      "name": "莫奈拉女王",
+      "glyph": "莫",
+      "act": 2,
+      "hp": [170, 180],
+      "atk": 15,
+      "def": 5,
+      "spd": 4,
+      "tags": ["宇宙"],
+      "boss": true,
+      "desc": "被斯菲亚扶上王座的女王。她要的不是胜利，是把所有人都留在赛场里。",
+      "moves": [
+        { "id": "tentacle", "name": "女王触手", "intent": "attack", "damage": 8, "times": 3, "weight": 40 },
+        { "id": "bolt", "name": "女王光弹", "intent": "attack", "damage": 18, "weight": 30 },
+        { "id": "wave", "name": "精神波", "intent": "debuff", "status": "weak", "amount": 2, "weight": 20 },
+        { "id": "guard", "name": "王座屏障", "intent": "defend", "block": 20, "weight": 10 }
+      ]
+    },
+    {
+      "id": "deathfacer",
+      "name": "戴斯法萨",
+      "glyph": "戴",
+      "act": 2,
+      "hp": [120, 130],
+      "atk": 17,
+      "def": 8,
+      "spd": 7,
+      "tags": ["宇宙"],
+      "boss": true,
+      "desc": "为这场比赛造出来的机械选手。规则是它定的，输了它也不认。",
+      "moves": [
+        { "id": "gun", "name": "连装机枪", "intent": "attack", "damage": 6, "times": 3, "weight": 40 },
+        { "id": "cannon", "name": "光束炮", "intent": "attack", "damage": 15, "weight": 30 },
+        { "id": "lock", "name": "锁定", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 20 },
+        { "id": "armor", "name": "装甲展开", "intent": "defend", "block": 15, "weight": 10 }
+      ]
+    },
+    {
+      "id": "terranoid",
+      "name": "泰拉诺伊德",
+      "glyph": "泰",
+      "act": 3,
+      "hp": [160, 170],
+      "atk": 17,
+      "def": 6,
+      "spd": 6,
+      "tags": ["宇宙"],
+      "boss": true,
+      "desc": "照着光的样子造出来的赝品。越像，就越让人心里发凉。",
+      "moves": [
+        { "id": "ray", "name": "强力光弹", "intent": "attack", "damage": 18, "weight": 35 },
+        { "id": "fist", "name": "重拳", "intent": "attack", "damage": 10, "times": 2, "weight": 35 },
+        { "id": "barrier", "name": "光之屏障", "intent": "defend", "block": 16, "weight": 20 },
+        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 10 }
+      ]
+    },
+    {
+      "id": "neo_geiger",
+      "name": "奈奥盖加雷德",
+      "glyph": "奈",
+      "act": 3,
+      "hp": [150, 160],
+      "atk": 16,
+      "def": 7,
+      "spd": 5,
+      "tags": ["宇宙"],
+      "boss": true,
+      "desc": "被斯菲亚强化过的老对手。上一次它输了，这一次它带着新的爪子回来。",
+      "moves": [
+        { "id": "claw", "name": "巨爪", "intent": "attack", "damage": 14, "times": 2, "weight": 40 },
+        { "id": "bite", "name": "咬击", "intent": "attack", "damage": 20, "weight": 30 },
+        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 },
+        { "id": "hide", "name": "硬化甲壳", "intent": "defend", "block": 16, "weight": 10 }
+      ]
+    },
+    {
+      "id": "grand_sphere",
+      "name": "古兰斯菲亚",
+      "glyph": "菲",
+      "act": 4,
+      "hp": [230, 240],
+      "atk": 19,
+      "def": 8,
+      "spd": 4,
+      "tags": ["宇宙"],
+      "boss": true,
+      "final": true,
+      "desc": "斯菲亚的本体，一颗吞掉光的黑色球体。它要把太阳系一起带走。",
+      "moves": [
+        { "id": "bolt", "name": "斯菲亚光弹", "intent": "attack", "damage": 19, "weight": 25 },
+        { "id": "tentacle", "name": "吞噬触手", "intent": "attack", "damage": 9, "times": 3, "weight": 30 },
+        { "id": "abyss", "name": "黑洞", "intent": "debuff", "status": "poison", "amount": 3, "weight": 15 },
+        { "id": "gravity", "name": "引力场", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 15 },
+        { "id": "shield", "name": "斯菲亚屏障", "intent": "defend", "block": 25, "weight": 15 }
+      ],
+      "actions": 2
     }
   ]
 }

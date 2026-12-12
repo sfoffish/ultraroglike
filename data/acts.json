@@ -31,6 +31,38 @@
       "boss": "e4_final",
       "events": ["ruins", "yazumi_analysis", "rena_comm", "iruma_order", "horii_tune", "supply_drop"],
       "intro": "露露耶的遗迹塌陷下去，三千万年的黑暗睁开了眼睛。卡蜜拉她们，一直在等一个答案。"
+    },
+    {
+      "id": "f1", "name": "第一幕", "title": "要塞不能上浮",
+      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 50, "elite": 9, "event": 16, "shop": 8, "rest": 11, "treasure": 6 },
+      "boss": "f1_boss",
+      "events": ["munakata_sniper", "horii_tune", "supply_drop", "iruma_order", "shinjoh_train", "rena_comm"],
+      "intro": "深海里的要塞开始上浮，声呐里全是细碎的回声。斯菲亚来了。"
+    },
+    {
+      "id": "f2", "name": "第二幕", "title": "并未结束的比赛",
+      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 51, "elite": 10, "event": 15, "shop": 8, "rest": 10, "treasure": 6 },
+      "boss": "f2_boss",
+      "events": ["yazumi_analysis", "ruins", "supply_drop", "horii_tune", "munakata_sniper", "iruma_order"],
+      "intro": "比赛结束的哨声早吹过了。可对面的选手还在场地中央站着，一步也不肯退。"
+    },
+    {
+      "id": "f3", "name": "第三幕", "title": "膨胀的欲望",
+      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 52, "elite": 11, "event": 15, "shop": 7, "rest": 10, "treasure": 5 },
+      "boss": "f3_boss",
+      "events": ["ruins", "iruma_order", "yazumi_analysis", "horii_tune", "supply_drop", "rena_comm"],
+      "intro": "有人想借斯菲亚的手变成神。欲望膨胀得比黑暗还快。"
+    },
+    {
+      "id": "f4", "name": "第四幕", "title": "太阳系毁灭",
+      "floors": 8, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 54, "elite": 12, "event": 13, "shop": 7, "rest": 9, "treasure": 5 },
+      "boss": "f4_boss",
+      "events": ["ruins", "yazumi_analysis", "rena_comm", "iruma_order", "horii_tune", "supply_drop"],
+      "intro": "斯菲亚把整颗星球包进了黑暗里。这一次，赌注是整个太阳系。"
     }
   ]
 }

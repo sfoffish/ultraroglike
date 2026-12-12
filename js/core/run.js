@@ -260,14 +260,13 @@ export class Run {
       if (boss) return boss;
     }
     const floor = node.row + 1;
+    // 遭遇按剧本分池：同一个「第 N 幕」在不同剧本里是完全不同的敌人
+    const inPool = (e) =>
+      (e.scenario || 'glory') === this.scenarioId && e.act === this.actIndex + 1 && e.kind === kind;
     const pool = this.db.encounters.filter(
-      (e) =>
-        e.act === this.actIndex + 1 &&
-        e.kind === kind &&
-        (e.minFloor == null || floor >= e.minFloor) &&
-        (e.maxFloor == null || floor <= e.maxFloor)
+      (e) => inPool(e) && (e.minFloor == null || floor >= e.minFloor) && (e.maxFloor == null || floor <= e.maxFloor)
     );
-    const list = pool.length ? pool : this.db.encounters.filter((e) => e.act === this.actIndex + 1 && e.kind === kind);
+    const list = pool.length ? pool : this.db.encounters.filter(inPool);
     return this.rng.weighted(list, (e) => e.weight || 1) || list[0] || null;
   }
 

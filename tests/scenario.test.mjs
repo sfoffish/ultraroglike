@@ -36,19 +36,23 @@ function newBattle(run, encounterId) {
   return b;
 }
 
-test('剧本数据：致以辉煌的人开放两档难度，另外两个只有名字', () => {
+test('剧本数据：两条剧本各两档难度，星星只有名字', () => {
   const glory = scenario('glory');
   assert.ok(glory, '应有「致以辉煌的人」');
   assert.equal(glory.enabled, true);
   assert.deepEqual(glory.difficulties.map((d) => d.id), ['normal', 'hard']);
   assert.equal(difficulty('glory', 'hard').requires, 'normal', '困难要简单通关后解锁');
 
-  for (const id of ['frontier', 'five_stars']) {
-    const s = scenario(id);
-    assert.ok(s, `应有剧本 ${id}`);
-    assert.equal(s.enabled, false, `${s.name} 暂不开放`);
-    assert.equal(s.name.length > 0, true);
-  }
+  const frontier = scenario('frontier');
+  assert.equal(frontier.enabled, true, '探寻新领域已开放');
+  assert.deepEqual(frontier.difficulties.map((d) => d.id), ['normal', 'hard']);
+  assert.equal(difficulty('frontier', 'hard').requires, 'normal');
+  assert.ok(difficulty('frontier', 'normal').clearText.includes('暂时的'));
+  assert.ok(difficulty('frontier', 'hard').clearText.includes('新的时代'));
+
+  const stars = scenario('five_stars');
+  assert.ok(stars, '应有「散落在银河的五颗星」');
+  assert.equal(stars.enabled, false, '星星暂不开放');
 });
 
 test('简单模式三幕：打完第三幕即通关', () => {
@@ -161,3 +165,60 @@ test('老存档没有剧本字段时回退到简单三幕之外仍可用', () =>
   assert.equal(back.difficulty, 'normal');
   assert.equal(back.actCount, db.acts.length, '没有幕序列时用全量幕');
 });
+
+test('探寻新领域：三幕打完即通关，三段首领各就各位', () => {
+  assert.deepEqual(difficulty('frontier', 'normal').acts, ['f1', 'f2', 'f3']);
+  assert.deepEqual(difficulty('frontier', 'hard').acts, ['f1', 'f2', 'f3', 'f4']);
+
+  const run = newRun(difficulty('frontier', 'normal').acts, { scenarioId: 'frontier' });
+  assert.equal(run.act.title, '要塞不能上浮');
+  assert.equal(run.act.boss, 'f1_boss');
+  assert.deepEqual(enc('f1_boss').enemies, ['reicubas']);
+
+  run.advanceAct();
+  assert.equal(run.act.title, '并未结束的比赛');
+  assert.deepEqual(enc('f2_boss').enemies, ['monera', 'deathfacer']);
+
+  run.advanceAct();
+  assert.equal(run.act.title, '膨胀的欲望');
+  assert.deepEqual(enc('f3_boss').enemies, ['terranoid', 'neo_geiger']);
+
+  assert.equal(run.advanceAct(), true, '第三幕结束即通关');
+  assert.equal(run.victory, true);
+});
+
+test('探寻新领域 · 困难：第四幕太阳系毁灭，古兰斯菲亚是最终战', () => {
+  const run = newRun(difficulty('frontier', 'hard').acts, { scenarioId: 'frontier', difficulty: 'hard' });
+  assert.equal(run.actCount, 4);
+  run.advanceAct();
+  run.advanceAct();
+  run.advanceAct();
+  assert.equal(run.act.title, '太阳系毁灭');
+  assert.equal(run.act.boss, 'f4_boss');
+  assert.equal(enc('f4_boss').kind, 'final');
+  assert.deepEqual(enc('f4_boss').enemies, ['grand_sphere']);
+  assert.equal(run.advanceAct(), true, '第四幕打完才通关');
+});
+
+test('遭遇按剧本分池：两条剧本互不串味', () => {
+  const gloryRun = newRun(difficulty('glory', 'normal').acts);
+  const gloryIds = [];
+  for (let row = 0; row < 5; row++) {
+    for (const type of ['battle', 'elite']) {
+      const e = gloryRun.encounterFor({ type, row });
+      if (e) gloryIds.push(e.id);
+    }
+  }
+  assert.ok(gloryIds.length > 0);
+  assert.ok(gloryIds.every((id) => !id.startsWith('f')), `致以辉煌的人不该出斯菲亚怪：${gloryIds.join(',')}`);
+
+  const frontierRun = newRun(difficulty('frontier', 'normal').acts, { scenarioId: 'frontier' });
+  const frontierIds = [];
+  for (let row = 0; row < 8; row++) {
+    const e = frontierRun.encounterFor({ type: 'battle', row });
+    if (e) frontierIds.push(e.id);
+  }
+  assert.ok(frontierIds.length > 0);
+  assert.ok(frontierIds.every((id) => id.startsWith('f1_')), `第一幕只该出斯菲亚遭遇：${frontierIds.join(',')}`);
+});
+

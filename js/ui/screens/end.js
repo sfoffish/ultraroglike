@@ -13,13 +13,17 @@ export function endScreen(app) {
   const title = transformed ? (win ? '燃尽' : '陨落') : win ? '光' : '陨落';
   const mechName = run.mechName;
   const tigaName = run.tigaName;
-  const sub = transformed
-    ? win
-      ? `${mechName}在道中坠毁。${tigaName}替你赢下了这一场，但光只够走到这里——本局结束。`
-      : `${mechName}坠毁，${tigaName}也没能撑住。光熄灭了。`
-    : win
-      ? '邪神沉入海底，天亮了。那一年，我们都变成了光。'
-      : `${mechName}坠落在 ${run.act.name} · ${run.currentNode ? `第 ${run.currentNode.row + 1} 层` : '途中'}`;
+  // 剧本自带的通关剧情优先（简单 / 困难各一段）
+  const clearText = win && !transformed ? difficulty?.clearText || '' : '';
+  const sub = clearText
+    ? clearText
+    : transformed
+      ? win
+        ? `${mechName}在道中坠毁。${tigaName}替你赢下了这一场，但光只够走到这里——本局结束。`
+        : `${mechName}坠毁，${tigaName}也没能撑住。光熄灭了。`
+      : win
+        ? '邪神沉入海底，天亮了。那一年，我们都变成了光。'
+        : `${mechName}坠落在 ${run.act.name} · ${run.currentNode ? `第 ${run.currentNode.row + 1} 层` : '途中'}`;
 
   const stat = (k, v) => h('div', {}, h('div', { class: 'v' }, v), h('div', { class: 'k' }, k));
 

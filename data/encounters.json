@@ -393,6 +393,262 @@
         "demogorgon"
       ],
       "weight": 1
+    },
+    {
+      "id": "f1_sphere",
+      "name": "斯菲亚球体",
+      "scenario": "frontier",
+      "act": 1,
+      "kind": "normal",
+      "enemies": ["sphere"],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "f1_beast",
+      "name": "斯菲亚融合兽",
+      "scenario": "frontier",
+      "act": 1,
+      "kind": "normal",
+      "enemies": ["sphere_beast"],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "f1_pack",
+      "name": "斯菲亚群",
+      "scenario": "frontier",
+      "act": 1,
+      "kind": "normal",
+      "enemies": ["sphere", "sphere"],
+      "minFloor": 3,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "f1_mixed",
+      "name": "融合兽与球体",
+      "scenario": "frontier",
+      "act": 1,
+      "kind": "normal",
+      "enemies": ["sphere_beast", "sphere"],
+      "minFloor": 5,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "f1_elite",
+      "name": "斯菲亚甲壳兽",
+      "scenario": "frontier",
+      "act": 1,
+      "kind": "elite",
+      "enemies": ["sphere_shell"],
+      "minFloor": 4,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "f1_boss",
+      "name": "雷丘巴斯",
+      "scenario": "frontier",
+      "act": 1,
+      "kind": "boss",
+      "enemies": ["reicubas"],
+      "weight": 1
+    },
+    {
+      "id": "f2_sphere",
+      "name": "斯菲亚球体",
+      "scenario": "frontier",
+      "act": 2,
+      "kind": "normal",
+      "enemies": ["sphere"],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "f2_beast",
+      "name": "斯菲亚融合兽",
+      "scenario": "frontier",
+      "act": 2,
+      "kind": "normal",
+      "enemies": ["sphere_beast"],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "f2_pack",
+      "name": "斯菲亚群",
+      "scenario": "frontier",
+      "act": 2,
+      "kind": "normal",
+      "enemies": ["sphere", "sphere", "sphere"],
+      "minFloor": 4,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "f2_mixed",
+      "name": "融合兽与球体",
+      "scenario": "frontier",
+      "act": 2,
+      "kind": "normal",
+      "enemies": ["sphere_beast", "sphere"],
+      "minFloor": 3,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "f2_elite",
+      "name": "斯菲亚甲壳兽",
+      "scenario": "frontier",
+      "act": 2,
+      "kind": "elite",
+      "enemies": ["sphere_shell"],
+      "minFloor": 4,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "f2_boss",
+      "name": "莫奈拉女王与戴斯法萨",
+      "scenario": "frontier",
+      "act": 2,
+      "kind": "boss",
+      "enemies": ["monera", "deathfacer"],
+      "weight": 1
+    },
+    {
+      "id": "f3_sphere",
+      "name": "斯菲亚球体",
+      "scenario": "frontier",
+      "act": 3,
+      "kind": "normal",
+      "enemies": ["sphere"],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "f3_beast",
+      "name": "斯菲亚融合兽",
+      "scenario": "frontier",
+      "act": 3,
+      "kind": "normal",
+      "enemies": ["sphere_beast"],
+      "minFloor": 1,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "f3_pack",
+      "name": "斯菲亚群",
+      "scenario": "frontier",
+      "act": 3,
+      "kind": "normal",
+      "enemies": ["sphere", "sphere", "sphere"],
+      "minFloor": 4,
+      "maxFloor": 9,
+      "weight": 7
+    },
+    {
+      "id": "f3_mixed",
+      "name": "融合兽与球体",
+      "scenario": "frontier",
+      "act": 3,
+      "kind": "normal",
+      "enemies": ["sphere_beast", "sphere"],
+      "minFloor": 3,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "f3_elite",
+      "name": "斯菲亚甲壳兽",
+      "scenario": "frontier",
+      "act": 3,
+      "kind": "elite",
+      "enemies": ["sphere_shell"],
+      "minFloor": 4,
+      "maxFloor": 9,
+      "weight": 10
+    },
+    {
+      "id": "f3_boss",
+      "name": "泰拉诺伊德与奈奥盖加雷德",
+      "scenario": "frontier",
+      "act": 3,
+      "kind": "boss",
+      "enemies": ["terranoid", "neo_geiger"],
+      "weight": 1
+    },
+    {
+      "id": "f4_sphere",
+      "name": "斯菲亚球体",
+      "scenario": "frontier",
+      "act": 4,
+      "kind": "normal",
+      "enemies": ["sphere"],
+      "minFloor": 1,
+      "maxFloor": 8,
+      "weight": 8
+    },
+    {
+      "id": "f4_beast",
+      "name": "斯菲亚融合兽",
+      "scenario": "frontier",
+      "act": 4,
+      "kind": "normal",
+      "enemies": ["sphere_beast"],
+      "minFloor": 1,
+      "maxFloor": 8,
+      "weight": 10
+    },
+    {
+      "id": "f4_pack",
+      "name": "斯菲亚群",
+      "scenario": "frontier",
+      "act": 4,
+      "kind": "normal",
+      "enemies": ["sphere", "sphere", "sphere"],
+      "minFloor": 3,
+      "maxFloor": 8,
+      "weight": 8
+    },
+    {
+      "id": "f4_mixed",
+      "name": "斯菲亚合围",
+      "scenario": "frontier",
+      "act": 4,
+      "kind": "normal",
+      "enemies": ["sphere_beast", "sphere_beast"],
+      "minFloor": 5,
+      "maxFloor": 8,
+      "weight": 8
+    },
+    {
+      "id": "f4_elite",
+      "name": "斯菲亚甲壳兽",
+      "scenario": "frontier",
+      "act": 4,
+      "kind": "elite",
+      "enemies": ["sphere_shell"],
+      "minFloor": 4,
+      "maxFloor": 8,
+      "weight": 10
+    },
+    {
+      "id": "f4_boss",
+      "name": "古兰斯菲亚",
+      "scenario": "frontier",
+      "act": 4,
+      "kind": "final",
+      "enemies": ["grand_sphere"],
+      "weight": 1
     }
   ]
 }
