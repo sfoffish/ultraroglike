@@ -1009,7 +1009,7 @@ export class Battle {
   playerDamageBonus(actor = this.actor) {
     const out = { flat: 0, sources: [] };
     if (this.passives.lightWarrior) {
-      out.flat += 3;
+      out.flat += 2;
       out.sources.push('光之战士');
     }
     if (this.passives.heroNeeded && actor && actor.maxHp) {
@@ -1184,9 +1184,9 @@ export class Battle {
       const dr = this.tagValue(target, 'dr');
       if (dr > 0) dmg = Math.max(1, dmg - dr);
     }
-    // 即使经过了几亿年漫长时光：受到的伤害 -3
+    // 即使经过了几亿年漫长时光：受到的伤害 -2
     if (opts.attack && isPlayerTarget && this.passives.afterEons) {
-      dmg = Math.max(1, dmg - 3);
+      dmg = Math.max(1, dmg - 2);
     }
     if (opts.attack && (target === this.tiga || target === this.v) && this.passives.neverGiveUp) {
       // 根本赢不了：自身受到伤害降低 floor(有效羁绊数 / 2)，机体与奥特曼都吃

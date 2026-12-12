@@ -23,11 +23,15 @@ function profileCard(app, p, ctx) {
     h(
       'div',
       { class: 'proto-mech' },
-      h('div', { class: 'pm-head' }, `${p.ultraman ? '变身器' : '道具'} · ${p.device || '待补'}`),
-      h('div', { class: 'pm-stats' }, p.ultraman ? `变身之后 · ${p.ultraman}` : '形态 · 不变身'),
+      h('div', { class: 'pm-head' }, `${p.custom ? '道具' : p.ultraman ? '变身器' : '道具'} · ${p.device || '待补'}`),
+      h(
+        'div',
+        { class: 'pm-stats' },
+        p.custom ? '形态 · 出击时选择奥特曼' : p.ultraman ? `变身之后 · ${p.ultraman}` : '形态 · 不变身'
+      ),
       mech
         ? h('div', { class: 'pm-stats' }, `机体 · ${mech.name}　耐久 ${mech.maxHp} · 能量 ${mech.energy} · 抽 ${mech.draw} · 燃油 ${mech.fuelBase}`)
-        : h('div', { class: 'pm-stats' }, '机体 · 尚未配置'),
+        : h('div', { class: 'pm-stats' }, p.custom ? '机体 · 出击时自由选择' : '机体 · 尚未配置'),
       mech && mech.assist
         ? h('div', { class: 'pm-assist' }, h('b', {}, `协战 · ${mech.assist.name}`), h('span', {}, `　${mech.assist.desc}`))
         : null

@@ -198,8 +198,8 @@ function hostDetail(app, id) {
     ),
     statRow([
       ['变身器', p.device || '变身器'],
-      ['变身后', p.ultraman || '奥特曼'],
-      ['可用机体', mechs.length ? `${ownedMechs.length} / ${mechs.length} 台` : '内容制作中'],
+      ['变身后', p.custom ? '出击时选择' : p.ultraman || '奥特曼'],
+      ['可用机体', p.custom ? '自由选择' : mechs.length ? `${ownedMechs.length} / ${mechs.length} 台` : '内容制作中'],
     ]),
     section(
       '被动',
@@ -235,7 +235,7 @@ function hostDetail(app, id) {
               )
             )
           )
-        : h('p', { class: 'hint' }, '内容制作中。')
+        : h('p', { class: 'hint' }, p.custom ? '自由选择 —— 出击时从已解锁的机体里挑一台。' : '内容制作中。')
     ),
     section(
       '羁绊',
