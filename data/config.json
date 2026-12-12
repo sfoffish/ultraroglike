@@ -158,7 +158,8 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": ["galactic_ring", "no_pain", "moon_sister", "grudge", "bond_time"],
+      "passiveCosts": [0, 120, 200, 320, 480],
       "mechs": [],
       "art": "",
       "banner": ""
@@ -764,6 +765,26 @@
     "five_oaths": {
       "name": "五大誓言",
       "desc": "每场战斗的第 5 回合，得到 5 力量 5 火力。"
+    },
+    "galactic_ring": {
+      "name": "银河联邦的戒指",
+      "desc": "每次攻击有 20% 几率给敌方施加 1 回合装甲破碎。"
+    },
+    "no_pain": {
+      "name": "超兽没有痛觉",
+      "desc": "对拥有「超兽」词条的敌人伤害 +2，受到它们的伤害 -2。"
+    },
+    "moon_sister": {
+      "name": "再见月之妹",
+      "desc": "被施加干扰时，得到 6 力量 3 能源。"
+    },
+    "grudge": {
+      "name": "背负败者的怨念",
+      "desc": "击败敌人时，溢出的伤害翻倍作用在剩下的敌人身上。"
+    },
+    "bond_time": {
+      "name": "不要放弃这份感情",
+      "desc": "每有 2 位羁绊，奥特曼的持续时间 +1 回合。"
     }
   },
   "vehicle": {

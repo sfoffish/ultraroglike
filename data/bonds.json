@@ -187,6 +187,53 @@
       "abilityName": "我最喜欢的戴拿",
       "abilityDesc": "自身的力量/能源/炮火层数不会自然下降。",
       "protagonist": "shin"
+    },
+    {
+      "id": "yamamoto",
+      "name": "山中一郎·神枪手",
+      "glyph": "山",
+      "role": "MAT 队员",
+      "desc": "战斗开始时，对耐久最高的敌人造成 12 点伤害。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "bond_damage_highest",
+          "amount": 12
+        }
+      ],
+      "abilityName": "薛定谔的山中",
+      "abilityDesc": "每回合 55% 触发「我替你去」获得 5 点护盾，否则触发「你是否清醒」对自身施加 1 回合干扰。",
+      "protagonist": "hokuto_minami"
+    },
+    {
+      "id": "ryu",
+      "name": "龙五郎·炮火支援",
+      "glyph": "龙",
+      "role": "MAT 队长",
+      "desc": "战斗开始时，提供 3 层炮火。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "firepower",
+          "amount": 3
+        }
+      ],
+      "abilityName": "决死的挑战",
+      "abilityDesc": "被施加侵蚀或石化时，立即恢复最大耐久的 10%。",
+      "protagonist": "hokuto_minami"
+    },
+    {
+      "id": "umezu",
+      "name": "梅津段·看见奥特之星",
+      "glyph": "梅",
+      "role": "MAT 队员",
+      "desc": "受到不良状态影响时，为自身附加 1 回合光明。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "奥特曼的第六个弟弟",
+      "abilityDesc": "每场战斗的第 6 回合，额外抽 3 张卡。",
+      "protagonist": "hokuto_minami"
     }
   ]
 }

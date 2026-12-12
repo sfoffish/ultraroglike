@@ -127,7 +127,9 @@ export class Run {
   }
 
   get tigaTurns() {
-    const extra = (this.passives || []).includes('awakening') ? 1 : 0;
+    let extra = (this.passives || []).includes('awakening') ? 1 : 0;
+    // 不要放弃这份感情：每 2 位羁绊再多撑 1 回合
+    if ((this.passives || []).includes('bond_time')) extra += Math.floor((this.bonds?.length || 0) / 2);
     return this.db.config.tiga.baseTurns + this.humanUp.control * this.db.config.human.controlTurns + extra;
   }
 

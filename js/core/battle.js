@@ -94,6 +94,11 @@ export class Battle {
       flowers: plist.includes('flowers'),
       thankYouSeven: plist.includes('thank_you_seven'),
       fiveOaths: plist.includes('five_oaths'),
+      // 北斗星司 & 南夕子
+      galacticRing: plist.includes('galactic_ring'),
+      noPain: plist.includes('no_pain'),
+      moonSister: plist.includes('moon_sister'),
+      grudge: plist.includes('grudge'),
     };
 
     this.v = {
@@ -240,6 +245,16 @@ export class Battle {
             this.dealDamage(target, amount, { bond: true });
             if (e.status) this.addStatus(target, e.status, e.duration || 3);
           }
+        } else if (e.type === 'bond_damage_highest') {
+          const hpAlive = this.aliveEnemies();
+          if (hpAlive.length) {
+            const target = hpAlive.reduce((a, x) => (x.hp > a.hp ? x : a));
+            this.fx.push({ kind: 'bond', name: b.name });
+            this.dealDamage(target, e.amount, { bond: true });
+            this.logMsg(`${b.name}：对耐久最高的 ${target.name} 造成 ${e.amount} 点伤害`);
+          }
+        } else if (e.type === 'status_self') {
+          this.addStatus(this.v, e.status, e.amount || 1);
         } else if (e.type === 'block') {
           this.gainBlock(this.v, e.amount);
         } else if (e.type === 'draw') {
@@ -287,6 +302,10 @@ export class Battle {
       this.addStatus(this.actor, 'strength', 5);
       this.addStatus(this.actor, 'firepower', 5);
       this.logMsg('「五大誓言」：第 5 回合，力量 / 火力各 +5');
+    }
+    // 羁绊的回合开始效果，每个回合只结算一次（放在护盾重置之后）
+    if (this.bondTurnDone !== this.turn) {
+      this.bondTurnDone = this.turn;
     }
     if (this.run.hasBond('midorikawa')) {
       for (const e of this.aliveEnemies()) {
@@ -387,6 +406,7 @@ export class Battle {
         (first && this.passives.beginning ? 2 : 0) +
         (this.passives.morningStar && this.v.hp / this.v.maxHp < 0.5 ? 2 : 0);
       if (first && this.passives.beginning) this.logMsg('「一切的开始」：第一回合多抽 2 张卡');
+      this.applyTurnBonds();
       this.drawCards(drawCount);
       return;
     }
@@ -433,6 +453,7 @@ export class Battle {
     if (this.checkEnd()) return;
     this.logMsg(`—— ${this.run.tigaName}第 ${this.cfg.tiga.baseTurns + this.run.humanUp.control - this.tiga.turnsLeft + 1} 回合 · 剩余 ${this.tiga.turnsLeft} ——`);
     this.rollBecomeLight();
+    this.applyTurnBonds();
     this.drawTigaHand();
   }
 
@@ -1061,6 +1082,8 @@ export class Battle {
     if (this.passives.evolutionTree && enemy.tags?.includes('植物')) { d += 2; src.push('神秘进化树'); }
     // 花·太阳·雨：场上敌人多于一个时 +2
     if (this.passives.flowers && this.aliveEnemies().length > 1) { d += 2; src.push('花·太阳·雨'); }
+    // 超兽没有痛觉：对超兽词条的敌人 +2
+    if (this.passives.noPain && enemy.tags?.includes('超兽')) { d += 2; src.push('超兽没有痛觉'); }
     // 奇迹之人：第七回合伤害翻倍
     if (this.passives.miracleMan && this.turn === 7) { d *= 2; src.push('奇迹之人'); }
     if (this.v.statuses.weak) d = Math.floor(d * 0.75);
@@ -1109,6 +1132,7 @@ export class Battle {
     }
     if (this.passives.evolutionTree && enemy.tags?.includes('植物')) { d += 2; src.push('神秘进化树'); }
     if (this.passives.flowers && this.aliveEnemies().length > 1) { d += 2; src.push('花·太阳·雨'); }
+    if (this.passives.noPain && enemy.tags?.includes('超兽')) { d += 2; src.push('超兽没有痛觉'); }
     if (this.passives.miracleMan && this.turn === 7) { d *= 2; src.push('奇迹之人'); }
     if (this.tiga.statuses.weak) d = Math.floor(d * 0.75);
     if (this.lightPiercesDefense(this.actor)) src.push('光明');
@@ -1187,6 +1211,28 @@ export class Battle {
     this.logMsg(`每一个人都能靠自己的力量变成光！（${chance}%）`);
     this.applyLight(this.actor);
     for (const e of this.aliveEnemies()) this.applyLight(e);
+  }
+
+  // 羁绊的回合开始效果（薛定谔的山中、奥特曼的第六个弟弟）
+  applyTurnBonds() {
+    const actor = this.actor;
+    if (!actor) return;
+    if (this.run.hasBond('yamamoto') && this.hasAbility('yamamoto')) {
+      if (this.rng.next() * 100 < 55) {
+        this.gainBlock(actor, 5);
+        this.fx.push({ kind: 'assist', id: 'yamamoto', name: '我替你去', text: '护盾 +5' });
+        this.logMsg('薛定谔的山中：「我替你去！」护盾 +5');
+      } else {
+        this.addStatus(actor, 'weak', 1);
+        this.fx.push({ kind: 'assist', id: 'yamamoto', name: '你是否清醒', text: '干扰 1' });
+        this.logMsg('薛定谔的山中：「你是否清醒？」自身干扰 1 回合');
+      }
+    }
+    if (this.run.hasBond('umezu') && this.hasAbility('umezu') && this.turn === 6) {
+      this.drawCards(3);
+      this.fx.push({ kind: 'assist', id: 'umezu', name: '奥特曼的第六个弟弟', text: '抽 3 张' });
+      this.logMsg('「奥特曼的第六个弟弟」：第六回合额外抽 3 张卡');
+    }
   }
 
   applyEndTurnBonds() {
@@ -1315,6 +1361,10 @@ export class Battle {
     if (opts.attack && isPlayerTarget && this.passives.flowers && this.aliveEnemies().length > 1) {
       dmg = Math.max(1, dmg - 2);
     }
+    // 超兽没有痛觉：受到超兽词条敌人的伤害 -2
+    if (opts.attack && isPlayerTarget && this.passives.noPain && opts.attacker?.tags?.includes('超兽')) {
+      dmg = Math.max(1, dmg - 2);
+    }
     // 即使经过了几亿年漫长时光：受到的伤害 -2
     if (opts.attack && isPlayerTarget && this.passives.afterEons) {
       dmg = Math.max(1, dmg - 2);
@@ -1394,6 +1444,20 @@ export class Battle {
       type: opts.type || 'physical',
       sources,
     });
+    // 银河联邦的戒指：每次攻击 20% 让对方装甲破碎 1 回合
+    if (
+      opts.attack &&
+      !isPlayerTarget &&
+      target.hp > 0 &&
+      this.passives.galacticRing &&
+      attacker &&
+      (attacker === this.v || attacker === this.tiga) &&
+      this.rng.next() * 100 < 20
+    ) {
+      this.addStatus(target, 'vulnerable', 1);
+      this.fx.push({ kind: 'assist', name: '银河联邦的戒指', text: '装甲破碎' });
+      this.logMsg(`「银河联邦的戒指」：${target.name} 装甲破碎 1 回合`);
+    }
     if (loss > 0 && opts.attacker && opts.attacker.statuses?.lifesteal) {
       const drain = Math.max(1, Math.ceil(loss * 0.3));
       this.heal(opts.attacker, drain);
@@ -1407,6 +1471,7 @@ export class Battle {
     }
     // 绝不会逃避：耐久归零先挂起，回合结束还没赢才判负
     if (target.hp <= 0) {
+      const overkill = Math.max(0, -target.hp);
       target.hp = 0;
       if (this.tryLastStand(target)) return loss;
       if (target.isVehicle) {
@@ -1422,6 +1487,24 @@ export class Battle {
       } else {
         target.alive = false;
         this.fx.push({ kind: 'death', target: target.uid });
+        // 背负败者的怨念：溢出的伤害翻倍砸向剩下的敌人
+        if (this.passives.grudge && overkill > 0 && !opts.grudgeChain) {
+          const rest = this.aliveEnemies();
+          if (rest.length) {
+            const splash = overkill * 2;
+            this.fx.push({ kind: 'assist', name: '背负败者的怨念', text: `溢出 ${splash}` });
+            this.logMsg(`「背负败者的怨念」：溢出的 ${overkill} 点翻倍，砸向剩下的敌人`);
+            for (const other of rest) {
+              this.dealDamage(other, splash, {
+                attack: true,
+                pierce: true,
+                grudgeChain: true,
+                type: 'physical',
+                sources: ['背负败者的怨念'],
+              });
+            }
+          }
+        }
         this.checkEnd();
       }
     } else if (opts.attack && target.statuses && target.statuses.thorns) {
@@ -1492,6 +1575,28 @@ export class Battle {
       this.fx.push({ kind: 'status_block', target: target.uid, status: key });
       this.logMsg(`${target.name} 被光芒笼罩，无法获得力量`);
       return;
+    }
+    // 北斗星司 & 南夕子的羁绊会在玩家侧被上状态时回应
+    if ((target === this.v || target === this.tiga) && (amount || 0) > 0) {
+      // 再见月之妹：被施加干扰时得到 6 力量 3 能源
+      if (key === 'weak' && this.passives.moonSister) {
+        this.addStatus(target, 'strength', 6);
+        this.addStatus(target, 'energy', 3);
+        this.logMsg('「再见月之妹」：被干扰激怒，力量 +6、能源 +3');
+      }
+      // 决死的挑战：被侵蚀 / 石化时恢复 10% 耐久
+      if ((key === 'poison' || key === 'petrify') && this.hasAbility('ryu')) {
+        const heal = Math.max(1, Math.floor((target.maxHp || 0) * 0.1));
+        this.heal(target, heal);
+        this.fx.push({ kind: 'heal', target: target.uid, amount: heal });
+        this.logMsg(`「决死的挑战」：恢复 ${heal} 点耐久`);
+      }
+      // 看见奥特之星：受到不良状态影响时附加 1 回合光明
+      const debuffs = ['poison', 'weak', 'vulnerable', 'imbalance', 'freeze', 'paralyze', 'petrify', 'weathering', 'slow'];
+      if (debuffs.includes(key) && this.run.hasBond('umezu')) {
+        this.addStatus(target, 'light', 1);
+        this.logMsg('「看见奥特之星」：不良状态反而点起了光明');
+      }
     }
     target.statuses[key] = (target.statuses[key] || 0) + amount;
     if (target.statuses[key] <= 0) delete target.statuses[key];

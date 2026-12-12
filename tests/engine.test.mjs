@@ -60,7 +60,7 @@ function newBattle(seed = 1, opts = {}) {
 test('模板可加载且无校验警告', () => {
   assert.equal(db.warnings.length, 0, db.warnings.join('\n'));
   assert.ok(db.cardList.length >= 20);
-  assert.equal(db.bondList.length, 12);
+  assert.equal(db.bondList.length, 15, '大古/飞鸟各 6 位 + 北斗线 3 位');
   assert.equal(db.acts.length, 12, '三条剧本各四幕');
   assert.ok(db.encounters.find((e) => e.kind === 'final'));
 });
@@ -1974,4 +1974,108 @@ test('乡秀树的五条被动', () => {
   bu.beginPlayerTurn();
   assert.equal(bu.phase, 'tiga', '炸完照样变身');
   assert.ok(bu.aliveEnemies()[0].hp < enemyHp || bu.aliveEnemies()[0].alive === false, '全体吃到伤害');
+});
+test('北斗星司 & 南夕子的五条被动', () => {
+  // 银河联邦的戒指：20% 挂装甲破碎
+  const { b } = newBattle(350, { passives: ['galactic_ring'] });
+  b.rng.next = () => 0;
+  const e = b.aliveEnemies()[0];
+  e.def = 0;
+  e.block = 0;
+  e.hp = 200;
+  b.vehicleStrike(e, 10, { damageType: 'physical' });
+  assert.equal(e.statuses.vulnerable, 1);
+
+  // 超兽没有痛觉：对超兽 +2 / 挨超兽打 -2
+  const { b: np } = newBattle(351, { passives: ['no_pain'] });
+  const se = np.aliveEnemies()[0];
+  se.tags = ['超兽'];
+  se.def = 0;
+  se.block = 0;
+  se.hp = 200;
+  const beforeS = se.hp;
+  np.vehicleStrike(se, 10, { damageType: 'physical' });
+  assert.equal(beforeS - se.hp, 12);
+
+  np.v.hp = 100;
+  np.v.block = 0;
+  np.dealDamage(np.v, 10, { attack: true, attacker: { uid: 's', name: '超兽', tags: ['超兽'], isPlayer: false, statuses: {} } });
+  assert.equal(100 - np.v.hp, 8);
+
+  // 再见月之妹：被干扰 → 6 力量 3 能源
+  const { b: ms } = newBattle(352, { passives: ['moon_sister'] });
+  ms.addStatus(ms.v, 'weak', 1);
+  assert.equal(ms.v.statuses.strength, 6);
+  assert.equal(ms.v.statuses.energy, 3);
+
+  // 背负败者的怨念：溢出伤害翻倍砸向剩下的敌人
+  const { b: gr } = newBattle(353, { passives: ['grudge'], encounter: enc('f1_pack') });
+  const [g1, g2] = gr.aliveEnemies();
+  g1.hp = 5;
+  g1.block = 0;
+  g1.def = 0;
+  const g2Before = g2.hp;
+  gr.vehicleStrike(g1, 20, { damageType: 'physical' });
+  assert.equal(g1.alive, false);
+  assert.equal(g2Before - g2.hp, (20 - 5) * 2, '溢出 15 翻倍成 30');
+
+  // 不要放弃这份感情：每 2 位羁绊，奥特曼多撑 1 回合
+  const plain = newBattle(354, { passives: [] });
+  const withBonds = newBattle(354, {
+    passives: ['bond_time'],
+    bonds: db.bondList.slice(0, 4).map((x) => x.id),
+  });
+  assert.equal(withBonds.run.tigaTurns, plain.run.tigaTurns + 2);
+});
+
+test('北斗线的三位羁绊', () => {
+  // 山中一郎：开场对耐久最高的敌人打 12
+  const withY = newBattle(360, { protagonist: 'hokuto_minami', bonds: ['yamamoto'] });
+  const without = newBattle(360, { protagonist: 'hokuto_minami', bonds: [] });
+  assert.equal(without.b.aliveEnemies()[0].hp - withY.b.aliveEnemies()[0].hp, 12);
+
+  // 薛定谔的山中（进阶）：55% 护盾 5，否则自身干扰 1
+  const lucky = newBattle(361, {
+    protagonist: 'hokuto_minami',
+    bonds: ['yamamoto'],
+    setup: (r) => r.bondAbilities.push('yamamoto'),
+  });
+  lucky.b.rng.next = () => 0;
+  lucky.b.v.block = 0;
+  lucky.b.beginPlayerTurn();
+  assert.equal(lucky.b.v.block, 5);
+  const unlucky = newBattle(362, {
+    protagonist: 'hokuto_minami',
+    bonds: ['yamamoto'],
+    setup: (r) => r.bondAbilities.push('yamamoto'),
+  });
+  unlucky.b.rng.next = () => 0.9;
+  unlucky.b.beginPlayerTurn();
+  assert.equal(unlucky.b.v.statuses.weak, 1);
+
+  // 龙五郎：开场 3 火力；进阶后被侵蚀恢复 10% 耐久
+  const { b: ryu } = newBattle(363, { protagonist: 'hokuto_minami', bonds: ['ryu'] });
+  assert.equal(ryu.v.statuses.firepower, 3);
+  ryu.run.bondAbilities.push('ryu');
+  ryu.v.hp = 50;
+  ryu.addStatus(ryu.v, 'poison', 1);
+  assert.equal(ryu.v.hp, 50 + Math.floor(ryu.v.maxHp * 0.1));
+
+  // 梅津段：受到不良状态时获得 1 回合光明
+  const { b: ume } = newBattle(364, { protagonist: 'hokuto_minami', bonds: ['umezu'] });
+  ume.addStatus(ume.v, 'vulnerable', 1);
+  assert.equal(ume.v.statuses.light, 1);
+
+  // 奥特曼的第六个弟弟（进阶）：第 6 回合多抽 3 张
+  const { b: draw } = newBattle(365, {
+    protagonist: 'hokuto_minami',
+    bonds: ['umezu'],
+    setup: (r) => r.bondAbilities.push('umezu'),
+  });
+  draw.turn = 5;
+  draw.piles.discard.push(...draw.piles.hand);
+  draw.piles.hand = [];
+  draw.beginPlayerTurn();
+  assert.equal(draw.turn, 6);
+  assert.equal(draw.piles.hand.length, Math.min(8, draw.mech.draw + 3));
 });
