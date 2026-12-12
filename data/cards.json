@@ -960,7 +960,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "油",
-      "text": "立即补充 2 点燃油。消耗。",
+      "text": "立即补充 2 点燃油。",
       "exhaust": true,
       "effects": [{ "type": "fuel", "amount": 2 }]
     },
