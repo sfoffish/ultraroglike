@@ -517,7 +517,9 @@ export class Battle {
         case 'damage_pierce': {
           const t = this.resolveTarget(target);
           if (t) {
-            this.dealDamage(t, this.vehicleDamage(e.amount, t, view.damageType), { attack: true, pierce: true, type: view.damageType || 'physical' });
+            const dmg = this.vehicleDamage(e.amount, t, view.damageType);
+            const crit = Array.isArray(this._sources) && this._sources.includes('暴击');
+            this.dealDamage(t, dmg, { attack: true, pierce: true, type: view.damageType || 'physical', crit });
             this.tryStega(t);
           }
           this.checkEnd();
@@ -833,7 +835,8 @@ export class Battle {
 
   vehicleStrike(target, base, view, opts = {}) {
     const dmg = this.vehicleDamage(base, target, view.damageType, opts);
-    this.dealDamage(target, dmg, { attack: true, type: view.damageType });
+    const crit = Array.isArray(this._sources) && this._sources.includes('暴击');
+    this.dealDamage(target, dmg, { attack: true, type: view.damageType, crit });
     this.tryStega(target);
   }
 
@@ -865,6 +868,9 @@ export class Battle {
     if (this.lightPiercesDefense(this.actor)) src.push('光明');
     else d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
     if (enemy.statuses.vulnerable) d = Math.floor(d * 1.5);
+    // 机体阶段同样吃暴击率：人间体被动（比如飞鸟的锐利）与「锐视」在这里都生效
+    const crit = this.rng.next() * 100 < this.critChanceOf(this.v);
+    if (crit) { d *= 2; src.push('暴击'); }
     this._sources = src;
     return d;
   }
@@ -877,6 +883,13 @@ export class Battle {
     if (this.tiga.form === 'power' && damageType === 'physical') { d += 1; src.push('力量型'); }
     if (enemy.tags.includes('超古代') && this.passives.ancientGene) { d += 2; src.push('超古代基因'); }
     if (this.passives.neverGiveUp && this.outmatched()) { d += this.run.bondCount(); src.push('根本赢不了'); }
+    // 羁绊能力对光之巨人一样生效，速度按当前形态算
+    const tgSpeed = (this.tiga.speed || 0) + (this.tiga.form === 'sky' ? 1 : 0);
+    if (this.hasAbility('rena')) {
+      const extra = Math.floor(tgSpeed * 0.4);
+      if (extra > 0) { d += extra; src.push('飞的更高'); }
+    }
+    if (this.hasAbility('nakajima') && tgSpeed > 5) { d += (tgSpeed - 5) * 3; src.push('出色的矛盾'); }
     const typeKey = damageType === 'physical' ? 'strength' : damageType === 'light' ? 'energy' : damageType === 'firepower' ? 'firepower' : null;
     if (typeKey) {
       const st = this.tiga.statuses[typeKey] || 0;
@@ -1037,8 +1050,8 @@ export class Battle {
       // 超古代基因：受到超古代怪兽的伤害 -2（机体与奥特曼都生效）
       dmg = Math.max(1, dmg - 2);
     }
-    if (opts.attack && target === this.tiga && this.passives.neverGiveUp) {
-      // 根本赢不了：变身后受到伤害降低 floor(有效羁绊数 / 2)
+    if (opts.attack && (target === this.tiga || target === this.v) && this.passives.neverGiveUp) {
+      // 根本赢不了：自身受到伤害降低 floor(有效羁绊数 / 2)，机体与奥特曼都吃
       const cut = Math.floor(this.effectiveBonds() / 2);
       if (cut > 0) dmg = Math.max(1, dmg - cut);
     }

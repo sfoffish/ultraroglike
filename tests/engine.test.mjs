@@ -50,6 +50,8 @@ function newBattle(seed = 1, opts = {}) {
     rng: new Rng(seed * 7 + 1),
   });
   b.start();
+  // 绝大多数断言都按「不暴击」的固定伤害写，默认关掉暴击；要测暴击的用例传 { crit: true }
+  if (!opts.crit) b.critChanceOf = () => 0;
   return { run, b };
 }
 
@@ -895,13 +897,13 @@ test('计时器闪光：普通只按每位 1 算，闪耀把晋升的羁绊算 2
     return before - boss.hp;
   };
 
-  // 普通：12 + 3 位羁绊（晋升不加成）+ 复合型光线 1 = 16
-  assert.equal(damageOf('t_timer_flash', 90), 16);
+  // 普通：12 + 3 位羁绊（晋升不加成）+ 复合型光线 1 + 丽娜「飞的更高」1 = 17
+  assert.equal(damageOf('t_timer_flash', 90), 17);
   assert.equal(cardView(db, { id: 't_timer_flash' }).effects[1].bondsDouble, false);
   assert.ok(!cardView(db, { id: 't_timer_flash' }).text.includes('算 2'));
 
-  // 闪耀：30 + 3 位羁绊 + 1 位晋升额外 = 34，再 + 复合型 1 = 35
-  assert.equal(damageOf('t_timer_flash_radiant', 91), 35);
+  // 闪耀：30 + 3 位羁绊 + 1 位晋升额外 = 34，再 + 复合型 1 + 飞的更高 1 = 36
+  assert.equal(damageOf('t_timer_flash_radiant', 91), 36);
   assert.equal(cardView(db, { id: 't_timer_flash_radiant' }).effects[1].bondsDouble, true);
 });
 
@@ -1426,7 +1428,7 @@ test('飓风旋扇与酸液弹：给敌人挂 3 回合风化', () => {
   assert.equal(e.statuses.weathering, 6, '两张卡可以叠层');
 });
 test('锐视：每层 +5% 暴击率，变身带进迪迦形态并逐回合衰减', () => {
-  const { b } = newBattle(207);
+  const { b } = newBattle(207, { crit: true });
   const base = b.run.critChance;
   assert.equal(b.critChanceOf(b.v), base);
 
@@ -1456,4 +1458,22 @@ test('坦克连呼叫：全体 7 点伤害，1 费', () => {
   assert.equal(b.v.energy, 4, '1 费');
   assert.equal(100 - e1.hp, 7);
   assert.equal(100 - e2.hp, 7);
+});
+test('机体阶段同样吃暴击：人间体被动与锐视都能在战机上生效', () => {
+  const { run, b } = newBattle(210, { protagonist: 'shin', crit: true });
+  assert.ok(run.passives.includes('immortal_asuka'), '飞鸟首条被动是锐利');
+  assert.equal(run.critChance, 30, '基础 20 + 飞鸟被动 10');
+  assert.equal(b.critChanceOf(b.v), 30, '机体阶段直接吃满这 30%');
+
+  b.v.statuses.keen_sight = 2;
+  assert.equal(b.critChanceOf(b.v), 40, '再加 2 层锐视的 10%');
+
+  // 让随机数必然低于暴击率，验证真的翻倍
+  b.rng.next = () => 0;
+  const e = b.aliveEnemies()[0];
+  e.def = 0;
+  e.block = 0;
+  const before = e.hp;
+  b.vehicleStrike(e, 10, { damageType: 'physical' });
+  assert.equal(before - e.hp, 20, '暴击翻倍');
 });
