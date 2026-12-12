@@ -14,7 +14,6 @@ function profileCard(app, p, ctx) {
   const card = h(
     'div',
     { class: `protagonist-card host-card ${unlocked ? '' : 'locked'}` },
-    unlocked ? null : h('div', { class: 'host-lock' }, lockNote(p)),
     art
       ? h('img', { class: 'protagonist-art', src: art, alt: '' })
       : null,
@@ -55,7 +54,13 @@ function profileCard(app, p, ctx) {
         )
       : h('div', { class: 'passive-list host-empty' }, h('div', { class: 'passive-item' }, '这一位人间体的专属被动还在制作中。'))
   );
-  return card;
+  // 锁定角标放在滚动容器外面，卡片内容再长也不会挡住它
+  return h(
+    'div',
+    { class: 'host-card-wrap' },
+    unlocked ? null : h('div', { class: 'host-lock' }, lockNote(p)),
+    card
+  );
 }
 
 // 拖动 / 滑动翻页

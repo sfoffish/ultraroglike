@@ -1114,6 +1114,12 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   touch-action: pan-y; will-change: transform; transition: transform .14s ease; cursor: grab;
   user-select: none;
 }
+.host-card-wrap {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  max-height: calc(100vh - 180px);
+}
 .host-viewport.dragging { transition: none; cursor: grabbing; }
 .host-nav {
   width: 46px; height: 46px; flex: 0 0 46px; border-radius: 50%;
@@ -1125,7 +1131,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 .host-nav:hover { color: var(--gold-soft); border-color: rgba(200, 85, 61, 0.6); background: rgba(24, 32, 44, 0.95); }
 .host-card {
   position: relative;
-  max-height: calc(100vh - 250px);
+  max-height: 100%;
   overflow-y: auto;
   scrollbar-width: thin;
 }
@@ -1927,7 +1933,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   .protagonist-card { width: 100%; max-width: 560px; padding: 18px 14px; }
   .host-stage { gap: 8px; width: 100%; }
   .host-nav { width: 34px; height: 34px; flex-basis: 34px; font-size: 19px; }
-  .host-card { max-height: calc(100vh - 200px); }
+  .host-card-wrap { max-height: calc(100vh - 150px); }
   .protagonist-art { height: 190px; }
   .protagonist-name { font-size: 24px; letter-spacing: 4px; }
   .protagonist-glyph { width: 64px; height: 64px; font-size: 28px; margin-bottom: 10px; }
