@@ -1411,7 +1411,7 @@ test('风化：侵蚀伤害翻倍，且每回合衰减', () => {
   assert.equal(e.statuses.weathering, undefined, '风化会逐回合衰减');
 });
 
-test('飓风旋扇与酸液弹：给敌人挂 3 回合风化', () => {
+test('飓风旋扇挂风化，酸液弹让侵蚀层数翻倍', () => {
   const { b } = newBattle(206);
   const e = b.enemies[0];
   e.hp = 120;
@@ -1422,10 +1422,12 @@ test('飓风旋扇与酸液弹：给敌人挂 3 回合风化', () => {
   ];
 
   assert.equal(b.playCard(0, e.uid).ok, true);
-  assert.equal(e.statuses.weathering, 3);
+  assert.equal(e.statuses.weathering, 3, '飓风旋扇挂 3 回合风化');
 
+  e.statuses.poison = 3;
   assert.equal(b.playCard(0, e.uid).ok, true);
-  assert.equal(e.statuses.weathering, 6, '两张卡可以叠层');
+  assert.equal(e.statuses.poison, 6, '侵蚀 3 → 6');
+  assert.equal(e.statuses.weathering, 3, '酸液弹本身不再挂风化');
 });
 test('锐视：每层 +5% 暴击率，变身带进迪迦形态并逐回合衰减', () => {
   const { b } = newBattle(207, { crit: true });

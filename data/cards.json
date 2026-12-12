@@ -1113,8 +1113,14 @@
       "cost": 1,
       "glyph": "追",
       "damageType": "physical",
-      "text": "造成 8 点伤害；速度强化每级递增：1 级 +1、2 级 +3、3 级 +6，越往上越猛。",
-      "effects": [{ "type": "damage_speed", "base": 8, "incremental": true }]
+      "text": "造成 8 点伤害；每级伤害加成根据速度强化递增：1 级 +1、2 级 +3、3 级 +6。",
+      "effects": [
+        {
+          "type": "damage_speed",
+          "base": 8,
+          "incremental": true
+        }
+      ]
     },
     {
       "id": "hurricane_fan",
@@ -1141,10 +1147,10 @@
       "cost": 2,
       "glyph": "酸",
       "damageType": "firepower",
-      "text": "造成 5 点火力伤害，令对方受到的侵蚀伤害翻倍（3 回合「风化」）。",
+      "text": "造成 5 点火力伤害，令目标身上的「侵蚀」层数翻倍。",
       "effects": [
         { "type": "damage", "amount": 5 },
-        { "type": "status_enemy", "status": "weathering", "amount": 3 }
+        { "type": "poison_double" }
       ]
     },
     {

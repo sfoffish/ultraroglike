@@ -729,6 +729,18 @@ export class Battle {
           this.addStatus(t, e.status, e.amount);
           break;
         }
+        case 'poison_double': {
+          const t = this.resolveTarget(target);
+          if (!t) break;
+          const stacks = t.statuses.poison || 0;
+          if (stacks > 0) {
+            this.addStatus(t, 'poison', stacks);
+            this.logMsg(`侵蚀层数翻倍：${stacks} → ${stacks * 2}`);
+          } else {
+            this.logMsg(`${t.name}身上没有侵蚀，翻倍落空`);
+          }
+          break;
+        }
         case 'status_all':
           for (const t of this.aliveEnemies()) this.addStatus(t, e.status, e.amount);
           break;

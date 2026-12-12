@@ -6,18 +6,18 @@
       "weights": { "battle": 50, "elite": 9, "event": 16, "shop": 8, "rest": 11, "treasure": 6 },
       "boss": "e1_boss",
       "events": ["rena_comm", "shinjoh_train", "iruma_order", "munakata_sniper", "horii_tune", "supply_drop"],
-      "intro": "远东基地的警报又响了。飞燕一号的引擎已经预热，你系好安全带。"
+      "intro": "远东基地的警报又响了。引擎已经预热，你系好安全带。"
     },
     {
-      "id": "act2", "name": "第二幕", "title": "黑暗的黎明",
+      "id": "act2", "name": "第二幕", "title": "恶魔的审判",
       "floors": 9, "nodeMin": 2, "nodeMax": 4,
       "weights": { "battle": 50, "elite": 10, "event": 16, "shop": 7, "rest": 11, "treasure": 6 },
       "boss": "e2_boss",
       "events": ["yazumi_analysis", "ruins", "munakata_sniper", "horii_tune", "supply_drop", "iruma_order"],
-      "intro": "天空变成了暗红色。有人在广播里宣称，这颗星球该换一个主人了。"
+      "intro": "天空变成了暗红色。天使在广播里宣称，这颗星球该换一个主人了。"
     },
     {
-      "id": "act3", "name": "第三幕", "title": "露露耶",
+      "id": "act3", "name": "第三幕", "title": "露露耶上浮",
       "floors": 9, "nodeMin": 2, "nodeMax": 4,
       "weights": { "battle": 52, "elite": 11, "event": 15, "shop": 7, "rest": 10, "treasure": 5 },
       "boss": "e3_final",
@@ -31,7 +31,7 @@
       "boss": "e4_final",
       "events": ["ruins", "yazumi_analysis", "rena_comm", "iruma_order", "horii_tune", "supply_drop"],
       "noTransformText": "神光棒已经化作灰烬，这道光借不出第二次。",
-      "intro": "露露耶的遗迹塌陷下去，三千万年的黑暗睁开了眼睛。卡蜜拉她们，一直在等一个答案。"
+      "intro": "露露耶的遗迹塌陷下去，三千万年的黑暗睁开了眼睛。卡蜜拉，一直在等一个答案。"
     },
     {
       "id": "f1", "name": "第一幕", "title": "要塞不能上浮",
@@ -39,7 +39,7 @@
       "weights": { "battle": 50, "elite": 9, "event": 16, "shop": 8, "rest": 11, "treasure": 6 },
       "boss": "f1_boss",
       "events": ["munakata_sniper", "horii_tune", "supply_drop", "iruma_order", "shinjoh_train", "rena_comm"],
-      "intro": "深海里的要塞开始上浮，声呐里全是细碎的回声。斯菲亚来了。"
+      "intro": "深海里的要塞开始上浮，声呐里全是细碎的回声。人工太阳正在逼近地球。"
     },
     {
       "id": "f2", "name": "第二幕", "title": "并未结束的比赛",
@@ -47,7 +47,7 @@
       "weights": { "battle": 51, "elite": 10, "event": 15, "shop": 8, "rest": 10, "treasure": 6 },
       "boss": "f2_boss",
       "events": ["yazumi_analysis", "ruins", "supply_drop", "horii_tune", "munakata_sniper", "iruma_order"],
-      "intro": "比赛结束的哨声早吹过了。可对面的选手还在场地中央站着，一步也不肯退。"
+      "intro": "这场比赛还没有结束，不要自顾自从投球手的位置上离开。"
     },
     {
       "id": "f3", "name": "第三幕", "title": "膨胀的欲望",
@@ -55,7 +55,7 @@
       "weights": { "battle": 52, "elite": 11, "event": 15, "shop": 7, "rest": 10, "treasure": 5 },
       "boss": "f3_boss",
       "events": ["ruins", "iruma_order", "yazumi_analysis", "horii_tune", "supply_drop", "rena_comm"],
-      "intro": "有人想借斯菲亚的手变成神。欲望膨胀得比黑暗还快。"
+      "intro": "利用超古代巨人石像的力量，真的可以变成光吗？"
     },
     {
       "id": "f4", "name": "第四幕", "title": "太阳系毁灭",
@@ -64,7 +64,7 @@
       "boss": "f4_boss",
       "events": ["ruins", "yazumi_analysis", "rena_comm", "iruma_order", "horii_tune", "supply_drop"],
       "noTransformText": "权藤参谋的光能量只够撑最后一次战斗，这里没有第二次变身。",
-      "intro": "斯菲亚把整颗星球包进了黑暗里。这一次，赌注是整个太阳系。"
+      "intro": "斯菲亚把可以整颗星球包进黑暗里。这一次，赌注是整个太阳系。"
     },
     {
       "id": "s1", "name": "第一幕", "title": "打击侵略",
@@ -80,7 +80,7 @@
       "weights": { "battle": 51, "elite": 10, "event": 15, "shop": 8, "rest": 10, "treasure": 6 },
       "boss": "s2_boss",
       "events": ["munakata_sniper", "ruins", "yazumi_analysis", "supply_drop", "horii_tune", "iruma_order"],
-      "intro": "有人把枪口对准了赛文。暗杀名单上，你排第几个？"
+      "intro": "噶次星人的阴谋在对赛文实施。暗杀名单上？"
     },
     {
       "id": "s3", "name": "第三幕", "title": "宇宙战争",
@@ -96,8 +96,8 @@
       "weights": { "battle": 54, "elite": 12, "event": 13, "shop": 7, "rest": 9, "treasure": 5 },
       "boss": "s4_boss",
       "events": ["ruins", "yazumi_analysis", "rena_comm", "iruma_order", "horii_tune", "supply_drop"],
-      "noTransformText": "哥哥们给的能量只够撑一次变身，这里没有第二次。",
-      "intro": "五颗星的光在这里交汇。强博王站在尽头，等着看你会成为谁。"
+      "noTransformText": "哥哥们给的能量只够撑一次变身，这里没有第二次机会。",
+      "intro": "五颗星的光在这里交汇。强博王在等待你的挑战。"
     }
   ]
 }
