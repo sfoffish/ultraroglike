@@ -9,6 +9,7 @@ const TABS = [
   { id: 'ultra', label: '奥特曼' },
   { id: 'mech', label: '机体' },
   { id: 'monster', label: '怪兽' },
+  { id: 'supply', label: '补给' },
 ];
 
 const INTENT_LABEL = {
@@ -412,8 +413,71 @@ function detailFor(app, tab, id) {
   return monsterDetail(app, id);
 }
 
+// 补给：道中「补给」节点能换到的卡，一整页列出来
+function supplyDetail(app) {
+  const db = app.db;
+  const ids = (db.config.supplyPool || []).filter((id) => db.cards.has(id));
+  return h(
+    'div',
+    { class: 'codex-detail-inner' },
+    h(
+      'div',
+      { class: 'codex-hero' },
+      h('div', { class: 'codex-hero-glyph' }, '补'),
+      h(
+        'div',
+        { class: 'codex-hero-info' },
+        h('div', { class: 'codex-hero-name' }, '补给卡', h('span', { class: 'codex-badge' }, `${ids.length} 张`)),
+        h('div', { class: 'codex-hero-sub' }, '道中补给节点 · 五选二'),
+        h(
+          'div',
+          { class: 'codex-hero-desc' },
+          '地图上的「补给」节点除了给经费，还会给出五张随机战术卡：最多挑两张替换当前牌库里的卡。候选池是本机自带牌加上下面这些，不会出现别的机体特有的牌。'
+        )
+      )
+    ),
+    section('可替换的卡牌', cardGrid(app, ids))
+  );
+}
+
 export function codexScreen(app) {
   const tab = app.codexTab || 'host';
+
+  const head = h(
+    'div',
+    { class: 'codex-head' },
+    h('h2', { class: 'codex-title' }, '图鉴'),
+    h(
+      'div',
+      { class: 'codex-tabs' },
+      ...TABS.map((t) =>
+        h(
+          'button',
+          {
+            class: `codex-tab ${t.id === tab ? 'active' : ''}`,
+            onclick: () => {
+              app.codexTab = t.id;
+              app.codexSel = null;
+              app.render();
+            },
+          },
+          t.label
+        )
+      )
+    ),
+    h('button', { class: 'btn ghost codex-back', onclick: () => app.closeCodex() }, '返回')
+  );
+
+  // 补给页不需要左侧条目列，直接一整页卡片
+  if (tab === 'supply') {
+    return h(
+      'div',
+      { class: 'screen codex-screen' },
+      head,
+      h('div', { class: 'codex-body' }, h('div', { class: 'codex-detail' }, supplyDetail(app)))
+    );
+  }
+
   const entries = entriesFor(app, tab);
   const selId = entries.some((e) => e.id === app.codexSel) ? app.codexSel : entries[0]?.id;
 
@@ -445,33 +509,5 @@ export function codexScreen(app) {
     list.appendChild(btn);
   }
 
-  return h(
-    'div',
-    { class: 'screen codex-screen' },
-    h(
-      'div',
-      { class: 'codex-head' },
-      h('h2', { class: 'codex-title' }, '图鉴'),
-      h(
-        'div',
-        { class: 'codex-tabs' },
-        ...TABS.map((t) =>
-          h(
-            'button',
-            {
-              class: `codex-tab ${t.id === tab ? 'active' : ''}`,
-              onclick: () => {
-                app.codexTab = t.id;
-                app.codexSel = null;
-                app.render();
-              },
-            },
-            t.label
-          )
-        )
-      ),
-      h('button', { class: 'btn ghost codex-back', onclick: () => app.closeCodex() }, '返回')
-    ),
-    h('div', { class: 'codex-body' }, list, detail)
-  );
+  return h('div', { class: 'screen codex-screen' }, head, h('div', { class: 'codex-body' }, list, detail));
 }
