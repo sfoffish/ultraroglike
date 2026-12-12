@@ -1332,22 +1332,30 @@ test('装甲修补：8 点护盾，并恢复 3% 耐久', () => {
   assert.equal(b.v.block, 8, '护盾 8');
   assert.equal(b.v.hp, 104, '140 耐久的 3% = 4');
 });
-test('机动追击：伤害 = 8 + 速度等级 × 1', () => {
+test('机动追击：伤害 = 8 + 速度强化的递增加成（1/3/6/10/15）', () => {
   const { run, b } = newBattle(202);
-  run.vehicleUp.speed = 2;
   b.v.energy = 5;
   b.piles.hand = [{ uid: 'chase', id: 'speed_chase', mode: 'vehicle' }];
 
-  let base = null;
-  const orig = b.vehicleStrike.bind(b);
-  b.vehicleStrike = (t, amount, view, opts) => {
-    base = amount;
-    return orig(t, amount, view, opts);
+  const played = (level) => {
+    run.vehicleUp.speed = level;
+    b.piles.hand = [{ uid: 'chase' + level, id: 'speed_chase', mode: 'vehicle' }];
+    b.v.energy = 5;
+    let base = null;
+    const orig = b.vehicleStrike.bind(b);
+    b.vehicleStrike = (t, amount, view, opts) => {
+      base = amount;
+      return orig(t, amount, view, opts);
+    };
+    assert.equal(b.playCard(0, b.enemies[0].uid).ok, true);
+    b.vehicleStrike = orig;
+    return base;
   };
 
-  const res = b.playCard(0, b.enemies[0].uid);
-  assert.equal(res.ok, true);
-  assert.equal(base, 10, '8 + 2×1');
+  assert.equal(played(0), 8, '0 级');
+  assert.equal(played(1), 9, '1 级 +1');
+  assert.equal(played(2), 11, '2 级 +3');
+  assert.equal(played(3), 14, '3 级 +6');
 });
 
 test('引爆器：本回合每次攻击额外造成目标侵蚀层数的伤害', () => {

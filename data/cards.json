@@ -1113,8 +1113,8 @@
       "cost": 1,
       "glyph": "追",
       "damageType": "physical",
-      "text": "造成 8 点伤害；速度每强化 1 级，伤害 +1。",
-      "effects": [{ "type": "damage_speed", "base": 8, "perLevel": 1 }]
+      "text": "造成 8 点伤害；速度强化每级递增：1 级 +1、2 级 +3、3 级 +6，越往上越猛。",
+      "effects": [{ "type": "damage_speed", "base": 8, "incremental": true }]
     }
   ]
 }

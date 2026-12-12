@@ -467,8 +467,10 @@ export class Battle {
         case 'damage_speed': {
           const t = this.resolveTarget(target);
           if (!t) break;
-          const amount = (e.base || 0) + (e.perLevel || 0) * (this.run.speedLevel || 0);
-          this.vehicleStrike(t, amount, view, {});
+          const lvl = this.run.speedLevel || 0;
+          // incremental：按 1、3、6、10、15 递增（第 N 级累加 1+2+…+N）
+          const bonus = e.incremental ? (lvl * (lvl + 1)) / 2 : (e.perLevel || 0) * lvl;
+          this.vehicleStrike(t, (e.base || 0) + bonus, view, {});
           if (this.checkEnd()) return;
           break;
         }
