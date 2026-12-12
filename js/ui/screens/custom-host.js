@@ -1,10 +1,17 @@
 // 自定义人间体：玩家自己取名 + 挑一位奥特曼，之后进入羁绊选择。
 import { h } from '../dom.js';
+import { protagonistUnlocked } from '../../core/meta.js';
 
 export function customHostScreen(app) {
   const db = app.db;
+  const meta = app.meta || { protagonists: {} };
+  // 只能选「已经解锁的人间体」的奥特曼
   const ultras = [
-    ...new Set((db.config.protagonists || []).map((p) => p.ultraman).filter((n) => n && n.trim())),
+    ...new Set(
+      (db.config.protagonists || [])
+        .filter((p) => p.ultraman && p.ultraman.trim() && protagonistUnlocked(meta, db, p.id))
+        .map((p) => p.ultraman)
+    ),
   ];
   const name = app.customNameDraft ?? '';
   const picked = app.customUltraDraft || '';

@@ -18,7 +18,8 @@
       "custom": true,
       "maxBonds": 6,
       "unlockCost": 0,
-      "passives": [],
+      "passives": ["see_star", "after_eons", "light_warrior", "hero_needed", "just_like_you"],
+      "passiveCosts": [0, 120, 200, 320, 480],
       "mechs": ["falcon1", "falcon2", "falcon_exj", "yagdrasil"],
       "art": "",
       "banner": ""
@@ -659,6 +660,26 @@
     "i_am_me": {
       "name": "我就是我",
       "desc": "每有 1 位羁绊，获得护盾时 +1 点；完成进阶的羁绊额外 +1。"
+    },
+    "see_star": {
+      "name": "你也能看见奥特之星",
+      "desc": "战局结束时结算的光粒子 +20%。"
+    },
+    "after_eons": {
+      "name": "即使经过了几亿年漫长时光",
+      "desc": "受到的所有伤害 -3。"
+    },
+    "light_warrior": {
+      "name": "一定会出现的光之战士",
+      "desc": "造成的所有伤害 +3。"
+    },
+    "hero_needed": {
+      "name": "英雄是必要的",
+      "desc": "自身耐久每比最大耐久少 10%，造成的所有伤害 +1。"
+    },
+    "just_like_you": {
+      "name": "恰如你我",
+      "desc": "被暴击时，获得相当于该次伤害 25% 的护盾。"
     }
   },
   "vehicle": {

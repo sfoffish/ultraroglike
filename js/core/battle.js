@@ -67,6 +67,12 @@ export class Battle {
       neverFlee: plist.includes('never_flee'),
       onlyProtectYou: plist.includes('only_protect_you'),
       iAmMe: plist.includes('i_am_me'),
+      // 自定义主角
+      seeStar: plist.includes('see_star'),
+      afterEons: plist.includes('after_eons'),
+      lightWarrior: plist.includes('light_warrior'),
+      heroNeeded: plist.includes('hero_needed'),
+      justLikeYou: plist.includes('just_like_you'),
     };
 
     this.v = {
@@ -946,6 +952,11 @@ export class Battle {
       if (sp > 5) { d += (sp - 5) * 3; src.push('出色的矛盾'); }
     }
     if (this.hasAbility('yazumi') && this.fuel <= 1) { d *= 2; src.push('我怎么可能不怕死呢'); }
+    const pb = this.playerDamageBonus(this.v);
+    if (pb.flat) {
+      d += pb.flat;
+      src.push(...pb.sources);
+    }
     if (this.v.statuses.weak) d = Math.floor(d * 0.75);
     if (this.lightPiercesDefense(this.actor)) src.push('光明');
     else d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
@@ -979,6 +990,11 @@ export class Battle {
       if (st) src.push({ strength: '力量', energy: '能源', firepower: '炮火' }[typeKey]);
     }
     if (this.hasAbility('yazumi') && this.tiga.turnsLeft <= 1) { d *= 2; src.push('我怎么可能不怕死呢'); }
+    const pb = this.playerDamageBonus(this.tiga);
+    if (pb.flat) {
+      d += pb.flat;
+      src.push(...pb.sources);
+    }
     if (this.tiga.statuses.weak) d = Math.floor(d * 0.75);
     if (this.lightPiercesDefense(this.actor)) src.push('光明');
     else d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
@@ -987,6 +1003,24 @@ export class Battle {
     if (crit) { d *= 2; src.push('暴击'); }
     this._sources = src;
     this.dealDamage(enemy, d, { attack: true, type: damageType, crit, sources: src });
+  }
+
+  // 自定义主角的加伤：光之战士 +3；英雄是必要的按缺失耐久每 10% +1
+  playerDamageBonus(actor = this.actor) {
+    const out = { flat: 0, sources: [] };
+    if (this.passives.lightWarrior) {
+      out.flat += 3;
+      out.sources.push('光之战士');
+    }
+    if (this.passives.heroNeeded && actor && actor.maxHp) {
+      const missing = 1 - Math.max(0, actor.hp) / actor.maxHp;
+      const steps = Math.floor(missing * 10 + 1e-9);
+      if (steps > 0) {
+        out.flat += steps;
+        out.sources.push('英雄是必要的');
+      }
+    }
+    return out;
   }
 
   // 暴击率：基础值 + 每层「锐视」5%（机体阶段拿到的锐视会带进迪迦形态）
@@ -1150,6 +1184,10 @@ export class Battle {
       const dr = this.tagValue(target, 'dr');
       if (dr > 0) dmg = Math.max(1, dmg - dr);
     }
+    // 即使经过了几亿年漫长时光：受到的伤害 -3
+    if (opts.attack && isPlayerTarget && this.passives.afterEons) {
+      dmg = Math.max(1, dmg - 3);
+    }
     if (opts.attack && (target === this.tiga || target === this.v) && this.passives.neverGiveUp) {
       // 根本赢不了：自身受到伤害降低 floor(有效羁绊数 / 2)，机体与奥特曼都吃
       const cut = Math.floor(this.effectiveBonds() / 2);
@@ -1243,6 +1281,15 @@ export class Battle {
     } else if (opts.attack && target.statuses && target.statuses.thorns) {
       const a = opts.attacker;
       if (a && a.alive) this.dealDamage(a, target.statuses.thorns, {});
+    }
+    // 恰如你我：被暴击时，按该次伤害的 25% 获得护盾（护盾留到后面的攻击）
+    if (opts.attack && isPlayerTarget && opts.crit && this.passives.justLikeYou && target.hp > 0) {
+      const shield = Math.floor(dmg * 0.25);
+      if (shield > 0) {
+        this.gainBlock(target, shield);
+        this.fx.push({ kind: 'assist', name: '恰如你我', text: `护盾 +${shield}` });
+        this.logMsg(`「恰如你我」：硬吃这一记暴击，获得 ${shield} 点护盾`);
+      }
     }
     return loss;
   }

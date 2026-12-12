@@ -1702,3 +1702,34 @@ test('自定义人间体：名字与奥特曼自选，羁绊随机且最多六�
   assert.equal(daigoRun.addBond(otherLine.id), false, '大古招不到戴拿线的羁绊');
   assert.equal(daigoRun.maxBonds, 6, '大古自己也是六位');
 });
+test('自定义主角的五条被动', () => {
+  // 受到的所有伤害 -3
+  const { b } = newBattle(300, { passives: ['after_eons'] });
+  b.v.hp = 100;
+  b.v.block = 0;
+  b.dealDamage(b.v, 10, { attack: true, attacker: b.enemies[0] });
+  assert.equal(100 - b.v.hp, 7, '10 - 3 = 7');
+
+  // 造成伤害 +3 / 按缺失耐久每 10% +1
+  const dealt = (passives, hpPct) => {
+    const { b: x } = newBattle(301, { passives });
+    const e = x.aliveEnemies()[0];
+    e.def = 0;
+    e.block = 0;
+    e.hp = 100;
+    x.v.hp = Math.floor(x.v.maxHp * (hpPct ?? 1));
+    x.vehicleStrike(e, 10, { damageType: 'physical' });
+    return 100 - e.hp;
+  };
+  assert.equal(dealt([]), 10);
+  assert.equal(dealt(['light_warrior']), 13, '光之战士 +3');
+  assert.equal(dealt(['hero_needed'], 0.7), 13, '缺 30% 耐久 => +3');
+  assert.equal(dealt(['light_warrior', 'hero_needed'], 0.7), 16, '两条叠起来');
+
+  // 被暴击时获得该次伤害 25% 的护盾
+  const { b: crit } = newBattle(302, { passives: ['just_like_you'] });
+  crit.v.hp = 100;
+  crit.v.block = 0;
+  crit.dealDamage(crit.v, 20, { attack: true, crit: true, attacker: crit.enemies[0] });
+  assert.equal(crit.v.block, 5, '20 的 25%');
+});

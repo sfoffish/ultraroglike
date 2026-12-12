@@ -348,7 +348,9 @@ class App {
     if (!this.run || this.run.lightAwarded) return 0;
     this.run.lightAwarded = true;
     if (!this.meta) this.meta = loadMeta();
-    const n = Math.max(0, this.run.lightEarned || 0);
+    let n = Math.max(0, this.run.lightEarned || 0);
+    // 你也能看见奥特之星：结算的光粒子 +20%
+    if ((this.run.passives || []).includes('see_star')) n = Math.round(n * 1.2);
     awardLight(this.meta, n);
     saveMeta(this.meta);
     return n;
