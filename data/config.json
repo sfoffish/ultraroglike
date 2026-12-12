@@ -140,7 +140,8 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": ["mat_salute", "become_ultraman", "flowers", "thank_you_seven", "five_oaths"],
+      "passiveCosts": [0, 120, 200, 320, 480],
       "mechs": [],
       "art": "",
       "banner": ""
@@ -743,6 +744,26 @@
     "evolution_tree": {
       "name": "神秘进化树",
       "desc": "对拥有「植物」词条的敌人伤害 +2、受到它们的伤害 -2，且不会受到侵蚀影响。"
+    },
+    "mat_salute": {
+      "name": "向勇敢的MAT战士致敬",
+      "desc": "燃油即将耗尽时，或奥特曼形态的最后一个回合，所有卡的费用降为 1。"
+    },
+    "become_ultraman": {
+      "name": "快变成奥特曼",
+      "desc": "最终战中燃油耗尽时，若机体耐久高于 50%，先对全体敌人造成「当前耐久 - 最大耐久×50%」的伤害，再变身。"
+    },
+    "flowers": {
+      "name": "花·太阳·雨",
+      "desc": "场上敌人多于一个时，造成的伤害 +2、受到的伤害 -2。"
+    },
+    "thank_you_seven": {
+      "name": "谢谢你赛文",
+      "desc": "自身的锐视层数不会下降。"
+    },
+    "five_oaths": {
+      "name": "五大誓言",
+      "desc": "每场战斗的第 5 回合，得到 5 力量 5 火力。"
     }
   },
   "vehicle": {

@@ -38,6 +38,7 @@ export class Battle {
     // 绝不会逃避：耐久归零但这一回合还没结束，先不判负
     this.lastStand = false;
     this.lastStandActor = null;
+    this.fiveOathsGiven = false;
     // 第四幕道中坠机：没有变身，本局直接结束（缘由由该幕的 noTransformText 说明）
     this.crashNoTransform = false;
     this.speedTemp = 0;
@@ -87,6 +88,12 @@ export class Battle {
       friendship: plist.includes('friendship'),
       noRegret: plist.includes('no_regret'),
       evolutionTree: plist.includes('evolution_tree'),
+      // 乡秀树
+      matSalute: plist.includes('mat_salute'),
+      becomeUltraman: plist.includes('become_ultraman'),
+      flowers: plist.includes('flowers'),
+      thankYouSeven: plist.includes('thank_you_seven'),
+      fiveOaths: plist.includes('five_oaths'),
     };
 
     this.v = {
@@ -274,6 +281,13 @@ export class Battle {
     this.costDown = 0;
     this.detonator = false;
     this.assistUsed = {};
+    // 五大誓言：第五回合的一次性加成
+    if (this.passives.fiveOaths && this.turn === 5 && !this.fiveOathsGiven) {
+      this.fiveOathsGiven = true;
+      this.addStatus(this.actor, 'strength', 5);
+      this.addStatus(this.actor, 'firepower', 5);
+      this.logMsg('「五大誓言」：第 5 回合，力量 / 火力各 +5');
+    }
     if (this.run.hasBond('midorikawa')) {
       for (const e of this.aliveEnemies()) {
         const keys = ['strength', 'energy', 'firepower'].filter((k) => (e.statuses[k] || 0) > 0);
@@ -291,6 +305,18 @@ export class Battle {
       if (this.fuel <= 0) {
         // 两个生命：最终战里燃油耗尽也不强制变身，撑到机体坠毁再说
         if (this.isFinal && !this.passives.twoLives) {
+          // 快变成奥特曼：燃油耗尽时机体耐久还过一半，先炸一波再变身
+          if (this.passives.becomeUltraman && this.v.hp > this.v.maxHp * 0.5) {
+            const burst = Math.floor(this.v.hp - this.v.maxHp * 0.5);
+            if (burst > 0) {
+              this.logMsg(`「快变成奥特曼」：${this.mech.name}撞了上去，对全体敌人造成 ${burst} 点伤害`);
+              this.fx.push({ kind: 'assist', name: '快变成奥特曼', text: `全体 ${burst}` });
+              for (const t of this.aliveEnemies()) {
+                this.dealDamage(t, burst, { attack: true, pierce: true, type: 'physical', sources: ['快变成奥特曼'] });
+              }
+              if (this.checkEnd()) return;
+            }
+          }
           this.transform();
           return;
         }
@@ -318,12 +344,14 @@ export class Battle {
         this.fx.push({ kind: 'status', target: this.v.uid, status: 'ammo', amount: this.v.statuses.ammo });
         this.logMsg('弹药充足：本回合行动次数 +1');
       }
+      let denied = false;
       if (this.v.statuses.stun) {
         this.v.energy = Math.min(1, this.v.energyMax);
         this.v.statuses.stun -= 1;
         if (this.v.statuses.stun <= 0) delete this.v.statuses.stun;
         this.fx.push({ kind: 'skip', target: this.v.uid, status: 'stun' });
         this.logMsg('机体处于眩晕：本回合只恢复 1 点能量');
+        denied = true;
       }
       this.applyTurnAssist();
       this.rollBecomeLight();
@@ -331,11 +359,23 @@ export class Battle {
         this.v.statuses.petrify -= 1;
         if (this.v.statuses.petrify <= 0) delete this.v.statuses.petrify;
         this.v.energy = 0;
-        // 无悔的大罪：被石化也留 1 点能量
-        if (this.passives.noRegret) this.v.energy = 1;
         this.fx.push({ kind: 'skip', target: this.v.uid, status: 'petrify' });
         this.logMsg(`${this.mech.name}被石化，无法行动`);
+        denied = true;
       }
+      // 冻结 / 麻痹同样无法行动
+      for (const key of ['freeze', 'paralyze']) {
+        if (!this.v.statuses[key]) continue;
+        this.v.statuses[key] -= 1;
+        if (this.v.statuses[key] <= 0) delete this.v.statuses[key];
+        this.v.energy = 0;
+        this.fx.push({ kind: 'skip', target: this.v.uid, status: key });
+        this.logMsg(`${this.mech.name}${key === 'freeze' ? '被冻结' : '麻痹'}，无法行动`);
+        denied = true;
+        break;
+      }
+      // 无悔的大罪：被眩晕 / 石化 / 冻结 / 麻痹时也留 1 点能量
+      if (this.passives.noRegret && denied) this.v.energy = Math.max(this.v.energy, 1);
       this.logMsg(`—— 第 ${this.turn} 回合 · 剩余燃油 ${this.fuel} ——`);
       this.tickPoison(this.v);
       if (this.checkEnd()) return;
@@ -360,6 +400,7 @@ export class Battle {
       return;
     }
     this.tiga.energy = this.cfg.tiga.energy;
+    let deniedT = !!this.tiga.statuses.stun;
     if (this.tiga.statuses.stun) {
       this.tiga.energy = Math.min(1, this.tiga.energy);
       this.tiga.statuses.stun -= 1;
@@ -371,11 +412,23 @@ export class Battle {
       this.tiga.statuses.petrify -= 1;
       if (this.tiga.statuses.petrify <= 0) delete this.tiga.statuses.petrify;
       this.tiga.energy = 0;
-      // 无悔的大罪：被石化也留 1 点能量
-      if (this.passives.noRegret) this.tiga.energy = 1;
       this.fx.push({ kind: 'skip', target: this.tiga.uid, status: 'petrify' });
       this.logMsg(`${this.run.tigaName}被石化，无法行动`);
+      deniedT = true;
     }
+    // 冻结 / 麻痹同样无法行动
+    for (const key of ['freeze', 'paralyze']) {
+      if (!this.tiga.statuses[key]) continue;
+      this.tiga.statuses[key] -= 1;
+      if (this.tiga.statuses[key] <= 0) delete this.tiga.statuses[key];
+      this.tiga.energy = 0;
+      this.fx.push({ kind: 'skip', target: this.tiga.uid, status: key });
+      this.logMsg(`${this.run.tigaName}${key === 'freeze' ? '被冻结' : '麻痹'}，无法行动`);
+      deniedT = true;
+      break;
+    }
+    // 无悔的大罪：被眩晕 / 石化 / 冻结 / 麻痹时也留 1 点能量
+    if (this.passives.noRegret && deniedT) this.tiga.energy = Math.max(this.tiga.energy, 1);
     this.tickPoison(this.tiga);
     if (this.checkEnd()) return;
     this.logMsg(`—— ${this.run.tigaName}第 ${this.cfg.tiga.baseTurns + this.run.humanUp.control - this.tiga.turnsLeft + 1} 回合 · 剩余 ${this.tiga.turnsLeft} ——`);
@@ -439,7 +492,14 @@ export class Battle {
   // 这张牌本回合的实际费用（空仓战法会把它压低，最低 0）
   costOf(inst) {
     const base = cardView(this.db, inst).cost;
-    return Math.max(0, base - (this.costDown || 0));
+    let cost = Math.max(0, base - (this.costDown || 0));
+    // 向勇敢的 MAT 战士致敬：燃油将尽、或奥特曼最后一个回合，所有卡只花 1 点
+    if (this.passives.matSalute) {
+      const fuelLow = this.phase === 'vehicle' && this.fuel <= 1;
+      const tigaLast = this.phase === 'tiga' && this.tiga.turnsLeft <= 1;
+      if (fuelLow || tigaLast) cost = Math.min(cost, 1);
+    }
+    return cost;
   }
 
   canPlay(index) {
@@ -999,6 +1059,8 @@ export class Battle {
     }
     // 神秘进化树：对植物词条的敌人 +2
     if (this.passives.evolutionTree && enemy.tags?.includes('植物')) { d += 2; src.push('神秘进化树'); }
+    // 花·太阳·雨：场上敌人多于一个时 +2
+    if (this.passives.flowers && this.aliveEnemies().length > 1) { d += 2; src.push('花·太阳·雨'); }
     // 奇迹之人：第七回合伤害翻倍
     if (this.passives.miracleMan && this.turn === 7) { d *= 2; src.push('奇迹之人'); }
     if (this.v.statuses.weak) d = Math.floor(d * 0.75);
@@ -1046,6 +1108,7 @@ export class Battle {
       src.push('友谊的背后');
     }
     if (this.passives.evolutionTree && enemy.tags?.includes('植物')) { d += 2; src.push('神秘进化树'); }
+    if (this.passives.flowers && this.aliveEnemies().length > 1) { d += 2; src.push('花·太阳·雨'); }
     if (this.passives.miracleMan && this.turn === 7) { d *= 2; src.push('奇迹之人'); }
     if (this.tiga.statuses.weak) d = Math.floor(d * 0.75);
     if (this.lightPiercesDefense(this.actor)) src.push('光明');
@@ -1248,6 +1311,10 @@ export class Battle {
     if (opts.attack && isPlayerTarget && this.passives.evolutionTree && opts.attacker?.tags?.includes('植物')) {
       dmg = Math.max(1, dmg - 2);
     }
+    // 花·太阳·雨：场上敌人多于一个时受到的伤害 -2
+    if (opts.attack && isPlayerTarget && this.passives.flowers && this.aliveEnemies().length > 1) {
+      dmg = Math.max(1, dmg - 2);
+    }
     // 即使经过了几亿年漫长时光：受到的伤害 -2
     if (opts.attack && isPlayerTarget && this.passives.afterEons) {
       dmg = Math.max(1, dmg - 2);
@@ -1444,6 +1511,10 @@ export class Battle {
         this.hasAbility('midorikawa') &&
         ['strength', 'energy', 'firepower'].includes(key)
       ) {
+        continue;
+      }
+      // 谢谢你赛文：自己的锐视层数不会下降
+      if (key === 'keen_sight' && this.passives.thankYouSeven && (target === this.v || target === this.tiga)) {
         continue;
       }
       if (target.statuses[key]) {

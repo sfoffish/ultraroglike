@@ -1927,3 +1927,51 @@ test('风森正辉的五条被动', () => {
   const base = noWill.run.afterBattleRepair(10);
   assert.equal(withWill.run.afterBattleRepair(10), base + Math.max(1, Math.floor(withWill.run.vehicleMaxHp * 0.02)));
 });
+test('乡秀树的五条被动', () => {
+  // 向勇敢的MAT战士致敬：燃油将尽 / 奥特曼最后一回合，卡费降到 1
+  const { b } = newBattle(340, { passives: ['mat_salute'] });
+  const inst = { uid: 'x', id: 'hurricane_fan', mode: 'vehicle' };
+  assert.equal(b.costOf(inst), 2, '平时 2 费');
+  b.fuel = 1;
+  assert.equal(b.costOf(inst), 1);
+  b.fuel = 3;
+
+  // 花·太阳·雨：场上敌人多于一个时 +2 / -2
+  const { b: fl } = newBattle(341, { passives: ['flowers'], encounter: enc('f1_pack') });
+  assert.equal(fl.aliveEnemies().length > 1, true);
+  const e = fl.aliveEnemies()[0];
+  e.def = 0;
+  e.block = 0;
+  e.hp = 200;
+  const beforeE = e.hp;
+  fl.vehicleStrike(e, 10, { damageType: 'physical' });
+  assert.equal(beforeE - e.hp, 12, '10 + 2');
+
+  fl.v.hp = 100;
+  fl.v.block = 0;
+  fl.dealDamage(fl.v, 10, { attack: true, attacker: fl.enemies[0] });
+  assert.equal(100 - fl.v.hp, 8, '10 - 2');
+
+  // 谢谢你赛文：锐视不衰减
+  const { b: kk } = newBattle(342, { passives: ['thank_you_seven'] });
+  kk.v.statuses.keen_sight = 3;
+  kk.decayStatuses(kk.v);
+  assert.equal(kk.v.statuses.keen_sight, 3);
+
+  // 五大誓言：第 5 回合 +5 力量 +5 火力
+  const { b: fo } = newBattle(343, { passives: ['five_oaths'] });
+  fo.turn = 4;
+  fo.beginPlayerTurn();
+  assert.equal(fo.turn, 5);
+  assert.equal(fo.v.statuses.strength, 5);
+  assert.equal(fo.v.statuses.firepower, 5);
+
+  // 快变成奥特曼：最终战燃油耗尽、耐久过半时先炸全体再变身
+  const { b: bu } = newBattle(344, { passives: ['become_ultraman'], encounter: enc('e4_final') });
+  bu.v.hp = 100;
+  bu.fuel = 0;
+  const enemyHp = bu.aliveEnemies()[0].hp;
+  bu.beginPlayerTurn();
+  assert.equal(bu.phase, 'tiga', '炸完照样变身');
+  assert.ok(bu.aliveEnemies()[0].hp < enemyHp || bu.aliveEnemies()[0].alive === false, '全体吃到伤害');
+});
