@@ -9,13 +9,15 @@ export function endScreen(app) {
   const up = Object.values(run.vehicleUp).reduce((a, b) => a + b, 0) + Object.values(run.humanUp).reduce((a, b) => a + b, 0);
 
   const title = transformed ? (win ? '燃尽' : '陨落') : win ? '光' : '陨落';
+  const mechName = run.mechName;
+  const tigaName = run.tigaName;
   const sub = transformed
     ? win
-      ? '飞燕一号在道中坠毁。迪迦替你赢下了这一场，但光只够走到这里——本局结束。'
-      : '飞燕一号坠毁，迪迦也没能撑住。光熄灭了。'
+      ? `${mechName}在道中坠毁。${tigaName}替你赢下了这一场，但光只够走到这里——本局结束。`
+      : `${mechName}坠毁，${tigaName}也没能撑住。光熄灭了。`
     : win
       ? '邪神沉入海底，天亮了。那一年，我们都变成了光。'
-      : `飞燕一号坠落在 ${run.act.name} · ${run.currentNode ? `第 ${run.currentNode.row + 1} 层` : '途中'}`;
+      : `${mechName}坠落在 ${run.act.name} · ${run.currentNode ? `第 ${run.currentNode.row + 1} 层` : '途中'}`;
 
   const stat = (k, v) => h('div', {}, h('div', { class: 'v' }, v), h('div', { class: 'k' }, k));
 
@@ -24,6 +26,13 @@ export function endScreen(app) {
     { class: 'screen end-screen' },
     h('h1', { class: `end-title ${win ? 'win' : 'lose'}` }, title),
     h('div', { class: 'end-sub' }, sub),
+    h(
+      'div',
+      { class: 'end-who' },
+      h('span', { class: 'end-who-item' }, h('em', {}, '人间体'), h('b', {}, run.name)),
+      h('span', { class: 'end-who-div' }),
+      h('span', { class: 'end-who-item' }, h('em', {}, '机体'), h('b', {}, mechName))
+    ),
     transformed
       ? h(
           'div',

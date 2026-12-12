@@ -817,7 +817,20 @@ code, pre { font-family: "Cascadia Code", Consolas, monospace; }
 }
 .end-title.win { color: #e9d79b; text-shadow: 0 0 70px rgba(201, 162, 39, 0.3); }
 .end-title.lose { color: #b96a58; text-shadow: 0 0 70px rgba(200, 85, 61, 0.25); }
-.end-sub { color: var(--ink-dim); letter-spacing: 4px; font-size: 13px; margin-bottom: 18px; }
+.end-sub { color: var(--ink-dim); letter-spacing: 4px; font-size: 13px; margin-bottom: 12px; max-width: min(88vw, 720px); text-align: center; line-height: 1.9; }
+.end-who { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin-bottom: 18px; color: var(--ink-2); font-size: 13px; letter-spacing: 2px; }
+.end-who-item { display: inline-flex; align-items: baseline; gap: 8px; }
+.end-who-item em {
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--ink-faint);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 9px;
+}
+.end-who-item b { font-weight: 500; font-size: 15px; letter-spacing: 2px; color: var(--ink); }
+.end-who-div { width: 1px; height: 14px; background: var(--line-2); }
 .end-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(100px, auto));
