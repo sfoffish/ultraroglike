@@ -781,6 +781,8 @@
     "incendiary",
     "emergency_armor",
     "tactical_reload",
-    "preburn"
+    "preburn",
+    "detonator",
+    "speed_chase"
   ]
 }

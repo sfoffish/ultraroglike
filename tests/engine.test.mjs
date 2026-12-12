@@ -1332,3 +1332,53 @@ test('装甲修补：8 点护盾，并恢复 3% 耐久', () => {
   assert.equal(b.v.block, 8, '护盾 8');
   assert.equal(b.v.hp, 104, '140 耐久的 3% = 4');
 });
+test('机动追击：伤害 = 8 + 速度等级 × 3', () => {
+  const { run, b } = newBattle(202);
+  run.vehicleUp.speed = 2;
+  b.v.energy = 5;
+  b.piles.hand = [{ uid: 'chase', id: 'speed_chase', mode: 'vehicle' }];
+
+  let base = null;
+  const orig = b.vehicleStrike.bind(b);
+  b.vehicleStrike = (t, amount, view, opts) => {
+    base = amount;
+    return orig(t, amount, view, opts);
+  };
+
+  const res = b.playCard(0, b.enemies[0].uid);
+  assert.equal(res.ok, true);
+  assert.equal(base, 14, '8 + 2×3');
+});
+
+test('引爆器：本回合每次攻击额外造成目标侵蚀层数的伤害', () => {
+  const { b } = newBattle(203);
+  const e = b.enemies[0];
+  e.block = 0;
+  e.hp = 100;
+  e.statuses.poison = 3;
+
+  b.detonator = true;
+  b.dealDamage(e, 10, { attack: true });
+  assert.equal(e.hp, 87, '10 + 3 层侵蚀');
+
+  // 打出卡牌本身也会打开这个开关，回合结束关闭
+  b.detonator = false;
+  b.v.energy = 5;
+  b.piles.hand = [{ uid: 'det', id: 'detonator', mode: 'vehicle' }];
+  assert.equal(b.playCard(0, null).ok, true);
+  assert.equal(b.detonator, true);
+  b.beginPlayerTurn();
+  assert.equal(b.detonator, false);
+});
+
+test('应急装甲：12 点护盾并解除一个负面状态', () => {
+  const { b } = newBattle(204);
+  b.v.energy = 5;
+  b.v.block = 0;
+  b.v.statuses.weak = 2;
+  b.piles.hand = [{ uid: 'ea', id: 'emergency_armor', mode: 'vehicle' }];
+
+  assert.equal(b.playCard(0, null).ok, true);
+  assert.equal(b.v.block, 12);
+  assert.equal(b.v.statuses.weak, undefined, '干扰应当被解除');
+});

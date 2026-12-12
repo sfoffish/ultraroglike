@@ -41,6 +41,8 @@ export class Battle {
     this.turnDamageBonus = 0;
     // 本回合所有卡的费用减免（空仓战法），回合开始时归零
     this.costDown = 0;
+    // 引爆器：本回合每次攻击额外造成目标侵蚀层数的伤害
+    this.detonator = false;
     this.attackedThisTurn = false;
     this.defendedThisTurn = false;
     this.blockGainedThisTurn = 0;
@@ -200,6 +202,7 @@ export class Battle {
     this.defendedThisTurn = false;
     this.blockGainedThisTurn = 0;
     this.costDown = 0;
+    this.detonator = false;
     this.assistUsed = {};
     if (this.run.hasBond('midorikawa')) {
       for (const e of this.aliveEnemies()) {
@@ -461,6 +464,14 @@ export class Battle {
           if (this.checkEnd()) return;
           break;
         }
+        case 'damage_speed': {
+          const t = this.resolveTarget(target);
+          if (!t) break;
+          const amount = (e.base || 0) + (e.perLevel || 0) * (this.run.speedLevel || 0);
+          this.vehicleStrike(t, amount, view, {});
+          if (this.checkEnd()) return;
+          break;
+        }
         case 'separate':
           this.enterSeparated();
           break;
@@ -615,6 +626,15 @@ export class Battle {
         case 'energy':
           this.actor.energy += e.amount;
           this.fx.push({ kind: 'energy', target: this.actor.uid, amount: e.amount });
+          break;
+        case 'detonator': {
+          this.detonator = true;
+          this.logMsg('引爆器已装填：本回合每次攻击额外造成目标侵蚀层数的伤害');
+          this.fx.push({ kind: 'assist', name: '引爆器', text: '本回合攻击附带侵蚀伤害' });
+          break;
+        }
+        case 'cleanse':
+          this.cleanseOne(this.actor);
           break;
         case 'cost_down': {
           const add = e.amount || 1;
@@ -996,6 +1016,14 @@ export class Battle {
     const attacker = opts.attacker || (isPlayerTarget ? null : this.actor);
     if (opts.attack && attacker && (attacker === this.v || attacker === this.tiga)) this.attackedThisTurn = true;
     const sources = opts.sources || (isPlayerTarget ? [] : this._sources || []);
+    // 引爆器：本回合玩家每次攻击，额外造成目标身上「侵蚀」层数的伤害
+    if (opts.attack && this.detonator && !opts.assistBonus && !isPlayerTarget) {
+      const stacks = target.statuses?.poison || 0;
+      if (stacks > 0) {
+        dmg += stacks;
+        if (Array.isArray(sources)) sources.push('引爆器');
+      }
+    }
     if (opts.attack && isPlayerTarget && this.passives.ancientGene && opts.attacker?.tags?.includes('超古代')) {
       // 超古代基因：受到超古代怪兽的伤害 -2（机体与奥特曼都生效）
       dmg = Math.max(1, dmg - 2);

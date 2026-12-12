@@ -13,7 +13,7 @@ const KNOWN_EFFECTS = new Set([
   'bond_damage_all', 'speed_temp', 'speed', 'crit',
   'max_hp', 'gold', 'gamble', 'budget',
   'add_card_random', 'add_curse', 'add_bond', 'add_bond_random', 'choose_upgrade', 'choose_remove',
-  'lose_turn', 'damage_bonus', 'damage_firepower', 'separate', 'clear_block_self', 'cost_down', 'heal_pct', 'gold_bonus', 'shop_discount', 'lethal_save', 'rest_bonus', 'first_turn_energy',
+  'lose_turn', 'damage_bonus', 'damage_firepower', 'damage_speed', 'separate', 'clear_block_self', 'cost_down', 'heal_pct', 'detonator', 'cleanse', 'gold_bonus', 'shop_discount', 'lethal_save', 'rest_bonus', 'first_turn_energy',
 ]);
 
 export async function loadDatabase(baseUrl = 'data') {
@@ -219,7 +219,7 @@ export function describeEffects(db, effects = []) {
 
 export function needsTarget(effects = []) {
   return effects.some((e) =>
-    ['damage', 'damage_pierce', 'damage_speed_diff', 'damage_turns', 'damage_bond', 'damage_chain', 'damage_physique', 'status_enemy'].includes(e.type)
+    ['damage', 'damage_pierce', 'damage_speed_diff', 'damage_speed', 'damage_turns', 'damage_bond', 'damage_chain', 'damage_physique', 'status_enemy'].includes(e.type)
   );
 }
 

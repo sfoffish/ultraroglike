@@ -927,8 +927,8 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "火",
-      "text": "获得 3 层火力（火力伤害 +1/层，回合结束衰减）。",
-      "effects": [{ "type": "status_self", "status": "firepower", "amount": 3 }]
+      "text": "获得 4 层火力（火力伤害 +1/层，回合结束衰减）。",
+      "effects": [{ "type": "status_self", "status": "firepower", "amount": 4 }]
     },
     {
       "id": "phys_train",
@@ -938,8 +938,8 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "力",
-      "text": "获得 3 层力量（物理伤害 +1/层，回合结束衰减）。",
-      "effects": [{ "type": "status_self", "status": "strength", "amount": 3 }]
+      "text": "获得 4 层力量（物理伤害 +1/层，回合结束衰减）。",
+      "effects": [{ "type": "status_self", "status": "strength", "amount": 4 }]
     },
     {
       "id": "param_tune",
@@ -949,8 +949,8 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "参",
-      "text": "获得 3 层能源（光线伤害 +1/层，回合结束衰减）。",
-      "effects": [{ "type": "status_self", "status": "energy", "amount": 3 }]
+      "text": "获得 4 层能源（光线伤害 +1/层，回合结束衰减）。",
+      "effects": [{ "type": "status_self", "status": "energy", "amount": 4 }]
     },
     {
       "id": "fuel_save",
@@ -1033,7 +1033,7 @@
       "mode": "vehicle",
       "type": "attack",
       "rarity": "common",
-      "cost": 2,
+      "cost": 1,
       "glyph": "联",
       "damageType": "firepower",
       "text": "造成 7 点伤害，共 2 次。",
@@ -1062,8 +1062,11 @@
       "rarity": "common",
       "cost": 2,
       "glyph": "急",
-      "text": "获得 12 点护盾。",
-      "effects": [{ "type": "block", "amount": 12 }]
+      "text": "获得 12 点护盾，并解除自身 1 个负面状态。",
+      "effects": [
+        { "type": "block", "amount": 12 },
+        { "type": "cleanse", "amount": 1 }
+      ]
     },
     {
       "id": "tactical_reload",
@@ -1089,6 +1092,29 @@
         { "type": "fuel", "amount": 1 },
         { "type": "status_self", "status": "firepower", "amount": 2 }
       ]
+    },
+    {
+      "id": "detonator",
+      "name": "引爆器",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "引",
+      "text": "本回合内，每次攻击额外造成目标身上「侵蚀」层数的伤害。",
+      "effects": [{ "type": "detonator" }]
+    },
+    {
+      "id": "speed_chase",
+      "name": "机动追击",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "追",
+      "damageType": "physical",
+      "text": "造成 8 + 速度等级 × 3 的伤害。",
+      "effects": [{ "type": "damage_speed", "base": 8, "perLevel": 3 }]
     }
   ]
 }
