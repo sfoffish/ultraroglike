@@ -1510,6 +1510,19 @@ test('词条：植物每回合回 3% 耐久，融合兽行动次数 +1', () => {
   assert.equal(fake.def, demo.def + 1, '超古代 +1 防御');
   assert.ok(demo.hp[1] > gatan.hp[1], '迪莫杰厄耐久高于加坦杰厄');
   assert.ok(demo.atk > gatan.atk, '迪莫杰厄攻击高于加坦杰厄');
+
+  // 强博王与恐龙战车同样是融合兽
+  const jumbo = db.enemies.get('jumbo_king');
+  assert.ok(jumbo.tags.includes('融合兽'), '强博王是融合兽');
+  const jumboFake = { def: jumbo.def, spd: jumbo.spd, maxHp: 230, tags: jumbo.tags, actions: jumbo.actions, statuses: {} };
+  b.applyTagStats(jumboFake);
+  assert.equal(jumboFake.actions, 3, '强博王每回合 3 次行动');
+
+  const tank = db.enemies.get('dino_tank');
+  assert.ok(tank.tags.includes('融合兽'), '恐龙战车是融合兽');
+  const tankFake = { def: tank.def, spd: tank.spd, maxHp: 110, tags: tank.tags, actions: tank.actions || 1, statuses: {} };
+  b.applyTagStats(tankFake);
+  assert.equal(tankFake.actions, 2, '恐龙战车每回合 2 次行动');
 });
 
 test('敌人招式的 chance 生效：加坦杰厄石化只有 35%', () => {

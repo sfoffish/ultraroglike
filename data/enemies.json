@@ -1348,7 +1348,7 @@
       "atk": 14,
       "def": 7,
       "spd": 3,
-      "tags": [],
+      "tags": ["融合兽"],
       "desc": "背上架着炮的恐龙。它不太会转弯，但也不太需要转弯。",
       "moves": [
         { "id": "salvo", "name": "炮击", "intent": "attack", "damage": 12, "times": 2, "weight": 40 },
@@ -1609,7 +1609,7 @@
       "atk": 18,
       "def": 8,
       "spd": 4,
-      "tags": ["宇宙"],
+      "tags": ["宇宙", "融合兽"],
       "boss": true,
       "final": true,
       "desc": "由数头怪兽拼成的合成兽，每一块都还在按自己的本能行动。",
