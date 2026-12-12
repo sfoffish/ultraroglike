@@ -225,7 +225,8 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": ["friend_will", "friendship", "no_regret", "awakening", "evolution_tree"],
+      "passiveCosts": [0, 120, 200, 320, 480],
       "mechs": [],
       "art": "",
       "banner": ""
@@ -722,6 +723,26 @@
     "morning_star": {
       "name": "西边的启明星",
       "desc": "耐久低于 50% 时，每回合额外抽 2 张卡。"
+    },
+    "friend_will": {
+      "name": "挚友的嘱托",
+      "desc": "战斗结束后额外恢复最大耐久的 2%。"
+    },
+    "friendship": {
+      "name": "友谊的背后",
+      "desc": "机体火力每升 1 级，造成的所有伤害 +1。"
+    },
+    "no_regret": {
+      "name": "无悔的大罪",
+      "desc": "受到无法行动类效果影响时，该回合依然拥有 1 点能量。"
+    },
+    "awakening": {
+      "name": "觉悟的象征",
+      "desc": "奥特曼形态的行动回合 +1。"
+    },
+    "evolution_tree": {
+      "name": "神秘进化树",
+      "desc": "对拥有「植物」词条的敌人伤害 +2、受到它们的伤害 -2，且不会受到侵蚀影响。"
     }
   },
   "vehicle": {

@@ -127,7 +127,8 @@ export class Run {
   }
 
   get tigaTurns() {
-    return this.db.config.tiga.baseTurns + this.humanUp.control * this.db.config.human.controlTurns;
+    const extra = (this.passives || []).includes('awakening') ? 1 : 0;
+    return this.db.config.tiga.baseTurns + this.humanUp.control * this.db.config.human.controlTurns + extra;
   }
 
   bondBonus(type) {
@@ -188,6 +189,15 @@ export class Run {
 
   upgradeLevel(kind, key) {
     return kind === 'vehicle' ? this.vehicleUp[key] : this.humanUp[key];
+  }
+
+  // 战斗结束时的耐久恢复（挚友的嘱托会额外多 2%）
+  afterBattleRepair(percent) {
+    let n = Math.floor((this.vehicleMaxHp * (percent || 0)) / 100);
+    if ((this.passives || []).includes('friend_will')) {
+      n += Math.max(1, Math.floor(this.vehicleMaxHp * 0.02));
+    }
+    return n;
   }
 
   upgradeCost(kind, key) {

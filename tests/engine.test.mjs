@@ -1867,3 +1867,63 @@ test('诸星团的五条被动', () => {
   ms.beginPlayerTurn();
   assert.equal(ms.piles.hand.length, Math.min(8, ms.mech.draw + 2), '5 + 2，且不超过手上限 8');
 });
+test('风森正辉的五条被动', () => {
+  // 觉悟的象征：奥特曼形态回合 +1
+  const { run } = newBattle(330, { passives: ['awakening'] });
+  const plain = newBattle(331, { passives: [] });
+  assert.equal(run.tigaTurns, plain.run.tigaTurns + 1);
+
+  // 友谊的背后：机体火力每升 1 级，伤害 +1
+  const { b } = newBattle(332, { passives: ['friendship'] });
+  const hit = (firepower) => {
+    const e = b.aliveEnemies()[0];
+    e.def = 0;
+    e.block = 0;
+    e.hp = 200;
+    b.run.vehicleUp.firepower = firepower;
+    const before = e.hp;
+    b.vehicleStrike(e, 10, { damageType: 'physical' });
+    return before - e.hp;
+  };
+  assert.equal(hit(0), 10);
+  // 火力 3 级本身有 +30%（10 → 13），被动再加 3 点 → 16
+  assert.equal(hit(3), 16);
+
+  // 神秘进化树：对植物 +2 / 被植物打 -2 / 免疫侵蚀
+  const { b: ev } = newBattle(333, { passives: ['evolution_tree'] });
+  const pe = ev.aliveEnemies()[0];
+  pe.tags = ['植物'];
+  pe.def = 0;
+  pe.block = 0;
+  pe.hp = 200;
+  const beforeP = pe.hp;
+  ev.vehicleStrike(pe, 10, { damageType: 'physical' });
+  assert.equal(beforeP - pe.hp, 12, '10 + 2');
+
+  ev.v.hp = 100;
+  ev.v.block = 0;
+  ev.dealDamage(ev.v, 10, {
+    attack: true,
+    attacker: { uid: 'p', name: '植物', tags: ['植物'], isPlayer: false, statuses: {} },
+  });
+  assert.equal(100 - ev.v.hp, 8, '10 - 2');
+
+  ev.addStatus(ev.v, 'poison', 3);
+  assert.equal(ev.v.statuses.poison, undefined, '侵蚀挂不上去');
+
+  // 无悔的大罪：被石化也保留 1 点能量
+  const { b: nr } = newBattle(334, { passives: ['no_regret'] });
+  nr.v.statuses.petrify = 1;
+  nr.beginPlayerTurn();
+  assert.equal(nr.v.energy, 1, '石化也有 1 点');
+  const { b: np } = newBattle(335, { passives: [] });
+  np.v.statuses.petrify = 1;
+  np.beginPlayerTurn();
+  assert.equal(np.v.energy, 0, '没有被动就是 0');
+
+  // 挚友的嘱托：战斗结束额外恢复 2%
+  const withWill = newBattle(336, { passives: ['friend_will'] });
+  const noWill = newBattle(337, { passives: [] });
+  const base = noWill.run.afterBattleRepair(10);
+  assert.equal(withWill.run.afterBattleRepair(10), base + Math.max(1, Math.floor(withWill.run.vehicleMaxHp * 0.02)));
+});

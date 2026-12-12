@@ -862,7 +862,7 @@ class App {
     this.run.clearCurrent();
     this.run.stats.battles++;
     if (node && node.type === 'elite') this.run.stats.elites++;
-    const repair = Math.floor((this.run.vehicleMaxHp * (this.db.config.afterBattleRepair || 0)) / 100);
+    const repair = this.run.afterBattleRepair(this.db.config.afterBattleRepair || 0);
     this.run.repair(repair);
     const reward = this.run.rewardFor(node);
     reward.repair = repair;

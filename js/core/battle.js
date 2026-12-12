@@ -83,6 +83,10 @@ export class Battle {
       planetObserver: plist.includes('planet_observer'),
       seventhMember: plist.includes('seventh_member'),
       morningStar: plist.includes('morning_star'),
+      // 风森正辉
+      friendship: plist.includes('friendship'),
+      noRegret: plist.includes('no_regret'),
+      evolutionTree: plist.includes('evolution_tree'),
     };
 
     this.v = {
@@ -327,6 +331,8 @@ export class Battle {
         this.v.statuses.petrify -= 1;
         if (this.v.statuses.petrify <= 0) delete this.v.statuses.petrify;
         this.v.energy = 0;
+        // 无悔的大罪：被石化也留 1 点能量
+        if (this.passives.noRegret) this.v.energy = 1;
         this.fx.push({ kind: 'skip', target: this.v.uid, status: 'petrify' });
         this.logMsg(`${this.mech.name}被石化，无法行动`);
       }
@@ -365,6 +371,8 @@ export class Battle {
       this.tiga.statuses.petrify -= 1;
       if (this.tiga.statuses.petrify <= 0) delete this.tiga.statuses.petrify;
       this.tiga.energy = 0;
+      // 无悔的大罪：被石化也留 1 点能量
+      if (this.passives.noRegret) this.tiga.energy = 1;
       this.fx.push({ kind: 'skip', target: this.tiga.uid, status: 'petrify' });
       this.logMsg(`${this.run.tigaName}被石化，无法行动`);
     }
@@ -984,6 +992,13 @@ export class Battle {
     }
     // 行星观测员：对宇宙词条的敌人 +2
     if (this.passives.planetObserver && enemy.tags?.includes('宇宙')) { d += 2; src.push('行星观测员'); }
+    // 友谊的背后：火力每升 1 级，伤害 +1
+    if (this.passives.friendship && this.run.vehicleUp.firepower > 0) {
+      d += this.run.vehicleUp.firepower;
+      src.push('友谊的背后');
+    }
+    // 神秘进化树：对植物词条的敌人 +2
+    if (this.passives.evolutionTree && enemy.tags?.includes('植物')) { d += 2; src.push('神秘进化树'); }
     // 奇迹之人：第七回合伤害翻倍
     if (this.passives.miracleMan && this.turn === 7) { d *= 2; src.push('奇迹之人'); }
     if (this.v.statuses.weak) d = Math.floor(d * 0.75);
@@ -1026,6 +1041,11 @@ export class Battle {
     }
     // 行星观测员 / 奇迹之人
     if (this.passives.planetObserver && enemy.tags?.includes('宇宙')) { d += 2; src.push('行星观测员'); }
+    if (this.passives.friendship && this.run.vehicleUp.firepower > 0) {
+      d += this.run.vehicleUp.firepower;
+      src.push('友谊的背后');
+    }
+    if (this.passives.evolutionTree && enemy.tags?.includes('植物')) { d += 2; src.push('神秘进化树'); }
     if (this.passives.miracleMan && this.turn === 7) { d *= 2; src.push('奇迹之人'); }
     if (this.tiga.statuses.weak) d = Math.floor(d * 0.75);
     if (this.lightPiercesDefense(this.actor)) src.push('光明');
@@ -1224,6 +1244,10 @@ export class Battle {
     if (opts.attack && isPlayerTarget && this.passives.seventhMember && (this.run.bonds?.length || 0) >= 6) {
       dmg = Math.max(1, dmg - 7);
     }
+    // 神秘进化树：受到「植物」词条敌人的伤害 -2
+    if (opts.attack && isPlayerTarget && this.passives.evolutionTree && opts.attacker?.tags?.includes('植物')) {
+      dmg = Math.max(1, dmg - 2);
+    }
     // 即使经过了几亿年漫长时光：受到的伤害 -2
     if (opts.attack && isPlayerTarget && this.passives.afterEons) {
       dmg = Math.max(1, dmg - 2);
@@ -1386,6 +1410,17 @@ export class Battle {
 
   addStatus(target, key, amount, opts = {}) {
     if (!target || !key || !amount) return;
+    // 神秘进化树：不会受到侵蚀影响
+    if (
+      key === 'poison' &&
+      this.passives.evolutionTree &&
+      (target === this.v || target === this.tiga) &&
+      (amount || 0) > 0
+    ) {
+      this.fx.push({ kind: 'status_block', target: target.uid, status: key });
+      this.logMsg(`${target.name} 不惧侵蚀`);
+      return;
+    }
     if (key === 'strength' && target.statuses?.radiance) {
       this.fx.push({ kind: 'status_block', target: target.uid, status: key });
       this.logMsg(`${target.name} 被光芒笼罩，无法获得力量`);
@@ -1420,6 +1455,8 @@ export class Battle {
   }
 
   tickPoison(target) {
+    // 神秘进化树：侵蚀不生效
+    if (this.passives.evolutionTree && (target === this.v || target === this.tiga)) return;
     const p = target.statuses.poison;
     if (!p) return;
     // 风化：侵蚀造成的伤害翻倍
