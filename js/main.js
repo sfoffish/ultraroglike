@@ -257,6 +257,11 @@ class App {
       return;
     }
     this.pendingDifficulty = id;
+    // 首次进入时把转轮停在当前启用的人间体上
+    if (this.hostIndex == null) {
+      const idx = (this.db.config.protagonists || []).findIndex((p) => p.enabled);
+      this.hostIndex = idx >= 0 ? idx : 0;
+    }
     this.screen = 'protagonist';
     this.render();
   }
@@ -264,6 +269,15 @@ class App {
   chooseProtagonist(id) {
     this.pendingProtagonist = id;
     this.screen = 'bond';
+    this.render();
+  }
+
+  // 人间体转轮：循环翻页
+  cycleHost(step) {
+    const list = this.db.config.protagonists || [];
+    if (!list.length) return;
+    const cur = Math.min(Math.max(this.hostIndex || 0, 0), list.length - 1);
+    this.hostIndex = (cur + step + list.length) % list.length;
     this.render();
   }
 
@@ -1112,6 +1126,10 @@ async function boot() {
         app.modal = null;
         app.render();
       }
+      return;
+    }
+    if (app.screen === 'protagonist' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      app.cycleHost(e.key === 'ArrowRight' ? 1 : -1);
       return;
     }
     if (app.screen === 'battle' && app.battle) {

@@ -1106,6 +1106,42 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   background: linear-gradient(180deg, #141b26, #0a0f17);
   text-align: center;
 }
+
+/* 人间体转轮：一次一位，左右翻页 */
+.host-stage { display: flex; align-items: center; justify-content: center; gap: 16px; width: min(780px, 96%); }
+.host-viewport {
+  flex: 0 1 auto; display: flex; justify-content: center;
+  touch-action: pan-y; will-change: transform; transition: transform .14s ease; cursor: grab;
+  user-select: none;
+}
+.host-viewport.dragging { transition: none; cursor: grabbing; }
+.host-nav {
+  width: 46px; height: 46px; flex: 0 0 46px; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--line-2); background: rgba(14, 20, 29, 0.85);
+  color: var(--ink-2); font-size: 26px; line-height: 1; padding: 0 0 4px;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.host-nav:hover { color: var(--gold-soft); border-color: rgba(200, 85, 61, 0.6); background: rgba(24, 32, 44, 0.95); }
+.host-card {
+  position: relative;
+  max-height: calc(100vh - 250px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.protagonist-card.locked { filter: grayscale(1); opacity: 0.55; }
+.host-lock {
+  position: absolute; top: 12px; right: 12px; padding: 3px 10px; border-radius: 999px;
+  font-size: 11px; letter-spacing: 2px; color: var(--gold-soft);
+  border: 1px solid rgba(216, 178, 106, 0.45); background: rgba(216, 178, 106, 0.08);
+}
+.host-meta {
+  display: flex; gap: 14px; align-items: center; justify-content: center;
+  margin-top: 14px; color: var(--ink-faint); font-size: 12px; letter-spacing: 2px;
+}
+.host-count { color: var(--gold-soft); letter-spacing: 3px; }
+.host-actions { display: flex; gap: 12px; justify-content: center; margin-top: 16px; }
+.host-empty .passive-item { justify-content: center; color: var(--ink-faint); }
 .protagonist-glyph {
   width: 84px; height: 84px; margin: 0 auto 14px; border-radius: 50%;
   display: grid; place-items: center; font-family: var(--kai); font-size: 40px; color: #e9eef8;
@@ -1835,6 +1871,9 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   .bond-grid { grid-template-columns: 1fr; }
   .bond-card { padding: 12px; }
   .protagonist-card { width: 100%; max-width: 560px; padding: 18px 14px; }
+  .host-stage { gap: 8px; width: 100%; }
+  .host-nav { width: 34px; height: 34px; flex-basis: 34px; font-size: 19px; }
+  .host-card { max-height: calc(100vh - 200px); }
   .protagonist-art { height: 190px; }
   .protagonist-name { font-size: 24px; letter-spacing: 4px; }
   .protagonist-glyph { width: 64px; height: 64px; font-size: 28px; margin-bottom: 10px; }
