@@ -113,9 +113,33 @@ export class Battle {
       alive: true,
       actions: t.actions || 1,
       plans: [],
+      summonTick: 0,
     };
     this.applyTagStats(e);
     return e;
+  }
+
+  // 斯菲亚召唤：词条里带 summon 的敌人
+  summonInfo(e) {
+    return this.tagEffects(e).find((f) => f.type === 'summon') || null;
+  }
+
+  // 随机召唤一只合成兽；场上最多 5 只，挤满就召唤失败
+  summonMinion(e, why = '') {
+    const info = this.summonInfo(e);
+    if (!info) return null;
+    const pool = (info.pool || []).filter((id) => this.db.enemies.has(id));
+    if (!pool.length) return null;
+    if (this.aliveEnemies().length >= 5) {
+      this.logMsg(`${e.name}想召唤同伴，但场上已经挤满了`);
+      return null;
+    }
+    const minion = this.createEnemy(this.rng.pick(pool));
+    this.enemies.push(minion);
+    this.rollIntent(minion);
+    this.fx.push({ kind: 'summon', target: minion.uid, name: minion.name });
+    this.logMsg(`${e.name}${why}召唤了「${minion.name}」`);
+    return minion;
   }
 
   tagEffects(e) {
@@ -203,6 +227,11 @@ export class Battle {
       if (this.checkEnd()) return this.fx;
     }
     for (const e of this.enemies) this.rollIntent(e);
+    // 首次登场必定召唤一次（古兰斯菲亚）
+    for (const e of [...this.enemies]) {
+      const info = this.summonInfo(e);
+      if (info && info.first) this.summonMinion(e, '初次登场就');
+    }
     this.beginPlayerTurn(true);
     this.applyStartAssist();
     return this.fx;
@@ -1445,6 +1474,20 @@ export class Battle {
         continue;
       }
       e.block = 0;
+      // 斯菲亚召唤：到点先跳过这一回合的行动，改去召唤一只合成兽
+      const summonInfo = this.summonInfo(e);
+      if (summonInfo) {
+        e.summonTick = (e.summonTick || 0) + 1;
+        if (e.summonTick >= (summonInfo.interval || 4)) {
+          e.summonTick = 0;
+          if (this.summonMinion(e, '跳过了行动，')) {
+            if (this.checkEnd()) break;
+            this.decayStatuses(e);
+            this.rollIntent(e);
+            continue;
+          }
+        }
+      }
       const stunned = !!e.statuses.stun;
       if (stunned) {
         e.statuses.stun -= 1;

@@ -1605,3 +1605,25 @@ test('强博王：血量与招式强化', () => {
   assert.equal(j.moves.find((m) => m.id === 'poison').amount, 4);
   assert.equal(j.moves.find((m) => m.id === 'shield').block, 26);
 });
+test('斯菲亚召唤：首次登场必召唤，之后每 4 回合跳行动召唤', () => {
+  const { b } = newBattle(217, { encounter: enc('f4_boss') });
+  const boss = b.enemies.find((x) => x.tid === 'grand_sphere');
+  const pool = ['sphere', 'sphere_beast', 'sphere_shell', 'reicubas'];
+
+  const minions = b.enemies.filter((x) => x.tid !== 'grand_sphere');
+  assert.equal(minions.length, 1, '初次登场必定召唤 1 只');
+  assert.ok(pool.includes(minions[0].tid), '召唤范围是斯菲亚合成兽与球体');
+  assert.equal(boss.summonTick, 0);
+
+  // 前三回合不召唤，第 4 回合跳过行动召唤一只
+  const before = b.enemies.length;
+  for (let i = 0; i < 3; i++) {
+    for (const e of b.enemies) e.plans = [];
+    b.enemyPhase();
+  }
+  assert.equal(b.enemies.length, before, '前 3 回合不召唤');
+
+  for (const e of b.enemies) e.plans = [];
+  b.enemyPhase();
+  assert.equal(b.enemies.length, before + 1, '第 4 回合召唤 1 只');
+});

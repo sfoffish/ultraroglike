@@ -767,6 +767,18 @@
         }
       ]
     },
+    "斯菲亚召唤": {
+      "name": "斯菲亚召唤",
+      "desc": "每 4 回合跳过一回合行动，随机召唤一只斯菲亚合成兽；首次登场必定召唤一次。",
+      "effects": [
+        {
+          "type": "summon",
+          "interval": 4,
+          "first": true,
+          "pool": ["sphere", "sphere_beast", "sphere_shell", "reicubas"]
+        }
+      ]
+    },
     "宇宙": {
       "name": "宇宙",
       "desc": "宇宙适应：速度 +1。",
