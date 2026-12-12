@@ -1316,10 +1316,10 @@
       "boss": true,
       "desc": "宇宙恐龙杰顿。一兆度的火球，还有能把光线吞下去的屏障。",
       "moves": [
-        { "id": "fireball", "name": "一兆度火球", "intent": "attack", "damage": 16, "weight": 35 },
-        { "id": "absorb", "name": "光线吸收", "intent": "defend", "block": 20, "weight": 25 },
-        { "id": "teleport", "name": "瞬间移动", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 },
-        { "id": "smash", "name": "冲击", "intent": "attack", "damage": 10, "times": 2, "weight": 20 }
+        { "id": "fireball", "name": "一兆度火球", "intent": "attack_debuff", "damage": 16, "status": "poison", "amount": 3, "weight": 35 },
+        { "id": "absorb", "name": "光线吸收", "intent": "defend", "block": 10, "target": "self", "statuses": [{ "status": "thorns", "amount": 1 }], "weight": 25 },
+        { "id": "teleport", "name": "瞬间移动", "intent": "buff", "statuses": [{ "status": "strength", "amount": 2 }, { "status": "haste", "amount": 2 }], "weight": 20 },
+        { "id": "smash", "name": "提颈投掷", "intent": "attack", "damage": 10, "times": 2, "weight": 20 }
       ]
     },
     {

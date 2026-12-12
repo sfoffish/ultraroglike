@@ -682,6 +682,14 @@
       "decay": true,
       "desc": "每层提供 5% 暴击率，每回合结束减少 1 层。变身时会带进光之巨人形态。"
     },
+    "haste": {
+      "name": "加速",
+      "glyph": "速",
+      "color": "#5fb3c9",
+      "type": "buff",
+      "decay": true,
+      "desc": "速度 +N，每回合结束减少 1 层。"
+    },
     "energy": {
       "name": "能源",
       "glyph": "能",

@@ -720,7 +720,10 @@ export class Battle {
   speedOf(e) {
     if (!e) return 0;
     const st = e.statuses || {};
-    return Math.max(0, (e.spd || 0) - (st.imbalance ? 1 : 0) - (st.slow ? 1 : 0));
+    return Math.max(
+      0,
+      (e.spd || 0) + (st.haste || 0) - (st.imbalance ? 1 : 0) - (st.slow ? 1 : 0)
+    );
   }
 
   bondSpeed() {
@@ -1203,7 +1206,7 @@ export class Battle {
     this.logMsg(`解除 ${this.cfg.statuses[key]?.name || key}`);
   }
 
-  addStatus(target, key, amount) {
+  addStatus(target, key, amount, opts = {}) {
     if (!target || !key || !amount) return;
     if (key === 'strength' && target.statuses?.radiance) {
       this.fx.push({ kind: 'status_block', target: target.uid, status: key });
@@ -1212,11 +1215,17 @@ export class Battle {
     }
     target.statuses[key] = (target.statuses[key] || 0) + amount;
     if (target.statuses[key] <= 0) delete target.statuses[key];
+    // 自己在自己回合拿到的增益，当回合不衰减，留到下一次轮到它
+    if (opts.fresh) {
+      if (!target.freshStatuses) target.freshStatuses = new Set();
+      target.freshStatuses.add(key);
+    }
     this.fx.push({ kind: 'status', target: target.uid, status: key, amount });
   }
 
   decayStatuses(target) {
-    for (const key of ['strength', 'energy', 'firepower', 'vulnerable', 'weak', 'imbalance', 'light', 'radiance', 'slow', 'ammo', 'lifesteal', 'weathering', 'keen_sight']) {
+    for (const key of ['strength', 'energy', 'firepower', 'vulnerable', 'weak', 'imbalance', 'light', 'radiance', 'slow', 'ammo', 'lifesteal', 'weathering', 'keen_sight', 'haste', 'thorns']) {
+      if (target.freshStatuses && target.freshStatuses.has(key)) continue;
       if (
         (target === this.v || target === this.tiga) &&
         this.hasAbility('midorikawa') &&
@@ -1229,6 +1238,7 @@ export class Battle {
         if (target.statuses[key] <= 0) delete target.statuses[key];
       }
     }
+    if (target.freshStatuses) target.freshStatuses.clear();
   }
 
   tickPoison(target) {
@@ -1465,13 +1475,19 @@ export class Battle {
     }
     if (m.block) this.gainBlock(e, m.block);
     if (m.heal) this.heal(e, m.heal);
-    if (m.status) {
+    const buffs = [];
+    if (m.status) buffs.push({ status: m.status, amount: m.amount });
+    if (Array.isArray(m.statuses)) buffs.push(...m.statuses);
+    if (buffs.length) {
       const self = m.intent === 'buff' || m.target === 'self';
-      // 招式带 chance 时按几率生效（例如石化的 35%）
-      if (!self && m.chance != null && this.rng.next() * 100 >= m.chance) {
-        this.fx.push({ kind: 'resist', target: this.actor.uid, status: m.status });
-      } else {
-        this.addStatus(self ? e : this.actor, m.status, m.amount);
+      for (const s of buffs) {
+        if (!s || !s.status) continue;
+        // 招式带 chance 时按几率生效（例如石化的 35%）
+        if (!self && m.chance != null && this.rng.next() * 100 >= m.chance) {
+          this.fx.push({ kind: 'resist', target: this.actor.uid, status: s.status });
+          continue;
+        }
+        this.addStatus(self ? e : this.actor, s.status, s.amount, self ? { fresh: true } : {});
       }
     }
   }
@@ -1493,9 +1509,12 @@ export class Battle {
     }
     if (m.block) parts.push(`防御 ${m.block}`);
     if (m.heal) parts.push(`回复 ${m.heal}`);
-    if (m.status) {
-      const name = this.db.config.statuses[m.status]?.name || m.status;
-      parts.push(`${name} ${m.amount > 0 ? '+' : ''}${m.amount}`);
+    const statList = [];
+    if (m.status) statList.push({ status: m.status, amount: m.amount });
+    if (Array.isArray(m.statuses)) statList.push(...m.statuses);
+    for (const s of statList) {
+      const name = this.db.config.statuses[s.status]?.name || s.status;
+      parts.push(`${name} ${s.amount > 0 ? '+' : ''}${s.amount}`);
     }
     return parts.join(' · ') || INTENT_LABEL[m.intent] || m.name;
   }

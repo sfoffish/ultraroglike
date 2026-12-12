@@ -1521,3 +1521,37 @@ test('敌人招式的 chance 生效：加坦杰厄石化只有 35%', () => {
   b.enemyAct(e);
   assert.equal(b.v.statuses.petrify, 1, '中了则石化 1 回合');
 });
+test('杰顿招式：提颈投掷、火球带侵蚀、吸收给反击、瞬移加速度', () => {
+  const z = db.enemies.get('zetton');
+  const move = (id) => z.moves.find((m) => m.id === id);
+
+  assert.equal(move('smash').name, '提颈投掷');
+  assert.ok(!z.moves.some((m) => m.name === '冲击'), '「冲击」应已改名');
+
+  assert.equal(move('fireball').status, 'poison');
+  assert.equal(move('fireball').amount, 3);
+
+  assert.equal(move('absorb').block, 10);
+  assert.equal(move('absorb').statuses[0].status, 'thorns');
+
+  assert.deepEqual(move('teleport').statuses.map((s) => s.status).sort(), ['haste', 'strength']);
+
+  const { b } = newBattle(215);
+  const e = b.aliveEnemies()[0];
+  const baseSpd = b.speedOf(e);
+  b.addStatus(e, 'haste', 2);
+  assert.equal(b.speedOf(e), baseSpd + 2, '加速 +2 速度');
+
+  // 自己回合拿到的增益当回合不衰减
+  b.addStatus(e, 'thorns', 1, { fresh: true });
+  b.decayStatuses(e);
+  assert.equal(e.statuses.thorns, 1, '当回合保留');
+  b.decayStatuses(e);
+  assert.equal(e.statuses.thorns, undefined, '下一次衰减掉');
+
+  // 招式真的把反击加到自己身上
+  e.move = { id: 'absorb', name: '光线吸收', intent: 'defend', target: 'self', block: 10, statuses: [{ status: 'thorns', amount: 1 }] };
+  b.enemyAct(e);
+  assert.equal(e.statuses.thorns, 1);
+  assert.ok(e.block >= 10, '护盾 10');
+});
