@@ -751,6 +751,19 @@
           "attackerAmount": 2
         }
       ]
+    },
+    "魔超兽": {
+      "name": "魔超兽",
+      "desc": "攻击没有「光明」效果的角色时，有 15% 几率令其眩晕。",
+      "effects": [
+        {
+          "type": "on_attack",
+          "chance": 15,
+          "requireNoStatus": "light",
+          "status": "stun",
+          "amount": 1
+        }
+      ]
     }
   },
   "bondAbilityCost": 200

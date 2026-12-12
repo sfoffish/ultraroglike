@@ -7,6 +7,8 @@ export function endScreen(app) {
   const transformed = payload.reason === 'transform';
   const stats = run.stats;
   const up = Object.values(run.vehicleUp).reduce((a, b) => a + b, 0) + Object.values(run.humanUp).reduce((a, b) => a + b, 0);
+  const scenario = (app.db.scenarios || []).find((s) => s.id === run.scenarioId) || null;
+  const difficulty = scenario ? (scenario.difficulties || []).find((d) => d.id === run.difficulty) : null;
 
   const title = transformed ? (win ? '燃尽' : '陨落') : win ? '光' : '陨落';
   const mechName = run.mechName;
@@ -29,6 +31,16 @@ export function endScreen(app) {
     h(
       'div',
       { class: 'end-who' },
+      scenario
+        ? h(
+            'span',
+            { class: 'end-who-item' },
+            h('em', {}, '剧本'),
+            h('b', {}, scenario.name),
+            difficulty ? h('i', { class: `end-who-tag ${run.difficulty === 'hard' ? 'hard' : ''}` }, difficulty.name) : null
+          )
+        : null,
+      scenario ? h('span', { class: 'end-who-div' }) : null,
       h('span', { class: 'end-who-item' }, h('em', {}, '人间体'), h('b', {}, run.name)),
       h('span', { class: 'end-who-div' }),
       h('span', { class: 'end-who-item' }, h('em', {}, '机体'), h('b', {}, mechName))

@@ -10,6 +10,10 @@ export class Run {
     this.db = db;
     this.seed = seed;
     this.rng = new Rng(seed);
+    this.scenarioId = opts.scenarioId || 'glory';
+    this.difficulty = opts.difficulty || 'normal';
+    // 剧本站几条幕：简单三幕，困难追加第四幕（超古代沉睡的光）
+    this.actList = resolveActs(db, opts.acts);
     this.protagonist = opts.protagonist || 'daigo';
     this.name = db.config.protagonists?.find((p) => p.id === this.protagonist)?.name || '真角大古';
     this.mechId =
@@ -187,13 +191,17 @@ export class Run {
 
   // ---------- 幕与地图 ----------
 
-  get act() { return this.db.acts[this.actIndex]; }
+  get act() { return this.actList[this.actIndex]; }
   get map() { return this.maps[this.actIndex]; }
+
+  get actCount() { return this.actList.length; }
+  get isHardMode() { return this.difficulty === 'hard'; }
 
   ensureAct() {
     while (this.maps.length <= this.actIndex) {
       const i = this.maps.length;
-      const act = this.db.acts[i];
+      const act = this.actList[i];
+      if (!act) break;
       const rng = new Rng(hashSeed(`${this.seed}:act:${i}`) ^ (i + 1));
       const map = generateActMap(act, rng, this.db.config.map?.lanes || 7);
       map.actIndex = i;
@@ -233,7 +241,7 @@ export class Run {
     this.actIndex++;
     this.current = null;
     this.path = [];
-    if (this.actIndex >= this.db.acts.length) {
+    if (this.actIndex >= this.actList.length) {
       this.victory = true;
       return true;
     }
@@ -298,6 +306,9 @@ export class Run {
     return {
       v: SAVE_VERSION,
       seed: this.seed,
+      scenarioId: this.scenarioId,
+      difficulty: this.difficulty,
+      actIds: this.actList.map((a) => a.id),
       protagonist: this.protagonist,
       name: this.name,
       mechId: this.mechId,
@@ -338,6 +349,9 @@ export class Run {
     run.seed = data.seed;
     run.rng = new Rng(1);
     run.rng.state = data.rngState >>> 0;
+    run.scenarioId = data.scenarioId || 'glory';
+    run.difficulty = data.difficulty || 'normal';
+    run.actList = resolveActs(db, data.actIds);
     run.protagonist = data.protagonist || 'daigo';
     run.name = data.name || '真角大古';
     run.mechId =
@@ -373,4 +387,11 @@ export class Run {
     run.ensureAct();
     return run;
   }
+}
+
+// 剧本指定了幕序列就按顺序取；没指定（老存档、测试里直接 new Run）就用全量幕。
+function resolveActs(db, ids) {
+  if (!Array.isArray(ids) || !ids.length) return db.acts;
+  const list = ids.map((id) => db.acts.find((a) => a.id === id)).filter(Boolean);
+  return list.length ? list : db.acts;
 }

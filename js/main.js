@@ -16,12 +16,16 @@ import {
   protagonistUnlocked,
   protagonistDef,
   unlockProtagonist,
+  markScenarioCleared,
+  difficultyUnlocked,
 } from './core/meta.js';
 import { initTooltip } from './ui/tooltip.js';
 import { openUpdateModal } from './ui/update.js';
 import { h, pct } from './ui/dom.js';
 import { topBar, toast, banner, showPopup, hitFlash, deckModal, helpModal, setModal, cardEl, bondModal, bondInfoModal } from './ui/components.js';
 import { menuScreen } from './ui/screens/menu.js';
+import { scenarioScreen } from './ui/screens/scenario.js';
+import { difficultyScreen } from './ui/screens/difficulty.js';
 import { protagonistScreen } from './ui/screens/protagonist.js';
 import { bondScreen } from './ui/screens/bond.js';
 import { mapScreen } from './ui/screens/map.js';
@@ -50,6 +54,8 @@ class App {
     this.seedInput = '';
     this.fxScale = 1;
     this.pendingProtagonist = null;
+    this.pendingScenario = null;
+    this.pendingDifficulty = null;
     this.upgradeReturn = 'map';
     this.postBattleNode = null;
     this.meta = null;
@@ -75,6 +81,8 @@ class App {
     let el;
     switch (this.screen) {
       case 'menu': el = menuScreen(this); break;
+      case 'scenario': el = scenarioScreen(this); break;
+      case 'difficulty': el = difficultyScreen(this); break;
       case 'protagonist': el = protagonistScreen(this); break;
       case 'bond': el = bondScreen(this); break;
       case 'map': el = mapScreen(this); break;
@@ -198,10 +206,56 @@ class App {
   // ---------- 开局 ----------
 
   startNewRun() {
-    this.screen = 'protagonist';
+    this.openScenarios();
+  }
+
+  // ---------- 剧本 / 难度 ----------
+
+  openScenarios() {
+    this.screen = 'scenario';
     this.modal = null;
     this.run = null;
     this.battle = null;
+    this.pendingScenario = null;
+    this.pendingDifficulty = null;
+    this.render();
+  }
+
+  currentScenario() {
+    if (!this.pendingScenario) return null;
+    return (this.db.scenarios || []).find((s) => s.id === this.pendingScenario) || null;
+  }
+
+  currentDifficulty() {
+    const s = this.currentScenario();
+    if (!s || !this.pendingDifficulty) return null;
+    return (s.difficulties || []).find((d) => d.id === this.pendingDifficulty) || null;
+  }
+
+  chooseScenario(id) {
+    const s = (this.db.scenarios || []).find((x) => x.id === id);
+    if (!s || s.enabled === false) {
+      toast('这个剧本还没做完');
+      return;
+    }
+    if (!this.meta) this.meta = loadMeta();
+    this.pendingScenario = id;
+    this.pendingDifficulty = null;
+    this.screen = 'difficulty';
+    this.render();
+  }
+
+  chooseDifficulty(id) {
+    const s = this.currentScenario();
+    const d = (s?.difficulties || []).find((x) => x.id === id);
+    if (!s || !d) return;
+    if (!this.meta) this.meta = loadMeta();
+    if (!difficultyUnlocked(this.meta, s.id, d)) {
+      toast(`通关「${s.name} · 简单」后解锁`);
+      return;
+    }
+    this.pendingDifficulty = id;
+    this.screen = 'protagonist';
     this.render();
   }
 
@@ -216,7 +270,16 @@ class App {
     const protagonist = this.pendingProtagonist || 'daigo';
     const mech = currentMech(this.meta || { protagonists: {} }, this.db, protagonist);
     const passives = unlockedPassives(this.meta || { protagonists: {} }, this.db, protagonist);
-    this.run = new Run(this.db, seed, { protagonist, bonds: [bondId], mechId: mech?.id, passives });
+    const diff = this.currentDifficulty();
+    this.run = new Run(this.db, seed, {
+      protagonist,
+      bonds: [bondId],
+      mechId: mech?.id,
+      passives,
+      scenarioId: this.pendingScenario || 'glory',
+      difficulty: this.pendingDifficulty || 'normal',
+      acts: diff?.acts || null,
+    });
     this.battle = null;
     this.screen = 'map';
     this.payload = null;
@@ -411,6 +474,9 @@ class App {
       if (node && node.type === 'boss') {
         const won = this.run.advanceAct();
         if (won) {
+          // 通关记进 meta：简单通了才放开困难
+          if (!this.meta) this.meta = loadMeta();
+          markScenarioCleared(this.meta, this.run.scenarioId, this.run.difficulty);
           this.clearSave();
           const settled = this.settleLight();
           this.payload = { win: true, light: settled };

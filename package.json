@@ -6,7 +6,7 @@
   "description": "光之羁绊 —— 奥特曼题材模板化文字 Roguelike 卡牌爬塔",
   "scripts": {
     "start": "node serve-node.mjs 8000",
-    "test": "node --test tests/engine.test.mjs tests/update.test.mjs",
+    "test": "node --test tests/engine.test.mjs tests/update.test.mjs tests/scenario.test.mjs",
     "balance": "node tests/balance.mjs 120",
     "smoke": "node tests/browser-smoke.mjs",
     "shots": "node tests/shots.mjs"

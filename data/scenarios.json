@@ -1,0 +1,50 @@
+{
+  "scenarios": [
+    {
+      "id": "glory",
+      "name": "致以辉煌的人",
+      "subtitle": "迪迦本篇 · 露露耶决战",
+      "glyph": "辉",
+      "desc": "从怪兽频发期一路打到露露耶。邪神加坦杰厄苏醒的那一夜，你是否还愿意变成光。",
+      "art": "",
+      "enabled": true,
+      "difficulties": [
+        {
+          "id": "normal",
+          "name": "简单",
+          "tagline": "本篇三幕",
+          "desc": "自怪兽频发期一路打到露露耶，击倒邪神加坦杰厄即为通关。道中机体被击落仍可变身，这是光的规矩。",
+          "acts": ["act1", "act2", "act3"]
+        },
+        {
+          "id": "hard",
+          "name": "困难",
+          "tagline": "追加第四幕 · 超古代沉睡的光",
+          "desc": "加坦杰厄倒下之后还有更深的黑暗：卡蜜拉与两位黑暗巨人。第四幕道中坠机不会有光来救你，迪莫杰厄还带着「魔超兽」词条。",
+          "requires": "normal",
+          "acts": ["act1", "act2", "act3", "act4"]
+        }
+      ]
+    },
+    {
+      "id": "frontier",
+      "name": "探寻新领域",
+      "subtitle": "敬请期待",
+      "glyph": "域",
+      "desc": "尚未抵达的空域，雷达读不出边界，航图上是空白。",
+      "art": "",
+      "enabled": false,
+      "difficulties": []
+    },
+    {
+      "id": "five_stars",
+      "name": "散落在银河的五颗星",
+      "subtitle": "敬请期待",
+      "glyph": "星",
+      "desc": "五颗星散在五片星域，故事还没有写完。",
+      "art": "",
+      "enabled": false,
+      "difficulties": []
+    }
+  ]
+}

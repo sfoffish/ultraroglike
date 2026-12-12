@@ -22,6 +22,8 @@ export class Battle {
     this.cfg = db.config;
     this.mech = run.mech;
     this.isFinal = encounter.kind === 'final';
+    // 第四幕的遭遇标了这个：机体在此坠毁没有变身机会，直接判负
+    this.noTransformOnCrash = !!encounter.noTransformOnCrash;
     this.phase = 'vehicle'; // vehicle | tiga | won | lost
     this.separated = false;
     this.digBonusUsed = false;
@@ -928,6 +930,37 @@ export class Battle {
     }
   }
 
+  // 机体耐久归零：默认还有一次变身机会；第四幕的遭遇不给这个机会。
+  vehicleDown() {
+    if (this.noTransformOnCrash) {
+      this.phase = 'lost';
+      this.fx.push({ kind: 'defeat', reason: 'crash' });
+      this.logMsg(`${this.mech.name}坠毁了……这一次，光没有回应。`);
+      return;
+    }
+    this.pendingTransform = true;
+    if (!this.isFinal) {
+      this.forcedTransform = true;
+      this.logMsg(`${this.mech.name}被击落！${this.run.name}举起了${this.run.deviceName}——`);
+    } else {
+      this.logMsg(`${this.mech.name}坠毁了……`);
+    }
+  }
+
+  // 攻击型词条（迪莫杰厄的「魔超兽」）：命中时按条件追加状态。
+  triggerAttackTags(target, attacker) {
+    for (const f of this.tagEffects(attacker)) {
+      if (f.type !== 'on_attack') continue;
+      if (f.requireNoStatus && target.statuses?.[f.requireNoStatus]) continue;
+      if (this.rng.next() * 100 >= (f.chance || 0)) continue;
+      this.addStatus(target, f.status, f.amount || 1);
+      const tagName = (attacker.tags || []).find((t) => (this.cfg.tags?.[t]?.effects || []).includes(f)) || '词条';
+      const statusName = this.cfg.statuses?.[f.status]?.name || f.status;
+      this.fx.push({ kind: 'assist', name: `${attacker.name} · ${tagName}`, text: `${target.name} ${statusName}` });
+      this.logMsg(`${attacker.name} 的「${tagName}」发动：${target.name} 陷入${statusName}`);
+    }
+  }
+
   dealDamage(target, amount, opts = {}) {
     if (!target || target.alive === false || amount <= 0) return 0;
     let dmg = amount;
@@ -988,6 +1021,9 @@ export class Battle {
       this.dealDamage(target, 5, { attack: true, pierce: true, type: 'physical', sources: ['胜利掘进机'], assistBonus: true });
     }
     if (opts.attack && !opts.assistBonus && target.hp > 0 && attacker) this.triggerAttackedTags(target, attacker);
+    if (opts.attack && !opts.assistBonus && target.hp > 0 && isPlayerTarget && attacker && attacker.isPlayer === false) {
+      this.triggerAttackTags(target, attacker);
+    }
     this.fx.push({
       kind: 'damage',
       target: target.uid,
@@ -1024,13 +1060,7 @@ export class Battle {
       target.hp = 0;
       if (target.isVehicle) {
         if (this.phase === 'vehicle') {
-          this.pendingTransform = true;
-          if (!this.isFinal) {
-            this.forcedTransform = true;
-            this.logMsg(`${this.mech.name}被击落！${this.run.name}举起了${this.run.deviceName}——`);
-          } else {
-            this.logMsg(`${this.mech.name}坠毁了……`);
-          }
+          this.vehicleDown();
         } else {
           this.phase = 'lost';
           this.fx.push({ kind: 'defeat', reason: 'crash' });
@@ -1136,8 +1166,7 @@ export class Battle {
       target.hp = 0;
       if (target.isVehicle) {
         if (this.phase === 'vehicle') {
-          this.pendingTransform = true;
-          if (!this.isFinal) this.forcedTransform = true;
+          this.vehicleDown();
         } else {
           this.phase = 'lost';
           this.fx.push({ kind: 'defeat', reason: 'crash' });

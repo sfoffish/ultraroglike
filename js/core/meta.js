@@ -6,14 +6,15 @@
 //     light: 0,                                  // 光粒子余额
 //     protagonists: {                            // 每个已解锁人间体的机体拥有情况
 //       daigo: { unlocked: true, owned: ['falcon1'] }
-//     }
+//     },
+//     cleared: { 'glory:normal': true }          // 剧本·难度 已通关，用来解锁更高难度
 //   }
 
 export const META_KEY = 'ultraman_tiga.meta.v1';
 export const META_VERSION = 1;
 
 export function emptyMeta() {
-  return { v: META_VERSION, light: 0, protagonists: {} };
+  return { v: META_VERSION, light: 0, protagonists: {}, cleared: {} };
 }
 
 function storage() {
@@ -36,6 +37,10 @@ export function normalizeMeta(raw) {
       owned: Array.isArray(val.owned) ? [...new Set(val.owned.filter((x) => typeof x === 'string'))] : [],
       passives: Array.isArray(val.passives) ? [...new Set(val.passives.filter((x) => typeof x === 'string'))] : [],
     };
+  }
+  const cleared = raw.cleared && typeof raw.cleared === 'object' ? raw.cleared : {};
+  for (const [key, val] of Object.entries(cleared)) {
+    if (val) meta.cleared[key] = true;
   }
   return meta;
 }
@@ -202,6 +207,33 @@ export function unlockPassive(meta, db, protagonistId) {
   owned.add(check.key);
   meta.protagonists[protagonistId] = { ...rec, passives: [...owned] };
   return check;
+}
+
+// ---------- 剧本 / 难度 ----------
+
+export function scenarioClearKey(scenarioId, difficulty) {
+  return `${scenarioId}:${difficulty}`;
+}
+
+export function isScenarioCleared(meta, scenarioId, difficulty) {
+  return !!meta?.cleared?.[scenarioClearKey(scenarioId, difficulty)];
+}
+
+// 通关记录：简单通关后才放开困难。只在胜利结算时调用。
+export function markScenarioCleared(meta, scenarioId, difficulty) {
+  if (!meta || !scenarioId || !difficulty) return false;
+  if (!meta.cleared) meta.cleared = {};
+  const key = scenarioClearKey(scenarioId, difficulty);
+  if (meta.cleared[key]) return false;
+  meta.cleared[key] = true;
+  return true;
+}
+
+// 难度是否可选：没有 requires 的永远可选；有 requires 的要先通关它指向的难度。
+export function difficultyUnlocked(meta, scenarioId, difficulty) {
+  if (!difficulty) return false;
+  if (!difficulty.requires) return true;
+  return isScenarioCleared(meta, scenarioId, difficulty.requires);
 }
 
 // ---------- 光粒子 ----------

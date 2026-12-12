@@ -23,6 +23,14 @@
       "boss": "e3_final",
       "events": ["ruins", "rena_comm", "iruma_order", "yazumi_analysis", "horii_tune", "supply_drop"],
       "intro": "露露耶的遗迹浮出海面。邪神就在下面，等着最后一束光。"
+    },
+    {
+      "id": "act4", "name": "第四幕", "title": "超古代沉睡的光",
+      "floors": 8, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 54, "elite": 12, "event": 13, "shop": 7, "rest": 9, "treasure": 5 },
+      "boss": "e4_final",
+      "events": ["ruins", "yazumi_analysis", "rena_comm", "iruma_order", "horii_tune", "supply_drop"],
+      "intro": "露露耶的遗迹塌陷下去，三千万年的黑暗睁开了眼睛。卡蜜拉她们，一直在等一个答案。"
     }
   ]
 }

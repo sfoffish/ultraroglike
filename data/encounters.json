@@ -302,6 +302,97 @@
         "boss_gatanothor"
       ],
       "weight": 1
+    },
+    {
+      "id": "e4_hudra",
+      "name": "希特拉",
+      "act": 4,
+      "kind": "normal",
+      "enemies": [
+        "hudra"
+      ],
+      "minFloor": 1,
+      "maxFloor": 8,
+      "weight": 10,
+      "noTransformOnCrash": true
+    },
+    {
+      "id": "e4_darramb",
+      "name": "达拉姆",
+      "act": 4,
+      "kind": "normal",
+      "enemies": [
+        "darramb"
+      ],
+      "minFloor": 1,
+      "maxFloor": 8,
+      "weight": 10,
+      "noTransformOnCrash": true
+    },
+    {
+      "id": "e4_zoga_swarm",
+      "name": "佐加·群",
+      "act": 4,
+      "kind": "normal",
+      "enemies": [
+        "zoga_swarm"
+      ],
+      "minFloor": 1,
+      "maxFloor": 8,
+      "weight": 9,
+      "noTransformOnCrash": true
+    },
+    {
+      "id": "e4_dark_pair",
+      "name": "希特拉与达拉姆",
+      "act": 4,
+      "kind": "normal",
+      "enemies": [
+        "hudra",
+        "darramb"
+      ],
+      "minFloor": 4,
+      "maxFloor": 8,
+      "weight": 8,
+      "noTransformOnCrash": true
+    },
+    {
+      "id": "e4_zoga_trio",
+      "name": "佐加·群与佐加·王",
+      "act": 4,
+      "kind": "normal",
+      "enemies": [
+        "zoga_swarm",
+        "zoga_king",
+        "zoga_swarm"
+      ],
+      "minFloor": 3,
+      "maxFloor": 8,
+      "weight": 9,
+      "noTransformOnCrash": true
+    },
+    {
+      "id": "e4_elite_camearra",
+      "name": "卡蜜拉·强敌",
+      "act": 4,
+      "kind": "elite",
+      "enemies": [
+        "camearra"
+      ],
+      "minFloor": 4,
+      "maxFloor": 8,
+      "weight": 10,
+      "noTransformOnCrash": true
+    },
+    {
+      "id": "e4_final",
+      "name": "迪莫杰厄",
+      "act": 4,
+      "kind": "final",
+      "enemies": [
+        "demogorgon"
+      ],
+      "weight": 1
     }
   ]
 }

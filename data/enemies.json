@@ -897,6 +897,82 @@
           "weight": 25
         }
       ]
+    },
+    {
+      "id": "camearra",
+      "name": "卡蜜拉·强敌",
+      "glyph": "卡",
+      "act": 4,
+      "hp": [150, 160],
+      "atk": 17,
+      "def": 6,
+      "spd": 6,
+      "tags": ["超古代"],
+      "elite": true,
+      "desc": "超古代文明的三位黑暗巨人之一。她的光鞭和怨念一样长，三千万年都没松开过。",
+      "moves": [
+        { "id": "whip", "name": "黑暗光鞭", "intent": "attack", "damage": 9, "times": 2, "weight": 40 },
+        { "id": "crush", "name": "黑暗冲击", "intent": "attack", "damage": 22, "weight": 30 },
+        { "id": "spite", "name": "怨念", "intent": "debuff", "status": "weak", "amount": 2, "weight": 20 },
+        { "id": "guard", "name": "暗之护壁", "intent": "defend", "block": 18, "weight": 10 }
+      ]
+    },
+    {
+      "id": "hudra",
+      "name": "希特拉",
+      "glyph": "希",
+      "act": 4,
+      "hp": [96, 106],
+      "atk": 15,
+      "def": 3,
+      "spd": 11,
+      "tags": ["超古代"],
+      "desc": "黑暗巨人里最快的一个，出手快到只剩残影。",
+      "moves": [
+        { "id": "rush", "name": "疾风连击", "intent": "attack", "damage": 7, "times": 3, "weight": 40 },
+        { "id": "slash", "name": "光刃斩", "intent": "attack", "damage": 14, "weight": 35 },
+        { "id": "afterimage", "name": "残影", "intent": "buff", "status": "strength", "amount": 2, "weight": 25 }
+      ]
+    },
+    {
+      "id": "darramb",
+      "name": "达拉姆",
+      "glyph": "达",
+      "act": 4,
+      "hp": [130, 140],
+      "atk": 17,
+      "def": 7,
+      "spd": 3,
+      "tags": ["超古代"],
+      "desc": "力大无穷的黑暗巨人，一双拳头就能把大地撕开。",
+      "moves": [
+        { "id": "hammer", "name": "巨力拳", "intent": "attack", "damage": 14, "times": 2, "weight": 40 },
+        { "id": "quake", "name": "大地震", "intent": "attack", "damage": 21, "weight": 30 },
+        { "id": "roar", "name": "斗气", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 },
+        { "id": "wall", "name": "岩石壁", "intent": "defend", "block": 16, "weight": 10 }
+      ]
+    },
+    {
+      "id": "demogorgon",
+      "name": "迪莫杰厄",
+      "glyph": "魔",
+      "act": 4,
+      "hp": [210, 220],
+      "atk": 18,
+      "def": 8,
+      "spd": 5,
+      "tags": ["超古代", "魔超兽"],
+      "boss": true,
+      "final": true,
+      "desc": "卡蜜拉与黑暗融为一体的姿态。触手与黑雾之间，光会被一点一点吃掉。",
+      "moves": [
+        { "id": "dark_bolt", "name": "暗黑光弹", "intent": "attack", "damage": 18, "weight": 25 },
+        { "id": "tentacle", "name": "魔性触手", "intent": "attack", "damage": 8, "times": 3, "weight": 30 },
+        { "id": "abyss", "name": "深渊黑雾", "intent": "debuff", "status": "poison", "amount": 3, "weight": 15 },
+        { "id": "chaos", "name": "混沌领域", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 15 },
+        { "id": "shield", "name": "黑暗障壁", "intent": "defend", "block": 20, "weight": 15 }
+      ],
+      "actions": 2
     }
   ]
 }

@@ -1,7 +1,7 @@
 // 模板数据层：加载 JSON → 建索引 → 校验 → 卡牌视图（合并形态、生成描述）。
 // 所有玩法数值都来自 data/*.json。
 
-export const DATA_FILES = ['config', 'cards', 'enemies', 'encounters', 'bonds', 'events', 'acts'];
+export const DATA_FILES = ['config', 'cards', 'enemies', 'encounters', 'bonds', 'events', 'acts', 'scenarios'];
 
 // 攻击分三类：火力（实弹 / 火炮）、光线（光束 / 光弹）、物理（格斗 / 冲击）。
 const DAMAGE_TYPES = new Set(['firepower', 'light', 'physical']);
@@ -39,6 +39,7 @@ export function buildDatabase(raws) {
     events: new Map(),
     eventList: [],
     acts: raws.acts.acts,
+    scenarios: (raws.scenarios && raws.scenarios.scenarios) || [],
     warnings: [],
   };
 
@@ -104,6 +105,15 @@ function validate(db) {
   }
   const finalEnc = db.encounters.find((e) => e.kind === 'final');
   if (!finalEnc) warn('缺少最终战遭遇（kind=final）');
+  for (const s of db.scenarios) {
+    const diffs = s.difficulties || [];
+    if (!diffs.length && s.enabled) warn(`剧本 ${s.id} 已开放但没有难度配置`);
+    for (const d of diffs) {
+      for (const id of d.acts || []) {
+        if (!db.acts.some((a) => a.id === id)) warn(`剧本 ${s.id}·${d.id} 指向未知幕：${id}`);
+      }
+    }
+  }
   if (db.warnings.length) console.warn('[迪迦] 模板校验警告：\n' + db.warnings.join('\n'));
 }
 
