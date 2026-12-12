@@ -1426,7 +1426,7 @@ test('飓风旋扇挂风化，酸液弹让侵蚀层数翻倍', () => {
 
   e.statuses.poison = 3;
   assert.equal(b.playCard(0, e.uid).ok, true);
-  assert.equal(e.statuses.poison, 6, '侵蚀 3 → 6');
+  assert.equal(e.statuses.poison, 8, '先 +1 层再翻倍：3 → 4 → 8');
   assert.equal(e.statuses.weathering, 3, '酸液弹本身不再挂风化');
 });
 test('锐视：每层 +5% 暴击率，变身带进迪迦形态并逐回合衰减', () => {
