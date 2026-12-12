@@ -35,6 +35,9 @@ export class Battle {
     this.refuelFreeUsed = false;
     this.pendingTransform = false;
     this.forcedTransform = false;
+    // 绝不会逃避：耐久归零但这一回合还没结束，先不判负
+    this.lastStand = false;
+    this.lastStandActor = null;
     // 第四幕道中坠机：没有变身，本局直接结束（缘由由该幕的 noTransformText 说明）
     this.crashNoTransform = false;
     this.speedTemp = 0;
@@ -389,6 +392,13 @@ export class Battle {
         this.fx.push({ kind: 'defeat', reason: 'time' });
         return this.fx;
       }
+    }
+    // 绝不会逃避：这一回合的所有结算都走完，仍然没有胜利才判负
+    if (this.lastStand) {
+      this.phase = 'lost';
+      this.logMsg(`${this.lastStandActor?.name || '光'}倒下了……这一回合没能分出胜负`);
+      this.fx.push({ kind: 'defeat', reason: 'last_stand' });
+      return this.fx;
     }
     if (this.phase === 'vehicle' || this.phase === 'tiga') this.beginPlayerTurn();
     return this.fx;
@@ -818,6 +828,11 @@ export class Battle {
     swap(this.piles.exhaust);
     this.fx.push({ kind: 'form', form: 'separated' });
     this.logMsg('三体战术：胜利神鹰号分离，龙卷雷鸣改为三机齐射');
+    // 只想守护你：战机的形态切换同样算一次切换
+    if (this.passives.onlyProtectYou) {
+      this.gainBlock(this.v, 10);
+      this.logMsg('「只想守护你」：分离形态展开，获得 10 点护盾');
+    }
   }
 
   applyStartAssist() {
@@ -1063,6 +1078,19 @@ export class Battle {
     }
   }
 
+  // 绝不会逃避：机体或奥特曼耐久归零的当回合不立即判负，等这一回合的行动全部结束
+  tryLastStand(target) {
+    if (!this.passives.neverFlee) return false;
+    if (target !== this.v && target !== this.tiga) return false;
+    if (this.lastStand) return true;
+    this.lastStand = true;
+    this.lastStandActor = target;
+    target.hp = 0;
+    this.logMsg(`「绝不会逃避」——${target.name}撑住了最后一口气，这一回合还没结束`);
+    this.fx.push({ kind: 'save', target: target.uid });
+    return true;
+  }
+
   // 机体耐久归零：默认还有一次变身机会；第四幕的遭遇不给这个机会。
   vehicleDown() {
     if (this.noTransformOnCrash) {
@@ -1193,20 +1221,10 @@ export class Battle {
     if (loss > 0 && this.hasAbility('munakata') && attacker && (attacker === this.v || attacker === this.tiga)) {
       if (this.rng.next() * 100 < 30) this.applyLight(attacker);
     }
-    // 绝不会逃避：机体耐久见底时，有 20% 几率不立刻判负
-    if (
-      target.hp <= 0 &&
-      target.isVehicle &&
-      this.phase === 'vehicle' &&
-      this.passives.neverFlee &&
-      this.rng.next() * 100 < 20
-    ) {
-      target.hp = 1;
-      this.logMsg('「绝不会逃避」——机体撑住了');
-      this.fx.push({ kind: 'save', target: target.uid });
-    }
+    // 绝不会逃避：耐久归零先挂起，回合结束还没赢才判负
     if (target.hp <= 0) {
       target.hp = 0;
+      if (this.tryLastStand(target)) return loss;
       if (target.isVehicle) {
         if (this.phase === 'vehicle') {
           this.vehicleDown();
@@ -1310,19 +1328,9 @@ export class Battle {
     this.fx.push({ kind: 'damage', target: target.uid, amount: dmg, blocked: 0 });
     target.statuses.poison = p - 1;
     if (target.statuses.poison <= 0) delete target.statuses.poison;
-    if (
-      target.hp <= 0 &&
-      target.isVehicle &&
-      this.phase === 'vehicle' &&
-      this.passives.neverFlee &&
-      this.rng.next() * 100 < 20
-    ) {
-      target.hp = 1;
-      this.logMsg('「绝不会逃避」——机体撑住了');
-      this.fx.push({ kind: 'save', target: target.uid });
-    }
     if (target.hp <= 0) {
       target.hp = 0;
+      if (this.tryLastStand(target)) return;
       if (target.isVehicle) {
         if (this.phase === 'vehicle') {
           this.vehicleDown();

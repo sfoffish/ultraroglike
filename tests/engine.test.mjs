@@ -920,12 +920,18 @@ test('飞鸟信被动：不死身的飞鸟 / 只想守护你 / 我就是我', ()
   assert.equal(plain.run.critChance, 20);
   assert.equal(boosted.run.critChance, 30);
 
-  // 切换形态获得 10 护盾
+  // 切换形态获得 10 护盾（奥特曼形态）
   const { b: guard } = newBattle(103, { passives: ['only_protect_you'] });
   guard.transform();
   guard.tiga.block = 0;
   guard.switchForm('sky');
   assert.equal(guard.tiga.block, 10);
+
+  // 战机的形态切换（三体战术分离）同样给 10 点护盾
+  const { b: sep } = newBattle(111, { passives: ['only_protect_you'] });
+  sep.v.block = 0;
+  sep.enterSeparated();
+  assert.equal(sep.v.block, 10, '分离形态也算切换形态');
 
   // 获得护盾时按羁绊加值（2 位羁绊 + 1 位已晋升 = 3）
   const { run: r5, b: me } = newBattle(104, { passives: ['i_am_me'], bonds: ['rena', 'iruma'] });
@@ -958,30 +964,38 @@ test('飞鸟信被动：比赛还没有结束（首次补给不占回合）', ()
   assert.equal(b.v.energy, 0);
 });
 
-test('飞鸟信被动：绝不会逃避（耐久见底 20% 不判负）', () => {
-  // 命中 20%：机体撑住 1 点耐久，不进入击落流程
-  const saved = newBattle(107, { passives: ['never_flee'] });
-  saved.b.v.hp = 3;
-  saved.b.rng.next = () => 0; // 0 < 20
-  saved.b.dealDamage(saved.b.v, 10, { attack: true, attacker: saved.b.enemies[0] });
-  assert.equal(saved.b.v.hp, 1);
-  assert.equal(saved.b.v.alive !== false, true);
-  assert.equal(saved.b.pendingTransform, false, '不该被击落');
+test('飞鸟信被动：绝不会逃避（耐久归零当回合不判负）', () => {
+  // 耐久归零：当回合继续行动，先不判负
+  const { b } = newBattle(107, { passives: ['never_flee'] });
+  b.v.hp = 3;
+  b.dealDamage(b.v, 10, { attack: true, attacker: b.enemies[0] });
+  assert.equal(b.v.hp, 0, '耐久照样归零');
+  assert.equal(b.phase, 'vehicle', '当回合不判负');
+  assert.equal(b.lastStand, true);
+  assert.equal(b.pendingTransform, false, '不该被击落');
+  assert.ok(b.log.some((l) => l.includes('绝不会逃避')));
 
-  // 未命中：正常击落
-  const crashed = newBattle(108, { passives: ['never_flee'] });
-  crashed.b.v.hp = 3;
-  crashed.b.rng.next = () => 0.9; // 90 >= 20
-  crashed.b.dealDamage(crashed.b.v, 10, { attack: true, attacker: crashed.b.enemies[0] });
-  assert.equal(crashed.b.v.hp, 0);
-  assert.equal(crashed.b.pendingTransform, true);
+  // 回合结束仍未赢 → 判负
+  b.endTurn();
+  assert.equal(b.phase, 'lost');
 
-  // 没有被动时永远不会救
+  // 同一回合内打赢 → 判胜
+  const win = newBattle(110, { passives: ['never_flee'] });
+  win.b.v.hp = 3;
+  win.b.dealDamage(win.b.v, 10, { attack: true, attacker: win.b.enemies[0] });
+  for (const e of win.b.enemies) {
+    e.hp = 0;
+    e.alive = false;
+  }
+  win.b.checkEnd();
+  assert.equal(win.b.phase, 'won', '回合结束前打赢就不判负');
+
+  // 没有被动时照常击落
   const none = newBattle(109, { passives: [] });
   none.b.v.hp = 3;
-  none.b.rng.next = () => 0;
   none.b.dealDamage(none.b.v, 10, { attack: true, attacker: none.b.enemies[0] });
   assert.equal(none.b.v.hp, 0);
+  assert.equal(none.b.pendingTransform, true, '没有被动就走击落流程');
 });
 
 test('最终战燃油耗尽触发变身时清除补给状态', () => {
