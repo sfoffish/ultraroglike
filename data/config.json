@@ -674,6 +674,14 @@
       "decay": true,
       "desc": "受到的侵蚀伤害翻倍，每回合结束减少 1 层。"
     },
+    "keen_sight": {
+      "name": "锐视",
+      "glyph": "锐",
+      "color": "#e0c05a",
+      "type": "buff",
+      "decay": true,
+      "desc": "每层提供 5% 暴击率，每回合结束减少 1 层。变身时会带进光之巨人形态。"
+    },
     "energy": {
       "name": "能源",
       "glyph": "能",
@@ -793,6 +801,8 @@
     "detonator",
     "speed_chase",
     "hurricane_fan",
-    "acid_bomb"
+    "acid_bomb",
+    "tank_call",
+    "weakness_scout"
   ]
 }

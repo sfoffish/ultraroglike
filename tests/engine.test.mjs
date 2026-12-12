@@ -1425,3 +1425,35 @@ test('飓风旋扇与酸液弹：给敌人挂 3 回合风化', () => {
   assert.equal(b.playCard(0, e.uid).ok, true);
   assert.equal(e.statuses.weathering, 6, '两张卡可以叠层');
 });
+test('锐视：每层 +5% 暴击率，变身带进迪迦形态并逐回合衰减', () => {
+  const { b } = newBattle(207);
+  const base = b.run.critChance;
+  assert.equal(b.critChanceOf(b.v), base);
+
+  b.v.statuses.keen_sight = 3;
+  assert.equal(b.critChanceOf(b.v), base + 15, '3 层锐视 = +15%');
+
+  b.decayStatuses(b.v);
+  assert.equal(b.v.statuses.keen_sight, 2, '每回合消耗 1 层');
+
+  b.transform();
+  assert.equal(b.tiga.statuses.keen_sight, 2, '锐视带进迪迦形态');
+  assert.equal(b.v.statuses.keen_sight, undefined);
+  assert.equal(b.critChanceOf(b.tiga), base + 10);
+});
+
+test('坦克连呼叫：全体 7 点伤害，1 费', () => {
+  const { b } = newBattle(208, { encounter: enc('e1_gorzan_melba') });
+  const [e1, e2] = b.enemies;
+  e1.hp = 100;
+  e2.hp = 100;
+  e1.block = 0;
+  e2.block = 0;
+  b.v.energy = 5;
+  b.piles.hand = [{ uid: 'tank', id: 'tank_call', mode: 'vehicle' }];
+
+  assert.equal(b.playCard(0, null).ok, true);
+  assert.equal(b.v.energy, 4, '1 费');
+  assert.equal(100 - e1.hp, 7);
+  assert.equal(100 - e2.hp, 7);
+});

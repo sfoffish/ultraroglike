@@ -888,10 +888,17 @@ export class Battle {
     if (this.lightPiercesDefense(this.actor)) src.push('光明');
     else d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
     if (enemy.statuses.vulnerable) d = Math.floor(d * 1.5);
-    const crit = this.rng.next() * 100 < this.run.critChance;
+    const crit = this.rng.next() * 100 < this.critChanceOf(this.tiga);
     if (crit) { d *= 2; src.push('暴击'); }
     this._sources = src;
     this.dealDamage(enemy, d, { attack: true, type: damageType, crit, sources: src });
+  }
+
+  // 暴击率：基础值 + 每层「锐视」5%（机体阶段拿到的锐视会带进迪迦形态）
+  critChanceOf(actor = this.actor) {
+    let sight = actor?.statuses?.keen_sight || 0;
+    if (actor && actor !== this.v) sight += this.v?.statuses?.keen_sight || 0;
+    return this.run.critChance + sight * 5;
   }
 
   // 根本赢不了：自身当前耐久低于对方时，攻击力提升
@@ -1185,7 +1192,7 @@ export class Battle {
   }
 
   decayStatuses(target) {
-    for (const key of ['strength', 'energy', 'firepower', 'vulnerable', 'weak', 'imbalance', 'light', 'radiance', 'slow', 'ammo', 'lifesteal', 'weathering']) {
+    for (const key of ['strength', 'energy', 'firepower', 'vulnerable', 'weak', 'imbalance', 'light', 'radiance', 'slow', 'ammo', 'lifesteal', 'weathering', 'keen_sight']) {
       if (
         (target === this.v || target === this.tiga) &&
         this.hasAbility('midorikawa') &&
@@ -1277,12 +1284,17 @@ export class Battle {
       speed: 3,
       alive: true,
     };
+    // 锐视是侦查得来的情报，变身之后依然有效
+    if (this.v?.statuses?.keen_sight) {
+      this.tiga.statuses.keen_sight = this.v.statuses.keen_sight;
+      delete this.v.statuses.keen_sight;
+    }
     this.turn = 0;
     this.fx.push({
       kind: 'transform',
       hp: maxHp,
       turns: this.run.tigaTurns,
-      crit: this.run.critChance,
+      crit: this.critChanceOf(this.tiga),
       forced: this.forcedTransform,
     });
     this.logMsg(

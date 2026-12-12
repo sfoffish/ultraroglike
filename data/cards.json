@@ -1146,6 +1146,29 @@
         { "type": "damage", "amount": 5 },
         { "type": "status_enemy", "status": "weathering", "amount": 3 }
       ]
+    },
+    {
+      "id": "tank_call",
+      "name": "坦克连呼叫",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "坦",
+      "damageType": "firepower",
+      "text": "对所有敌人造成 7 点火力伤害。",
+      "effects": [{ "type": "damage_all", "amount": 7 }]
+    },
+    {
+      "id": "weakness_scout",
+      "name": "弱点侦查",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "common",
+      "cost": 1,
+      "glyph": "侦",
+      "text": "获得 3 层「锐视」：每层 +5% 暴击率，每回合结束减少 1 层。",
+      "effects": [{ "type": "status_self", "status": "keen_sight", "amount": 3 }]
     }
   ]
 }
