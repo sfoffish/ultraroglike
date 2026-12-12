@@ -557,8 +557,8 @@ class App {
       this.run.clearCurrent();
       this.postBattleNode = node;
       this.upgradeReturn = 'map';
-      // 每次整备都随机给两张卡，可以换掉牌库里现有的卡
-      this.payload = { node, shop: { options: this.run.supplyOptions(this.run.rng, 2), used: [], max: 2 } };
+      // 每次整备都随机给两张卡，二选一换掉牌库里现有的卡
+      this.payload = { node, shop: { options: this.run.supplyOptions(this.run.rng, 2), used: [], max: 1 } };
       this.screen = 'upgrade';
       this.save();
       this.render();
@@ -917,7 +917,7 @@ class App {
     this.run.clearCurrent();
     this.postBattleNode = null;
     this.upgradeReturn = 'map';
-    this.payload = { shop: { options: this.run.supplyOptions(this.run.rng, 2), used: [], max: 2 } };
+    this.payload = { shop: { options: this.run.supplyOptions(this.run.rng, 2), used: [], max: 1 } };
     this.screen = 'upgrade';
     this.save();
     this.render();

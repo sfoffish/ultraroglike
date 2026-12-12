@@ -48,17 +48,20 @@ function row(app, kind, key, name, sub, effect, next) {
   );
 }
 
-// 整备补给：每次进整备都会随机给两张卡，可以换掉牌库里现有的卡
+// 整备补给：每次进整备都会随机给两张卡，二选一换掉牌库里现有的卡
 function shopSwap(app) {
   const shop = app.payload && app.payload.shop;
   if (!shop || !shop.options || !shop.options.length) return null;
-  const cards = shop.options.map((id, i) =>
-    cardEl(app, { uid: 'shop' + i, id, mode: 'vehicle' }, {
-      disabled: shop.used.includes(id),
-      extraClass: shop.used.includes(id) ? 'supply-used' : '',
-      onClick: shop.used.includes(id) ? null : () => app.pickShopCard(id),
-    })
-  );
+  const max = shop.max || 1;
+  const full = shop.used.length >= max;
+  const cards = shop.options.map((id, i) => {
+    const used = shop.used.includes(id);
+    return cardEl(app, { uid: 'shop' + i, id, mode: 'vehicle' }, {
+      disabled: used || full,
+      extraClass: used ? 'supply-used' : '',
+      onClick: used || full ? null : () => app.pickShopCard(id),
+    });
+  });
   return h(
     'div',
     { class: 'panel shop-swap-panel' },
@@ -66,7 +69,11 @@ function shopSwap(app) {
       'div',
       { class: 'upgrade-head' },
       h('h3', {}, '整备补给'),
-      h('span', { class: 'sub' }, '随机两张卡，可以换掉牌库里现有的卡，不换也行')
+      h(
+        'span',
+        { class: 'sub' },
+        full ? '这次的两张已经选过了' : '随机两张卡，二选一换掉牌库里现有的卡，不换也行'
+      )
     ),
     h('div', { class: 'deck-grid shop-swap-grid' }, ...cards)
   );
