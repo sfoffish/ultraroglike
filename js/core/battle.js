@@ -35,6 +35,8 @@ export class Battle {
     this.refuelFreeUsed = false;
     this.pendingTransform = false;
     this.forcedTransform = false;
+    // 第四幕道中坠机：没有变身，本局直接结束（缘由由该幕的 noTransformText 说明）
+    this.crashNoTransform = false;
     this.speedTemp = 0;
     this.turnDamageBonus = 0;
     this.attackedThisTurn = false;
@@ -934,8 +936,11 @@ export class Battle {
   vehicleDown() {
     if (this.noTransformOnCrash) {
       this.phase = 'lost';
+      this.crashNoTransform = true;
       this.fx.push({ kind: 'defeat', reason: 'crash' });
-      this.logMsg(`${this.mech.name}坠毁了……这一次，光没有回应。`);
+      // 两条剧本的缘由不同：迪迦线是神光棒成灰，戴拿线是权藤参谋的最后一点光
+      const why = this.run.act?.noTransformText || '这一次，光没有回应。';
+      this.logMsg(`${this.mech.name}坠毁了……${why}`);
       return;
     }
     this.pendingTransform = true;

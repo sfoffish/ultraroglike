@@ -97,12 +97,16 @@ test('第四幕遭遇：卡蜜拉/希特拉/达拉姆/佐加群/迪莫杰厄', (
 
 test('第四幕道中坠机不变身；迪莫杰厄战仍然可以变身', () => {
   const run = newRun(difficulty('glory', 'hard').acts);
+  run.actIndex = 3; // 真实流程里这三场都发生在第四幕
+  run.ensureAct();
 
   const road = newBattle(run, 'e4_hudra');
   assert.equal(road.noTransformOnCrash, true);
   road.dealDamage(road.v, 999, { attack: true, attacker: road.enemies[0] });
   assert.equal(road.phase, 'lost', '道中坠机应当直接判负');
   assert.equal(road.pendingTransform, false, '不应该给变身机会');
+  assert.equal(road.crashNoTransform, true);
+  assert.ok(road.log.some((l) => l.includes('神光棒')), `迪迦线缘由应是神光棒成灰：${road.log.join(' / ')}`);
 
   // 第三幕加坦杰厄：坠机照旧变身
   const old = newBattle(run, 'e3_final');
@@ -230,12 +234,16 @@ test('太阳系毁灭：第四幕道中坠机不变身，古兰斯菲亚战保�
   assert.equal(enc('f4_boss').noTransformOnCrash, undefined, '首领战保留变身');
 
   const run = newRun(difficulty('frontier', 'hard').acts, { scenarioId: 'frontier', difficulty: 'hard' });
+  run.actIndex = 3;
+  run.ensureAct();
 
   const road = newBattle(run, 'f4_beast');
   assert.equal(road.noTransformOnCrash, true);
   road.dealDamage(road.v, 999, { attack: true, attacker: road.enemies[0] });
   assert.equal(road.phase, 'lost', '道中坠机直接判负');
   assert.equal(road.pendingTransform, false);
+  assert.equal(road.crashNoTransform, true);
+  assert.ok(road.log.some((l) => l.includes('权藤')), `戴拿线缘由应是权藤参谋：${road.log.join(' / ')}`);
 
   const finalB = newBattle(run, 'f4_boss');
   finalB.dealDamage(finalB.v, 999, { attack: true, attacker: finalB.enemies[0] });

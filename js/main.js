@@ -789,7 +789,7 @@ class App {
       this.run.defeated = true;
       this.clearSave();
       const settled = this.settleLight();
-      this.payload = { win: false, reason: 'defeat', light: settled };
+      this.payload = { win: false, reason: b.crashNoTransform ? 'crash' : 'defeat', light: settled };
       this.screen = 'end';
       this.render();
       return;

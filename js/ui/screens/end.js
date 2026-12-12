@@ -13,17 +13,23 @@ export function endScreen(app) {
   const title = transformed ? (win ? '燃尽' : '陨落') : win ? '光' : '陨落';
   const mechName = run.mechName;
   const tigaName = run.tigaName;
-  // 剧本自带的通关剧情优先（简单 / 困难各一段）
+  // 剧本自带的通关剧情优先（简单 / 困难各一段）；第四幕道中坠机则说明这一局为什么没有变身
   const clearText = win && !transformed ? difficulty?.clearText || '' : '';
+  const crashText =
+    !win && payload.reason === 'crash'
+      ? `${mechName}坠毁了。${run.act?.noTransformText || '这一次，光没有回应。'}`
+      : '';
   const sub = clearText
     ? clearText
-    : transformed
-      ? win
-        ? `${mechName}在道中坠毁。${tigaName}替你赢下了这一场，但光只够走到这里——本局结束。`
-        : `${mechName}坠毁，${tigaName}也没能撑住。光熄灭了。`
-      : win
-        ? '邪神沉入海底，天亮了。那一年，我们都变成了光。'
-        : `${mechName}坠落在 ${run.act.name} · ${run.currentNode ? `第 ${run.currentNode.row + 1} 层` : '途中'}`;
+    : crashText
+      ? crashText
+      : transformed
+        ? win
+          ? `${mechName}在道中坠毁。${tigaName}替你赢下了这一场，但光只够走到这里——本局结束。`
+          : `${mechName}坠毁，${tigaName}也没能撑住。光熄灭了。`
+        : win
+          ? '邪神沉入海底，天亮了。那一年，我们都变成了光。'
+          : `${mechName}坠落在 ${run.act.name} · ${run.currentNode ? `第 ${run.currentNode.row + 1} 层` : '途中'}`;
 
   const stat = (k, v) => h('div', {}, h('div', { class: 'v' }, v), h('div', { class: 'k' }, k));
 

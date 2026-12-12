@@ -30,6 +30,7 @@
       "weights": { "battle": 54, "elite": 12, "event": 13, "shop": 7, "rest": 9, "treasure": 5 },
       "boss": "e4_final",
       "events": ["ruins", "yazumi_analysis", "rena_comm", "iruma_order", "horii_tune", "supply_drop"],
+      "noTransformText": "神光棒已经化作灰烬，这道光借不出第二次。",
       "intro": "露露耶的遗迹塌陷下去，三千万年的黑暗睁开了眼睛。卡蜜拉她们，一直在等一个答案。"
     },
     {
@@ -62,6 +63,7 @@
       "weights": { "battle": 54, "elite": 12, "event": 13, "shop": 7, "rest": 9, "treasure": 5 },
       "boss": "f4_boss",
       "events": ["ruins", "yazumi_analysis", "rena_comm", "iruma_order", "horii_tune", "supply_drop"],
+      "noTransformText": "权藤参谋的光能量只够撑最后一次战斗，这里没有第二次变身。",
       "intro": "斯菲亚把整颗星球包进了黑暗里。这一次，赌注是整个太阳系。"
     }
   ]
