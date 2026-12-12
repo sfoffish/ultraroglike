@@ -489,9 +489,14 @@ test('人间体：大古默认解锁，飞鸟信可用光粒子解锁，早田�
   assert.equal(protagonistUnlocked(meta, db, 'shin'), false);
   assert.equal(protagonistUnlocked(meta, db, 'hayata'), false);
   const defs = db.config.protagonists;
-  assert.equal(defs.length, 3);
+  assert.ok(defs.length >= 33, '人间体名录已铺到 33 位');
+  assert.equal(new Set(defs.map((p) => p.id)).size, defs.length, 'id 不能重复');
   assert.equal(defs.find((p) => p.id === 'shin').locked, false);
   assert.equal(defs.find((p) => p.id === 'hayata').locked, true);
+  // 新铺的人间体都是预留位，不能解锁
+  const reserved = defs.filter((p) => p.id !== 'daigo' && p.id !== 'shin');
+  assert.ok(reserved.every((p) => p.locked === true), '其余人间体都还是预留位');
+  assert.equal(defs.filter((p) => p.enabled).length, 1, '只有大古是启用的');
   // 光粒子只够解锁，不会自动解锁预留位
   awardLight(meta, 99999);
   const normalized = normalizeMeta(JSON.parse(JSON.stringify(meta)));
