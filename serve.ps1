@@ -1,4 +1,4 @@
-# 零依赖静态服务器（PowerShell 兜底方案）。
+﻿# 零依赖静态服务器（PowerShell 兜底方案）。
 # 玩家机器上没有 Python / Node 时用它，Windows 10/11 自带 PowerShell 即可运行。
 param([int]$Port = 17321)
 

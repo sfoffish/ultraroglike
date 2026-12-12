@@ -1,4 +1,4 @@
-# 把游戏文件同步进 Android 的 assets/www（本地构建前跑一次）
+﻿# 把游戏文件同步进 Android 的 assets/www（本地构建前跑一次）
 # 用法：powershell -ExecutionPolicy Bypass -File android\sync-assets.ps1
 $ErrorActionPreference = 'Stop'
 

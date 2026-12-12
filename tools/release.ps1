@@ -1,4 +1,4 @@
-# 一键发版：升版本号 -> 重建网页包 -> 提交打标签 -> 等 CI 出 APK -> 建 Release 上传
+﻿# 一键发版：升版本号 -> 重建网页包 -> 提交打标签 -> 等 CI 出 APK -> 建 Release 上传
 #
 # 用法：
 #   powershell -ExecutionPolicy Bypass -File tools\release.ps1 -Version 0.3.0
