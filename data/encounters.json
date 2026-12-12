@@ -373,7 +373,7 @@
     },
     {
       "id": "e4_elite_camearra",
-      "name": "卡蜜拉·强敌",
+      "name": "卡蜜拉",
       "act": 4,
       "kind": "elite",
       "enemies": [
@@ -701,7 +701,7 @@
     },
     {
       "id": "f2_gregore",
-      "name": "古雷格尔人·精英",
+      "name": "古雷格尔人",
       "scenario": "frontier",
       "act": 2,
       "kind": "elite",
@@ -734,7 +734,7 @@
     },
     {
       "id": "f3_gregore",
-      "name": "古雷格尔人·精英",
+      "name": "古雷格尔人",
       "scenario": "frontier",
       "act": 3,
       "kind": "elite",
@@ -769,7 +769,7 @@
     },
     {
       "id": "f4_gregore",
-      "name": "古雷格尔人·精英",
+      "name": "古雷格尔人",
       "scenario": "frontier",
       "act": 4,
       "kind": "elite",

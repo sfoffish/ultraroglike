@@ -84,7 +84,7 @@ test('困难模式四幕：打完加坦杰厄还有第四幕', () => {
 test('第四幕遭遇：卡蜜拉/希特拉/达拉姆/佐加群/迪莫杰厄', () => {
   const act4 = db.encounters.filter((e) => e.act === 4);
   const names = act4.map((e) => e.name);
-  for (const n of ['卡蜜拉·强敌', '希特拉', '达拉姆', '希特拉与达拉姆', '佐加·群']) {
+  for (const n of ['卡蜜拉', '希特拉', '达拉姆', '希特拉与达拉姆', '佐加·群']) {
     assert.ok(names.includes(n), `缺少遭遇：${n}`);
   }
   assert.ok(names.some((n) => n.includes('佐加·王')), '应有佐加·王');
