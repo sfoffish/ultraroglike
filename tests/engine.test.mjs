@@ -500,6 +500,7 @@ test('人间体：大古默认解锁，飞鸟信可用光粒子解锁，早田�
   assert.ok(reserved.every((p) => p.locked === true), '其余人间体都还是预留位');
   const custom = defs.find((p) => p.id === 'custom');
   assert.ok(custom, '有自定义人间体');
+  assert.equal(custom.name, '你', '自定义主角默认名字是「你」');
   assert.equal(custom.unlocked, true, '自定义人间体初始解锁');
   assert.equal(custom.locked, false);
   assert.equal(custom.maxBonds, 6, '自定义主角最多六个羁绊');
@@ -1761,4 +1762,13 @@ test('自定义主角：机体从已解锁的机体里自由选', () => {
   assert.equal(run.mechId, 'eagle_alpha');
   assert.equal(run.mech.id, 'eagle_alpha');
   assert.equal(run.vehicleMaxHp, run.mech.maxHp);
+});
+test('meta：自定义主角的头像能存活于 normalize', () => {
+  const raw = emptyMeta();
+  raw.customArt = 'data:image/jpeg;base64,AAAA';
+  const meta = normalizeMeta(raw);
+  assert.equal(meta.customArt, 'data:image/jpeg;base64,AAAA', '头像不该被 normalize 丢掉');
+  // 非图片或超大内容会被丢弃
+  assert.equal(normalizeMeta({ ...emptyMeta(), customArt: 'http://x/a.png' }).customArt, undefined);
+  assert.equal(normalizeMeta({ ...emptyMeta(), customArt: 'data:image/png;base64,' + 'A'.repeat(400000) }).customArt, undefined);
 });

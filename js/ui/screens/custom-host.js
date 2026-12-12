@@ -1,6 +1,8 @@
-// 自定义人间体：玩家自己取名 + 挑一位奥特曼与一台已解锁的机体，之后进入羁绊选择。
+// 自定义人间体：玩家自己取名 + 上传头像 + 挑一位奥特曼与一台已解锁的机体，之后进入羁绊选择。
 import { h } from '../dom.js';
-import { protagonistUnlocked, unlockedMechIds } from '../../core/meta.js';
+import { protagonistUnlocked, unlockedMechIds, saveMeta } from '../../core/meta.js';
+
+const AVATAR_SIZE = 256;
 
 function field(label, note, select) {
   return h(
@@ -10,6 +12,38 @@ function field(label, note, select) {
     select,
     note ? h('div', { class: 'custom-note' }, note) : null
   );
+}
+
+// 读图 → 居中裁成正方形 → 缩到 256px，尽量压小存进 meta
+function importAvatar(app, file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = AVATAR_SIZE;
+      canvas.height = AVATAR_SIZE;
+      const ctx = canvas.getContext('2d');
+      const scale = Math.max(AVATAR_SIZE / img.width, AVATAR_SIZE / img.height);
+      const w = img.width * scale;
+      const h2 = img.height * scale;
+      ctx.drawImage(img, (AVATAR_SIZE - w) / 2, (AVATAR_SIZE - h2) / 2, w, h2);
+      app.meta = app.meta || { protagonists: {} };
+      app.meta.customArt = canvas.toDataURL('image/jpeg', 0.85);
+      saveMeta(app.meta);
+      app.render();
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearAvatar(app) {
+  if (!app.meta) return;
+  app.meta.customArt = '';
+  saveMeta(app.meta);
+  app.render();
 }
 
 export function customHostScreen(app) {
@@ -28,9 +62,17 @@ export function customHostScreen(app) {
   const mechIds = unlockedMechIds(meta, db);
   const mechs = mechIds.map((id) => db.config.mechs.find((m) => m.id === id)).filter(Boolean);
 
-  const name = app.customNameDraft ?? '';
+  const name = app.customNameDraft ?? '你';
   const ultra = ultras.includes(app.customUltraDraft) ? app.customUltraDraft : ultras[0] || '';
   const mechId = mechs.some((m) => m.id === app.customMechDraft) ? app.customMechDraft : mechs[0]?.id || '';
+  const art = meta.customArt || '';
+
+  const fileInput = h('input', {
+    type: 'file',
+    accept: 'image/*',
+    style: { display: 'none' },
+    onchange: (e) => importAvatar(app, e.target.files && e.target.files[0]),
+  });
 
   const ultraSelect = h(
     'select',
@@ -76,6 +118,25 @@ export function customHostScreen(app) {
     h(
       'div',
       { class: 'panel panel-wide custom-host-panel' },
+      h(
+        'div',
+        { class: 'custom-avatar' },
+        art
+          ? h('img', { class: 'custom-avatar-img', src: art, alt: '' })
+          : h('div', { class: 'custom-avatar-ph' }, '自'),
+        h(
+          'div',
+          { class: 'custom-avatar-side' },
+          h(
+            'button',
+            { class: 'btn small', onclick: () => fileInput.click() },
+            art ? '更换头像' : '提供图片作为头像'
+          ),
+          h('div', { class: 'custom-note' }, `推荐正方形图片，256×256 或更大（会自动裁成 ${AVATAR_SIZE}×${AVATAR_SIZE}）`),
+          art ? h('button', { class: 'btn small ghost', onclick: () => clearAvatar(app) }, '清除头像') : null
+        ),
+        fileInput
+      ),
       h('div', { class: 'custom-label' }, '你的名字'),
       h('input', {
         class: 'custom-name-input',

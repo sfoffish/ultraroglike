@@ -9,12 +9,14 @@ function lockNote(p) {
 
 function profileCard(app, p, ctx) {
   const { info, owned, mech, unlocked } = ctx;
+  // 自定义主角可以用玩家自己上传的头像
+  const art = p.custom ? app.meta?.customArt || '' : p.art;
   const card = h(
     'div',
     { class: `protagonist-card host-card ${unlocked ? '' : 'locked'}` },
     unlocked ? null : h('div', { class: 'host-lock' }, lockNote(p)),
-    p.art
-      ? h('img', { class: 'protagonist-art', src: p.art, alt: '' })
+    art
+      ? h('img', { class: 'protagonist-art', src: art, alt: '' })
       : null,
     h('div', { class: 'protagonist-glyph' }, p.glyph),
     h('div', { class: 'protagonist-name' }, p.name),

@@ -42,6 +42,10 @@ export function normalizeMeta(raw) {
   for (const [key, val] of Object.entries(cleared)) {
     if (val) meta.cleared[key] = true;
   }
+  // 自定义主角的头像（玩家自己上传的 data URL，限制体积免得撑爆 localStorage）
+  if (typeof raw.customArt === 'string' && raw.customArt.startsWith('data:image/') && raw.customArt.length < 300000) {
+    meta.customArt = raw.customArt;
+  }
   return meta;
 }
 
