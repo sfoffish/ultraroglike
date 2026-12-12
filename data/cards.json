@@ -1012,6 +1012,17 @@
       "glyph": "判",
       "text": "抽 2 张战术卡。",
       "effects": [{ "type": "draw", "amount": 2 }]
+    },
+    {
+      "id": "empty_magazine",
+      "name": "空仓战法",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "空",
+      "text": "本回合所有卡的消耗 -1。",
+      "effects": [{ "type": "cost_down", "amount": 1 }]
     }
   ]
 }

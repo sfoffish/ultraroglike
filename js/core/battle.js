@@ -39,6 +39,8 @@ export class Battle {
     this.crashNoTransform = false;
     this.speedTemp = 0;
     this.turnDamageBonus = 0;
+    // 本回合所有卡的费用减免（空仓战法），回合开始时归零
+    this.costDown = 0;
     this.attackedThisTurn = false;
     this.defendedThisTurn = false;
     this.blockGainedThisTurn = 0;
@@ -197,6 +199,7 @@ export class Battle {
     this.attackedThisTurn = false;
     this.defendedThisTurn = false;
     this.blockGainedThisTurn = 0;
+    this.costDown = 0;
     this.assistUsed = {};
     if (this.run.hasBond('midorikawa')) {
       for (const e of this.aliveEnemies()) {
@@ -343,6 +346,12 @@ export class Battle {
 
   // ---------- 出牌 ----------
 
+  // 这张牌本回合的实际费用（空仓战法会把它压低，最低 0）
+  costOf(inst) {
+    const base = cardView(this.db, inst).cost;
+    return Math.max(0, base - (this.costDown || 0));
+  }
+
   canPlay(index) {
     if (this.phase !== 'vehicle' && this.phase !== 'tiga') return { ok: false, reason: '战斗已结束' };
     if (this.phase === 'vehicle' && this.refueling) return { ok: false, reason: '补给中，无法行动' };
@@ -351,8 +360,9 @@ export class Battle {
     const view = cardView(this.db, inst);
     if (view.unplayable) return { ok: false, reason: '这张牌无法使用', view };
     const actor = this.actor;
-    if (view.cost > actor.energy) return { ok: false, reason: '能量不足', view };
-    return { ok: true, view };
+    const cost = Math.max(0, view.cost - (this.costDown || 0));
+    if (cost > actor.energy) return { ok: false, reason: '能量不足', view };
+    return { ok: true, view, cost };
   }
 
   playCard(index, targetUid) {
@@ -362,7 +372,7 @@ export class Battle {
     const inst = this.piles.hand[index];
     const view = check.view;
     const actor = this.actor;
-    actor.energy -= view.cost;
+    actor.energy -= check.cost != null ? check.cost : view.cost;
     this.piles.hand.splice(index, 1);
     this.fx.push({ kind: 'card', card: view.name });
     this.logMsg(`使用「${view.name}」`);
@@ -606,6 +616,13 @@ export class Battle {
           this.actor.energy += e.amount;
           this.fx.push({ kind: 'energy', target: this.actor.uid, amount: e.amount });
           break;
+        case 'cost_down': {
+          const add = e.amount || 1;
+          this.costDown = (this.costDown || 0) + add;
+          this.logMsg(`本回合所有卡的消耗 -${add}`);
+          this.fx.push({ kind: 'assist', name: '空仓战法', text: `本回合消耗 -${add}` });
+          break;
+        }
         case 'heal':
           this.heal(this.actor, e.amount);
           break;

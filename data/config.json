@@ -775,6 +775,7 @@
     "strong_beam",
     "anesthetic",
     "armor_patch",
-    "tactical_read"
+    "tactical_read",
+    "empty_magazine"
   ]
 }

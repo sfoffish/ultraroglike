@@ -1298,3 +1298,26 @@ test('宗方冷热光束：30% 破甲、15% 冻结', () => {
   assert.equal(e2.statuses.vulnerable, undefined);
   assert.equal(e2.statuses.freeze, undefined);
 });
+
+test('空仓战法：本回合所有卡消耗 -1，回合开始恢复', () => {
+  const { b } = newBattle(200);
+  b.v.energy = 5;
+  b.piles.hand = [
+    { uid: 'one', id: 'empty_magazine', mode: 'vehicle' },
+    { uid: 'two', id: 'vulcan', mode: 'vehicle' },
+  ];
+
+  assert.equal(b.costOf(b.piles.hand[1]), 2, '火神炮原价 2');
+
+  let res = b.playCard(0, null);
+  assert.equal(res.ok, true);
+  assert.equal(b.v.energy, 3, '空仓战法扣掉 2 点能量');
+  assert.equal(b.costOf(b.piles.hand[0]), 1, '本回合火神炮降到 1 费');
+
+  res = b.playCard(0, b.enemies[0].uid);
+  assert.equal(res.ok, true);
+  assert.equal(b.v.energy, 2, '火神炮实际只花 1 点能量');
+
+  b.beginPlayerTurn();
+  assert.equal(b.costDown, 0, '新回合减费清零');
+});

@@ -13,7 +13,7 @@ const KNOWN_EFFECTS = new Set([
   'bond_damage_all', 'speed_temp', 'speed', 'crit',
   'max_hp', 'gold', 'gamble', 'budget',
   'add_card_random', 'add_curse', 'add_bond', 'add_bond_random', 'choose_upgrade', 'choose_remove',
-  'lose_turn', 'damage_bonus', 'damage_firepower', 'separate', 'clear_block_self', 'gold_bonus', 'shop_discount', 'lethal_save', 'rest_bonus', 'first_turn_energy',
+  'lose_turn', 'damage_bonus', 'damage_firepower', 'separate', 'clear_block_self', 'cost_down', 'gold_bonus', 'shop_discount', 'lethal_save', 'rest_bonus', 'first_turn_energy',
 ]);
 
 export async function loadDatabase(baseUrl = 'data') {

@@ -165,6 +165,8 @@ export function statusChips(app, statuses) {
 
 export function cardEl(app, inst, opts = {}) {
   const view = cardView(app.db, inst);
+  // 空仓战法之类的本回合减费：显示与点数都用覆盖后的费用
+  const shownCost = opts.costOverride != null ? opts.costOverride : view.cost;
   const cls = ['card'];
   if (opts.selected) cls.push('selected');
   if (opts.disabled) cls.push('disabled');
@@ -180,7 +182,7 @@ export function cardEl(app, inst, opts = {}) {
       title: `${view.name}　${view.mode === 'tiga' ? FORM_NAME[view.form] || '光' : TYPE_NAME[view.type]}\n${view.text}${view.exhaust ? '\n消耗' : ''}`,
       onclick: opts.onClick || null,
     },
-    h('div', { class: 'cost' }, view.cost),
+    h('div', { class: 'cost' }, shownCost),
     h('div', { class: view.name.length >= 6 ? 'cname long' : 'cname' }, view.name),
     h('div', { class: 'cart' }, view.glyph),
     h('div', { class: 'ctext' }, view.text),

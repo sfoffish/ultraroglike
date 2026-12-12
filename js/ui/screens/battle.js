@@ -149,8 +149,9 @@ export function battleScreen(app) {
   requestAnimationFrame(() => { hand.scrollLeft = app.handScroll || 0; });
   b.piles.hand.forEach((inst, i) => {
     const view = cardView(app.db, inst);
-    const blocked = view.unplayable || view.cost > actor.energy || (b.phase === 'vehicle' && b.refueling) || (b.phase !== 'vehicle' && b.phase !== 'tiga');
-    hand.appendChild(cardEl(app, inst, { selected: app.selected === i, disabled: blocked, energyBlocked: blocked, onClick: () => app.clickCard(i) }));
+    const cost = typeof b.costOf === 'function' ? b.costOf(inst) : view.cost;
+    const blocked = view.unplayable || cost > actor.energy || (b.phase === 'vehicle' && b.refueling) || (b.phase !== 'vehicle' && b.phase !== 'tiga');
+    hand.appendChild(cardEl(app, inst, { selected: app.selected === i, disabled: blocked, energyBlocked: blocked, costOverride: cost, onClick: () => app.clickCard(i) }));
   });
 
   const energy = h(
