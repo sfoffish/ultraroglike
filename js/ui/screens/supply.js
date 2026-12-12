@@ -7,7 +7,8 @@ const MAX_PICKS = 2;
 export function supplyScreen(app) {
   const payload = app.payload || {};
   const supply = payload.supply || { options: [], used: [] };
-  const left = MAX_PICKS - supply.used.length;
+  const max = supply.max || MAX_PICKS;
+  const left = max - supply.used.length;
   const full = left <= 0;
 
   const cards = supply.options.map((id, i) => {
@@ -33,7 +34,7 @@ export function supplyScreen(app) {
       h(
         'div',
         { class: 'supply-head' },
-        h('span', {}, `本次可替换 ${MAX_PICKS} 张 · 还剩 ${left} 张`),
+        h('span', {}, `本次可替换 ${max} 张 · 还剩 ${left} 张`),
         h('span', { class: 'hint' }, `当前牌库 ${app.run.deck.length} 张`)
       ),
       h('div', { class: 'deck-grid supply-grid' }, ...cards),

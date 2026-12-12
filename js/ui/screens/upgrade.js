@@ -1,4 +1,5 @@
 import { h } from '../dom.js';
+import { cardEl } from '../components.js';
 
 function pips(level, max) {
   const wrap = h('div', { class: 'stat-pips' });
@@ -44,6 +45,30 @@ function row(app, kind, key, name, sub, effect, next) {
             `${cost} 经费`
           )
     )
+  );
+}
+
+// 整备补给：每次进整备都会随机给两张卡，可以换掉牌库里现有的卡
+function shopSwap(app) {
+  const shop = app.payload && app.payload.shop;
+  if (!shop || !shop.options || !shop.options.length) return null;
+  const cards = shop.options.map((id, i) =>
+    cardEl(app, { uid: 'shop' + i, id, mode: 'vehicle' }, {
+      disabled: shop.used.includes(id),
+      extraClass: shop.used.includes(id) ? 'supply-used' : '',
+      onClick: shop.used.includes(id) ? null : () => app.pickShopCard(id),
+    })
+  );
+  return h(
+    'div',
+    { class: 'panel shop-swap-panel' },
+    h(
+      'div',
+      { class: 'upgrade-head' },
+      h('h3', {}, '整备补给'),
+      h('span', { class: 'sub' }, '随机两张卡，可以换掉牌库里现有的卡，不换也行')
+    ),
+    h('div', { class: 'deck-grid shop-swap-grid' }, ...cards)
   );
 }
 
@@ -119,6 +144,7 @@ export function upgradeScreen(app) {
           ...humanRows
         )
       ),
+      shopSwap(app),
       h(
         'div',
         { class: 'panel bond-ability-panel' },

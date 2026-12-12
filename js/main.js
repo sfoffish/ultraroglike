@@ -498,6 +498,7 @@ class App {
       return;
     }
     this.screen = this.upgradeReturn || 'map';
+    this.payload = null;
     this.save();
     this.render();
   }
@@ -556,6 +557,8 @@ class App {
       this.run.clearCurrent();
       this.postBattleNode = node;
       this.upgradeReturn = 'map';
+      // 每次整备都随机给两张卡，可以换掉牌库里现有的卡
+      this.payload = { node, shop: { options: this.run.supplyOptions(this.run.rng, 2), used: [], max: 2 } };
       this.screen = 'upgrade';
       this.save();
       this.render();
@@ -831,25 +834,32 @@ class App {
 
   // ---------- 道中补给 ----------
 
-  pickSupplyCard(id) {
-    const supply = this.payload && this.payload.supply;
-    if (!supply || supply.used.length >= 2 || supply.used.includes(id)) return;
+  pickDeckSwapCard(record, id) {
+    if (!record || record.used.length >= (record.max || 2) || record.used.includes(id)) return;
     const card = this.db.cards.get(id);
     deckModal(this, {
       title: `用「${card ? card.name : id}」替换哪张卡？`,
       note: '点一张现有卡片换掉它，或者直接关掉窗口放弃这次替换。',
-      onPick: (index) => this.replaceDeckCard(index, id),
+      onPick: (index) => this.replaceDeckCard(index, id, record),
     });
   }
 
-  replaceDeckCard(index, newId) {
-    const supply = this.payload && this.payload.supply;
-    if (!supply || supply.used.length >= 2) return;
+  pickSupplyCard(id) {
+    this.pickDeckSwapCard(this.payload && this.payload.supply, id);
+  }
+
+  pickShopCard(id) {
+    this.pickDeckSwapCard(this.payload && this.payload.shop, id);
+  }
+
+  replaceDeckCard(index, newId, record) {
+    const rec = record || (this.payload && (this.payload.supply || this.payload.shop));
+    if (!rec || rec.used.length >= (rec.max || 2)) return;
     const inst = this.run.deck[index];
     if (!inst) return;
     const name = (id) => (this.db.cards.get(id) || {}).name || id;
     this.run.deck[index] = { id: newId };
-    supply.used.push(newId);
+    rec.used.push(newId);
     this.modal = null;
     toast(`「${name(newId)}」替换了「${name(inst.id)}」`);
     this.save();
@@ -907,6 +917,7 @@ class App {
     this.run.clearCurrent();
     this.postBattleNode = null;
     this.upgradeReturn = 'map';
+    this.payload = { shop: { options: this.run.supplyOptions(this.run.rng, 2), used: [], max: 2 } };
     this.screen = 'upgrade';
     this.save();
     this.render();
