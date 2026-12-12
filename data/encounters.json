@@ -407,7 +407,7 @@
     },
     {
       "id": "f1_beast",
-      "name": "斯菲亚融合兽",
+      "name": "奈奥达兰比尔",
       "scenario": "frontier",
       "act": 1,
       "kind": "normal",
@@ -429,7 +429,7 @@
     },
     {
       "id": "f1_mixed",
-      "name": "融合兽与球体",
+      "name": "奈奥达兰比尔与球体",
       "scenario": "frontier",
       "act": 1,
       "kind": "normal",
@@ -440,7 +440,7 @@
     },
     {
       "id": "f1_elite",
-      "name": "斯菲亚甲壳兽",
+      "name": "姑获鸟",
       "scenario": "frontier",
       "act": 1,
       "kind": "elite",
@@ -471,7 +471,7 @@
     },
     {
       "id": "f2_beast",
-      "name": "斯菲亚融合兽",
+      "name": "奈奥达兰比尔",
       "scenario": "frontier",
       "act": 2,
       "kind": "normal",
@@ -493,7 +493,7 @@
     },
     {
       "id": "f2_mixed",
-      "name": "融合兽与球体",
+      "name": "奈奥达兰比尔与球体",
       "scenario": "frontier",
       "act": 2,
       "kind": "normal",
@@ -504,7 +504,7 @@
     },
     {
       "id": "f2_elite",
-      "name": "斯菲亚甲壳兽",
+      "name": "姑获鸟",
       "scenario": "frontier",
       "act": 2,
       "kind": "elite",
@@ -535,7 +535,7 @@
     },
     {
       "id": "f3_beast",
-      "name": "斯菲亚融合兽",
+      "name": "奈奥达兰比尔",
       "scenario": "frontier",
       "act": 3,
       "kind": "normal",
@@ -557,7 +557,7 @@
     },
     {
       "id": "f3_mixed",
-      "name": "融合兽与球体",
+      "name": "奈奥达兰比尔与球体",
       "scenario": "frontier",
       "act": 3,
       "kind": "normal",
@@ -568,7 +568,7 @@
     },
     {
       "id": "f3_elite",
-      "name": "斯菲亚甲壳兽",
+      "name": "姑获鸟",
       "scenario": "frontier",
       "act": 3,
       "kind": "elite",
@@ -600,7 +600,7 @@
     },
     {
       "id": "f4_beast",
-      "name": "斯菲亚融合兽",
+      "name": "奈奥达兰比尔",
       "scenario": "frontier",
       "act": 4,
       "kind": "normal",
@@ -636,7 +636,7 @@
     },
     {
       "id": "f4_elite",
-      "name": "斯菲亚甲壳兽",
+      "name": "姑获鸟",
       "scenario": "frontier",
       "act": 4,
       "kind": "elite",
@@ -654,6 +654,130 @@
       "kind": "final",
       "enemies": ["grand_sphere"],
       "weight": 1
+    },
+    {
+      "id": "f1_gorzan",
+      "name": "火焰哥尔赞",
+      "scenario": "frontier",
+      "act": 1,
+      "kind": "normal",
+      "enemies": ["boss_gorzan"],
+      "minFloor": 2,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "f1_galong",
+      "name": "加拉翁",
+      "scenario": "frontier",
+      "act": 1,
+      "kind": "normal",
+      "enemies": ["galong"],
+      "minFloor": 2,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "f2_silvergon",
+      "name": "希尔巴贡",
+      "scenario": "frontier",
+      "act": 2,
+      "kind": "normal",
+      "enemies": ["silvergon"],
+      "minFloor": 2,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "f2_mons",
+      "name": "莫斯阿甲",
+      "scenario": "frontier",
+      "act": 2,
+      "kind": "normal",
+      "enemies": ["mons"],
+      "minFloor": 2,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "f2_gregore",
+      "name": "古雷格尔人·精英",
+      "scenario": "frontier",
+      "act": 2,
+      "kind": "elite",
+      "enemies": ["gregore"],
+      "minFloor": 4,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "f3_pair",
+      "name": "莫斯阿甲与加拉翁",
+      "scenario": "frontier",
+      "act": 3,
+      "kind": "normal",
+      "enemies": ["mons", "galong"],
+      "minFloor": 5,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "f3_duo",
+      "name": "火焰哥尔赞与希尔巴贡",
+      "scenario": "frontier",
+      "act": 3,
+      "kind": "normal",
+      "enemies": ["boss_gorzan", "silvergon"],
+      "minFloor": 4,
+      "maxFloor": 9,
+      "weight": 8
+    },
+    {
+      "id": "f3_gregore",
+      "name": "古雷格尔人·精英",
+      "scenario": "frontier",
+      "act": 3,
+      "kind": "elite",
+      "enemies": ["gregore"],
+      "minFloor": 4,
+      "maxFloor": 9,
+      "weight": 9
+    },
+    {
+      "id": "f4_mons",
+      "name": "莫斯阿甲",
+      "scenario": "frontier",
+      "act": 4,
+      "kind": "normal",
+      "enemies": ["mons"],
+      "minFloor": 1,
+      "maxFloor": 8,
+      "weight": 9,
+      "noTransformOnCrash": true
+    },
+    {
+      "id": "f4_duo",
+      "name": "希尔巴贡与莫斯阿甲",
+      "scenario": "frontier",
+      "act": 4,
+      "kind": "normal",
+      "enemies": ["silvergon", "mons"],
+      "minFloor": 3,
+      "maxFloor": 8,
+      "weight": 8,
+      "noTransformOnCrash": true
+    },
+    {
+      "id": "f4_gregore",
+      "name": "古雷格尔人·精英",
+      "scenario": "frontier",
+      "act": 4,
+      "kind": "elite",
+      "enemies": ["gregore"],
+      "minFloor": 4,
+      "maxFloor": 8,
+      "weight": 9,
+      "noTransformOnCrash": true
     }
   ]
 }

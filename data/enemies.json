@@ -993,15 +993,15 @@
     },
     {
       "id": "sphere_beast",
-      "name": "斯菲亚融合兽",
-      "glyph": "融",
+      "name": "奈奥达兰比尔",
+      "glyph": "达",
       "act": 1,
       "hp": [105, 115],
       "atk": 14,
       "def": 5,
       "spd": 5,
       "tags": ["宇宙"],
-      "desc": "被斯菲亚寄生后扭曲的怪兽。外壳上还留着原来那个生命的轮廓。",
+      "desc": "斯菲亚寄生了达兰比尔之后的样子。外壳上还留着原来那个生命的轮廓。",
       "moves": [
         { "id": "claw", "name": "融合爪", "intent": "attack", "damage": 11, "weight": 40 },
         { "id": "bolt", "name": "斯菲亚光弹", "intent": "attack", "damage": 13, "weight": 35 },
@@ -1010,8 +1010,8 @@
     },
     {
       "id": "sphere_shell",
-      "name": "斯菲亚甲壳兽",
-      "glyph": "壳",
+      "name": "姑获鸟",
+      "glyph": "姑",
       "act": 1,
       "hp": [140, 150],
       "atk": 16,
@@ -1019,11 +1019,11 @@
       "spd": 3,
       "tags": ["宇宙"],
       "elite": true,
-      "desc": "层层堆叠的斯菲亚把一头巨兽裹成了要塞，正面几乎打不穿。",
+      "desc": "被斯菲亚强化过的巨大怪鸟。双翼张开时整片天空都暗下来，羽毛硬得像甲板。",
       "moves": [
-        { "id": "heavy", "name": "重击", "intent": "attack", "damage": 15, "times": 2, "weight": 45 },
-        { "id": "charge", "name": "冲撞", "intent": "attack", "damage": 20, "weight": 30 },
-        { "id": "shell", "name": "甲壳", "intent": "defend", "block": 20, "weight": 25 }
+        { "id": "wing", "name": "翼击", "intent": "attack", "damage": 15, "times": 2, "weight": 45 },
+        { "id": "dive", "name": "俯冲", "intent": "attack", "damage": 20, "weight": 30 },
+        { "id": "feather", "name": "羽盾", "intent": "defend", "block": 20, "weight": 25 }
       ]
     },
     {
@@ -1142,6 +1142,59 @@
         { "id": "shield", "name": "斯菲亚屏障", "intent": "defend", "block": 25, "weight": 15 }
       ],
       "actions": 2
+    },
+    {
+      "id": "galong",
+      "name": "加拉翁",
+      "glyph": "加",
+      "act": 1,
+      "hp": [112, 122],
+      "atk": 15,
+      "def": 5,
+      "spd": 4,
+      "tags": ["宇宙"],
+      "desc": "由三种生物拼起来的合成兽，三个脑袋各想各的，打起来却意外地齐。",
+      "moves": [
+        { "id": "shock", "name": "电击", "intent": "attack", "damage": 12, "weight": 40 },
+        { "id": "horn", "name": "双角冲撞", "intent": "attack", "damage": 9, "times": 2, "weight": 35 },
+        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 25 }
+      ]
+    },
+    {
+      "id": "mons",
+      "name": "莫斯阿甲",
+      "glyph": "莫",
+      "act": 2,
+      "hp": [118, 128],
+      "atk": 16,
+      "def": 6,
+      "spd": 4,
+      "tags": [],
+      "desc": "从地底被唤醒的古代怪兽。背鳍一发亮，就有一道火线扫过来。",
+      "moves": [
+        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 14, "weight": 40 },
+        { "id": "bite", "name": "咬击", "intent": "attack", "damage": 9, "times": 2, "weight": 30 },
+        { "id": "curl", "name": "蜷缩", "intent": "defend", "block": 16, "weight": 30 }
+      ]
+    },
+    {
+      "id": "gregore",
+      "name": "古雷格尔人·精英",
+      "glyph": "古",
+      "act": 2,
+      "hp": [148, 158],
+      "atk": 17,
+      "def": 6,
+      "spd": 8,
+      "tags": ["宇宙"],
+      "elite": true,
+      "desc": "为了狩猎光而来的宇宙猎人。他管这叫比赛，输的人要留下自己的光。",
+      "moves": [
+        { "id": "blade", "name": "光刃", "intent": "attack", "damage": 13, "weight": 35 },
+        { "id": "combo", "name": "三连击", "intent": "attack", "damage": 6, "times": 3, "weight": 35 },
+        { "id": "jam", "name": "干扰波", "intent": "debuff", "status": "weak", "amount": 3, "weight": 20 },
+        { "id": "guard", "name": "猎人屏障", "intent": "defend", "block": 16, "weight": 10 }
+      ]
     }
   ]
 }
