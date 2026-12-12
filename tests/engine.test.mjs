@@ -1390,3 +1390,38 @@ test('应急装甲：12 点护盾并解除一个负面状态', () => {
   assert.equal(b.v.block, 12);
   assert.equal(b.v.statuses.weak, undefined, '干扰应当被解除');
 });
+test('风化：侵蚀伤害翻倍，且每回合衰减', () => {
+  const { b } = newBattle(205);
+  const e = b.enemies[0];
+  e.hp = 100;
+  e.statuses.poison = 4;
+  e.statuses.weathering = 2;
+
+  b.tickPoison(e);
+  assert.equal(e.hp, 92, '4 层侵蚀 ×2 = 8');
+  assert.equal(e.statuses.poison, 3);
+
+  b.tickPoison(e);
+  assert.equal(e.hp, 86, '3 层 ×2 = 6');
+
+  e.statuses.weathering = 1;
+  b.decayStatuses(e);
+  assert.equal(e.statuses.weathering, undefined, '风化会逐回合衰减');
+});
+
+test('飓风旋扇与酸液弹：给敌人挂 3 回合风化', () => {
+  const { b } = newBattle(206);
+  const e = b.enemies[0];
+  e.hp = 120;
+  b.v.energy = 6;
+  b.piles.hand = [
+    { uid: 'fan', id: 'hurricane_fan', mode: 'vehicle' },
+    { uid: 'acid', id: 'acid_bomb', mode: 'vehicle' },
+  ];
+
+  assert.equal(b.playCard(0, e.uid).ok, true);
+  assert.equal(e.statuses.weathering, 3);
+
+  assert.equal(b.playCard(0, e.uid).ok, true);
+  assert.equal(e.statuses.weathering, 6, '两张卡可以叠层');
+});

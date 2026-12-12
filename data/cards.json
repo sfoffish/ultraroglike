@@ -1115,6 +1115,36 @@
       "damageType": "physical",
       "text": "造成 8 点伤害；速度强化每级递增：1 级 +1、2 级 +3、3 级 +6，越往上越猛。",
       "effects": [{ "type": "damage_speed", "base": 8, "incremental": true }]
+    },
+    {
+      "id": "hurricane_fan",
+      "name": "飓风旋扇",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "扇",
+      "damageType": "physical",
+      "text": "造成 6 点物理伤害，并给予 3 回合「风化」。",
+      "effects": [
+        { "type": "damage", "amount": 6 },
+        { "type": "status_enemy", "status": "weathering", "amount": 3 }
+      ]
+    },
+    {
+      "id": "acid_bomb",
+      "name": "酸液弹",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "酸",
+      "damageType": "firepower",
+      "text": "造成 5 点火力伤害，令对方受到的侵蚀伤害翻倍（3 回合「风化」）。",
+      "effects": [
+        { "type": "damage", "amount": 5 },
+        { "type": "status_enemy", "status": "weathering", "amount": 3 }
+      ]
     }
   ]
 }

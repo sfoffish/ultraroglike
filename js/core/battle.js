@@ -1185,7 +1185,7 @@ export class Battle {
   }
 
   decayStatuses(target) {
-    for (const key of ['strength', 'energy', 'firepower', 'vulnerable', 'weak', 'imbalance', 'light', 'radiance', 'slow', 'ammo', 'lifesteal']) {
+    for (const key of ['strength', 'energy', 'firepower', 'vulnerable', 'weak', 'imbalance', 'light', 'radiance', 'slow', 'ammo', 'lifesteal', 'weathering']) {
       if (
         (target === this.v || target === this.tiga) &&
         this.hasAbility('midorikawa') &&
@@ -1203,9 +1203,12 @@ export class Battle {
   tickPoison(target) {
     const p = target.statuses.poison;
     if (!p) return;
-    this.logMsg(`${target.name} 受到 ${p} 点侵蚀`);
-    target.hp -= p;
-    this.fx.push({ kind: 'damage', target: target.uid, amount: p, blocked: 0 });
+    // 风化：侵蚀造成的伤害翻倍
+    const weathered = !!target.statuses.weathering;
+    const dmg = weathered ? p * 2 : p;
+    this.logMsg(`${target.name} 受到 ${dmg} 点侵蚀${weathered ? '（风化翻倍）' : ''}`);
+    target.hp -= dmg;
+    this.fx.push({ kind: 'damage', target: target.uid, amount: dmg, blocked: 0 });
     target.statuses.poison = p - 1;
     if (target.statuses.poison <= 0) delete target.statuses.poison;
     if (

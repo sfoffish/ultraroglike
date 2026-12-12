@@ -666,6 +666,14 @@
       "decay": false,
       "desc": "行动时只恢复 1 点能量；敌人则本回合只行动 1 次。"
     },
+    "weathering": {
+      "name": "风化",
+      "glyph": "风",
+      "color": "#9bb39a",
+      "type": "debuff",
+      "decay": true,
+      "desc": "受到的侵蚀伤害翻倍，每回合结束减少 1 层。"
+    },
     "energy": {
       "name": "能源",
       "glyph": "能",
@@ -783,6 +791,8 @@
     "tactical_reload",
     "preburn",
     "detonator",
-    "speed_chase"
+    "speed_chase",
+    "hurricane_fan",
+    "acid_bomb"
   ]
 }
