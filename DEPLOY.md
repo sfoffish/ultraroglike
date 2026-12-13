@@ -78,11 +78,9 @@ ipconfig | Select-String 'IPv4'
 把 `http://<你的内网IP>:8060` 发给同一路由器下的朋友；第一次可能弹 Windows 防火墙，选"允许专用网络"。
 注意自带的 `serve.py` / `serve-node.mjs` 只绑 `127.0.0.1`，别的机器访问不到，局域网分享必须带 `--bind 0.0.0.0`。
 
-## GitHub Pages（可选，本仓库当前是 private）
+## GitHub Pages（可选，仓库现已 public）
 
-GitHub Pages 对 private 仓库要 Pro/Team。想用就二选一：把仓库改 public（注意代码和素材一起公开），或保留 private 走 Cloudflare Pages。
-
-改 public 后加 `.github/workflows/pages.yml`：
+仓库已是 public，Pages 免费可用（Settings → Pages → Source: GitHub Actions），加 `.github/workflows/pages.yml`：
 
 ```yaml
 name: Deploy web build
@@ -145,7 +143,7 @@ GET github.com/**/releases/latest/download/version.json CORS blocked
 | --- | --- | --- |
 | 页面被"请用本地服务器启动"盖住 | `index.html` 里 1.2 秒兜底太短，慢网络下数据还没读完就弹了，而且弹了就再也没人撤 | 已改为 4 秒 + 启动成功后 `__bootClear()` 自动清除 |
 | `/version.json` 404 | 构建脚本漏收 `version.json`，`app.version` 退化成 0.0.0；一旦远端能取到版本，会被判成"必须更新"直接弹窗挡住游戏 | 构建脚本已包含 `version.json` |
-| jsDelivr 404 / GitHub CORS | 仓库是 private，jsDelivr 和 Release 资产都取不到；网页版本来也不需要自己检查更新 | 网页版不再请求远端，只在打包 APK（`appassets.local`）里检查；`?update` 可强制 |
+| jsDelivr 404 / GitHub CORS | 当时仓库是 private，jsDelivr 和 Release 资产都取不到；网页版本来也不需要自己检查更新 | 网页版不再请求远端，只在打包 APK（`appassets.local`）里检查；`?update` 可强制 |
 
 判读顺序：
 
