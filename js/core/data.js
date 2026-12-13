@@ -7,13 +7,14 @@ export const DATA_FILES = ['config', 'cards', 'enemies', 'encounters', 'bonds', 
 const DAMAGE_TYPES = new Set(['firepower', 'light', 'physical']);
 
 const KNOWN_EFFECTS = new Set([
-  'damage', 'damage_all', 'damage_random', 'damage_pierce', 'damage_speed_diff', 'damage_turns', 'damage_bond', 'damage_chain', 'damage_physique',
-  'block', 'draw', 'energy', 'heal', 'lose_hp', 'fuel',
-  'status_self', 'status_enemy', 'status_all', 'purge', 'switch_form',
+  'damage', 'damage_all', 'damage_random', 'damage_pierce', 'damage_speed_diff', 'damage_speed_gap', 'damage_bonus_if', 'damage_turns', 'damage_bond', 'damage_chain', 'damage_physique', 'damage_taken',
+  'block', 'draw', 'energy', 'heal', 'lose_hp', 'fuel', 'fuel_full',
+  'status_self', 'status_enemy', 'status_all', 'status_self_chance', 'status_enemy_if_extra', 'consume_status', 'purge', 'switch_form',
   'bond_damage_all', 'speed_temp', 'speed', 'crit',
   'max_hp', 'gold', 'gamble', 'budget',
   'add_card_random', 'add_curse', 'add_bond', 'add_bond_random', 'choose_upgrade', 'choose_remove',
-  'lose_turn', 'damage_bonus', 'damage_firepower', 'damage_speed', 'separate', 'clear_block_self', 'cost_down', 'heal_pct', 'detonator', 'cleanse', 'poison_double', 'gold_bonus', 'shop_discount', 'lethal_save', 'rest_bonus', 'first_turn_energy',
+  'lose_turn', 'add_turns', 'damage_bonus', 'damage_firepower', 'damage_speed', 'damage_salvo', 'damage_energy_ray', 'damage_energy_spend', 'separate', 'recombine', 'clear_block_self', 'cost_down', 'heal_pct', 'detonator', 'cleanse', 'cleanse_all', 'poison_double', 'gold_bonus', 'shop_discount', 'lethal_save', 'rest_bonus', 'first_turn_energy', 'strip_defense',
+  'duo_switch', 'duo_v2',
 ]);
 
 export async function loadDatabase(baseUrl = 'data') {
@@ -80,14 +81,24 @@ function validate(db) {
   for (const m of db.config.mechs || []) {
     for (const id of m.deck || []) if (!db.cards.has(id)) warn(`机体 ${m.id} 牌组缺少卡牌：${id}`);
     for (const id of m.special || []) if (!db.cards.has(id)) warn(`机体 ${m.id} 的特有卡不存在：${id}`);
+    for (const v of m.variants || []) {
+      if (!db.cards.has(v.id)) warn(`机体 ${m.id} 的形态卡不存在：${v.id}`);
+      if (v.from && !db.cards.has(v.from)) warn(`机体 ${m.id} 的形态卡 ${v.id} 指向的替换目标不存在：${v.from}`);
+    }
   }
   for (const p of db.config.protagonists || []) {
     for (const id of p.mechs || []) {
       if (!(db.config.mechs || []).some((m) => m.id === id)) warn(`人间体 ${p.id} 指向未知机体：${id}`);
     }
+    if (p.ultra && !db.config[p.ultra]) warn(`人间体 ${p.id} 指向未知奥特曼：${p.ultra}`);
   }
-  for (const [form, ids] of Object.entries(db.config.tiga.decks)) {
-    for (const id of ids) if (!db.cards.has(id)) warn(`${db.config.tiga.name || '奥特曼'} ${form} 形态缺少卡牌：${id}`);
+  for (const ultra of ultraList(db)) {
+    for (const [form, ids] of Object.entries(ultra.decks || {})) {
+      for (const id of ids) if (!db.cards.has(id)) warn(`${ultra.name || '奥特曼'} ${form} 形态缺少卡牌：${id}`);
+    }
+    for (const form of Object.keys(ultra.forms || {})) {
+      if (!(ultra.decks || {})[form]) warn(`${ultra.name || '奥特曼'} 的形态 ${form} 没有配牌组`);
+    }
   }
   for (const c of db.cardList) {
     for (const e of c.effects) {
@@ -98,6 +109,15 @@ function validate(db) {
   }
   for (const enc of db.encounters) {
     for (const id of enc.enemies) if (!db.enemies.has(id)) warn(`遭遇 ${enc.id} 缺少敌人：${id}`);
+  }
+  // 速度评级：-5~7，负评级会让多段攻击落空
+  const speedCfg = db.config.enemySpeed || {};
+  const minSpd = speedCfg.min ?? -5;
+  const maxSpd = speedCfg.max ?? 7;
+  for (const e of db.enemies.values()) {
+    if (!Number.isInteger(e.spd) || e.spd < minSpd || e.spd > maxSpd) {
+      warn(`敌人 ${e.id} 的速度评级 ${e.spd} 不在 ${minSpd}~${maxSpd} 内`);
+    }
   }
   for (const act of db.acts) {
     if (!db.encounters.find((e) => e.id === act.boss)) warn(`幕 ${act.id} 的首领遭遇不存在：${act.boss}`);
@@ -114,7 +134,59 @@ function validate(db) {
       }
     }
   }
+  // 开局立绘：英文标题与默认位都要能对上立绘
+  const heroCfg = db.config.menuHeroes || {};
+  const heroArts = { ...(db.config.ultraArts || {}), ...(heroCfg.arts || {}) };
+  for (const name of Object.keys(heroCfg.english || {})) {
+    if (!heroArts[name]) warn(`开局立绘「${name}」没有配立绘`);
+  }
+  if (heroCfg.default && !heroArts[heroCfg.default]) {
+    warn(`开局立绘默认位「${heroCfg.default}」没有配立绘`);
+  }
   if (db.warnings.length) console.warn('[迪迦] 模板校验警告：\n' + db.warnings.join('\n'));
+}
+
+// 已实装的奥特曼（迪迦 / 戴拿 / 盖亚&阿古茹）。人间体用 ultra 字段指向这里的 config key。
+export function ultraList(db) {
+  return [db.config.tiga, db.config.dyna, db.config.gaia, db.config.ultraman, db.config.seven].filter(Boolean);
+}
+
+// 开局界面右侧立绘：迪迦默认排第一，其余奥特曼按 menuHeroes.order / ultraArts 的顺序。
+// 英文标题 / 副标题来自 config.menuHeroes.english，保证「换图就换字」；
+// labels 是列表里的短中文名（长名字会撑破格子），duo 是「两位奥特曼同框」的立绘。
+export function menuHeroOptions(db) {
+  const cfg = db.config.menuHeroes || {};
+  const arts = { ...(db.config.ultraArts || {}), ...(cfg.arts || {}) };
+  const english = cfg.english || {};
+  const labels = cfg.labels || {};
+  const duos = new Set(cfg.duo || []);
+  const names = [cfg.default, ...(cfg.order || []), ...Object.keys(arts)];
+  const seen = new Set();
+  const out = [];
+  for (const name of names) {
+    if (!name || seen.has(name) || !arts[name]) continue;
+    seen.add(name);
+    const en = english[name] || {};
+    out.push({
+      id: name,
+      name,
+      label: labels[name] || name,
+      art: arts[name],
+      title: en.title || 'ULTRAMAN',
+      sub: en.sub || '',
+      duo: duos.has(name),
+    });
+  }
+  return out;
+}
+
+export function ultraFor(db, protagonistId) {
+  const p = (db.config.protagonists || []).find((x) => x.id === protagonistId);
+  return db.config[p?.ultra || 'tiga'] || db.config.tiga;
+}
+
+export function ultraByName(db, name) {
+  return ultraList(db).find((u) => u.name === name) || null;
 }
 
 export function statusName(db, key) {
@@ -188,6 +260,9 @@ export function describeEffects(db, effects = []) {
       case 'fuel':
         parts.push(`补充 ${n} 点燃油`);
         break;
+      case 'fuel_full':
+        parts.push('燃料回满');
+        break;
       case 'status_self':
       case 'status_enemy':
       case 'status_all': {
@@ -196,11 +271,43 @@ export function describeEffects(db, effects = []) {
         parts.push(`使${who}获得 ${n} 层${name}`);
         break;
       }
+      case 'status_self_chance': {
+        const name = db ? statusName(db, e.status) : e.status;
+        parts.push(`${e.chance}% 几率获得 ${n} 层${name}`);
+        break;
+      }
+      case 'damage_salvo': {
+        parts.push(`造成 ${e.base} + 炮火×${(e.perFire == null ? 1 : e.perFire) + 1} 的火力伤害`);
+        break;
+      }
+      case 'damage_energy_ray': {
+        parts.push(`造成 ${e.base} + 自身能源×${e.per == null ? 1 : e.per} 的光线伤害`);
+        break;
+      }
+      case 'damage_speed_gap': {
+        parts.push(`造成 ${e.base} + 速度差×${e.per == null ? 5 : e.per} 的物理伤害`);
+        break;
+      }
+      case 'damage_bonus_if': {
+        const name = db ? statusName(db, e.status) : e.status;
+        parts.push(`造成 ${n} 点伤害，目标处于「${name}」时伤害 ×${e.multiplier || 2}`);
+        break;
+      }
+      case 'status_enemy_if_extra': {
+        const name = db ? statusName(db, e.status) : e.status;
+        parts.push(`使目标获得 ${e.amount || 1} 层${name}，若已在减速状态则再 +${e.extra || 1}`);
+        break;
+      }
+      case 'consume_status': {
+        const name = db ? statusName(db, e.status) : e.status;
+        parts.push(`消耗${e.on === 'enemy' ? '目标' : '自身'}全部${name}`);
+        break;
+      }
       case 'purge':
         parts.push('清除敌人的全部增益');
         break;
       case 'switch_form': {
-        const names = { multi: '复合型', sky: '空中型', power: '力量型' };
+        const names = { multi: '复合型', sky: '空中型', power: '力量型', flash: '闪亮型', strong: '强壮型', miracle: '奇迹型' };
         parts.push(`变身为${names[e.form] || e.form}`);
         break;
       }
@@ -219,12 +326,12 @@ export function describeEffects(db, effects = []) {
 
 export function needsTarget(effects = []) {
   return effects.some((e) =>
-    ['damage', 'damage_pierce', 'damage_speed_diff', 'damage_speed', 'damage_turns', 'damage_bond', 'damage_chain', 'damage_physique', 'status_enemy', 'poison_double'].includes(e.type)
+    ['damage', 'damage_pierce', 'damage_speed_diff', 'damage_speed', 'damage_speed_gap', 'damage_bonus_if', 'damage_turns', 'damage_bond', 'damage_chain', 'damage_physique', 'damage_salvo', 'damage_energy_ray', 'damage_energy_spend', 'status_enemy', 'status_enemy_if_extra', 'poison_double'].includes(e.type)
   );
 }
 
-export const FORM_NAME = { multi: '复合型', sky: '空中型', power: '力量型' };
-export const FORM_COLOR = { multi: '#b06fd0', sky: '#4fa3d8', power: '#d0604a' };
+export const FORM_NAME = { multi: '复合型', sky: '空中型', power: '力量型', flash: '闪亮型', strong: '强壮型', miracle: '奇迹型', seven: '赛文' };
+export const FORM_COLOR = { multi: '#b06fd0', sky: '#4fa3d8', power: '#d0604a', flash: '#5aa9dc', strong: '#d0604a', miracle: '#9b6bd6', seven: '#c8443c' };
 
 export function cardView(db, inst) {
   const c = db.cards.get(inst.id);
@@ -250,6 +357,19 @@ export function cardView(db, inst) {
     followup: c.followup || null,
     target: needsTarget(effects),
   };
+}
+
+// 机体形态卡：开战不在牌组里，满足条件（例如三体战术分离）后替换指定卡。
+export function mechVariants(db, mech = {}) {
+  return (mech.variants || [])
+    .map((v) => ({
+      id: v.id,
+      card: db.cards.get(v.id) || null,
+      from: v.from ? db.cards.get(v.from) || null : null,
+      tag: v.tag || '形态',
+      note: v.note || '',
+    }))
+    .filter((v) => v.card);
 }
 
 export function bondView(db, id) {

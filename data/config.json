@@ -11,15 +11,27 @@
       "glyph": "自",
       "device": "变身器",
       "ultraman": "",
-      "desc": "由你自己取名、自己挑一位奥特曼。羁绊完全随机，谁都可能出现在你的队伍里，最多六位。",
+      "desc": "由你自己取名、自己挑一位奥特曼。羁绊完全随机，谁都可能出现在你的队伍里，最多 6 位。",
       "enabled": false,
       "locked": false,
       "unlocked": true,
       "custom": true,
       "maxBonds": 6,
       "unlockCost": 0,
-      "passives": ["see_star", "after_eons", "light_warrior", "hero_needed", "just_like_you"],
-      "passiveCosts": [0, 120, 200, 320, 480],
+      "passives": [
+        "see_star",
+        "after_eons",
+        "light_warrior",
+        "hero_needed",
+        "just_like_you"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
       "art": "",
       "banner": ""
@@ -28,9 +40,10 @@
       "id": "daigo",
       "name": "真角大古",
       "title": "GUTS 队员 / 迪迦人间体",
-      "glyph": "光",
+      "glyph": "古",
       "device": "神光棒",
       "ultraman": "迪迦奥特曼",
+      "ultra": "tiga",
       "desc": "超古代战士的基因沉睡在他体内。驾驶飞燕一号时他是最冷静的飞行员，坠落时他是最亮的光。",
       "enabled": true,
       "passives": [
@@ -65,6 +78,7 @@
       "glyph": "信",
       "device": "闪光剑",
       "ultraman": "戴拿奥特曼",
+      "ultra": "dyna",
       "desc": "超级胜利队的新人，驾驶胜利神鹰战机，变身为戴拿奥特曼。",
       "enabled": false,
       "locked": false,
@@ -99,14 +113,31 @@
       "glyph": "早",
       "device": "贝塔魔棒",
       "ultraman": "奥特曼",
-      "desc": "预留位：这一位人间体的机体路线与专属能力还在制作中。",
+      "ultra": "ultraman",
+      "desc": "被奥特曼意外撞死的科特队精英早田队员，冷静细心，勇敢大胆。",
       "enabled": false,
-      "locked": true,
-      "lockNote": "内容制作中",
+      "locked": false,
       "unlockCost": 600,
-      "passives": ["beginning", "too_strong", "not_god", "two_lives", "goodbye_ultra"],
-      "passiveCosts": [0, 120, 200, 320, 480],
-      "mechs": [],
+      "passives": [
+        "beginning",
+        "too_strong",
+        "not_god",
+        "two_lives",
+        "goodbye_ultra"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
+      "mechs": [
+        "sssp_car",
+        "mini_vtol",
+        "jet_vtol",
+        "space_vtol"
+      ],
       "art": "assets/art/hayata.png",
       "banner": "assets/art/hayata_banner.png"
     },
@@ -116,16 +147,34 @@
       "title": "奥特警备队 / 赛文人间体",
       "glyph": "团",
       "device": "奥特眼镜",
-      "ultraman": "赛文奥特曼",
+      "ultraman": "奥特赛文",
+      "ultra": "seven",
       "desc": "行星观测员340号，宇宙中有许多行星观测员，但是如他一般的，只有一个。",
       "enabled": false,
-      "locked": true,
+      "locked": false,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": ["miracle_man", "planet_observer", "blood_marathon", "seventh_member", "morning_star"],
-      "passiveCosts": [0, 120, 200, 320, 480],
-      "mechs": [],
-      "art": "",
+      "passives": [
+        "miracle_man",
+        "planet_observer",
+        "blood_marathon",
+        "seventh_member",
+        "morning_star"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
+      "mechs": [
+        "hawk1_alpha",
+        "hawk2",
+        "hawk3",
+        "hawk1"
+      ],
+      "art": "assets/art/dan_moroboshi.png",
       "banner": ""
     },
     {
@@ -133,17 +182,29 @@
       "name": "乡秀树",
       "title": "MAT / 杰克人间体",
       "glyph": "乡",
-      "device": "奥特手镯",
+      "device": "无",
       "ultraman": "杰克奥特曼",
       "desc": "为了救人搭上性命的赛车手，被归来的奥特曼借走了身体。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": ["mat_salute", "become_ultraman", "flowers", "thank_you_seven", "five_oaths"],
-      "passiveCosts": [0, 120, 200, 320, 480],
+      "passives": [
+        "mat_salute",
+        "become_ultraman",
+        "flowers",
+        "thank_you_seven",
+        "five_oaths"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/go_hideki.png",
       "banner": ""
     },
     {
@@ -158,10 +219,22 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": ["galactic_ring", "no_pain", "moon_sister", "grudge", "bond_time"],
-      "passiveCosts": [0, 120, 200, 320, 480],
+      "passives": [
+        "galactic_ring",
+        "no_pain",
+        "moon_sister",
+        "grudge",
+        "bond_time"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/hokuto_minami.png",
       "banner": ""
     },
     {
@@ -171,14 +244,27 @@
       "glyph": "光",
       "device": "奥特徽章",
       "ultraman": "泰罗奥特曼",
-      "desc": "在宇宙里长大的年轻人，把奥特兄弟的意志当成自己的骨气。",
+      "desc": "航行归来的旅行家，最爱的事情是妈妈，拳击还有大吃大喝，偶尔会展现出小孩子的一面。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "boxer",
+        "mother_photo",
+        "save_earth_now",
+        "kitajima_beside",
+        "live_on_my_own"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/higashi_kotaro.png",
       "banner": ""
     },
     {
@@ -193,9 +279,22 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "lion_eye",
+        "your_tears",
+        "king_miracle",
+        "seventh_brother",
+        "rising_sun"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/ohtori_gen.png",
       "banner": ""
     },
     {
@@ -203,16 +302,29 @@
       "name": "矢的猛",
       "title": "UGM / 爱迪人间体",
       "glyph": "猛",
-      "device": "亮光棒",
+      "device": "电光棒",
       "ultraman": "爱迪奥特曼",
       "desc": "中学老师，白天教书，晚上教怪兽什么叫光。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "wholehearted",
+        "yamato_art",
+        "migrant_song",
+        "memory_teacher",
+        "live_like_human"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/yamato_takeshi.png",
       "banner": ""
     },
     {
@@ -221,33 +333,65 @@
       "title": "奥特警备队 / 赛文人间体",
       "glyph": "森",
       "device": "奥特眼镜",
-      "ultraman": "赛文奥特曼",
+      "ultraman": "奥特赛文",
+      "ultra": "seven",
       "desc": "奥特警备队的新人，一条差点牺牲的宝贵生命，从英雄手中得到了那副眼镜。",
       "enabled": false,
-      "locked": true,
+      "locked": false,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": ["friend_will", "friendship", "no_regret", "awakening", "evolution_tree"],
-      "passiveCosts": [0, 120, 200, 320, 480],
-      "mechs": [],
-      "art": "",
+      "passives": [
+        "friend_will",
+        "friendship",
+        "no_regret",
+        "awakening",
+        "evolution_tree"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
+      "mechs": [
+        "hawk1_beta",
+        "hawk1_gamma",
+        "hawk3_kai",
+        "hawk1_kai"
+      ],
+      "art": "assets/art/kazamori_masaki.png",
       "banner": ""
     },
     {
       "id": "takayama_fujimiya",
       "name": "高山我梦 & 藤宫博也",
-      "title": "XIG / 盖亚人间体",
+      "title": "XIG / 盖亚/阿古茹人间体",
       "glyph": "我",
-      "device": "蓝宝锥",
-      "ultraman": "盖亚奥特曼",
+      "device": "蓝宝锥/蓝宝镯",
+      "ultraman": "盖亚奥特曼/阿古茹奥特曼",
+      "ultra": "gaia",
       "desc": "一个相信科学能救地球，一个被地球的声音骗过。两道光照亮同一片天空。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "alchemy_star",
+        "earth_light",
+        "ocean_light",
+        "human_will",
+        "undying_world"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/takayama_fujimiya.png",
       "banner": ""
     },
     {
@@ -262,18 +406,31 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "cosmos_truth",
+        "love_is",
+        "gentle_power",
+        "fly_with_you",
+        "believe"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/haruno_musashi.png",
       "banner": ""
     },
     {
       "id": "himeya_jun",
       "name": "姬矢准",
-      "title": "战地摄影师 / 奈克瑟斯人间体",
+      "title": "奈克瑟斯人间体 · 红色青年",
       "glyph": "准",
       "device": "进化信赖者",
-      "ultraman": "奈克瑟斯奥特曼",
+      "ultraman": "奈克瑟斯奥特曼（红色青年）",
       "desc": "战地摄影师，快门按下的每一张都是别人最后的照片。",
       "enabled": false,
       "locked": true,
@@ -281,7 +438,7 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/himeya_jun.png",
       "banner": ""
     },
     {
@@ -290,7 +447,7 @@
       "title": "奈克瑟斯人间体 · 蓝色青年",
       "glyph": "怜",
       "device": "进化信赖者",
-      "ultraman": "奈克瑟斯奥特曼",
+      "ultraman": "奈克瑟斯奥特曼（蓝色青年）",
       "desc": "蓝色青年形态的适能者，命比谁都短，光比谁都亮。",
       "enabled": false,
       "locked": true,
@@ -298,7 +455,7 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/chigusa_ren.png",
       "banner": ""
     },
     {
@@ -308,23 +465,23 @@
       "glyph": "快",
       "device": "麦克斯火花",
       "ultraman": "麦克斯奥特曼",
-      "desc": "为了救人一头撞进风暴里的 DASH 队员。",
+      "desc": "既是平凡的青年，也是一个战胜了命运的人。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/toma_kaito.png",
       "banner": ""
     },
     {
       "id": "hibi_mirai",
       "name": "日比野未来",
-      "title": "GUYS / 梅比乌斯人间体",
+      "title": "GUYS / 梦比优斯人间体",
       "glyph": "未",
-      "device": "梅比乌斯手镯",
-      "ultraman": "梅比乌斯奥特曼",
+      "device": "梦比优斯气息",
+      "ultraman": "梦比优斯奥特曼",
       "desc": "从光之国来的新人，先学会了怎么当人类。",
       "enabled": false,
       "locked": true,
@@ -332,7 +489,24 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/hibi_mirai.png",
+      "banner": ""
+    },
+    {
+      "id": "sakomizu_shingo",
+      "name": "迫水真吾",
+      "title": "GUYS 队长 / 佐菲人间体",
+      "glyph": "迫",
+      "device": "佐菲之光",
+      "ultraman": "佐菲",
+      "desc": "GUYS 日本分部的队长，总端着咖啡，把每一次出击都当成最后一次。",
+      "enabled": false,
+      "locked": true,
+      "lockNote": "内容制作中",
+      "unlockCost": 600,
+      "passives": [],
+      "mechs": [],
+      "art": "assets/art/sakomizu_shingo.png",
       "banner": ""
     },
     {
@@ -349,7 +523,7 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/reimon.png",
       "banner": ""
     },
     {
@@ -359,14 +533,14 @@
       "glyph": "杰",
       "device": "三角等离子",
       "ultraman": "葛雷奥特曼",
-      "desc": "澳大利亚 UMA 的飞行员，坠机之后被两道红光救回来，身体里从此住着葛雷。",
+      "desc": "UMA 的飞行员，曾经与挚友在火星遇难，万幸受到了葛雷搭救，主要战绩是嘴炮单杀戈迪斯。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/jack_shindo.png",
       "banner": ""
     },
     {
@@ -383,16 +557,16 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/kenichi_cain.png",
       "banner": ""
     },
     {
-      "id": "hikari_sho",
+      "id": "ginga_sho",
       "name": "礼堂光 & 翔",
-      "title": "UP 联盟 / 银河人间体",
+      "title": "UP 联盟 / 银河/维克特利人间体",
       "glyph": "光",
-      "device": "银河火花",
-      "ultraman": "银河奥特曼",
+      "device": "银河火花/维克特利圣枪",
+      "ultraman": "银河奥特曼/维克特利奥特曼",
       "desc": "一个从山里跑出来的少年，和一个守在地下神殿的战士。",
       "enabled": false,
       "locked": true,
@@ -400,7 +574,7 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/hikari_sho.png",
       "banner": ""
     },
     {
@@ -417,7 +591,7 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/daichi.png",
       "banner": ""
     },
     {
@@ -434,7 +608,7 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/hong_kai.png",
       "banner": ""
     },
     {
@@ -451,7 +625,7 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/asakura_riku.png",
       "banner": ""
     },
     {
@@ -461,23 +635,23 @@
       "glyph": "令",
       "device": "赛罗眼镜",
       "ultraman": "赛罗奥特曼",
-      "desc": "普通上班族，身体里住着一只吵得要命的赛罗。",
+      "desc": "普通的上班族，为了守护最珍贵的家人也能付出一切去战斗。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/izuka_reito.png",
       "banner": ""
     },
     {
       "id": "minato_katsumi_ishami",
       "name": "凑活海 & 凑勇海",
-      "title": "无隶属 / 罗索人间体",
+      "title": "无隶属 / 罗索/布鲁人间体",
       "glyph": "活",
-      "device": "罗布水晶",
-      "ultraman": "罗索奥特曼",
+      "device": "罗布回旋闪光",
+      "ultraman": "罗索奥特曼/布鲁奥特曼",
       "desc": "兄弟俩，一个稳重一个跳脱，凑在一起才是奥特曼。",
       "enabled": false,
       "locked": true,
@@ -485,7 +659,7 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/minato_katsumi_ishami.png",
       "banner": ""
     },
     {
@@ -502,7 +676,7 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/kudo_yuki.png",
       "banner": ""
     },
     {
@@ -512,14 +686,14 @@
       "glyph": "辉",
       "device": "泽塔升华器",
       "ultraman": "泽塔奥特曼",
-      "desc": "喊着「奥特」就冲出去的年轻驾驶员。",
+      "desc": "军械库的机械驾驶员，拥有出色的格斗技巧跟一腔热血。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/natsukawa_haruki.png",
       "banner": ""
     },
     {
@@ -536,7 +710,7 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/manaka_kengo.png",
       "banner": ""
     },
     {
@@ -553,7 +727,7 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/asumi_kanata.png",
       "banner": ""
     },
     {
@@ -570,7 +744,7 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/biruma_gento.png",
       "banner": ""
     },
     {
@@ -587,7 +761,7 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/hiyoshi_yuma.png",
       "banner": ""
     },
     {
@@ -604,7 +778,7 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/okida_sora.png",
       "banner": ""
     },
     {
@@ -621,30 +795,64 @@
       "unlockCost": 600,
       "passives": [],
       "mechs": [],
-      "art": "",
+      "art": "assets/art/mitsuishi_ibuki.png",
+      "banner": ""
+    },
+    {
+      "id": "kagura_genki",
+      "name": "神乐元气",
+      "title": "HEART / 奈欧斯人间体",
+      "glyph": "元",
+      "device": "Estraller",
+      "ultraman": "奈欧斯奥特曼",
+      "desc": "HEART 的年轻队员，热血、莽撞，遇事总第一个冲上去。闪光棱亮起的时候，他会变成来自 M78 星云的奈欧斯奥特曼。",
+      "enabled": false,
+      "locked": true,
+      "lockNote": "内容制作中",
+      "unlockCost": 600,
+      "passives": [],
+      "mechs": [],
+      "art": "assets/art/kagura_genki.png",
+      "banner": ""
+    },
+    {
+      "id": "asahi_katsuto",
+      "name": "朝日胜人",
+      "title": "MYDO / 哉阿斯人间体",
+      "glyph": "朝",
+      "device": "闪光牙刷",
+      "ultraman": "哉阿斯奥特曼",
+      "desc": "来自 Z95 星云的哉阿斯，拟态成这个 24 岁的青年，在伪装成加油站的 MYDO 当见习队员。重度洁癖，遇到脏东西先躲，脏到不能忍了才想起自己是光。",
+      "enabled": false,
+      "locked": true,
+      "lockNote": "内容制作中",
+      "unlockCost": 600,
+      "passives": [],
+      "mechs": [],
+      "art": "assets/art/asahi_katsuto.png",
       "banner": ""
     }
   ],
   "passiveInfo": {
     "ancient_gene": {
       "name": "超古代基因",
-      "desc": "对拥有【超古代】词条的怪兽额外造成 2 点伤害，受到它们的伤害 -2。机体与奥特曼都生效。"
+      "desc": "对「超古代」词条的敌人伤害 +2，受到它们的伤害 -2。"
     },
     "light": {
       "name": "既是光",
-      "desc": "光线类伤害 +3。机体与奥特曼都生效。"
+      "desc": "光线伤害 +3。"
     },
     "human": {
       "name": "也是人",
-      "desc": "队友羁绊造成的伤害 +5。机体与奥特曼都生效。"
+      "desc": "羁绊伤害 +5。"
     },
     "never_give_up": {
       "name": "根本赢不了，我听不懂",
-      "desc": "自身当前耐久低于所有敌人当前耐久之和时，每次攻击 +已解锁羁绊数；自身受到的伤害降低 floor(有效羁绊数 / 2) 点（解锁进阶能力的羁绊算 2 人）。机体与奥特曼都生效。"
+      "desc": "自身耐久低于所有敌人耐久之和时，伤害 +已解锁羁绊数。受到的伤害 -有效羁绊数的一半（向下取整，进阶羁绊算 2 人）。"
     },
     "become_light": {
       "name": "每一个人都能靠自己的力量变成光",
-      "desc": "回合开始时，有（体格 + 操纵 + 瞄准）× 4% 的几率，让光系角色获得光明（攻击无视防御），其他角色获得光芒（无法获得力量）。"
+      "desc": "回合开始时，有（体格 + 操纵 + 瞄准）× 4% 的几率让光系角色获得光明（攻击无视防御）、其他角色获得光芒（无法获得力量）。"
     },
     "immortal_asuka": {
       "name": "不死身的飞鸟",
@@ -652,19 +860,19 @@
     },
     "race_not_over": {
       "name": "比赛还没有结束",
-      "desc": "每场战斗第一次补充燃料时，不会跳过回合。"
+      "desc": "每场战斗首次补给不占用回合。"
     },
     "never_flee": {
       "name": "绝不会逃避",
-      "desc": "机体或奥特曼耐久归零的当回合不会立即判负；这一回合的行动全部结束后仍未获胜，才判负。"
+      "desc": "机体或奥特曼耐久归零的当回合不会立刻判负，这一回合结算完毕仍未获胜才判负。"
     },
     "only_protect_you": {
       "name": "只想守护你",
-      "desc": "切换形态时获得 10 点护盾——奥特曼的形态切换与战机的形态切换（如胜利神鹰号三体战术分离）都算。"
+      "desc": "切换形态时获得 10 点护盾，奥特曼与战机的形态切换都算（如三体战术分离）。"
     },
     "i_am_me": {
       "name": "我就是我",
-      "desc": "每有 1 位羁绊，获得护盾时 +1 点；完成进阶的羁绊额外 +1。"
+      "desc": "每有 1 位羁绊，获得护盾时 +1 点，进阶羁绊额外 +1 点。"
     },
     "see_star": {
       "name": "你也能看见奥特之星",
@@ -672,59 +880,59 @@
     },
     "after_eons": {
       "name": "即使经过了几亿年漫长时光",
-      "desc": "受到的所有伤害 -2。"
+      "desc": "受到的伤害 -2。"
     },
     "light_warrior": {
       "name": "一定会出现的光之战士",
-      "desc": "造成的所有伤害 +2。"
+      "desc": "造成的伤害 +2。"
     },
     "hero_needed": {
       "name": "英雄是必要的",
-      "desc": "自身耐久每比最大耐久少 10%，造成的所有伤害 +1。"
+      "desc": "自身耐久每比最大耐久少 10%，造成的伤害 +1。"
     },
     "just_like_you": {
       "name": "恰如你我",
-      "desc": "被暴击时，获得相当于该次伤害 25% 的护盾。"
+      "desc": "被暴击时获得相当于该次伤害 25% 的护盾。"
     },
     "beginning": {
       "name": "一切的开始",
-      "desc": "战斗第一回合，额外抽两张卡。"
+      "desc": "战斗第 1 回合额外抽 2 张牌。"
     },
     "too_strong": {
       "name": "奥特曼太强了",
-      "desc": "使用物理伤害卡时，得到 1 力量 1 能源。"
+      "desc": "使用物理伤害卡牌时获得 1 层力量、1 层能源。"
     },
     "not_god": {
       "name": "奥特曼并不是神",
-      "desc": "羁绊进阶的价格下降 50%。"
+      "desc": "羁绊进阶的费用 -50%。"
     },
     "two_lives": {
       "name": "两个生命",
-      "desc": "在最终战斗中，可以一直坚持到机体坠毁再变身奥特曼。"
+      "desc": "最终战中，可一直坚持到机体坠毁再变身奥特曼。"
     },
     "goodbye_ultra": {
       "name": "再见了奥特曼",
-      "desc": "击破敌方护盾时，得到 3 力量 3 能源 3 火力。"
+      "desc": "击破敌方护盾时获得 3 层力量、3 层能源、3 层火力。"
     },
     "miracle_man": {
       "name": "奇迹之人",
-      "desc": "战斗的第 7 回合，造成的伤害翻倍。"
+      "desc": "每场战斗第 7 回合，造成的伤害翻倍。"
     },
     "planet_observer": {
       "name": "行星观测员",
-      "desc": "对拥有「宇宙」词条的敌人伤害 +2，受到它们的伤害 -2。"
+      "desc": "对「宇宙」词条的敌人伤害 +2，受到它们的伤害 -2。"
     },
     "blood_marathon": {
       "name": "吐血的马拉松",
-      "desc": "机体强化的费用下降 30%。"
+      "desc": "机体强化费用 -30%。"
     },
     "seventh_member": {
       "name": "第七号队员",
-      "desc": "六位羁绊全部集齐时，受到的所有伤害 -7。"
+      "desc": "6 位羁绊全部集齐时，每回合有 35% 几率获得 7 点护盾。"
     },
     "morning_star": {
       "name": "西边的启明星",
-      "desc": "耐久低于 50% 时，每回合额外抽 2 张卡。"
+      "desc": "耐久低于 50% 时，每回合额外抽 2 张牌。"
     },
     "friend_will": {
       "name": "挚友的嘱托",
@@ -732,59 +940,159 @@
     },
     "friendship": {
       "name": "友谊的背后",
-      "desc": "机体火力每升 1 级，造成的所有伤害 +1。"
+      "desc": "机体火力每有 1 级，造成的伤害 +1。"
     },
     "no_regret": {
       "name": "无悔的大罪",
-      "desc": "受到无法行动类效果影响时，该回合依然拥有 1 点能量。"
+      "desc": "受到眩晕、石化、冻结或麻痹时，该回合仍保留 1 点能量。"
     },
     "awakening": {
       "name": "觉悟的象征",
-      "desc": "奥特曼形态的行动回合 +1。"
+      "desc": "奥特曼形态的持续回合 +1。"
     },
     "evolution_tree": {
       "name": "神秘进化树",
-      "desc": "对拥有「植物」词条的敌人伤害 +2、受到它们的伤害 -2，且不会受到侵蚀影响。"
+      "desc": "对「植物」词条的敌人伤害 +2，受到它们的伤害 -2，且免疫侵蚀。"
     },
     "mat_salute": {
       "name": "向勇敢的MAT战士致敬",
-      "desc": "燃油即将耗尽时，或奥特曼形态的最后一个回合，所有卡的费用降为 1。"
+      "desc": "燃油将尽，或奥特曼最后一个回合时，所有卡牌费用降为 1。"
     },
     "become_ultraman": {
       "name": "快变成奥特曼",
-      "desc": "最终战中燃油耗尽时，若机体耐久高于 50%，先对全体敌人造成「当前耐久 - 最大耐久×50%」的伤害，再变身。"
+      "desc": "最终战燃油耗尽时，若机体耐久高于 50%，先对全体敌人造成（当前耐久 - 最大耐久的 50%）点伤害，再变身。"
     },
     "flowers": {
       "name": "花·太阳·雨",
-      "desc": "场上敌人多于一个时，造成的伤害 +2、受到的伤害 -2。"
+      "desc": "场上敌人多于 1 个时，造成的伤害 +2、受到的伤害 -2。"
     },
     "thank_you_seven": {
       "name": "谢谢你赛文",
-      "desc": "自身的锐视层数不会下降。"
+      "desc": "自身的锐视层数不会减少。"
     },
     "five_oaths": {
       "name": "五大誓言",
-      "desc": "每场战斗的第 5 回合，得到 5 力量 5 火力。"
+      "desc": "每场战斗第 5 回合，获得 5 层力量、5 层火力。"
     },
     "galactic_ring": {
       "name": "银河联邦的戒指",
-      "desc": "每次攻击有 20% 几率给敌方施加 1 回合装甲破碎。"
+      "desc": "每次攻击有 20% 几率给敌方 1 层装甲破损。"
     },
     "no_pain": {
       "name": "超兽没有痛觉",
-      "desc": "对拥有「超兽」词条的敌人伤害 +2，受到它们的伤害 -2。"
+      "desc": "对「超兽」词条的敌人伤害 +2，受到它们的伤害 -2。"
     },
     "moon_sister": {
       "name": "再见月之妹",
-      "desc": "被施加干扰时，得到 6 力量 3 能源。"
+      "desc": "被施加干扰时获得 6 层力量、3 层能源。"
     },
     "grudge": {
       "name": "背负败者的怨念",
-      "desc": "击败敌人时，溢出的伤害翻倍作用在剩下的敌人身上。"
+      "desc": "击败敌人时，溢出的伤害翻倍砸向剩下的敌人。"
     },
     "bond_time": {
       "name": "不要放弃这份感情",
-      "desc": "每有 2 位羁绊，奥特曼的持续时间 +1 回合。"
+      "desc": "每有 2 位羁绊，奥特曼的持续回合 +1。"
+    },
+    "boxer": {
+      "name": "拳击手",
+      "desc": "造成的物理伤害 +2。"
+    },
+    "mother_photo": {
+      "name": "母亲的相片",
+      "desc": "每局仅一次：受到致命伤时不会倒下，改为恢复 35% 最大耐久。"
+    },
+    "save_earth_now": {
+      "name": "现在正是拯救地球之时",
+      "desc": "「早田进」「诸星团」「乡秀树」「北斗星司 & 南夕子」每解锁 1 位，造成的伤害 +1。"
+    },
+    "kitajima_beside": {
+      "name": "北岛在旁边",
+      "desc": "使用火力攻击卡牌时，有 10% 几率额外再使用一次。"
+    },
+    "live_on_my_own": {
+      "name": "凭自己的力量生存下去",
+      "desc": "最终战第 1 回合，获得 5 层炮火。"
+    },
+    "lion_eye": {
+      "name": "闪光的雄狮之瞳",
+      "desc": "每次受伤时有 15% 几率获得 3 层锐视（每层暴击率 +5%）。"
+    },
+    "your_tears": {
+      "name": "你那眼泪是什么",
+      "desc": "暴击伤害变为 3 倍。"
+    },
+    "king_miracle": {
+      "name": "奥特之王的奇迹",
+      "desc": "自身回合结束时，敌方每 1 点护盾都转化为等量伤害。"
+    },
+    "seventh_brother": {
+      "name": "第七位奥特兄弟",
+      "desc": "每场战斗第 7 回合，受到的伤害 -50%。"
+    },
+    "rising_sun": {
+      "name": "东边升起的朝阳",
+      "desc": "每回合结束时，有 50% 几率恢复当前耐久 1%（至少 1 点）。"
+    },
+    "wholehearted": {
+      "name": "一生悬命",
+      "desc": "耐久每下降 35%，每回合能量 +1（最多 +2）。"
+    },
+    "yamato_art": {
+      "name": "矢的战法",
+      "desc": "机体牌组多 1 张「大和战法」：0 费，给一名敌人 1 层装甲破损。"
+    },
+    "migrant_song": {
+      "name": "候鸟护雏歌",
+      "desc": "被眩晕时获得 2 层爆发（造成的伤害翻倍）。"
+    },
+    "memory_teacher": {
+      "name": "回忆中的老师",
+      "desc": "对「负能量」词条的敌人伤害 +2，受到它们的伤害 -2。"
+    },
+    "live_like_human": {
+      "name": "像人类一样生活",
+      "desc": "获得力量或能源时，等量获得火力。"
+    },
+    "alchemy_star": {
+      "name": "炼金之星",
+      "desc": "进行补给或整备时，选择列表里的卡牌 +1。"
+    },
+    "earth_light": {
+      "name": "大地之光",
+      "desc": "受到「宇宙」词条敌人的伤害时，有 30% 几率获得 2 层力量。"
+    },
+    "ocean_light": {
+      "name": "海洋之光",
+      "desc": "对「水生」词条的敌人伤害 +2，受到它们的伤害 -2；盖亚登场时即为 V2。"
+    },
+    "human_will": {
+      "name": "人类自己的意志",
+      "desc": "获得羁绊时，可以进行一次整备。"
+    },
+    "undying_world": {
+      "name": "这个世界绝不会灭亡",
+      "desc": "阿古茹登场时即为 V2；每回合开始时，按敌方数量增加 SV 进度。"
+    },
+    "cosmos_truth": {
+      "name": "奥特曼是真实存在的",
+      "desc": "奥特曼形态只剩最后 1 回合时，若耐久高于 35%，消耗 35% 最大耐久换取 3 个回合。"
+    },
+    "love_is": {
+      "name": "爱是什么",
+      "desc": "使用卡牌恢复耐久时，恢复量翻倍。"
+    },
+    "gentle_power": {
+      "name": "因温柔而生的力量",
+      "desc": "敌方多于 1 个时，攻击有 15% 几率给目标 1 层同战（本回合攻击同伴）。"
+    },
+    "fly_with_you": {
+      "name": "与你再翱翔",
+      "desc": "机体牌组多 1 张「未来能源」：0 费，获得 2 点能量。"
+    },
+    "believe": {
+      "name": "只要肯去相信",
+      "desc": "回合结束时，耐久低于 20% 的非关底 Boss 敌人退场，视为击败。"
     }
   },
   "vehicle": {
@@ -821,6 +1129,13 @@
       "missile"
     ],
     "art": "assets/art/falcon.png"
+  },
+  "enemySpeed": {
+    "min": -5,
+    "max": 7,
+    "multiHitMissBase": 30,
+    "multiHitMissPerLevel": 5,
+    "multiHitMissMode": "all"
   },
   "mechs": [
     {
@@ -1030,7 +1345,15 @@
         "name": "胜利掘进机",
         "desc": "未分离时：攻击结束若目标仍有护盾，额外造成 5 点伤害。分离后由三体战术替换。"
       },
-      "art": "assets/art/eagle.png"
+      "art": "assets/art/eagle.png",
+      "variants": [
+        {
+          "id": "tornado_three",
+          "from": "tornado",
+          "tag": "分离后",
+          "note": "「三体战术」分离后替换龙卷雷鸣；协战同时改为每回合 +3 护盾并净化 1 层装甲破损 / 侵蚀。"
+        }
+      ]
     },
     {
       "id": "kurakof",
@@ -1062,6 +1385,413 @@
         "desc": "回合结束时，对随机敌人造成等同于自身剩余燃油（回合数）的伤害。"
       },
       "art": "assets/art/kurakof.png"
+    },
+    {
+      "id": "sssp_car",
+      "name": "科特队专用车",
+      "tier": 1,
+      "maxHp": 130,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "sssp_private_car",
+        "sssp_private_car"
+      ],
+      "special": [
+        "sssp_private_car"
+      ],
+      "assist": {
+        "id": "barrier",
+        "name": "屏障制造器",
+        "desc": "每场战斗抵抗受到的第一次伤害。"
+      },
+      "art": "assets/art/sssp_car.png"
+    },
+    {
+      "id": "mini_vtol",
+      "name": "小型威托",
+      "tier": 2,
+      "maxHp": 155,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "heavy_anesthetic",
+        "heavy_anesthetic"
+      ],
+      "special": [
+        "heavy_anesthetic"
+      ],
+      "assist": {
+        "id": "anesthesia",
+        "name": "麻醉弹掩护",
+        "desc": "战斗开始时对敌方全体造成 3 点伤害，15% 几率眩晕 1 回合。"
+      },
+      "art": "assets/art/mini_vtol.png"
+    },
+    {
+      "id": "jet_vtol",
+      "name": "喷气威托",
+      "tier": 3,
+      "maxHp": 180,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 4,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "mars133_hoist",
+        "mars133_hoist",
+        "mars133_hoist"
+      ],
+      "special": [
+        "mars133_hoist"
+      ],
+      "assist": {
+        "id": "mars133",
+        "name": "火星133辅助射击",
+        "desc": "使用多段攻击卡时，每段攻击有 25% 几率触发火星133追击，造成 4 点物理伤害。"
+      },
+      "art": "assets/art/jet_vtol.png"
+    },
+    {
+      "id": "space_vtol",
+      "name": "宇宙威托",
+      "tier": 4,
+      "maxHp": 205,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "missile",
+        "missile",
+        "spark8_cover",
+        "spark8_cover"
+      ],
+      "special": [
+        "spark8_cover"
+      ],
+      "assist": {
+        "id": "torpedo",
+        "name": "特殊航潜艇鱼雷支援",
+        "desc": "单张卡造成的伤害高于 25 时，获得 3 层炮火。"
+      },
+      "art": "assets/art/space_vtol.png"
+    },
+    {
+      "id": "hawk1_alpha",
+      "name": "奥特飞鹰一号α",
+      "tier": 1,
+      "maxHp": 135,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "hawk_alpha_beam",
+        "hawk_alpha_beam"
+      ],
+      "special": [
+        "hawk_alpha_beam"
+      ],
+      "assist": {
+        "id": "hawk_break",
+        "name": "飞鹰解体攻击",
+        "desc": "使用多段攻击的卡牌时，额外造成等于机体速度的物理伤害。"
+      },
+      "art": "assets/art/hawk1_alpha.png"
+    },
+    {
+      "id": "hawk2",
+      "name": "奥特飞鹰二号",
+      "tier": 2,
+      "maxHp": 160,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "hawk_precision",
+        "hawk_maintenance"
+      ],
+      "special": [
+        "hawk_precision"
+      ],
+      "art": "assets/art/hawk2.png",
+      "assist": {
+        "id": "hawk_supply",
+        "name": "V3补给对接",
+        "desc": "卡组获得一张「空间站保养」（1 费：将自身燃料回复满）。"
+      }
+    },
+    {
+      "id": "hawk3",
+      "name": "奥特飞鹰三号",
+      "tier": 3,
+      "maxHp": 185,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 4,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "hawk_alpha_beam",
+        "hawk_emerium",
+        "hawk_windom",
+        "hawk_windom"
+      ],
+      "special": [
+        "hawk_emerium"
+      ],
+      "art": "assets/art/hawk3.png",
+      "assist": {
+        "id": "windom",
+        "name": "乌英达姆",
+        "desc": "卡组获得两张「乌英达姆电击」（1 费：单体 12 火力伤害，25% 麻痹 1 回合）。"
+      }
+    },
+    {
+      "id": "hawk1",
+      "name": "奥特飞鹰一号",
+      "tier": 4,
+      "maxHp": 210,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "hawk_high_laser",
+        "hawk_separate"
+      ],
+      "special": [
+        "hawk_high_laser",
+        "hawk_separate"
+      ],
+      "variants": [
+        {
+          "id": "hawk_alpha_beam",
+          "tag": "分离后",
+          "note": "「分离战术」展开后追加 α 机的特有卡；展开时失去「高能激光」。"
+        },
+        {
+          "id": "hawk_beta_cannon",
+          "tag": "分离后",
+          "note": "「分离战术」展开后追加 β 机的特有卡；展开时失去「高能激光」。"
+        },
+        {
+          "id": "hawk_gamma_rocket",
+          "tag": "分离后",
+          "note": "「分离战术」展开后追加 γ 机的特有卡；展开时失去「高能激光」。"
+        },
+        {
+          "id": "hawk_air_combine",
+          "tag": "分离后",
+          "note": "0 费：空中合体，恢复奥特飞鹰一号，收回三机特有卡并拿回「高能激光」。"
+        }
+      ],
+      "assist": {
+        "id": "wave_scout",
+        "name": "海浪号侦查",
+        "desc": "未分离：造成的伤害 +2；使用「分离战术」后改为受到的伤害 -2。"
+      },
+      "art": "assets/art/hawk1.png"
+    },
+    {
+      "id": "hawk1_beta",
+      "name": "奥特飞鹰一号β",
+      "tier": 1,
+      "maxHp": 135,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "hawk_beta_cannon",
+        "hawk_beta_cannon"
+      ],
+      "special": [
+        "hawk_beta_cannon"
+      ],
+      "art": "assets/art/hawk1_beta.png",
+      "assist": {
+        "id": "hound_patrol",
+        "name": "猎犬号巡逻",
+        "desc": "火力伤害 +2。"
+      }
+    },
+    {
+      "id": "hawk1_gamma",
+      "name": "奥特飞鹰一号γ",
+      "tier": 2,
+      "maxHp": 160,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "hawk_gamma_rocket",
+        "hawk_gamma_rocket"
+      ],
+      "special": [
+        "hawk_gamma_rocket"
+      ],
+      "art": "assets/art/hawk1_gamma.png",
+      "assist": {
+        "id": "hawk_break",
+        "name": "飞鹰解体攻击",
+        "desc": "使用多段攻击的卡牌时，额外造成等于机体速度的物理伤害。"
+      }
+    },
+    {
+      "id": "hawk3_kai",
+      "name": "奥特飞鹰三号改",
+      "tier": 3,
+      "maxHp": 185,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 4,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "hawk_missile",
+        "hawk_windom",
+        "hawk_windom"
+      ],
+      "special": [
+        "hawk_missile"
+      ],
+      "art": "assets/art/hawk3.png",
+      "assist": {
+        "id": "windom",
+        "name": "乌英达姆",
+        "desc": "卡组获得一张「乌英达姆电击」（1 费：单体 12 火力伤害，25% 麻痹 1 回合）。"
+      }
+    },
+    {
+      "id": "hawk1_kai",
+      "name": "奥特飞鹰一号改",
+      "tier": 4,
+      "maxHp": 210,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "hawk_high_laser",
+        "hawk_miclas",
+        "hawk_separate"
+      ],
+      "special": [
+        "hawk_high_laser",
+        "hawk_separate"
+      ],
+      "variants": [
+        {
+          "id": "hawk_alpha_beam",
+          "tag": "分离后",
+          "note": "「分离战术」展开后追加 α 机的特有卡；展开时失去「高能激光」，米克拉斯保留。"
+        },
+        {
+          "id": "hawk_beta_cannon",
+          "tag": "分离后",
+          "note": "「分离战术」展开后追加 β 机的特有卡；展开时失去「高能激光」，米克拉斯保留。"
+        },
+        {
+          "id": "hawk_gamma_rocket",
+          "tag": "分离后",
+          "note": "「分离战术」展开后追加 γ 机的特有卡；展开时失去「高能激光」，米克拉斯保留。"
+        },
+        {
+          "id": "hawk_air_combine",
+          "tag": "分离后",
+          "note": "0 费：空中合体，恢复奥特飞鹰一号改，收回三机特有卡并拿回「高能激光」。"
+        }
+      ],
+      "art": "assets/art/hawk1.png",
+      "assist": {
+        "id": "miclas",
+        "name": "米克拉斯",
+        "desc": "卡组获得一张「米克拉斯冲撞」（1 费：单体 15 物理伤害，50% 眩晕 1 回合）。分离战术分离后协战不变。"
+      }
     }
   ],
   "mechCosts": [
@@ -1097,6 +1827,37 @@
     "controlTurns": 1,
     "aimCrit": 10,
     "bondScale": 20
+  },
+  "ultraman": {
+    "name": "奥特曼",
+    "hpMultiplier": 2,
+    "baseTurns": 4,
+    "baseCrit": 20,
+    "energy": 3,
+    "handSize": 4,
+    "startForm": "ultra",
+    "decks": {
+      "ultra": [
+        "u_three_faces",
+        "u_mist_slash",
+        "u_mist_slash",
+        "u_rock_drop",
+        "u_rock_drop",
+        "u_swing",
+        "u_specium",
+        "u_slice",
+        "u_attack_ray"
+      ]
+    },
+    "art": "assets/art/ultra_ultraman.png",
+    "forms": {
+      "ultra": {
+        "name": "初代",
+        "art": "assets/art/ultra_ultraman.png",
+        "color": "#c8443c",
+        "note": "力量 / 能源 / 炮火三面均衡，靠眩晕控场"
+      }
+    }
   },
   "tiga": {
     "name": "迪迦奥特曼",
@@ -1142,15 +1903,240 @@
     "forms": {
       "multi": {
         "name": "复合型",
-        "art": "assets/art/tiga_multi.png"
+        "art": "assets/art/tiga_multi.png",
+        "color": "#b06fd0",
+        "note": "光线伤害 +1"
       },
       "sky": {
         "name": "空中型",
-        "art": "assets/art/tiga_sky.png"
+        "art": "assets/art/tiga_sky.png",
+        "color": "#4fa3d8",
+        "note": "速度 +1"
       },
       "power": {
         "name": "力量型",
-        "art": "assets/art/tiga_power.png"
+        "art": "assets/art/tiga_power.png",
+        "color": "#d0604a",
+        "note": "物理伤害 +1"
+      }
+    }
+  },
+  "dyna": {
+    "name": "戴拿奥特曼",
+    "hpMultiplier": 1.8,
+    "baseTurns": 3,
+    "baseCrit": 20,
+    "energy": 3,
+    "handSize": 4,
+    "startForm": "flash",
+    "switchRamp": 1,
+    "switchGraph": {
+      "flash": [
+        "strong",
+        "miracle"
+      ],
+      "strong": [
+        "flash"
+      ],
+      "miracle": [
+        "flash"
+      ]
+    },
+    "decks": {
+      "flash": [
+        "d_form_strong",
+        "d_form_miracle",
+        "d_solgent_charge",
+        "d_solgent",
+        "d_ultra_throw",
+        "d_ultra_throw",
+        "d_flash_burst",
+        "d_flash_burst",
+        "d_flash_bullet",
+        "d_flash_bullet"
+      ],
+      "strong": [
+        "d_form_flash_s",
+        "d_garnate",
+        "d_cross_punch",
+        "d_strong_punch",
+        "d_strong_punch",
+        "d_vulcan_swing",
+        "d_vulcan_swing",
+        "d_knuckle",
+        "d_knuckle"
+      ],
+      "miracle": [
+        "d_form_flash_m",
+        "d_revolium",
+        "d_revolium_reverse",
+        "d_high_speed",
+        "d_high_speed",
+        "d_miracle_magic",
+        "d_miracle_magic",
+        "d_thunder_charge",
+        "d_revolium_ray"
+      ]
+    },
+    "art": "assets/art/dyna_flash.png",
+    "forms": {
+      "flash": {
+        "name": "闪亮型",
+        "art": "assets/art/dyna_flash.png",
+        "color": "#5aa9dc",
+        "note": "暴击率 +10%",
+        "crit": 10
+      },
+      "strong": {
+        "name": "强壮型",
+        "art": "assets/art/dyna_strong.png",
+        "color": "#d0604a",
+        "note": "每回合获得 1 层护盾强化",
+        "dexterityPerTurn": 1
+      },
+      "miracle": {
+        "name": "奇迹型",
+        "art": "assets/art/dyna_miracle.png",
+        "color": "#9b6bd6",
+        "note": "每回合多抽 1 张牌",
+        "handBonus": 1
+      }
+    }
+  },
+  "gaia": {
+    "name": "盖亚奥特曼",
+    "hpMultiplier": 2,
+    "baseTurns": 4,
+    "baseCrit": 20,
+    "energy": 3,
+    "handSize": 4,
+    "startForm": "gaia",
+    "duo": true,
+    "decks": {
+      "gaia": [
+        "gaia_v2",
+        "photon_edge",
+        "quantum_stream",
+        "gaia_barrier",
+        "gaia_barrier",
+        "gaia_blizzard",
+        "gaia_slash",
+        "gaia_assault",
+        "gaia_assault"
+      ],
+      "agul": [
+        "agul_v2",
+        "photon_crusher",
+        "reclaimer",
+        "gaia_barrier",
+        "gaia_barrier",
+        "agul_blade",
+        "agul_slash",
+        "agul_slash"
+      ],
+      "gaia2": [
+        "photon_edge",
+        "quantum_stream",
+        "gaia_barrier",
+        "gaia_barrier",
+        "gaia_blizzard",
+        "gaia_slash",
+        "gaia_assault",
+        "gaia_assault"
+      ],
+      "agul2": [
+        "photon_crusher",
+        "reclaimer",
+        "gaia_barrier",
+        "gaia_barrier",
+        "agul_blade",
+        "agul_slash",
+        "agul_slash"
+      ],
+      "sv": [
+        "photon_edge",
+        "quantum_stream",
+        "gaia_barrier",
+        "gaia_barrier",
+        "gaia_blizzard",
+        "gaia_slash",
+        "gaia_assault",
+        "gaia_assault",
+        "photon_crusher",
+        "reclaimer",
+        "gaia_barrier",
+        "gaia_barrier",
+        "agul_blade",
+        "agul_slash",
+        "agul_slash",
+        "stream_burst"
+      ]
+    },
+    "art": "",
+    "forms": {
+      "gaia": {
+        "name": "盖亚",
+        "art": "assets/art/ultra_gaia.png",
+        "color": "#d0604a",
+        "note": "每回合手持切换卡，切换积攒 SV"
+      },
+      "agul": {
+        "name": "阿古茹",
+        "art": "assets/art/ultra_agul.png",
+        "color": "#4fa3d8",
+        "note": "每回合手持切换卡，切换积攒 SV"
+      },
+      "gaia2": {
+        "name": "盖亚 V2",
+        "art": "assets/art/ultra_gaia_v2.png",
+        "color": "#d0604a",
+        "note": "造成的伤害 +1"
+      },
+      "agul2": {
+        "name": "阿古茹 V2",
+        "art": "assets/art/ultra_agul2.png",
+        "color": "#4fa3d8",
+        "note": "受到的伤害 -1"
+      },
+      "sv": {
+        "name": "盖亚SV & 阿古茹V2",
+        "art": "assets/art/ultra_gaia_agul_sv.png",
+        "color": "#d8b45a",
+        "note": "同时享受盖亚与阿古茹 V2 的加成，不再切换"
+      }
+    }
+  },
+  "seven": {
+    "name": "奥特赛文",
+    "hpMultiplier": 2,
+    "baseTurns": 4,
+    "baseCrit": 20,
+    "energy": 3,
+    "handSize": 4,
+    "startForm": "seven",
+    "decks": {
+      "seven": [
+        "s_emerium",
+        "s_emerium",
+        "s_emerium",
+        "s_shuriken",
+        "s_shuriken",
+        "s_ice_axe",
+        "s_ice_axe",
+        "s_psycho_axe",
+        "s_psycho_axe",
+        "s_cluster_ray",
+        "s_solar_charge",
+        "s_armor_absorb"
+      ]
+    },
+    "art": "assets/art/ultra_seven.png",
+    "forms": {
+      "seven": {
+        "name": "赛文",
+        "art": "assets/art/ultra_seven.png",
+        "color": "#c8443c",
+        "note": "冰斧物理 / 念力火力双线，太阳能蓄力堆暴击，集束光线一口气倾泻能量"
       }
     }
   },
@@ -1201,6 +2187,14 @@
       "decay": true,
       "desc": "受到的伤害 +50%，己方回合结束时减少 1 层。"
     },
+    "intel": {
+      "name": "情报透明",
+      "glyph": "透",
+      "color": "#6fa8c8",
+      "type": "debuff",
+      "decay": true,
+      "desc": "受到减益效果的几率翻倍，每回合结束减少 1 层。"
+    },
     "weak": {
       "name": "干扰",
       "glyph": "扰",
@@ -1223,7 +2217,15 @@
       "color": "#8c8c8c",
       "type": "buff",
       "decay": false,
-      "desc": "受到攻击时，对攻击者造成等量伤害。"
+      "desc": "受到攻击时对攻击者反击：玩家反弹本次伤害的 50%（1 回合），敌人造成等量伤害。"
+    },
+    "crit_up": {
+      "name": "蓄力",
+      "glyph": "蓄",
+      "color": "#d9b45b",
+      "type": "buff",
+      "decay": true,
+      "desc": "暴击率 +X%，每回合降低 10%。"
     },
     "power_block": {
       "name": "自动护盾",
@@ -1273,6 +2275,14 @@
       "decay": true,
       "desc": "速度 -1，持续 3 回合。"
     },
+    "stall": {
+      "name": "凝滞",
+      "glyph": "滞",
+      "color": "#7f8fa0",
+      "type": "debuff",
+      "decay": true,
+      "desc": "速度 -1/层（加速的反向），每回合结束自然减少 1 层。"
+    },
     "light": {
       "name": "光明",
       "glyph": "光",
@@ -1288,14 +2298,6 @@
       "type": "buff",
       "decay": true,
       "desc": "本回合行动次数 +1（多 1 点能量），持续 1 回合。"
-    },
-    "slow": {
-      "name": "迟缓",
-      "glyph": "迟",
-      "color": "#8490a0",
-      "type": "debuff",
-      "decay": true,
-      "desc": "速度 -1，持续 1 回合。非光系角色承受光芒时的结果。"
     },
     "petrify": {
       "name": "石化",
@@ -1360,6 +2362,54 @@
       "type": "buff",
       "decay": true,
       "desc": "火力攻击伤害 +1/层，每回合结束自然减少 1 层。"
+    },
+    "weakness": {
+      "name": "虚弱",
+      "glyph": "虚",
+      "color": "#8a6f80",
+      "type": "debuff",
+      "decay": true,
+      "desc": "物理攻击伤害 -1/层（力量的反向），每回合结束自然减少 1 层。"
+    },
+    "out_of_ammo": {
+      "name": "弹尽",
+      "glyph": "尽",
+      "color": "#8a7a6f",
+      "type": "debuff",
+      "decay": true,
+      "desc": "火力攻击伤害 -1/层（炮火的反向），每回合结束自然减少 1 层。"
+    },
+    "power_drain": {
+      "name": "空能",
+      "glyph": "空",
+      "color": "#6f7a8a",
+      "type": "debuff",
+      "decay": true,
+      "desc": "光线攻击伤害 -1/层（能源的反向），每回合结束自然减少 1 层。"
+    },
+    "burst": {
+      "name": "爆发",
+      "glyph": "爆",
+      "color": "#e05a5a",
+      "type": "buff",
+      "decay": true,
+      "desc": "造成的伤害翻倍，每回合结束自然减少 1 层（2 层 = 2 回合）。"
+    },
+    "light_sword": {
+      "name": "光剑",
+      "glyph": "剑",
+      "color": "#8fd0e8",
+      "type": "buff",
+      "decay": true,
+      "desc": "物理伤害 +25%，每回合结束自然减少 1 层。"
+    },
+    "ally": {
+      "name": "同战",
+      "glyph": "战",
+      "color": "#7fa36f",
+      "type": "debuff",
+      "decay": true,
+      "desc": "本回合攻击时会把矛头转向同伴，1 回合。"
     }
   },
   "map": {
@@ -1389,11 +2439,11 @@
     },
     "植物": {
       "name": "植物",
-      "desc": "植物生命：每回合恢复 3% 耐久。",
+      "desc": "植物生命：每回合恢复 1% 耐久。",
       "effects": [
         {
           "type": "regen",
-          "amount": 3,
+          "amount": 1,
           "pct": true
         }
       ]
@@ -1430,7 +2480,12 @@
           "type": "summon",
           "interval": 4,
           "first": true,
-          "pool": ["sphere", "sphere_beast", "sphere_shell", "reicubas"]
+          "pool": [
+            "sphere",
+            "sphere_beast",
+            "sphere_shell",
+            "reicubas"
+          ]
         }
       ]
     },
@@ -1446,11 +2501,11 @@
     },
     "异次元": {
       "name": "异次元",
-      "desc": "次元屏障：战斗开始时获得 6 点护盾。",
+      "desc": "次元屏障：战斗开始的前 2 回合，每回合获得 10 点护盾。",
       "effects": [
         {
-          "type": "shield",
-          "amount": 6
+          "type": "shield_turn",
+          "amount": 10
         }
       ]
     },
@@ -1480,6 +2535,26 @@
           "amount": 1
         }
       ]
+    },
+    "负能量": {
+      "name": "负能量",
+      "desc": "负能量聚合体：受到的光线伤害 -1。",
+      "effects": [
+        {
+          "type": "lightDr",
+          "amount": 1
+        }
+      ]
+    },
+    "水生": {
+      "name": "水生",
+      "desc": "水生怪兽：每回合侵蚀额外下降 1 层。",
+      "effects": [
+        {
+          "type": "poison_extra",
+          "amount": 1
+        }
+      ]
     }
   },
   "bondAbilityCost": 200,
@@ -1504,6 +2579,317 @@
     "acid_bomb",
     "tank_call",
     "weakness_scout",
-    "all_channel"
-  ]
+    "all_channel",
+    "discharge_device",
+    "intel_share",
+    "thunder_satellite",
+    "toxic_injector",
+    "sticky_bomb",
+    "high_speed_strike",
+    "solid_shot",
+    "iron_ball",
+    "freeze_shot",
+    "flash_freeze_missile"
+  ],
+  "ultraArts": {
+    "奥特曼": "assets/art/ultra_ultraman.png",
+    "奥特赛文": "assets/art/ultra_seven.png",
+    "杰克奥特曼": "assets/art/ultra_jack.png",
+    "艾斯奥特曼": "assets/art/ultra_ace.png",
+    "泰罗奥特曼": "assets/art/ultra_taro.png",
+    "雷欧奥特曼": "assets/art/ultra_leo.png",
+    "爱迪奥特曼": "assets/art/ultra_eighty.png",
+    "盖亚奥特曼": "assets/art/ultra_gaia.png",
+    "高斯奥特曼": "assets/art/ultra_cosmos.png",
+    "奈克瑟斯奥特曼": "assets/art/ultra_nexus.png",
+    "麦克斯奥特曼": "assets/art/ultra_max.png",
+    "梦比优斯奥特曼": "assets/art/ultra_mebius.png",
+    "佐菲": "assets/art/ultra_zoffy.png",
+    "葛雷奥特曼": "assets/art/ultra_great.png",
+    "帕瓦特奥特曼": "assets/art/ultra_powered.png",
+    "银河奥特曼": "assets/art/ultra_ginga.png",
+    "艾克斯奥特曼": "assets/art/ultra_x.png",
+    "欧布奥特曼": "assets/art/ultra_orb.png",
+    "捷德奥特曼": "assets/art/ultra_geed.png",
+    "赛罗奥特曼": "assets/art/ultra_zero.png",
+    "罗索奥特曼": "assets/art/ultra_rosso.png",
+    "泰迦奥特曼": "assets/art/ultra_taiga.png",
+    "泽塔奥特曼": "assets/art/ultra_z.png",
+    "特利迦奥特曼": "assets/art/ultra_trigger.png",
+    "德凯奥特曼": "assets/art/ultra_decker.png",
+    "布莱泽奥特曼": "assets/art/ultra_blazar.png",
+    "亚刻奥特曼": "assets/art/ultra_arc.png",
+    "奥美迦奥特曼": "assets/art/ultra_omega.png",
+    "提欧奥特曼": "assets/art/ultra_theo.png",
+    "奈欧斯奥特曼": "assets/art/ultra_neos.png",
+    "哉阿斯奥特曼": "assets/art/ultra_zearth.png",
+    "盖亚奥特曼V2": "assets/art/ultra_gaia_v2.png",
+    "阿古茹奥特曼": "assets/art/ultra_agul.png",
+    "阿古茹奥特曼V2": "assets/art/ultra_agul2.png",
+    "盖亚SV & 阿古茹V2": "assets/art/ultra_gaia_agul_sv.png",
+    "布鲁奥特曼": "assets/art/ultra_blu.png",
+    "罗索奥特曼/布鲁奥特曼": "assets/art/ultra_rosso_blu.png",
+    "罗布奥特曼": "assets/art/ultra_ruebe.png",
+    "维克特利奥特曼": "assets/art/ultra_victory.png",
+    "银河奥特曼/维克特利奥特曼": "assets/art/ultra_ginga_victory_duo.png",
+    "银河维克特利奥特曼": "assets/art/ultra_ginga_victory.png",
+    "奈克瑟斯奥特曼（红色青年）": "assets/art/ultra_nexus_red.png",
+    "奈克瑟斯奥特曼（蓝色青年）": "assets/art/ultra_nexus_blue.png",
+    "盖亚奥特曼/阿古茹奥特曼": "assets/art/ultra_gaia_agul.png"
+  },
+  "menuHeroes": {
+    "default": "迪迦奥特曼",
+    "order": [
+      "迪迦奥特曼",
+      "戴拿奥特曼",
+      "奥特曼",
+      "奥特赛文",
+      "杰克奥特曼",
+      "艾斯奥特曼",
+      "泰罗奥特曼",
+      "雷欧奥特曼",
+      "爱迪奥特曼",
+      "佐菲",
+      "葛雷奥特曼",
+      "帕瓦特奥特曼",
+      "哉阿斯奥特曼",
+      "盖亚奥特曼",
+      "盖亚奥特曼V2",
+      "阿古茹奥特曼",
+      "阿古茹奥特曼V2",
+      "盖亚SV & 阿古茹V2",
+      "盖亚奥特曼/阿古茹奥特曼",
+      "奈欧斯奥特曼",
+      "高斯奥特曼",
+      "奈克瑟斯奥特曼",
+      "奈克瑟斯奥特曼（红色青年）",
+      "奈克瑟斯奥特曼（蓝色青年）",
+      "麦克斯奥特曼",
+      "梦比优斯奥特曼",
+      "赛罗奥特曼",
+      "银河奥特曼",
+      "维克特利奥特曼",
+      "银河奥特曼/维克特利奥特曼",
+      "银河维克特利奥特曼",
+      "艾克斯奥特曼",
+      "欧布奥特曼",
+      "捷德奥特曼",
+      "罗索奥特曼",
+      "布鲁奥特曼",
+      "罗索奥特曼/布鲁奥特曼",
+      "罗布奥特曼",
+      "泰迦奥特曼",
+      "泽塔奥特曼",
+      "特利迦奥特曼",
+      "德凯奥特曼",
+      "布莱泽奥特曼",
+      "亚刻奥特曼",
+      "奥美迦奥特曼",
+      "提欧奥特曼"
+    ],
+    "arts": {
+      "迪迦奥特曼": "assets/art/tiga_multi.png",
+      "戴拿奥特曼": "assets/art/dyna_flash.png"
+    },
+    "labels": {
+      "盖亚SV & 阿古茹V2": "盖亚SV&阿古茹",
+      "盖亚奥特曼/阿古茹奥特曼": "盖亚&阿古茹",
+      "罗索奥特曼/布鲁奥特曼": "罗索&布鲁",
+      "银河奥特曼/维克特利奥特曼": "银河&维克特利",
+      "奈克瑟斯奥特曼（红色青年）": "奈克瑟斯·红",
+      "奈克瑟斯奥特曼（蓝色青年）": "奈克瑟斯·蓝"
+    },
+    "duo": [
+      "盖亚SV & 阿古茹V2",
+      "盖亚奥特曼/阿古茹奥特曼",
+      "罗索奥特曼/布鲁奥特曼",
+      "银河奥特曼/维克特利奥特曼"
+    ],
+    "english": {
+      "迪迦奥特曼": {
+        "title": "ULTRAMAN TIGA",
+        "sub": "MULTI TYPE"
+      },
+      "戴拿奥特曼": {
+        "title": "ULTRAMAN DYNA",
+        "sub": "FLASH TYPE"
+      },
+      "奥特曼": {
+        "title": "ULTRAMAN",
+        "sub": "ORIGINAL 1966"
+      },
+      "奥特赛文": {
+        "title": "ULTRASEVEN",
+        "sub": "1967"
+      },
+      "杰克奥特曼": {
+        "title": "ULTRAMAN JACK",
+        "sub": "1971"
+      },
+      "艾斯奥特曼": {
+        "title": "ULTRAMAN ACE",
+        "sub": "1972"
+      },
+      "泰罗奥特曼": {
+        "title": "ULTRAMAN TARO",
+        "sub": "1973"
+      },
+      "雷欧奥特曼": {
+        "title": "ULTRAMAN LEO",
+        "sub": "1974"
+      },
+      "爱迪奥特曼": {
+        "title": "ULTRAMAN 80",
+        "sub": "1980"
+      },
+      "佐菲": {
+        "title": "ZOFFY",
+        "sub": "ULTRA BROTHERS"
+      },
+      "葛雷奥特曼": {
+        "title": "ULTRAMAN GREAT",
+        "sub": "1990"
+      },
+      "帕瓦特奥特曼": {
+        "title": "ULTRAMAN POWERED",
+        "sub": "1993"
+      },
+      "盖亚奥特曼": {
+        "title": "ULTRAMAN GAIA",
+        "sub": "1998"
+      },
+      "高斯奥特曼": {
+        "title": "ULTRAMAN COSMOS",
+        "sub": "2001"
+      },
+      "奈克瑟斯奥特曼": {
+        "title": "ULTRAMAN NEXUS",
+        "sub": "2004"
+      },
+      "麦克斯奥特曼": {
+        "title": "ULTRAMAN MAX",
+        "sub": "2005"
+      },
+      "梦比优斯奥特曼": {
+        "title": "ULTRAMAN MEBIUS",
+        "sub": "2006"
+      },
+      "银河奥特曼": {
+        "title": "ULTRAMAN GINGA",
+        "sub": "2013"
+      },
+      "艾克斯奥特曼": {
+        "title": "ULTRAMAN X",
+        "sub": "2015"
+      },
+      "欧布奥特曼": {
+        "title": "ULTRAMAN ORB",
+        "sub": "2016"
+      },
+      "捷德奥特曼": {
+        "title": "ULTRAMAN GEED",
+        "sub": "2017"
+      },
+      "赛罗奥特曼": {
+        "title": "ULTRAMAN ZERO",
+        "sub": "2009"
+      },
+      "罗索奥特曼": {
+        "title": "ULTRAMAN ROSSO",
+        "sub": "2018"
+      },
+      "泰迦奥特曼": {
+        "title": "ULTRAMAN TAIGA",
+        "sub": "2019"
+      },
+      "泽塔奥特曼": {
+        "title": "ULTRAMAN Z",
+        "sub": "2020"
+      },
+      "特利迦奥特曼": {
+        "title": "ULTRAMAN TRIGGER",
+        "sub": "2021"
+      },
+      "德凯奥特曼": {
+        "title": "ULTRAMAN DECKER",
+        "sub": "2022"
+      },
+      "布莱泽奥特曼": {
+        "title": "ULTRAMAN BLAZAR",
+        "sub": "2023"
+      },
+      "亚刻奥特曼": {
+        "title": "ULTRAMAN ARC",
+        "sub": "2024"
+      },
+      "奥美迦奥特曼": {
+        "title": "ULTRAMAN OMEGA",
+        "sub": "2025"
+      },
+      "提欧奥特曼": {
+        "title": "ULTRAMAN THEO",
+        "sub": "THEO"
+      },
+      "奈欧斯奥特曼": {
+        "title": "ULTRAMAN NEOS",
+        "sub": "2000"
+      },
+      "哉阿斯奥特曼": {
+        "title": "ULTRAMAN ZEARTH",
+        "sub": "1996"
+      },
+      "盖亚奥特曼V2": {
+        "title": "ULTRAMAN GAIA",
+        "sub": "V2"
+      },
+      "阿古茹奥特曼": {
+        "title": "ULTRAMAN AGUL",
+        "sub": "V1"
+      },
+      "阿古茹奥特曼V2": {
+        "title": "ULTRAMAN AGUL",
+        "sub": "V2"
+      },
+      "盖亚SV & 阿古茹V2": {
+        "title": "ULTRAMAN GAIA SV & AGUL V2",
+        "sub": "CO-OP"
+      },
+      "布鲁奥特曼": {
+        "title": "ULTRAMAN BLU",
+        "sub": "AQUA"
+      },
+      "罗索奥特曼/布鲁奥特曼": {
+        "title": "ULTRAMAN ROSSO & BLU",
+        "sub": "TEAM"
+      },
+      "罗布奥特曼": {
+        "title": "ULTRAMAN RUEBE",
+        "sub": "FUSION"
+      },
+      "维克特利奥特曼": {
+        "title": "ULTRAMAN VICTORY",
+        "sub": "2014"
+      },
+      "银河奥特曼/维克特利奥特曼": {
+        "title": "ULTRAMAN GINGA & VICTORY",
+        "sub": "TEAM"
+      },
+      "银河维克特利奥特曼": {
+        "title": "ULTRAMAN GINGA VICTORY",
+        "sub": "FUSION"
+      },
+      "奈克瑟斯奥特曼（红色青年）": {
+        "title": "ULTRAMAN NEXUS",
+        "sub": "JUNIS RED"
+      },
+      "奈克瑟斯奥特曼（蓝色青年）": {
+        "title": "ULTRAMAN NEXUS",
+        "sub": "JUNIS BLUE"
+      },
+      "盖亚奥特曼/阿古茹奥特曼": {
+        "title": "ULTRAMAN GAIA & AGUL",
+        "sub": "TEAM"
+      }
+    }
+  }
 }

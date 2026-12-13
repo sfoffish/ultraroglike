@@ -2,7 +2,7 @@
   "acts": [
     {
       "id": "act1", "name": "第一幕", "title": "怪兽频发期",
-      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "floors": 14, "nodeMin": 2, "nodeMax": 4,
       "weights": { "battle": 50, "elite": 9, "event": 16, "shop": 8, "rest": 11, "treasure": 6 },
       "boss": "e1_boss",
       "events": ["rena_comm", "shinjoh_train", "iruma_order", "munakata_sniper", "horii_tune", "supply_drop"],
@@ -10,7 +10,7 @@
     },
     {
       "id": "act2", "name": "第二幕", "title": "恶魔的审判",
-      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "floors": 14, "nodeMin": 2, "nodeMax": 4,
       "weights": { "battle": 50, "elite": 10, "event": 16, "shop": 7, "rest": 11, "treasure": 6 },
       "boss": "e2_boss",
       "events": ["yazumi_analysis", "ruins", "munakata_sniper", "horii_tune", "supply_drop", "iruma_order"],
@@ -35,7 +35,7 @@
     },
     {
       "id": "f1", "name": "第一幕", "title": "要塞不能上浮",
-      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "floors": 14, "nodeMin": 2, "nodeMax": 4,
       "weights": { "battle": 50, "elite": 9, "event": 16, "shop": 8, "rest": 11, "treasure": 6 },
       "boss": "f1_boss",
       "events": ["munakata_sniper", "horii_tune", "supply_drop", "iruma_order", "shinjoh_train", "rena_comm"],
@@ -43,7 +43,7 @@
     },
     {
       "id": "f2", "name": "第二幕", "title": "并未结束的比赛",
-      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "floors": 14, "nodeMin": 2, "nodeMax": 4,
       "weights": { "battle": 51, "elite": 10, "event": 15, "shop": 8, "rest": 10, "treasure": 6 },
       "boss": "f2_boss",
       "events": ["yazumi_analysis", "ruins", "supply_drop", "horii_tune", "munakata_sniper", "iruma_order"],
@@ -68,7 +68,7 @@
     },
     {
       "id": "s1", "name": "第一幕", "title": "打击侵略",
-      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "floors": 14, "nodeMin": 2, "nodeMax": 4,
       "weights": { "battle": 50, "elite": 9, "event": 16, "shop": 8, "rest": 11, "treasure": 6 },
       "boss": "s1_boss",
       "events": ["shinjoh_train", "iruma_order", "munakata_sniper", "horii_tune", "supply_drop", "rena_comm"],
@@ -76,7 +76,7 @@
     },
     {
       "id": "s2", "name": "第二幕", "title": "暗杀赛文",
-      "floors": 9, "nodeMin": 2, "nodeMax": 4,
+      "floors": 14, "nodeMin": 2, "nodeMax": 4,
       "weights": { "battle": 51, "elite": 10, "event": 15, "shop": 8, "rest": 10, "treasure": 6 },
       "boss": "s2_boss",
       "events": ["munakata_sniper", "ruins", "yazumi_analysis", "supply_drop", "horii_tune", "iruma_order"],
@@ -98,6 +98,39 @@
       "events": ["ruins", "yazumi_analysis", "rena_comm", "iruma_order", "horii_tune", "supply_drop"],
       "noTransformText": "哥哥们给的能量只够撑一次变身，这里没有第二次机会。",
       "intro": "五颗星的光在这里交汇。强博王在等待你的挑战。"
+    },
+    {
+      "id": "p1", "name": "第一幕", "title": "超越奥特兄弟",
+      "floors": 10, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 46, "elite": 8, "event": 19, "shop": 8, "rest": 12, "treasure": 7 },
+      "boss": "p1_boss",
+      "events": ["shinjoh_train", "iruma_order", "munakata_sniper", "horii_tune", "supply_drop", "rena_comm"],
+      "intro": "泰兰特踏过了奥特兄弟的防线，连佐菲的 M87 光线都没能拦住它。远东基地的警报响成一片。"
+    },
+    {
+      "id": "p2", "name": "第二幕", "title": "狮子座的战士",
+      "floors": 10, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 47, "elite": 8, "event": 18, "shop": 8, "rest": 12, "treasure": 7 },
+      "boss": "p2_boss",
+      "events": ["munakata_sniper", "ruins", "yazumi_analysis", "supply_drop", "horii_tune", "iruma_order"],
+      "intro": "马格马星人的舰队掠过狮子座，L77 的火光照亮了半边天。雷欧的故乡，就是在那天没的。"
+    },
+    {
+      "id": "p3", "name": "第三幕", "title": "清除负能量",
+      "floors": 7, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 48, "elite": 9, "event": 17, "shop": 8, "rest": 12, "treasure": 6 },
+      "boss": "p3_boss",
+      "events": ["ruins", "iruma_order", "yazumi_analysis", "horii_tune", "supply_drop", "rena_comm"],
+      "intro": "被击倒的怪兽没有消失，它们化成了负能量，钻进了人心。城市里开始有人无缘无故地发火。"
+    },
+    {
+      "id": "p4", "name": "第四幕", "title": "奥特物语",
+      "floors": 6, "nodeMin": 2, "nodeMax": 4,
+      "weights": { "battle": 50, "elite": 10, "event": 15, "shop": 7, "rest": 11, "treasure": 7 },
+      "boss": "p4_boss",
+      "events": ["ruins", "yazumi_analysis", "rena_comm", "iruma_order", "horii_tune", "supply_drop"],
+      "noTransformText": "奥特兄弟借出的光只够撑这一场，这里没有第二次变身。",
+      "intro": "奥特兄弟的光在怪兽墓场汇聚，怪兽们的怨念也跟着醒了。古兰特王，从墓场中央站了起来。"
     }
   ]
 }

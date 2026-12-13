@@ -7,11 +7,32 @@
 //     protagonists: {                            // 每个已解锁人间体的机体拥有情况
 //       daigo: { unlocked: true, owned: ['falcon1'] }
 //     },
-//     cleared: { 'glory:normal': true }          // 剧本·难度 已通关，用来解锁更高难度
+//     cleared: { 'glory:normal': true },         // 剧本·难度 已通关，用来解锁更高难度
+//     menuHero: { id, art, title, sub }          // 开局界面右侧立绘（默认迪迦，可换人或上传）
 //   }
+
+import { menuHeroOptions } from './data.js';
 
 export const META_KEY = 'ultraman_tiga.meta.v1';
 export const META_VERSION = 1;
+
+// 自己上传的开局立绘：压到 900px 以内再存，data URL 不能撑爆 localStorage
+export const MENU_HERO_ART_MAX = 400000;
+const MENU_HERO_TEXT_MAX = 40;
+
+function heroText(value, fallback = '') {
+  if (typeof value !== 'string') return fallback;
+  const text = value
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MENU_HERO_TEXT_MAX);
+  return text || fallback;
+}
+
+function heroArtOk(art) {
+  return typeof art === 'string' && art.length > 0 && art.length < MENU_HERO_ART_MAX && (art.startsWith('assets/') || art.startsWith('data:image/'));
+}
 
 export function emptyMeta() {
   return { v: META_VERSION, light: 0, protagonists: {}, cleared: {} };
@@ -46,6 +67,16 @@ export function normalizeMeta(raw) {
   if (typeof raw.customArt === 'string' && raw.customArt.startsWith('data:image/') && raw.customArt.length < 300000) {
     meta.customArt = raw.customArt;
   }
+  // 开局界面右侧立绘：预设存 id（文案跟配置走），自定义图存 data URL 与英文标题
+  const hero = raw.menuHero;
+  if (hero && typeof hero === 'object' && heroArtOk(hero.art)) {
+    meta.menuHero = {
+      id: heroText(hero.id, ''),
+      art: hero.art,
+      title: heroText(hero.title, ''),
+      sub: heroText(hero.sub, ''),
+    };
+  }
   return meta;
 }
 
@@ -72,6 +103,69 @@ export function saveMeta(meta) {
     console.warn('光粒子存档写入失败', e);
     return false;
   }
+}
+
+// ---------- 开局立绘 ----------
+
+// 当前开局立绘：预设按 id 取（图与英文文案永远跟配置走），自定义图用存下来的 data URL。
+export function resolveMenuHero(meta, db) {
+  const list = menuHeroOptions(db);
+  const saved = meta && meta.menuHero;
+  const preset = saved ? list.find((h) => h.id === saved.id) : null;
+  if (preset) return { ...preset, isCustom: false };
+  if (saved && saved.art) {
+    const named = list.find((h) => h.art === saved.art);
+    return {
+      id: saved.id || 'custom',
+      name: named ? named.name : '自定义',
+      art: saved.art,
+      title: saved.title || 'ULTRAMAN',
+      sub: saved.sub || '',
+      isCustom: true,
+    };
+  }
+  const cfg = db.config.menuHeroes || {};
+  // 配置没写 default 的时候也认迪迦，别让别的奥特曼抢了默认位
+  const preferred = cfg.default || '迪迦奥特曼';
+  const fallback = list.find((h) => h.id === preferred) || list[0];
+  if (fallback) return { ...fallback, isCustom: false };
+  // 配置缺失时的兜底：开局界面永远是迪迦
+  return {
+    id: 'tiga',
+    name: '迪迦奥特曼',
+    art: 'assets/art/tiga_multi.png',
+    title: 'ULTRAMAN TIGA',
+    sub: 'MULTI TYPE',
+    isCustom: false,
+  };
+}
+
+export function setMenuHeroPreset(meta, option) {
+  if (!meta || !option) return null;
+  meta.menuHero = {
+    id: option.id,
+    art: option.art,
+    title: option.title || '',
+    sub: option.sub || '',
+  };
+  return meta.menuHero;
+}
+
+export function setMenuHeroCustom(meta, art, title, sub) {
+  if (!meta || !heroArtOk(art)) return null;
+  meta.menuHero = {
+    id: 'custom',
+    art,
+    title: heroText(title, 'ULTRAMAN'),
+    sub: heroText(sub, 'CUSTOM HERO'),
+  };
+  return meta.menuHero;
+}
+
+export function resetMenuHero(meta) {
+  if (!meta) return null;
+  delete meta.menuHero;
+  return null;
 }
 
 // ---------- 人间体 ----------
@@ -230,6 +324,13 @@ export function unlockPassive(meta, db, protagonistId) {
   owned.add(check.key);
   meta.protagonists[protagonistId] = { ...rec, passives: [...owned] };
   return check;
+}
+
+// 机体会增加开局可携带的羁绊数量：T1 = 1、T2 = 2、T3 = 2、T4 = 3
+const STARTING_BOND_PICKS = [1, 2, 2, 3];
+export function startingBondLimit(mech) {
+  const tier = Math.max(1, Math.min(4, Math.floor(Number(mech?.tier) || 1)));
+  return STARTING_BOND_PICKS[tier - 1];
 }
 
 // ---------- 剧本 / 难度 ----------

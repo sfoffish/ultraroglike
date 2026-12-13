@@ -1,5 +1,6 @@
 // 剧本选择：一个剧本 = 一条完整作战线，剧本站里再分难度。
 import { h } from '../dom.js';
+import { starsText } from '../components.js';
 import { isScenarioCleared } from '../../core/meta.js';
 
 // 立绘位：scenarios.json 里填了 art 就用图，没填（图还没生成）就先摆占位框。
@@ -33,7 +34,14 @@ function scenarioCard(app, s) {
     ? h(
         'div',
         { class: 'scenario-foot' },
-        ...diffs.map((d) => h('span', { class: 'scenario-chip' }, d.name)),
+        ...diffs.map((d) =>
+          h(
+            'span',
+            { class: 'scenario-chip', title: d.starNote ? `${d.name}：${d.starNote}` : '' },
+            d.name,
+            d.stars ? h('span', { class: 'stars' }, starsText(d.stars)) : null
+          )
+        ),
         cleared.length ? h('span', { class: 'scenario-chip done' }, `已通关 ${cleared.join('/')}`) : null
       )
     : h('div', { class: 'scenario-foot' }, h('span', { class: 'scenario-soon' }, '敬请期待'));
@@ -64,6 +72,7 @@ export function scenarioScreen(app) {
     { class: 'screen center-screen scenario-screen' },
     h('h2', { class: 'panel-title' }, '选择剧本'),
     h('div', { class: 'panel-sub' }, '每条剧本是一整条作战线，难度在下一屏挑'),
+    h('div', { class: 'scenario-rating-hint' }, '星级为难度评级，提升自我，挑战更难的剧本吧！'),
     h('div', { class: 'scenario-grid' }, ...list.map((s) => scenarioCard(app, s))),
     h('div', { class: 'scenario-actions' }, h('button', { class: 'btn ghost', onclick: () => app.toMenu() }, '返回主菜单'))
   );

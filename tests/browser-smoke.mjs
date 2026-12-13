@@ -166,8 +166,16 @@ async function main() {
     }
   }; true`);
 
-  // 1. 开局：人间体 → 羁绊
-  const start = await evaluate(`(() => { const a = window.__app; a.startNewRun(); return { screen: a.screen, hasMenu: !!document.querySelector('.menu-title') }; })()`);
+  // 1. 开局：剧本 → 难度 → 人间体 → 羁绊
+  const start = await evaluate(`(() => {
+    const a = window.__app;
+    a.startNewRun();
+    const s = (a.db.scenarios || []).find((x) => x.enabled !== false);
+    a.chooseScenario(s.id);
+    const d = (s.difficulties || [])[0];
+    a.chooseDifficulty(d.id);
+    return { screen: a.screen, scenario: s.id, difficulty: d.id, hasMenu: !!document.querySelector('.menu-title') };
+  })()`);
   await wait(150);
   await shot('01-protagonist');
   if (start.screen !== 'protagonist') fail('新开局未进入人间体选择');
@@ -186,6 +194,29 @@ async function main() {
   if (bond.bonds !== 1) fail('初始羁绊应为 1');
   if (bond.vehicleHp !== 140) fail(`飞燕一号初始耐久应为 140，实际 ${bond.vehicleHp}`);
   if (bond.deck !== 10) fail(`初始战术卡应为 10，实际 ${bond.deck}`);
+
+  // 1b. 羁绊一览：开局选好的羁绊要在列表里、排在最前并标出来
+  const bondListTest = await evaluate(`(() => {
+    const a = window.__app;
+    a.showBonds();
+    const cards = [...document.querySelectorAll('.modal .bond-card')];
+    const owned = cards.filter((c) => c.classList.contains('owned'));
+    const out = {
+      title: document.querySelector('.modal .modal-head h3')?.textContent || '',
+      cards: cards.length,
+      poolSize: a.run ? a.run.bondPool.length : -1,
+      owned: owned.length,
+      badges: owned.filter((c) => c.querySelector('.bond-owned')).length,
+      ownedFirst: cards.length ? cards[0].classList.contains('owned') : false,
+    };
+    a.modal = null;
+    a.render();
+    return out;
+  })()`);
+  if (bondListTest.cards !== bondListTest.poolSize) fail(`人间体的羁绊一览应列出本池 ${bondListTest.poolSize} 位，实际 ${bondListTest.cards}`);
+  if (bondListTest.owned !== 1 || bondListTest.badges !== 1 || !bondListTest.ownedFirst) {
+    fail(`已选择的羁绊没有排在最前/标出「已招募」：${JSON.stringify(bondListTest)}`);
+  }
 
   // 2. 进入第一场战斗
   const battleStart = await evaluate(`(() => {
@@ -235,6 +266,69 @@ async function main() {
   await wait(300);
   await shot('05-after-turn');
   if (domTest.fuelAfter !== domTest.fuelBefore - 1) fail(`结束回合后燃油应 -1：${JSON.stringify(domTest)}`);
+
+  // 3b. 动画顺序：我方伤害 → 敌方出手 → 抽下一回合；结束后不允许残留没播完的特效
+  const orderTest = await evaluate(`(async () => {
+    const a = window.__app;
+    if (!a.battle) return { skipped: true };
+    const b = a.battle;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const until = async (fn, ms = 12000) => {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) { if (fn()) return true; await wait(20); }
+      return false;
+    };
+    await until(() => !a.busy);
+    const events = [];
+    const t0 = performance.now();
+    const rec = (kind, text) => events.push({ t: Math.round(performance.now() - t0), kind, text });
+    const pop = new MutationObserver((ms) => {
+      for (const m of ms) for (const n of m.addedNodes) {
+        if (n.nodeType === 1 && n.classList.contains('popup')) rec('popup', n.className + ' ' + n.textContent);
+      }
+    });
+    pop.observe(document.getElementById('fx-layer'), { childList: true, subtree: true });
+    const appObs = new MutationObserver(() => {
+      const turn = document.querySelector('.pmark')?.textContent || '';
+      const cards = document.querySelectorAll('.hand .card').length;
+      const key = turn + '|' + cards;
+      if (key === window.__orderKey) return;
+      window.__orderKey = key;
+      rec('render', key);
+    });
+    appObs.observe(document.getElementById('app'), { childList: true, subtree: true });
+    const scale = a.fxScale;
+    a.fxScale = 0.5;
+    const turnBefore = b.turn;
+    rec('act', 'endTurn');
+    a.endTurn();
+    await until(() => !a.busy);
+    rec('act', 'idle');
+    await wait(500);
+    a.fxScale = scale;
+    pop.disconnect();
+    appObs.disconnect();
+    const nextTurn = '第 ' + (turnBefore + 1) + ' 回合';
+    const nextRender = events.find((e) => e.kind === 'render' && e.text.startsWith(nextTurn));
+    const popups = events.filter((e) => e.kind === 'popup');
+    const lastPopup = popups[popups.length - 1];
+    return {
+      leftover: b.fx.length,
+      busy: a.busy,
+      renderAt: nextRender ? nextRender.t : null,
+      lastPopupAt: lastPopup ? lastPopup.t : null,
+      lastPopup: lastPopup ? lastPopup.text : '',
+      enemyMoves: popups.filter((e) => e.text.includes('popup enemy')).length,
+    };
+  })()`);
+  if (!orderTest.skipped) {
+    if (orderTest.leftover !== 0) fail(`结束回合后残留 ${orderTest.leftover} 条特效（会在下一张牌时重播敌方动画）`);
+    if (orderTest.busy) fail('结束回合后仍处于播放状态');
+    if (orderTest.renderAt != null && orderTest.enemyMoves < 1) fail('结束回合没有播放敌方出手动画');
+    if (orderTest.renderAt != null && orderTest.lastPopupAt != null && orderTest.renderAt <= orderTest.lastPopupAt) {
+      fail(`下一回合在敌方行动动画播完前就抽了牌：render=${orderTest.renderAt}ms，最后飘字=${orderTest.lastPopupAt}ms ${orderTest.lastPopup}`);
+    }
+  }
 
   // 4. 打完这场 → 经费奖励 → 整备
   const afterFight = await evaluate('window.__t.playBattle()');
@@ -387,6 +481,55 @@ async function main() {
   if (formTest.form !== 'sky') fail('形态未切换为空中型');
   if (formTest.hand.length !== 4) fail('空中型手牌数量不正确');
 
+  // 9. 自选人间体：进剧本后「羁绊一览」必须能看到开局选好的羁绊（曾因按主角过滤而整页空白）
+  const customBondTest = await evaluate(`(() => {
+    const a = window.__app;
+    a.startNewRun();
+    const s = (a.db.scenarios || []).find((x) => x.enabled !== false);
+    a.chooseScenario(s.id);
+    a.chooseDifficulty((s.difficulties || [])[0].id);
+    a.chooseProtagonist('custom');
+    a.confirmCustomHost();
+    for (const b of a.db.bondList.slice(0, 2)) a.toggleBond(b.id);
+    const draft = a.bondDraft.slice();
+    a.startBondRun();
+    a.showBonds();
+    const cards = [...document.querySelectorAll('.modal .bond-card')];
+    const owned = cards.filter((c) => c.classList.contains('owned'));
+    const bondPanel = [...document.querySelectorAll('.map-side .side-panel')].find((x) =>
+      (x.querySelector('.side-title')?.textContent || '').startsWith('羁绊')
+    );
+    const out = {
+      screen: a.screen,
+      draft,
+      bonds: a.run ? a.run.bonds.slice() : [],
+      maxBonds: a.run ? a.run.maxBonds : 0,
+      cards: cards.length,
+      poolSize: a.run ? a.run.bondPool.length : -1,
+      owned: owned.length,
+      badges: owned.filter((c) => c.querySelector('.bond-owned')).length,
+      ownedFirst: cards.length ? cards[0].classList.contains('owned') : false,
+      head: document.querySelector('.modal .bond-view-head')?.textContent || '',
+      mapCount: bondPanel?.querySelector('.count')?.textContent || '',
+    };
+    a.modal = null;
+    a.render();
+    return out;
+  })()`);
+  if (customBondTest.screen !== 'map') fail(`自选人间体未进入地图：${JSON.stringify(customBondTest)}`);
+  if (customBondTest.bonds.length !== customBondTest.draft.length) {
+    fail(`自选人间体的开局羁绊没有带进对局：${JSON.stringify(customBondTest)}`);
+  }
+  if (customBondTest.cards !== customBondTest.poolSize) {
+    fail(`自选人间体的羁绊一览应列出全部羁绊池 ${customBondTest.poolSize} 张，实际 ${customBondTest.cards}：${JSON.stringify(customBondTest)}`);
+  }
+  if (customBondTest.owned !== customBondTest.bonds.length || customBondTest.badges !== customBondTest.bonds.length || !customBondTest.ownedFirst) {
+    fail(`自选人间体的羁绊一览没有显示已选择的羁绊：${JSON.stringify(customBondTest)}`);
+  }
+  if (customBondTest.mapCount !== `${customBondTest.bonds.length} / ${customBondTest.maxBonds}`) {
+    fail(`地图羁绊计数应为「已选 / 上限」：${JSON.stringify(customBondTest)}`);
+  }
+
   // 8. 帮助
   await evaluate(`(() => { window.__app.showHelp(); return true; })()`);
   await wait(300);
@@ -394,7 +537,10 @@ async function main() {
 
   console.log('流程节点:', visited.join(' → '));
   console.log('开局:', JSON.stringify(bond));
+  console.log('羁绊一览:', JSON.stringify(bondListTest));
+  console.log('自选人间体羁绊:', JSON.stringify(customBondTest));
   console.log('DOM 交互:', JSON.stringify(domTest));
+  console.log('动画顺序:', JSON.stringify(orderTest));
   console.log('战斗结算:', JSON.stringify(afterFight));
   console.log('强化:', JSON.stringify(upgradeTest));
   console.log('中途:', JSON.stringify(mid));

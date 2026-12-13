@@ -1,7 +1,7 @@
 // 一局游戏的状态：飞燕一号、人间体强化、羁绊、经费、地图进度、存档。
 import { Rng, randomSeed, hashSeed } from './rng.js';
 import { generateActMap } from './mapgen.js';
-import { rollBudget } from './data.js';
+import { rollBudget, ultraFor, ultraByName } from './data.js';
 
 const SAVE_VERSION = 2;
 
@@ -29,6 +29,12 @@ export class Run {
     this.passives = opts.passives
       ? [...opts.passives]
       : (protagonistDef?.passives || []).slice(0, 1);
+    // 东光太郎「现在正是拯救地球之时」：出击时已解锁的奥特兄弟数量
+    this.unlockedAllies = Math.max(0, Math.min(4, Number(opts.allies) || 0));
+    // 东光太郎「母亲的相片」：一局只能救一次，跨战斗持久化
+    this.motherPhotoUsed = false;
+    // 高山我梦「人类自己的意志」：获得羁绊后排队一次整备
+    this.pendingUpgrade = false;
     this.budget = 0;
     this.vehicleUp = { fuel: 0, armor: 0, speed: 0, firepower: 0 };
     this.humanUp = { physique: 0, control: 0, aim: 0 };
@@ -39,11 +45,23 @@ export class Run {
     this.vehicleMaxHp = mech.maxHp;
     this.vehicleHp = this.vehicleMaxHp;
     this.deck = mech.deck.map((id) => ({ id }));
+    // 矢的战法：出击时给机体牌组补一张「大和战法」（0 费，单体装甲破损）
+    if ((this.passives || []).includes('yamato_art') && this.db.cards?.has('yamato_tactics')) {
+      this.deck.push({ id: 'yamato_tactics' });
+    }
+    // 与你再翱翔：机体牌组补一张「未来能源」（0 费，回 2 能量）
+    if ((this.passives || []).includes('fly_with_you') && this.db.cards?.has('future_energy')) {
+      this.deck.push({ id: 'future_energy' });
+    }
+    // 开局就带着的羁绊：结算「获得时」效果（升级 / 追加卡牌）
+    for (const id of this.bonds) this.applyBondEffects(id);
     this.actIndex = 0;
     this.maps = [];
     this.current = null;
     this.path = [];
     this.stats = { floors: 0, battles: 0, elites: 0, budgetEarned: 0, cardsPlayed: 0, startedAt: Date.now() };
+    // 星野勇·跟随登机：开局就带着他时直接给 50 经费
+    if (this.bonds.includes('hoshino')) this.addBudget(50);
     this.victory = false;
     this.finalPrepped = false;
     this.defeated = false;
@@ -76,9 +94,15 @@ export class Run {
     return this.mech.name;
   }
 
+  // 当前人间体变身后的奥特曼模板（迪迦 / 戴拿）：数值、形态、牌组都从这里取。
+  // 自定义人间体会在出击时选一位人间体的奥特曼，所以先按名字认，再按归属。
+  get ultra() {
+    return (this.ultraman && ultraByName(this.db, this.ultraman)) || ultraFor(this.db, this.protagonist);
+  }
+
   // 当前人间体变身后的奥特曼名字（优先取人间体配置，回退到模板里的全局名字）
   get tigaName() {
-    return this.ultraman || this.db.config.tiga?.name || '奥特曼';
+    return this.ultraman || this.ultra?.name || '奥特曼';
   }
 
   // 当前人间体的变身器名字（每位人间体各不相同，缺省用「变身器」）
@@ -117,20 +141,20 @@ export class Run {
   get critChance() {
     const cfg = this.db.config;
     const extra = this.passives?.includes('immortal_asuka') ? 10 : 0;
-    return cfg.tiga.baseCrit + this.humanUp.aim * cfg.human.aimCrit + this.bondBonus('crit') + extra;
+    return this.ultra.baseCrit + this.humanUp.aim * cfg.human.aimCrit + this.bondBonus('crit') + extra;
   }
 
   get tigaMaxHp() {
     const cfg = this.db.config;
     const mult = 1 + (cfg.human.physiqueScale / 100) * this.humanUp.physique;
-    return Math.floor(this.vehicleMaxHp * cfg.tiga.hpMultiplier * mult);
+    return Math.floor(this.vehicleMaxHp * this.ultra.hpMultiplier * mult);
   }
 
   get tigaTurns() {
     let extra = (this.passives || []).includes('awakening') ? 1 : 0;
     // 不要放弃这份感情：每 2 位羁绊再多撑 1 回合
     if ((this.passives || []).includes('bond_time')) extra += Math.floor((this.bonds?.length || 0) / 2);
-    return this.db.config.tiga.baseTurns + this.humanUp.control * this.db.config.human.controlTurns + extra;
+    return this.ultra.baseTurns + this.humanUp.control * this.db.config.human.controlTurns + extra;
   }
 
   bondBonus(type) {
@@ -151,6 +175,43 @@ export class Run {
     return this.bonds.includes(id);
   }
 
+  // 羁绊的「获得时 / 进阶时」效果：升级、追加卡牌、经费
+  applyBondEffects(id, key = 'effects') {
+    const bond = this.db.bonds.get(id);
+    for (const e of bond?.[key] || []) {
+      if (e.type === 'upgrade') {
+        const up = e.kind === 'vehicle' ? this.vehicleUp : this.humanUp;
+        if (!up || !(e.key in up)) continue;
+        up[e.key] += e.amount || 1;
+        if (e.kind === 'vehicle' && e.key === 'armor') this.vehicleMaxHp += 5 * (e.amount || 1);
+      } else if (e.type === 'add_card' && this.db.cards?.has(e.card)) {
+        this.deck.push({ id: e.card });
+      } else if (e.type === 'budget') {
+        this.addBudget(e.amount || 0);
+      }
+    }
+  }
+
+  // 事件池：本幕事件 + 本主角尚未招募的羁绊事件；自定义主角可以遇到所有人的羁绊
+  eventPool() {
+    const out = [];
+    const seen = new Set();
+    const add = (ev) => {
+      if (!ev || seen.has(ev.id)) return;
+      if (ev.protagonist && this.protagonist !== 'custom' && ev.protagonist !== this.protagonist) return;
+      if (ev.bond && this.bonds.includes(ev.bond)) return;
+      seen.add(ev.id);
+      out.push(ev);
+    };
+    for (const id of this.act?.events || []) add(this.db.events.get(id));
+    for (const ev of this.db.eventList) if (ev.protagonist) add(ev);
+    if (!out.length) {
+      const fallback = this.db.events.get('supply_drop');
+      if (fallback) out.push(fallback);
+    }
+    return out;
+  }
+
   addBond(id) {
     if (!id || this.bonds.includes(id) || !this.db.bonds.has(id)) return false;
     const bond = this.db.bonds.get(id);
@@ -158,6 +219,11 @@ export class Run {
     if (this.protagonist !== 'custom' && (bond.protagonist || 'daigo') !== this.protagonist) return false;
     if (this.bonds.length >= this.maxBonds) return false;
     this.bonds.push(id);
+    // 人类自己的意志：每获得一位羁绊，就能额外整备一次
+    if ((this.passives || []).includes('human_will')) this.pendingUpgrade = true;
+    // 星野勇·跟随登机：获得时立刻 +50 经费
+    if (id === 'hoshino') this.addBudget(50);
+    this.applyBondEffects(id);
     return true;
   }
 
@@ -176,6 +242,7 @@ export class Run {
     if (!this.canUnlockBondAbility(id)) return null;
     this.budget -= this.bondAbilityCost;
     this.bondAbilities.push(id);
+    this.applyBondEffects(id, 'abilityEffects');
     return this.db.bonds.get(id);
   }
 
@@ -220,9 +287,16 @@ export class Run {
   }
 
   upgrade(kind, key) {
-    const cost = this.upgradeCost(kind, key);
+    let cost = this.upgradeCost(kind, key);
     if (cost == null || this.budget < cost) return false;
-    this.budget -= cost;
+    // 木梶洋一·极速开发：机体强化 5% 几率不花经费
+    let free = false;
+    if (kind === 'vehicle' && (this.bonds || []).includes('kaji') && this.rng.next() * 100 < 5) {
+      free = true;
+      cost = 0;
+    }
+    if (!free) this.budget -= cost;
+    this.lastUpgradeFree = free;
     if (kind === 'vehicle') this.vehicleUp[key]++;
     else this.humanUp[key]++;
     if (kind === 'vehicle' && key === 'armor') this.vehicleMaxHp += 5;
@@ -311,17 +385,38 @@ export class Run {
   }
 
   // 道中补给：本机自带牌 + 通用补给牌，抽 5 张；绝不掺别的机体特有卡
-  supplyOptions(rng = this.rng, count = 5) {
+  supplyOptions(rng = this.rng, count = 5, exclude = []) {
     const banned = new Set();
     for (const m of this.db.config.mechs || []) {
       if (m.id === this.mechId) continue;
       for (const id of m.special || []) banned.add(id);
     }
+    const skip = new Set(exclude || []);
     const pool = [];
     for (const id of this.mech.deck || []) pool.push(id);
     for (const id of this.db.config.supplyPool || []) pool.push(id);
-    const ids = [...new Set(pool)].filter((id) => this.db.cards.has(id) && !banned.has(id));
-    return rng.shuffle(ids).slice(0, Math.min(count, ids.length));
+    const ids = [...new Set(pool)].filter((id) => this.db.cards.has(id) && !banned.has(id) && !skip.has(id));
+    // 炼金之星：补给 / 整备时选择列表多一张
+    const extra = (this.passives || []).includes('alchemy_star') ? 1 : 0;
+    return rng.shuffle(ids).slice(0, Math.min(count + extra, ids.length));
+  }
+
+  // 补给 / 整备的换牌刷新：每个节点第一次免费，之后 10 / 20 / 40 / 80…
+  refreshCost(refreshes = 0) {
+    return refreshes === 0 ? 0 : 10 * 2 ** (refreshes - 1);
+  }
+
+  // 重新随机可替换卡牌；已经换到牌库里的卡不会再次出现。
+  refreshOptions(record) {
+    if (!record) return { ok: false, reason: 'none' };
+    const n = record.refreshes || 0;
+    const cost = this.refreshCost(n);
+    if (this.budget < cost) return { ok: false, cost, reason: 'budget' };
+    const count = record.count || (record.options || []).length || 2;
+    this.budget -= cost;
+    record.refreshes = n + 1;
+    record.options = this.supplyOptions(this.rng, count, record.used || []);
+    return { ok: true, cost, options: record.options };
   }
 
   rewardFor(node) {
@@ -368,6 +463,9 @@ export class Run {
       device: this.device,
       mechId: this.mechId,
       passives: this.passives,
+      unlockedAllies: this.unlockedAllies,
+      motherPhotoUsed: this.motherPhotoUsed,
+      pendingUpgrade: this.pendingUpgrade,
       bonds: this.bonds,
       bondAbilities: this.bondAbilities,
       lightEarned: this.lightEarned,
@@ -420,6 +518,9 @@ export class Run {
     run.passives = Array.isArray(data.passives)
       ? data.passives
       : (db.config.protagonists?.find((p) => p.id === run.protagonist)?.passives || []).slice(0, 1);
+    run.unlockedAllies = Math.max(0, Math.min(4, Number(data.unlockedAllies) || 0));
+    run.motherPhotoUsed = !!data.motherPhotoUsed;
+    run.pendingUpgrade = !!data.pendingUpgrade;
     run.budget = data.budget || 0;
     run.vehicleUp = data.vehicleUp || { fuel: 0, armor: 0, speed: 0, firepower: 0 };
     run.humanUp = { physique: 0, control: 0, aim: 0, ...(data.humanUp || {}) };

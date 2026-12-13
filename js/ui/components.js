@@ -143,6 +143,12 @@ export function hpBar(hp, max, cls = 'fbar') {
   return h('div', { class: `hp-bar ${cls}` }, h('i', { style: { width: `${pct(hp, max)}%` } }));
 }
 
+// 难度星级：1-5 星，用实心/空心星拼出来（剧本选择与难度选择共用）
+export function starsText(n) {
+  const v = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+  return '★'.repeat(v) + '☆'.repeat(5 - v);
+}
+
 export function statusChips(app, statuses) {
   const wrap = h('div', { class: 'status-row' });
   const cfg = app.db.config.statuses;
@@ -369,7 +375,7 @@ export function helpModal(app) {
           h(
             'p',
             {},
-            '奥特曼的生命是当前机体基础耐久的 2 倍，基础存在 4 回合、暴击 20%。体格提升生命，操纵提升回合，瞄准提升暴击。三幂或者四幂的关底BOSS每回合行动 2 次。'
+            '奥特曼的生命按机体基础耐久计算：迪迦 ×2、4 回合；戴拿 ×1.8、3 回合。两者基础暴击 20%。体格提升生命，操纵提升回合，瞄准提升暴击。迪迦可自由切换三种形态（每次 1 行动）；戴拿只能进入强壮型 / 奇迹型其中一条分支（之后只能切回闪亮型），但切换费用按本回合第几次切换递增：0 / 1 / 2…，每回合重置。三幂或者四幂的关底BOSS每回合行动 2 次。'
           ),
           h(
             'p',
@@ -407,29 +413,68 @@ export function helpModal(app) {
   });
 }
 
+// 羁绊一览：按本局能招募的池子列出（自定义人间体不限出身 = 全部羁绊），
+// 已招募的排在前面并标出来——自选人间体打开时不能是一片空白。
 export function bondModal(app, onPick) {
+  const run = app.run;
+  const pool = run?.bondPool || app.db.bondList;
+  const ownedOf = (b) => !!(run && run.hasBond(b.id));
+  const list = [...pool].sort((a, b) => Number(ownedOf(b)) - Number(ownedOf(a)));
   setModal(app, {
-    title: '选择羁绊',
+    title: '羁绊一览',
     build: () => {
+      const owned = list.filter(ownedOf).length;
+      const wrap = h('div', { class: 'bond-view' });
+      wrap.appendChild(
+        h(
+          'p',
+          { class: 'hint bond-view-head' },
+          `已招募 ${owned} / ${run?.maxBonds ?? list.length} 位` +
+            (run?.protagonist === 'custom' ? ' · 自定义人间体不限出身' : '') +
+            ' · 新羁绊只能在事件中招募'
+        )
+      );
       const grid = h('div', { class: 'bond-grid' });
-      for (const b of app.db.bondList.filter((x) => (x.protagonist || 'daigo') === (app.run?.protagonist || 'daigo'))) {
-        const owned = app.run.hasBond(b.id);
+      for (const b of list) {
+        const has = ownedOf(b);
         grid.appendChild(
           h(
             'button',
             {
-              class: `bond-card ${owned ? 'owned' : ''}`,
-              disabled: owned,
-              onclick: owned ? null : () => onPick(b.id),
+              class: `bond-card ${has ? 'owned' : ''}`,
+              disabled: has,
+              onclick: has ? null : () => onPick && onPick(b.id),
             },
-            h('div', { class: 'bond-glyph' }, b.glyph),
+            h('div', { class: 'bond-glyph' }, b.glyph || '绊'),
             h('div', { class: 'bond-name' }, b.name),
             h('div', { class: 'bond-role' }, b.role),
-            h('div', { class: 'bond-desc' }, b.desc)
+            h('div', { class: 'bond-desc' }, b.desc),
+            has ? h('div', { class: 'bond-owned' }, '已招募') : null
           )
         );
       }
-      return grid;
+      wrap.appendChild(grid);
+      return wrap;
     },
   });
+}
+
+// 补给 / 整备的换牌刷新按钮：第一次免费，之后 10 / 20 / 40 / 80…
+// record 是 payload.supply 或 payload.shop（含 options / used / refreshes）。
+export function cardRefreshButton(app, record, kind) {
+  if (!record) return null;
+  const max = record.max || (kind === 'shop' ? 1 : 2);
+  const full = (record.used || []).length >= max;
+  const cost = app.run.refreshCost(record.refreshes || 0);
+  const enough = app.run.budget >= cost;
+  return h(
+    'button',
+    {
+      class: 'btn small',
+      disabled: full || !enough,
+      title: full ? '替换名额已经用完' : enough ? '重新随机可替换的卡牌' : `经费不足（需要 ${cost}）`,
+      onclick: full || !enough ? null : () => app.refreshCards(kind),
+    },
+    cost === 0 ? '刷新（免费）' : `刷新 ${cost} 经费`
+  );
 }

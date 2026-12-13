@@ -41,16 +41,17 @@
       "name": "居间惠·雅格迪斯号庇护",
       "glyph": "惠",
       "role": "GUTS 队长",
-      "desc": "战斗开始时，雅格迪斯号展开庇护，获得 6 点护盾。",
+      "desc": "战斗开始时，雅格迪斯号展开庇护，获得 2 层护盾强化（获得护盾时每层 +1）。",
       "trigger": "combat_start",
       "effects": [
         {
-          "type": "block",
-          "amount": 6
+          "type": "status_self",
+          "status": "dexterity",
+          "amount": 2
         }
       ],
       "abilityName": "我也不再相信命运",
-      "abilityDesc": "获得护盾时，数值 +50%。",
+      "abilityDesc": "获得护盾时，数值 +30%。",
       "protagonist": "daigo"
     },
     {
@@ -96,7 +97,7 @@
         }
       ],
       "abilityName": "人心中除了黑暗还有光明",
-      "abilityDesc": "战机受到的伤害 -2，迪迦受到的单次伤害 -5。",
+      "abilityDesc": "战机受到的伤害 -2，奥特曼受到的单次伤害 -5。",
       "protagonist": "daigo"
     },
     {
@@ -104,11 +105,12 @@
       "name": "野瑞八隅·电子讯号支援",
       "glyph": "瑞",
       "role": "GUTS 通讯员",
-      "desc": "战斗开始时，电子讯号支援让你抽 1 张战术卡。",
+      "desc": "战斗开始时，获得 1 层战术分析（每回合多抽 1 张战术卡）。",
       "trigger": "combat_start",
       "effects": [
         {
-          "type": "draw",
+          "type": "status_self",
+          "status": "power_draw",
           "amount": 1
         }
       ],
@@ -181,7 +183,7 @@
       "name": "绿川麻衣·数据分析",
       "glyph": "舞",
       "role": "超级胜利队通讯员",
-      "desc": "如果敌方有力量/能源/炮火层数，每回合随机削弱其中一种 1 层。",
+      "desc": "敌方每回合失去 1 层炮火。",
       "trigger": "passive",
       "effects": [],
       "abilityName": "我最喜欢的戴拿",
@@ -192,7 +194,7 @@
       "id": "yamamoto",
       "name": "山中一郎·神枪手",
       "glyph": "山",
-      "role": "MAT 队员",
+      "role": "TAC 队神枪手",
       "desc": "战斗开始时，对耐久最高的敌人造成 12 点伤害。",
       "trigger": "combat_start",
       "effects": [
@@ -209,7 +211,7 @@
       "id": "ryu",
       "name": "龙五郎·炮火支援",
       "glyph": "龙",
-      "role": "MAT 队长",
+      "role": "TAC 队队长",
       "desc": "战斗开始时，提供 3 层炮火。",
       "trigger": "combat_start",
       "effects": [
@@ -227,13 +229,304 @@
       "id": "umezu",
       "name": "梅津段·看见奥特之星",
       "glyph": "梅",
-      "role": "MAT 队员",
+      "role": "奥特六弟",
       "desc": "受到不良状态影响时，为自身附加 1 回合光明。",
       "trigger": "passive",
       "effects": [],
       "abilityName": "奥特曼的第六个弟弟",
       "abilityDesc": "每场战斗的第 6 回合，额外抽 3 张卡。",
       "protagonist": "hokuto_minami"
+    },
+    {
+      "id": "yoshimura",
+      "name": "吉村公三·生物字典",
+      "glyph": "吉",
+      "role": "TAC 队医",
+      "desc": "战斗第一回合，造成的伤害 +2。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "奏响TAC之歌",
+      "abilityDesc": "进入战斗时，每有 1 位羁绊，获得 1 层炮火与 1 层能源。",
+      "protagonist": "hokuto_minami"
+    },
+    {
+      "id": "kaji",
+      "name": "木梶洋一·极速开发",
+      "glyph": "梶",
+      "role": "TAC 整备主任",
+      "desc": "强化机体时，有 5% 几率不消耗经费。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "细胞破坏弹",
+      "abilityDesc": "战斗第 5 回合，对耐久最高的敌人造成 20 点伤害。",
+      "protagonist": "hokuto_minami"
+    },
+    {
+      "id": "mikawa",
+      "name": "美川典子·胸针炸弹",
+      "glyph": "典",
+      "role": "TAC 通讯员",
+      "desc": "战斗开始时，对所有「宇宙」词条的敌人造成 7 点伤害。",
+      "trigger": "combat_start",
+      "effects": [],
+      "abilityName": "现在应该解除你的禁闭",
+      "abilityDesc": "不会受到眩晕影响。",
+      "protagonist": "hokuto_minami"
+    },
+    {
+      "id": "muramatsu",
+      "name": "村松敏夫·冷静的决策",
+      "glyph": "松",
+      "role": "SSSP 队长",
+      "desc": "被施加侵蚀或失衡时，随机获得 3~8 经费。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "决胜的青石",
+      "abilityDesc": "敌人被施加装甲破损时，立刻受到 5 点伤害。",
+      "protagonist": "hayata"
+    },
+    {
+      "id": "ide",
+      "name": "伊初光弘·火力改造",
+      "glyph": "初",
+      "role": "SSSP 队员",
+      "desc": "战斗开始时，获得 3 层炮火。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "firepower",
+          "amount": 3
+        }
+      ],
+      "abilityName": "只会说些冠冕堂皇的话",
+      "abilityDesc": "受到多段攻击时，有 40% 几率获得 5 点护盾。",
+      "protagonist": "hayata"
+    },
+    {
+      "id": "arashi",
+      "name": "岚大助·超人之躯",
+      "glyph": "岚",
+      "role": "SSSP 队员",
+      "desc": "受到的单段攻击伤害 -2。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "不要射击，岚",
+      "abilityDesc": "单段攻击卡牌造成的伤害 +1。",
+      "protagonist": "hayata"
+    },
+    {
+      "id": "fuji",
+      "name": "富士明子·通讯中枢",
+      "glyph": "富",
+      "role": "SSSP 通讯员",
+      "desc": "可以预见敌方所有的行动计划：意图会列出全部行动，悬停可查看完整招式库。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "加班的咖啡",
+      "abilityDesc": "机体燃油 +2。",
+      "protagonist": "hayata"
+    },
+    {
+      "id": "hoshino",
+      "name": "星野勇·跟随登机",
+      "glyph": "勇",
+      "role": "SSSP 少年队员",
+      "desc": "获得此羁绊时，立刻得到 50 经费。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "潜入解救",
+      "abilityDesc": "不会受到眩晕、石化、冻结、麻痹的影响。",
+      "protagonist": "hayata"
+    },
+    {
+      "id": "iwamoto",
+      "name": "岩本博士·宇宙化改造",
+      "glyph": "岩",
+      "role": "SSSP 科学班",
+      "desc": "机体速度 +1。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "无重力弹",
+      "abilityDesc": "奥特曼的持续回合结束或耐久清空时，对随机一名敌人造成 30 点火力伤害。",
+      "protagonist": "hayata"
+    },
+    {
+      "id": "kiriyama",
+      "name": "桐山薰·V3的支援",
+      "glyph": "桐",
+      "role": "UG 队长",
+      "desc": "战斗开始时，对耐久最少的敌人造成 1 回合眩晕。",
+      "trigger": "combat_start",
+      "effects": [],
+      "abilityName": "地球要靠我们人类自己来守卫",
+      "abilityDesc": "战斗开始时，获得 5 层炮火。",
+      "protagonist": "dan_moroboshi"
+    },
+    {
+      "id": "furuhashi",
+      "name": "古桥茂·北海道男儿的使命",
+      "glyph": "古",
+      "role": "UG 队员",
+      "desc": "机体燃料耗尽、进行修整时，受到的伤害 -35%。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "团一定还活着",
+      "abilityDesc": "回合结束时，15% 几率本回合不消耗燃油。",
+      "protagonist": "dan_moroboshi"
+    },
+    {
+      "id": "yuriannu",
+      "name": "尤里安奴·医务包扎",
+      "glyph": "安",
+      "role": "UG 队员",
+      "desc": "使用恢复耐久的卡牌时，额外恢复 2% 最大耐久。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "安奴，安奴！",
+      "abilityDesc": "自身耐久不足 30% 时，每回合开始时解除所有不良状态。",
+      "protagonist": "dan_moroboshi"
+    },
+    {
+      "id": "amagi",
+      "name": "天成·克服火药",
+      "glyph": "天",
+      "role": "UG 队员",
+      "desc": "获得炮火时，额外获得 1 层炮火。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "那就变成奥特曼",
+      "abilityDesc": "奥特曼登场时，获得 3 层能源与 3 层力量。",
+      "protagonist": "dan_moroboshi"
+    },
+    {
+      "id": "soga",
+      "name": "索加·必杀的0.1秒",
+      "glyph": "索",
+      "role": "UG 队员",
+      "desc": "回合结束时，35% 几率对速度最快的敌人造成 2 点伤害并施加 1 回合失衡。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "我去救他出来",
+      "abilityDesc": "为自身赋予增益时，50% 几率解除 1 个不良状态。",
+      "protagonist": "dan_moroboshi"
+    },
+    {
+      "id": "seven_boss",
+      "name": "赛文上司·只有一个忠告",
+      "glyph": "文",
+      "role": "光之国的上司",
+      "desc": "战斗开始时，获得 1 层战术分析。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "power_draw",
+          "amount": 1
+        }
+      ],
+      "abilityName": "这次真的会死的",
+      "abilityDesc": "奥特曼形态的持续回合 +1。",
+      "protagonist": "dan_moroboshi"
+    },
+    {
+      "id": "shirogane",
+      "name": "白勇三四郎·真相不会永远被埋没",
+      "glyph": "白",
+      "role": "DASH 队长",
+      "desc": "每回合有 25% 几率消除敌方全体的护盾。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "用双手改写人类的未来",
+      "abilityDesc": "每场战斗一次，受到致命伤时保留 1 点耐久并获得 1 层战术分析。",
+      "protagonist": "kazamori_masaki"
+    },
+    {
+      "id": "shima",
+      "name": "圭介志摩·驾驶支援",
+      "glyph": "圭",
+      "role": "DASH 队员",
+      "desc": "获得时，人间体操纵 +1。",
+      "trigger": "passive",
+      "effects": [
+        {
+          "type": "upgrade",
+          "kind": "human",
+          "key": "control",
+          "amount": 1
+        }
+      ],
+      "abilityName": "飞鹰一号火力支援",
+      "abilityDesc": "机体火力 +1。",
+      "abilityEffects": [
+        {
+          "type": "upgrade",
+          "kind": "vehicle",
+          "key": "firepower",
+          "amount": 1
+        }
+      ],
+      "protagonist": "kazamori_masaki"
+    },
+    {
+      "id": "mizuno",
+      "name": "水野琢磨·情报分析",
+      "glyph": "水",
+      "role": "DASH 队员",
+      "desc": "敌方每回合失去 1 层能源。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "我的心绝无虚假",
+      "abilityDesc": "不会受到干扰的影响。",
+      "protagonist": "kazamori_masaki"
+    },
+    {
+      "id": "hayakawa",
+      "name": "早川里美·星之物语",
+      "glyph": "早",
+      "role": "DASH 队员",
+      "desc": "获得时，人间体瞄准 +1。",
+      "trigger": "passive",
+      "effects": [
+        {
+          "type": "upgrade",
+          "kind": "human",
+          "key": "aim",
+          "amount": 1
+        }
+      ],
+      "abilityName": "不要忘了你就是你",
+      "abilityDesc": "变身时，将自身受到的不良状态赋予敌方。",
+      "protagonist": "kazamori_masaki"
+    },
+    {
+      "id": "furuhashi_k",
+      "name": "古桥茂·拜托你了",
+      "glyph": "古",
+      "role": "DASH 队员",
+      "desc": "获得时，机体牌组追加 1 张「精心培养的后辈」。",
+      "trigger": "passive",
+      "effects": [
+        {
+          "type": "add_card",
+          "card": "cherished_junior"
+        }
+      ],
+      "abilityName": "请你相信地球人",
+      "abilityDesc": "机体每回合能量上限 +1。",
+      "protagonist": "kazamori_masaki"
+    },
+    {
+      "id": "kashiwa",
+      "name": "何志参谋·友谊计划",
+      "glyph": "何",
+      "role": "DASH 参谋",
+      "desc": "受到「宇宙」词条敌人的攻击时，对其造成 3 点伤害。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "保护我热爱的人类",
+      "abilityDesc": "每回合抽卡 +1。",
+      "protagonist": "kazamori_masaki"
     }
   ]
 }

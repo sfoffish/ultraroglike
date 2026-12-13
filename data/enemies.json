@@ -11,7 +11,7 @@
       ],
       "atk": 9,
       "def": 3,
-      "spd": 3,
+      "spd": -3,
       "tags": [
         "超古代"
       ],
@@ -22,6 +22,8 @@
           "name": "熔岩射线",
           "intent": "attack",
           "damage": 8,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 1 }],
           "weight": 55
         },
         {
@@ -53,7 +55,7 @@
       ],
       "atk": 8,
       "def": 2,
-      "spd": 6,
+      "spd": 4,
       "tags": [
         "超古代"
       ],
@@ -72,6 +74,8 @@
           "name": "光弹",
           "intent": "attack",
           "damage": 7,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
           "weight": 30
         },
         {
@@ -96,7 +100,7 @@
       ],
       "atk": 9,
       "def": 5,
-      "spd": 2,
+      "spd": -4,
       "tags": [],
       "desc": "独角的加库玛α，以岩石为食，皮糙肉厚，行动迟缓。",
       "moves": [
@@ -105,6 +109,8 @@
           "name": "岩石炮弹",
           "intent": "attack",
           "damage": 8,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 1 }],
           "weight": 50
         },
         {
@@ -137,7 +143,7 @@
       ],
       "atk": 10,
       "def": 3,
-      "spd": 5,
+      "spd": 0,
       "tags": [],
       "desc": "第一代基里艾洛德人，自称天使的异星生命，以狱炎弹与精神攻击作战。",
       "moves": [
@@ -146,6 +152,8 @@
           "name": "火焰弹",
           "intent": "attack",
           "damage": 9,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 1 }],
           "weight": 50
         },
         {
@@ -178,7 +186,7 @@
       ],
       "atk": 9,
       "def": 2,
-      "spd": 7,
+      "spd": 4,
       "tags": [
         "超古代"
       ],
@@ -221,7 +229,7 @@
       ],
       "atk": 11,
       "def": 6,
-      "spd": 2,
+      "spd": -4,
       "tags": [],
       "elite": true,
       "desc": "双角的加库玛β，α的兄长，双角能放电，性格比α更凶暴。",
@@ -262,7 +270,7 @@
       ],
       "atk": 12,
       "def": 4,
-      "spd": 3,
+      "spd": -3,
       "tags": [
         "超古代"
       ],
@@ -274,6 +282,8 @@
           "name": "熔岩爆发",
           "intent": "attack",
           "damage": 13,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 2 }],
           "weight": 35
         },
         {
@@ -315,7 +325,7 @@
       ],
       "atk": 12,
       "def": 4,
-      "spd": 6,
+      "spd": 1,
       "tags": [],
       "desc": "基里艾洛德人Ⅱ的基本形态（炎魔战士），狱炎弹足以熔化机翼。",
       "moves": [
@@ -357,7 +367,7 @@
       ],
       "atk": 11,
       "def": 4,
-      "spd": 8,
+      "spd": 5,
       "tags": [
         "超古代"
       ],
@@ -400,7 +410,7 @@
       ],
       "atk": 11,
       "def": 3,
-      "spd": 5,
+      "spd": 1,
       "tags": [],
       "desc": "被封印在神社里的鬼。白毛、双角、手持太刀，夜里会下山。",
       "moves": [
@@ -441,7 +451,7 @@
       ],
       "atk": 14,
       "def": 5,
-      "spd": 6,
+      "spd": 0,
       "tags": [
         "光"
       ],
@@ -486,7 +496,7 @@
       ],
       "atk": 14,
       "def": 5,
-      "spd": 6,
+      "spd": 0,
       "tags": [],
       "boss": true,
       "desc": "为对抗强力型迪迦而变化的形态，装甲与腕刃大幅强化，近战压倒性强。",
@@ -538,7 +548,7 @@
       ],
       "atk": 12,
       "def": 3,
-      "spd": 9,
+      "spd": 6,
       "tags": [
         "超古代"
       ],
@@ -581,7 +591,7 @@
       ],
       "atk": 13,
       "def": 5,
-      "spd": 3,
+      "spd": -5,
       "tags": [
         "植物"
       ],
@@ -624,7 +634,7 @@
       ],
       "atk": 16,
       "def": 6,
-      "spd": 4,
+      "spd": 1,
       "tags": [
         "异次元"
       ],
@@ -636,6 +646,8 @@
           "name": "蓝色火球",
           "intent": "attack",
           "damage": 13,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 1 }],
           "weight": 40
         },
         {
@@ -668,9 +680,10 @@
       ],
       "atk": 16,
       "def": 6,
-      "spd": 3,
+      "spd": -4,
       "tags": [
         "超古代",
+        "水生",
         "黑暗的支配者"
       ],
       "boss": true,
@@ -692,6 +705,8 @@
           "intent": "attack",
           "damage": 10,
           "times": 3,
+          "target": "self",
+          "statuses": [{ "status": "strength", "amount": 1 }],
           "weight": 30
         },
         {
@@ -742,7 +757,7 @@
       ],
       "atk": 15,
       "def": 6,
-      "spd": 2,
+      "spd": -3,
       "tags": [],
       "desc": "银色的怪力恐龙，视力很差，但力量和防御都极为可怕。",
       "art": "assets/art/silvergon.png",
@@ -783,7 +798,7 @@
       ],
       "atk": 14,
       "def": 6,
-      "spd": 3,
+      "spd": -2,
       "tags": [],
       "desc": "金色的角龙，能操纵闪电与电磁屏障，和希尔巴贡如同镜像。",
       "art": "assets/art/goldras.png",
@@ -823,7 +838,7 @@
       ],
       "atk": 14,
       "def": 5,
-      "spd": 3,
+      "spd": -2,
       "tags": [
         "宇宙"
       ],
@@ -867,7 +882,7 @@
       ],
       "atk": 13,
       "def": 4,
-      "spd": 5,
+      "spd": 3,
       "tags": [
         "宇宙"
       ],
@@ -879,6 +894,8 @@
           "name": "破坏光弹",
           "intent": "attack",
           "damage": 10,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
           "weight": 45
         },
         {
@@ -903,722 +920,2521 @@
       "name": "卡蜜拉",
       "glyph": "卡",
       "act": 4,
-      "hp": [150, 160],
+      "hp": [
+        150,
+        160
+      ],
       "atk": 17,
       "def": 6,
-      "spd": 6,
-      "tags": ["超古代"],
+      "spd": 0,
+      "tags": [
+        "超古代"
+      ],
       "elite": true,
       "desc": "超古代文明的三位黑暗巨人之一。她的光鞭和怨念一样长，三千万年都没松开过。",
       "moves": [
-        { "id": "whip", "name": "黑暗光鞭", "intent": "attack", "damage": 9, "times": 2, "weight": 40 },
-        { "id": "crush", "name": "黑暗冲击", "intent": "attack", "damage": 22, "weight": 30 },
-        { "id": "spite", "name": "怨念", "intent": "debuff", "status": "weak", "amount": 2, "weight": 20 },
-        { "id": "guard", "name": "暗之护壁", "intent": "defend", "block": 18, "weight": 10 }
-      ]
+        {
+          "id": "whip",
+          "name": "黑暗光鞭",
+          "intent": "attack",
+          "damage": 9,
+          "times": 2,
+          "weight": 40
+        },
+        {
+          "id": "crush",
+          "name": "黑暗冲击",
+          "intent": "attack",
+          "damage": 22,
+          "weight": 30
+        },
+        {
+          "id": "spite",
+          "name": "怨念",
+          "intent": "debuff",
+          "status": "weak",
+          "amount": 2,
+          "weight": 20
+        },
+        {
+          "id": "guard",
+          "name": "暗之护壁",
+          "intent": "defend",
+          "block": 18,
+          "weight": 10
+        }
+      ],
+      "art": "assets/art/camearra.png"
     },
     {
       "id": "hudra",
       "name": "希特拉",
       "glyph": "希",
       "act": 4,
-      "hp": [96, 106],
+      "hp": [
+        96,
+        106
+      ],
       "atk": 15,
       "def": 3,
-      "spd": 11,
-      "tags": ["超古代"],
+      "spd": 7,
+      "tags": [
+        "超古代"
+      ],
       "desc": "黑暗巨人里最快的一个，出手快到只剩残影。",
       "moves": [
-        { "id": "rush", "name": "疾风连击", "intent": "attack", "damage": 7, "times": 3, "weight": 40 },
-        { "id": "slash", "name": "光刃斩", "intent": "attack", "damage": 14, "weight": 35 },
-        { "id": "afterimage", "name": "残影", "intent": "buff", "status": "strength", "amount": 2, "weight": 25 }
-      ]
+        {
+          "id": "rush",
+          "name": "疾风连击",
+          "intent": "attack",
+          "damage": 7,
+          "times": 3,
+          "weight": 40
+        },
+        {
+          "id": "slash",
+          "name": "光刃斩",
+          "intent": "attack",
+          "damage": 14,
+          "weight": 35
+        },
+        {
+          "id": "afterimage",
+          "name": "残影",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/hudra.png"
     },
     {
       "id": "darramb",
       "name": "达拉姆",
       "glyph": "达",
       "act": 4,
-      "hp": [130, 140],
+      "hp": [
+        130,
+        140
+      ],
       "atk": 17,
       "def": 7,
-      "spd": 3,
-      "tags": ["超古代"],
+      "spd": -2,
+      "tags": [
+        "超古代"
+      ],
       "desc": "力大无穷的黑暗巨人，一双拳头就能把大地撕开。",
       "moves": [
-        { "id": "hammer", "name": "巨力拳", "intent": "attack", "damage": 14, "times": 2, "weight": 40 },
-        { "id": "quake", "name": "大地震", "intent": "attack", "damage": 21, "weight": 30 },
-        { "id": "roar", "name": "斗气", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 },
-        { "id": "wall", "name": "岩石壁", "intent": "defend", "block": 16, "weight": 10 }
-      ]
+        {
+          "id": "hammer",
+          "name": "巨力拳",
+          "intent": "attack",
+          "damage": 14,
+          "times": 2,
+          "weight": 40
+        },
+        {
+          "id": "quake",
+          "name": "大地震",
+          "intent": "attack",
+          "damage": 21,
+          "weight": 30
+        },
+        {
+          "id": "roar",
+          "name": "斗气",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 20
+        },
+        {
+          "id": "wall",
+          "name": "岩石壁",
+          "intent": "defend",
+          "block": 16,
+          "weight": 10
+        }
+      ],
+      "art": "assets/art/darramb.png"
     },
     {
       "id": "demogorgon",
       "name": "迪莫杰厄",
       "glyph": "魔",
       "act": 4,
-      "hp": [230, 240],
+      "hp": [
+        230,
+        240
+      ],
       "atk": 20,
       "def": 9,
-      "spd": 5,
-      "tags": ["超古代", "魔超兽", "融合兽"],
+      "spd": -4,
+      "tags": [
+        "超古代",
+        "魔超兽",
+        "融合兽"
+      ],
       "boss": true,
       "final": true,
       "desc": "卡蜜拉与黑暗融为一体的姿态。触手与黑雾之间，光会被一点一点吃掉。",
       "moves": [
-        { "id": "dark_bolt", "name": "暗黑光弹", "intent": "attack", "damage": 20, "weight": 22 },
-        { "id": "tentacle", "name": "魔性触手", "intent": "attack", "damage": 9, "times": 3, "weight": 28 },
-        { "id": "void_lance", "name": "虚空之枪", "intent": "attack", "damage": 32, "cost": 2, "weight": 16 },
-        { "id": "devour", "name": "暗黑吞噬", "intent": "attack_heal", "damage": 14, "heal": 14, "weight": 12 },
-        { "id": "abyss", "name": "深渊黑雾", "intent": "debuff", "status": "poison", "amount": 4, "weight": 12 },
-        { "id": "chaos", "name": "混沌领域", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 10 },
-        { "id": "shield", "name": "黑暗障壁", "intent": "defend", "block": 24, "weight": 10 }
+        {
+          "id": "dark_bolt",
+          "name": "暗黑光弹",
+          "intent": "attack",
+          "damage": 20,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 2 }],
+          "weight": 22
+        },
+        {
+          "id": "tentacle",
+          "name": "魔性触手",
+          "intent": "attack",
+          "damage": 9,
+          "times": 3,
+          "weight": 28
+        },
+        {
+          "id": "void_lance",
+          "name": "虚空之枪",
+          "intent": "attack",
+          "damage": 32,
+          "cost": 2,
+          "weight": 16
+        },
+        {
+          "id": "devour",
+          "name": "暗黑吞噬",
+          "intent": "attack_heal",
+          "damage": 14,
+          "heal": 14,
+          "weight": 12
+        },
+        {
+          "id": "abyss",
+          "name": "深渊黑雾",
+          "intent": "debuff",
+          "status": "poison",
+          "amount": 4,
+          "weight": 12
+        },
+        {
+          "id": "chaos",
+          "name": "混沌领域",
+          "intent": "debuff",
+          "status": "vulnerable",
+          "amount": 2,
+          "weight": 10
+        },
+        {
+          "id": "shield",
+          "name": "黑暗障壁",
+          "intent": "defend",
+          "block": 24,
+          "weight": 10
+        }
       ],
-      "actions": 2
+      "actions": 2,
+      "art": "assets/art/demogorgon.png"
     },
     {
       "id": "sphere",
       "name": "斯菲亚球体",
       "glyph": "球",
       "act": 1,
-      "hp": [66, 74],
+      "hp": [
+        66,
+        74
+      ],
       "atk": 11,
       "def": 2,
-      "spd": 8,
-      "tags": ["宇宙"],
+      "spd": 2,
+      "tags": [
+        "宇宙"
+      ],
       "desc": "没有固定形态的宇宙生命体。单独一只不算可怕，但它们从来不单独来。",
       "moves": [
-        { "id": "bump", "name": "撞击", "intent": "attack", "damage": 5, "times": 3, "weight": 45 },
-        { "id": "bolt", "name": "斯菲亚光弹", "intent": "attack", "damage": 10, "weight": 35 },
-        { "id": "parasite", "name": "寄生", "intent": "debuff", "status": "weak", "amount": 2, "weight": 20 }
-      ]
+        {
+          "id": "bump",
+          "name": "撞击",
+          "intent": "attack",
+          "damage": 5,
+          "times": 3,
+          "weight": 45
+        },
+        {
+          "id": "bolt",
+          "name": "斯菲亚光弹",
+          "intent": "attack",
+          "damage": 10,
+          "weight": 35
+        },
+        {
+          "id": "parasite",
+          "name": "寄生",
+          "intent": "debuff",
+          "status": "weak",
+          "amount": 2,
+          "weight": 20
+        }
+      ],
+      "art": "assets/art/sphere.png"
     },
     {
       "id": "sphere_beast",
       "name": "奈奥达兰比尔",
       "glyph": "达",
       "act": 1,
-      "hp": [105, 115],
+      "hp": [
+        105,
+        115
+      ],
       "atk": 14,
       "def": 5,
-      "spd": 5,
-      "tags": ["宇宙"],
+      "spd": 0,
+      "tags": [
+        "宇宙"
+      ],
       "desc": "斯菲亚寄生了达兰比尔之后的样子。外壳上还留着原来那个生命的轮廓。",
       "moves": [
-        { "id": "claw", "name": "融合爪", "intent": "attack", "damage": 11, "weight": 40 },
-        { "id": "bolt", "name": "斯菲亚光弹", "intent": "attack", "damage": 13, "weight": 35 },
-        { "id": "harden", "name": "甲壳硬化", "intent": "defend", "block": 14, "weight": 25 }
-      ]
+        {
+          "id": "claw",
+          "name": "融合爪",
+          "intent": "attack",
+          "damage": 11,
+          "weight": 40
+        },
+        {
+          "id": "bolt",
+          "name": "斯菲亚光弹",
+          "intent": "attack",
+          "damage": 13,
+          "weight": 35
+        },
+        {
+          "id": "harden",
+          "name": "甲壳硬化",
+          "intent": "defend",
+          "block": 14,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/sphere_beast.png"
     },
     {
       "id": "sphere_shell",
       "name": "姑获鸟",
       "glyph": "姑",
       "act": 1,
-      "hp": [140, 150],
+      "hp": [
+        140,
+        150
+      ],
       "atk": 16,
       "def": 8,
       "spd": 3,
-      "tags": ["宇宙"],
+      "tags": [
+        "宇宙"
+      ],
       "elite": true,
-      "desc": "被斯菲亚强化过的巨大怪鸟。双翼张开时整片天空都暗下来，羽毛硬得像甲板。",
+      "desc": "栖息在电离层的等离子生物，靠吞食电力为生。鸟首之间嵌着一张女人的脸，笑声让人发毛。",
       "moves": [
-        { "id": "wing", "name": "翼击", "intent": "attack", "damage": 15, "times": 2, "weight": 45 },
-        { "id": "dive", "name": "俯冲", "intent": "attack", "damage": 20, "weight": 30 },
-        { "id": "feather", "name": "羽盾", "intent": "defend", "block": 20, "weight": 25 }
-      ]
+        {
+          "id": "wing",
+          "name": "翼击",
+          "intent": "attack",
+          "damage": 15,
+          "times": 2,
+          "weight": 45
+        },
+        {
+          "id": "dive",
+          "name": "俯冲",
+          "intent": "attack",
+          "damage": 20,
+          "weight": 30
+        },
+        {
+          "id": "feather",
+          "name": "羽盾",
+          "intent": "defend",
+          "block": 20,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/sphere_shell.png"
     },
     {
       "id": "reicubas",
       "name": "雷丘巴斯",
       "glyph": "雷",
       "act": 1,
-      "hp": [150, 160],
+      "hp": [
+        150,
+        160
+      ],
       "atk": 16,
       "def": 6,
-      "spd": 5,
-      "tags": ["宇宙"],
+      "spd": -2,
+      "tags": [
+        "宇宙",
+        "水生"
+      ],
       "boss": true,
       "desc": "沉睡在深海要塞里的宇宙海兽。要塞上浮，是它醒来的信号。",
       "moves": [
-        { "id": "rush", "name": "深海突袭", "intent": "attack", "damage": 12, "times": 2, "weight": 40 },
-        { "id": "bolt", "name": "斯菲亚光弹", "intent": "attack", "damage": 16, "weight": 30 },
-        { "id": "tide", "name": "潮汐压制", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 20 },
-        { "id": "shell", "name": "要塞甲壳", "intent": "defend", "block": 18, "weight": 10 }
-      ]
+        {
+          "id": "rush",
+          "name": "深海突袭",
+          "intent": "attack",
+          "damage": 12,
+          "times": 2,
+          "weight": 40
+        },
+        {
+          "id": "bolt",
+          "name": "斯菲亚光弹",
+          "intent": "attack",
+          "damage": 16,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
+          "weight": 30
+        },
+        {
+          "id": "tide",
+          "name": "潮汐压制",
+          "intent": "debuff",
+          "status": "vulnerable",
+          "amount": 2,
+          "weight": 20
+        },
+        {
+          "id": "shell",
+          "name": "要塞甲壳",
+          "intent": "defend",
+          "block": 18,
+          "weight": 10
+        }
+      ],
+      "art": "assets/art/reicubas.png"
     },
     {
       "id": "monera",
       "name": "莫奈拉女王",
       "glyph": "莫",
       "act": 2,
-      "hp": [170, 180],
+      "hp": [
+        170,
+        180
+      ],
       "atk": 15,
       "def": 5,
-      "spd": 4,
-      "tags": ["宇宙", "植物"],
+      "spd": -4,
+      "tags": [
+        "宇宙",
+        "植物"
+      ],
       "boss": true,
-      "desc": "被斯菲亚扶上王座的女王。她要的不是胜利，是把所有人都留在赛场里。",
+      "desc": "恐怖的巨大植物生命体，连戴拿，也不是它的对手。",
       "moves": [
-        { "id": "tentacle", "name": "女王触手", "intent": "attack", "damage": 8, "times": 3, "weight": 40 },
-        { "id": "bolt", "name": "女王光弹", "intent": "attack", "damage": 18, "weight": 30 },
-        { "id": "wave", "name": "精神波", "intent": "debuff", "status": "weak", "amount": 2, "weight": 20 },
-        { "id": "guard", "name": "王座屏障", "intent": "defend", "block": 20, "weight": 10 }
-      ]
+        {
+          "id": "tentacle",
+          "name": "女王触手",
+          "intent": "attack",
+          "damage": 8,
+          "drain": { "chance": 50, "fuel": 1, "turn": 1 },
+          "weight": 40
+        },
+        {
+          "id": "bolt",
+          "name": "女王光弹",
+          "intent": "attack",
+          "damage": 10,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 2 }],
+          "weight": 30
+        },
+        {
+          "id": "wave",
+          "name": "精神波",
+          "intent": "debuff",
+          "status": "weak",
+          "amount": 2,
+          "weight": 20
+        },
+        {
+          "id": "guard",
+          "name": "王座屏障",
+          "intent": "defend",
+          "block": 12,
+          "weight": 10
+        }
+      ],
+      "art": "assets/art/monera.png"
     },
     {
       "id": "deathfacer",
       "name": "戴斯法萨",
       "glyph": "戴",
       "act": 2,
-      "hp": [120, 130],
+      "hp": [
+        120,
+        130
+      ],
       "atk": 17,
       "def": 8,
-      "spd": 7,
-      "tags": ["宇宙"],
+      "spd": 2,
+      "tags": [
+        "宇宙"
+      ],
       "boss": true,
-      "desc": "为这场比赛造出来的机械选手。规则是它定的，输了它也不认。",
+      "desc": "莫奈拉星人对人类灭绝计划的关键兵器，对奥特曼的能力进行了全方位的分析。",
       "moves": [
-        { "id": "gun", "name": "连装机枪", "intent": "attack", "damage": 6, "times": 3, "weight": 40 },
-        { "id": "cannon", "name": "光束炮", "intent": "attack", "damage": 15, "weight": 30 },
-        { "id": "lock", "name": "锁定", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 20 },
-        { "id": "armor", "name": "装甲展开", "intent": "defend", "block": 15, "weight": 10 }
-      ]
+        {
+          "id": "gun",
+          "name": "连装机枪",
+          "intent": "attack",
+          "damage": 6,
+          "times": 3,
+          "weight": 40
+        },
+        {
+          "id": "cannon",
+          "name": "光束炮",
+          "intent": "attack",
+          "damage": 23,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 2 }],
+          "weight": 30
+        },
+        {
+          "id": "lock",
+          "name": "锁定",
+          "intent": "debuff",
+          "status": "vulnerable",
+          "amount": 2,
+          "weight": 20
+        },
+        {
+          "id": "armor",
+          "name": "装甲展开",
+          "intent": "defend",
+          "block": 15,
+          "weight": 10
+        }
+      ],
+      "art": "assets/art/deathfacer.png"
     },
     {
       "id": "terranoid",
       "name": "泰拉诺伊德",
       "glyph": "泰",
       "act": 3,
-      "hp": [160, 170],
+      "hp": [
+        160,
+        170
+      ],
       "atk": 17,
       "def": 6,
-      "spd": 6,
-      "tags": ["宇宙"],
+      "spd": 0,
+      "tags": [
+        "宇宙"
+      ],
       "boss": true,
       "desc": "照着光的样子造出来的赝品。越像，就越让人心里发凉。",
       "moves": [
-        { "id": "ray", "name": "强力光弹", "intent": "attack", "damage": 18, "weight": 35 },
-        { "id": "fist", "name": "重拳", "intent": "attack", "damage": 10, "times": 2, "weight": 35 },
-        { "id": "barrier", "name": "光之屏障", "intent": "defend", "block": 16, "weight": 20 },
-        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 10 }
-      ]
+        {
+          "id": "ray",
+          "name": "强力光弹",
+          "intent": "attack",
+          "damage": 18,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
+          "weight": 35
+        },
+        {
+          "id": "fist",
+          "name": "重拳",
+          "intent": "attack",
+          "damage": 10,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "barrier",
+          "name": "光之屏障",
+          "intent": "defend",
+          "block": 16,
+          "weight": 20
+        },
+        {
+          "id": "roar",
+          "name": "咆哮",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 10
+        }
+      ],
+      "art": "assets/art/terranoid.png"
     },
     {
       "id": "neo_geiger",
       "name": "奈奥盖加雷德",
       "glyph": "奈",
       "act": 3,
-      "hp": [150, 160],
+      "hp": [
+        150,
+        160
+      ],
       "atk": 16,
       "def": 7,
-      "spd": 5,
-      "tags": ["宇宙"],
+      "spd": 3,
+      "tags": [
+        "宇宙"
+      ],
       "boss": true,
       "desc": "被斯菲亚强化过的老对手。上一次它输了，这一次它带着新的爪子回来。",
       "moves": [
-        { "id": "claw", "name": "巨爪", "intent": "attack", "damage": 14, "times": 2, "weight": 40 },
-        { "id": "bite", "name": "咬击", "intent": "attack", "damage": 20, "weight": 30 },
-        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 },
-        { "id": "hide", "name": "硬化甲壳", "intent": "defend", "block": 16, "weight": 10 }
-      ]
+        {
+          "id": "claw",
+          "name": "巨爪",
+          "intent": "attack",
+          "damage": 14,
+          "times": 2,
+          "weight": 40
+        },
+        {
+          "id": "bite",
+          "name": "咬击",
+          "intent": "attack",
+          "damage": 20,
+          "weight": 30
+        },
+        {
+          "id": "roar",
+          "name": "咆哮",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 20
+        },
+        {
+          "id": "hide",
+          "name": "硬化甲壳",
+          "intent": "defend",
+          "block": 16,
+          "weight": 10
+        }
+      ],
+      "art": "assets/art/neo_geiger.png"
     },
     {
       "id": "grand_sphere",
       "name": "古兰斯菲亚",
       "glyph": "菲",
       "act": 4,
-      "hp": [230, 240],
+      "hp": [
+        200,
+        200
+      ],
       "atk": 19,
       "def": 8,
-      "spd": 4,
-      "tags": ["宇宙", "斯菲亚召唤"],
+      "spd": -5,
+      "tags": [
+        "宇宙",
+        "斯菲亚召唤"
+      ],
       "boss": true,
       "final": true,
       "desc": "斯菲亚的本体，一颗吞掉光的黑色球体。它要把太阳系一起带走。",
       "moves": [
-        { "id": "bolt", "name": "斯菲亚侵蚀", "intent": "attack_debuff", "damage": 19, "status": "vulnerable", "amount": 1, "weight": 30 },
-        { "id": "abyss", "name": "黑洞", "intent": "debuff", "status": "poison", "amount": 3, "weight": 20 },
-        { "id": "gravity", "name": "引力场", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 20 },
-        { "id": "shield", "name": "斯菲亚屏障", "intent": "defend", "block": 25, "weight": 20 }
+        {
+          "id": "bolt",
+          "name": "斯菲亚侵蚀",
+          "intent": "attack_debuff",
+          "damage": 19,
+          "status": "vulnerable",
+          "amount": 1,
+          "weight": 30
+        },
+        {
+          "id": "abyss",
+          "name": "黑洞",
+          "intent": "debuff",
+          "status": "poison",
+          "amount": 3,
+          "weight": 20
+        },
+        {
+          "id": "gravity",
+          "name": "引力场",
+          "intent": "debuff",
+          "status": "vulnerable",
+          "amount": 2,
+          "weight": 20
+        },
+        {
+          "id": "shield",
+          "name": "斯菲亚屏障",
+          "intent": "defend",
+          "block": 25,
+          "weight": 20
+        }
       ],
-      "actions": 2
+      "art": "assets/art/grand_sphere.png"
     },
     {
       "id": "galong",
       "name": "加拉翁",
       "glyph": "加",
       "act": 1,
-      "hp": [112, 122],
-      "atk": 15,
-      "def": 5,
-      "spd": 4,
-      "tags": ["宇宙"],
+      "hp": [
+        86,
+        94
+      ],
+      "atk": 12,
+      "def": 4,
+      "spd": -1,
+      "tags": [
+        "宇宙"
+      ],
       "desc": "由三种生物拼起来的合成兽，三个脑袋各想各的，打起来却意外地齐。",
       "moves": [
-        { "id": "shock", "name": "电击", "intent": "attack", "damage": 12, "weight": 40 },
-        { "id": "horn", "name": "双角冲撞", "intent": "attack", "damage": 9, "times": 2, "weight": 35 },
-        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 25 }
-      ]
+        {
+          "id": "shock",
+          "name": "电击",
+          "intent": "attack",
+          "damage": 9,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "horn",
+          "name": "双角冲撞",
+          "intent": "attack",
+          "damage": 7,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "roar",
+          "name": "咆哮",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 1,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/galong.png"
+    },
+    {
+      "id": "himala",
+      "name": "希玛拉",
+      "glyph": "希",
+      "act": 1,
+      "hp": [
+        56,
+        64
+      ],
+      "atk": 10,
+      "def": 2,
+      "spd": 5,
+      "tags": [
+        "宇宙"
+      ],
+      "desc": "以怪盗自居的宇宙人，把人间街区当成收藏品搬进自己的空间；指尖能放出高热火焰，也会瞬间移动躲开攻击。",
+      "moves": [
+        {
+          "id": "flame_finger",
+          "name": "火焰手指",
+          "intent": "attack",
+          "damage": 8,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "anti_gravity",
+          "name": "反重力",
+          "intent": "attack",
+          "damage": 6,
+          "statuses": [{ "status": "imbalance", "amount": 1 }],
+          "weight": 35
+        },
+        {
+          "id": "teleport",
+          "name": "瞬间移动",
+          "intent": "defend",
+          "block": 10,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/himala.png"
+    },
+    {
+      "id": "forgas",
+      "name": "弗加斯",
+      "glyph": "弗",
+      "act": 1,
+      "hp": [
+        72,
+        80
+      ],
+      "atk": 9,
+      "def": 4,
+      "spd": -5,
+      "tags": [
+        "植物"
+      ],
+      "desc": "以古泉市为中心铺开十公里菌丝的蘑菇状知性生命体，菌丝伸展到的地方，都算它的大脑。",
+      "moves": [
+        {
+          "id": "hypha_whip",
+          "name": "菌丝鞭打",
+          "intent": "attack",
+          "damage": 5,
+          "times": 2,
+          "weight": 45
+        },
+        {
+          "id": "spore",
+          "name": "毒孢子",
+          "intent": "debuff",
+          "status": "poison",
+          "amount": 3,
+          "weight": 30
+        },
+        {
+          "id": "proliferate",
+          "name": "菌丝增殖",
+          "intent": "defend",
+          "block": 12,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/forgas.png"
     },
     {
       "id": "mons",
       "name": "莫斯阿甲",
       "glyph": "莫",
       "act": 2,
-      "hp": [118, 128],
+      "hp": [
+        118,
+        128
+      ],
       "atk": 16,
       "def": 6,
-      "spd": 4,
+      "spd": -2,
       "tags": [],
       "desc": "从地底被唤醒的古代怪兽。背鳍一发亮，就有一道火线扫过来。",
       "moves": [
-        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 14, "weight": 40 },
-        { "id": "bite", "name": "咬击", "intent": "attack", "damage": 9, "times": 2, "weight": 30 },
-        { "id": "curl", "name": "蜷缩", "intent": "defend", "block": 16, "weight": 30 }
-      ]
+        {
+          "id": "flame",
+          "name": "火焰放射",
+          "intent": "attack",
+          "damage": 14,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "bite",
+          "name": "咬击",
+          "intent": "attack",
+          "damage": 9,
+          "times": 2,
+          "weight": 30
+        },
+        {
+          "id": "curl",
+          "name": "蜷缩",
+          "intent": "defend",
+          "block": 16,
+          "weight": 30
+        }
+      ],
+      "art": "assets/art/mons.png"
     },
     {
       "id": "gregore",
       "name": "古雷格尔人",
       "glyph": "古",
       "act": 2,
-      "hp": [148, 158],
+      "hp": [
+        148,
+        158
+      ],
       "atk": 17,
       "def": 6,
-      "spd": 8,
-      "tags": ["宇宙"],
+      "spd": 5,
+      "tags": [
+        "宇宙"
+      ],
       "elite": true,
       "desc": "为了狩猎光而来的宇宙猎人。他管这叫比赛，输的人要留下自己的光。",
       "moves": [
-        { "id": "blade", "name": "光刃", "intent": "attack", "damage": 13, "weight": 35 },
-        { "id": "combo", "name": "三连击", "intent": "attack", "damage": 6, "times": 3, "weight": 35 },
-        { "id": "jam", "name": "干扰波", "intent": "debuff", "status": "weak", "amount": 3, "weight": 20 },
-        { "id": "guard", "name": "猎人屏障", "intent": "defend", "block": 16, "weight": 10 }
-      ]
+        {
+          "id": "blade",
+          "name": "光刃",
+          "intent": "attack",
+          "damage": 13,
+          "weight": 35
+        },
+        {
+          "id": "combo",
+          "name": "三连击",
+          "intent": "attack",
+          "damage": 6,
+          "times": 3,
+          "weight": 35
+        },
+        {
+          "id": "jam",
+          "name": "干扰波",
+          "intent": "debuff",
+          "status": "weak",
+          "amount": 3,
+          "weight": 20
+        },
+        {
+          "id": "guard",
+          "name": "猎人屏障",
+          "intent": "defend",
+          "block": 16,
+          "weight": 10
+        }
+      ],
+      "art": "assets/art/gregore.png"
     },
     {
       "id": "nezaros",
       "name": "奈奥扎尔斯",
       "glyph": "扎",
       "act": 2,
-      "hp": [122, 132],
+      "hp": [
+        122,
+        132
+      ],
       "atk": 16,
       "def": 6,
-      "spd": 5,
-      "tags": ["宇宙"],
+      "spd": 0,
+      "tags": [
+        "宇宙"
+      ],
       "desc": "斯菲亚带来的又一头凶兽。比起同类，它更懂什么时候该退、什么时候该咬。",
       "moves": [
-        { "id": "rush", "name": "突进", "intent": "attack", "damage": 13, "weight": 40 },
-        { "id": "ray", "name": "破坏光线", "intent": "attack", "damage": 10, "times": 2, "weight": 35 },
-        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 25 }
-      ]
+        {
+          "id": "rush",
+          "name": "突进",
+          "intent": "attack",
+          "damage": 13,
+          "weight": 40
+        },
+        {
+          "id": "ray",
+          "name": "破坏光线",
+          "intent": "attack",
+          "damage": 10,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "roar",
+          "name": "咆哮",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/nezaros.png"
     },
     {
       "id": "satan_lovemos",
       "name": "撒旦拉布摩斯",
       "glyph": "撒",
       "act": 3,
-      "hp": [150, 160],
+      "hp": [
+        150,
+        160
+      ],
       "atk": 17,
       "def": 6,
-      "spd": 6,
-      "tags": ["宇宙"],
+      "spd": 0,
+      "tags": [
+        "宇宙"
+      ],
       "elite": true,
       "desc": "被斯菲亚召来的恶魔型怪兽，喜欢用火焰把整片战场烧成灰。",
       "moves": [
-        { "id": "flame", "name": "恶魔火焰", "intent": "attack", "damage": 12, "times": 2, "weight": 40 },
-        { "id": "blast", "name": "爆炎弹", "intent": "attack", "damage": 19, "weight": 30 },
-        { "id": "curse", "name": "诅咒", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 20 },
-        { "id": "guard", "name": "炎之壁", "intent": "defend", "block": 18, "weight": 10 }
-      ]
+        {
+          "id": "flame",
+          "name": "恶魔火焰",
+          "intent": "attack",
+          "damage": 12,
+          "times": 2,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "blast",
+          "name": "爆炎弹",
+          "intent": "attack",
+          "damage": 19,
+          "weight": 30
+        },
+        {
+          "id": "curse",
+          "name": "诅咒",
+          "intent": "debuff",
+          "status": "vulnerable",
+          "amount": 2,
+          "weight": 20
+        },
+        {
+          "id": "guard",
+          "name": "炎之壁",
+          "intent": "defend",
+          "block": 18,
+          "weight": 10
+        }
+      ],
+      "art": "assets/art/satan_lovemos.png"
     },
     {
       "id": "baltan",
       "name": "巴尔坦",
       "glyph": "巴",
       "act": 1,
-      "hp": [78, 88],
+      "hp": [
+        78,
+        88
+      ],
       "atk": 12,
       "def": 3,
-      "spd": 6,
-      "tags": ["宇宙"],
+      "spd": 2,
+      "tags": [
+        "宇宙"
+      ],
       "desc": "来自巴尔坦星的侵略者。钳子、冰冻、分身，一个人就能凑出一整支军队。",
       "moves": [
-        { "id": "ray", "name": "白色破坏光线", "intent": "attack", "damage": 10, "weight": 40 },
-        { "id": "freeze", "name": "冷冻弹", "intent": "debuff", "status": "weak", "amount": 2, "weight": 30 },
-        { "id": "clone", "name": "分身", "intent": "defend", "block": 12, "weight": 30 }
-      ]
+        {
+          "id": "ray",
+          "name": "白色破坏光线",
+          "intent": "attack",
+          "damage": 10,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "freeze",
+          "name": "冷冻弹",
+          "intent": "debuff",
+          "status": "weak",
+          "amount": 2,
+          "weight": 30
+        },
+        {
+          "id": "clone",
+          "name": "分身",
+          "intent": "defend",
+          "block": 12,
+          "weight": 30
+        }
+      ],
+      "art": "assets/art/baltan.png"
     },
     {
       "id": "bemular",
       "name": "百慕拉",
       "glyph": "百",
       "act": 1,
-      "hp": [72, 82],
+      "hp": [
+        72,
+        82
+      ],
       "atk": 13,
       "def": 3,
-      "spd": 7,
-      "tags": ["宇宙"],
+      "spd": 2,
+      "tags": [
+        "宇宙"
+      ],
       "desc": "最初的那头怪兽，从宇宙逃到地球，又被追着打了回去。",
       "moves": [
-        { "id": "ray", "name": "蓝色光线", "intent": "attack", "damage": 12, "weight": 40 },
-        { "id": "dash", "name": "突进", "intent": "attack", "damage": 7, "times": 2, "weight": 35 },
-        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 25 }
-      ]
+        {
+          "id": "ray",
+          "name": "蓝色光线",
+          "intent": "attack",
+          "damage": 12,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "dash",
+          "name": "突进",
+          "intent": "attack",
+          "damage": 7,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "roar",
+          "name": "咆哮",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/bemular.png"
     },
     {
       "id": "dada",
       "name": "达达",
       "glyph": "达",
       "act": 1,
-      "hp": [70, 80],
+      "hp": [
+        70,
+        80
+      ],
       "atk": 11,
       "def": 4,
-      "spd": 6,
-      "tags": ["宇宙"],
+      "spd": 0,
+      "tags": [
+        "宇宙"
+      ],
       "desc": "长相说不清来历的宇宙人。能把人缩小装进盒子，也能让对手的动作慢半拍。",
       "moves": [
-        { "id": "shrink", "name": "缩小光线", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 35 },
-        { "id": "strike", "name": "打击", "intent": "attack", "damage": 9, "weight": 35 },
-        { "id": "jam", "name": "干扰", "intent": "debuff", "status": "weak", "amount": 2, "weight": 30 }
-      ]
+        {
+          "id": "shrink",
+          "name": "缩小光线",
+          "intent": "debuff",
+          "status": "vulnerable",
+          "amount": 2,
+          "weight": 35
+        },
+        {
+          "id": "strike",
+          "name": "打击",
+          "intent": "attack",
+          "damage": 9,
+          "weight": 35
+        },
+        {
+          "id": "jam",
+          "name": "干扰",
+          "intent": "debuff",
+          "status": "weak",
+          "amount": 2,
+          "weight": 30
+        }
+      ],
+      "art": "assets/art/dada.png"
     },
     {
       "id": "gomora",
       "name": "哥莫拉",
       "glyph": "哥",
       "act": 1,
-      "hp": [118, 128],
+      "hp": [
+        118,
+        128
+      ],
       "atk": 15,
       "def": 6,
-      "spd": 4,
+      "spd": -1,
       "tags": [],
       "elite": true,
       "desc": "从地底挖出来的古代怪兽，鼻尖一根角，尾巴一扫半座山就没了。",
       "moves": [
-        { "id": "wave", "name": "超振动波", "intent": "attack", "damage": 14, "weight": 40 },
-        { "id": "tail", "name": "尾鞭", "intent": "attack", "damage": 8, "times": 2, "weight": 35 },
-        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 25 }
-      ]
+        {
+          "id": "wave",
+          "name": "超振动波",
+          "intent": "attack",
+          "damage": 14,
+          "target": "self",
+          "statuses": [{ "status": "strength", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "tail",
+          "name": "尾鞭",
+          "intent": "attack",
+          "damage": 8,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "roar",
+          "name": "咆哮",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/gomora.png"
     },
     {
       "id": "zetton",
       "name": "杰顿",
       "glyph": "杰",
       "act": 1,
-      "hp": [140, 150],
+      "hp": [
+        140,
+        150
+      ],
       "atk": 15,
       "def": 5,
-      "spd": 4,
-      "tags": ["宇宙"],
+      "spd": 2,
+      "tags": [
+        "宇宙"
+      ],
       "boss": true,
       "desc": "宇宙恐龙杰顿。一兆度的火球，还有能把光线吞下去的屏障。",
       "moves": [
-        { "id": "fireball", "name": "一兆度火球", "intent": "attack_debuff", "damage": 16, "status": "poison", "amount": 3, "weight": 35 },
-        { "id": "absorb", "name": "光线吸收", "intent": "defend", "block": 10, "target": "self", "statuses": [{ "status": "thorns", "amount": 1 }], "weight": 25 },
-        { "id": "teleport", "name": "瞬间移动", "intent": "buff", "statuses": [{ "status": "strength", "amount": 2 }, { "status": "haste", "amount": 2 }], "weight": 20 },
-        { "id": "smash", "name": "提颈投掷", "intent": "attack", "damage": 10, "times": 2, "weight": 20 }
-      ]
+        {
+          "id": "fireball",
+          "name": "一兆度火球",
+          "intent": "attack_debuff",
+          "damage": 16,
+          "status": "poison",
+          "amount": 3,
+          "weight": 35
+        },
+        {
+          "id": "absorb",
+          "name": "光线吸收",
+          "intent": "defend",
+          "block": 10,
+          "target": "self",
+          "statuses": [
+            {
+              "status": "thorns",
+              "amount": 1
+            }
+          ],
+          "weight": 25
+        },
+        {
+          "id": "teleport",
+          "name": "瞬间移动",
+          "intent": "buff",
+          "statuses": [
+            {
+              "status": "strength",
+              "amount": 2
+            },
+            {
+              "status": "haste",
+              "amount": 2
+            }
+          ],
+          "weight": 20
+        },
+        {
+          "id": "smash",
+          "name": "提颈投掷",
+          "intent": "attack",
+          "damage": 10,
+          "times": 2,
+          "weight": 20
+        }
+      ],
+      "art": "assets/art/zetton.png"
     },
     {
       "id": "mecha_seven",
       "name": "机械赛文",
       "glyph": "械",
       "act": 2,
-      "hp": [95, 105],
+      "hp": [
+        95,
+        105
+      ],
       "atk": 15,
       "def": 6,
-      "spd": 6,
-      "tags": ["宇宙", "机械"],
+      "spd": 2,
+      "tags": [
+        "宇宙",
+        "机械"
+      ],
       "desc": "照着赛文做出来的机械体。头镖是假的，杀意是真的。",
       "moves": [
-        { "id": "beam", "name": "机械眼射线", "intent": "attack", "damage": 13, "weight": 40 },
-        { "id": "punch", "name": "机械拳", "intent": "attack", "damage": 7, "times": 2, "weight": 35 },
-        { "id": "armor", "name": "装甲展开", "intent": "defend", "block": 14, "weight": 25 }
-      ]
+        {
+          "id": "beam",
+          "name": "机械眼射线",
+          "intent": "attack",
+          "damage": 13,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "punch",
+          "name": "机械拳",
+          "intent": "attack",
+          "damage": 7,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "armor",
+          "name": "装甲展开",
+          "intent": "defend",
+          "block": 14,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/mecha_seven.png"
     },
     {
       "id": "dino_tank",
       "name": "恐龙战车",
       "glyph": "恐",
       "act": 2,
-      "hp": [105, 115],
+      "hp": [
+        105,
+        115
+      ],
       "atk": 14,
       "def": 7,
-      "spd": 3,
-      "tags": ["融合兽"],
+      "spd": -3,
+      "tags": [
+        "融合兽",
+        "机械"
+      ],
       "desc": "背上架着炮的恐龙。它不太会转弯，但也不太需要转弯。",
       "moves": [
-        { "id": "salvo", "name": "炮击", "intent": "attack", "damage": 12, "times": 2, "weight": 40 },
-        { "id": "crush", "name": "碾压", "intent": "attack", "damage": 16, "weight": 35 },
-        { "id": "armor", "name": "装甲", "intent": "defend", "block": 15, "weight": 25 }
-      ]
+        {
+          "id": "salvo",
+          "name": "炮击",
+          "intent": "attack",
+          "damage": 12,
+          "times": 2,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "crush",
+          "name": "碾压",
+          "intent": "attack",
+          "damage": 16,
+          "weight": 35
+        },
+        {
+          "id": "armor",
+          "name": "装甲",
+          "intent": "defend",
+          "block": 15,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/dino_tank.png"
     },
     {
       "id": "pandon",
       "name": "双头庞敦",
       "glyph": "庞",
       "act": 2,
-      "hp": [110, 120],
+      "hp": [
+        110,
+        120
+      ],
       "atk": 15,
       "def": 5,
-      "spd": 5,
-      "tags": ["宇宙"],
+      "spd": 0,
+      "tags": [
+        "宇宙"
+      ],
       "desc": "两个脑袋，两团火。它们很少意见一致，只有在打你这件事上从不吵架。",
       "moves": [
-        { "id": "twin_flame", "name": "双头火焰", "intent": "attack", "damage": 9, "times": 2, "weight": 40 },
-        { "id": "bite", "name": "咬击", "intent": "attack", "damage": 14, "weight": 35 },
-        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 25 }
-      ]
+        {
+          "id": "twin_flame",
+          "name": "双头火焰",
+          "intent": "attack",
+          "damage": 9,
+          "times": 2,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "bite",
+          "name": "咬击",
+          "intent": "attack",
+          "damage": 14,
+          "weight": 35
+        },
+        {
+          "id": "roar",
+          "name": "咆哮",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/pandon.png"
     },
     {
       "id": "king_joe",
       "name": "金古桥",
       "glyph": "金",
       "act": 2,
-      "hp": [140, 150],
+      "hp": [
+        140,
+        150
+      ],
       "atk": 16,
       "def": 9,
-      "spd": 4,
-      "tags": ["宇宙"],
+      "spd": -1,
+      "tags": [
+        "宇宙",
+        "机械"
+      ],
       "elite": true,
       "desc": "宇宙人送来的钢铁巨人，能拆成四块分开打。正面硬拼讨不到便宜。",
       "moves": [
-        { "id": "split", "name": "分离攻击", "intent": "attack", "damage": 12, "times": 2, "weight": 40 },
-        { "id": "rocket", "name": "火箭炮", "intent": "attack", "damage": 18, "weight": 30 },
-        { "id": "armor", "name": "钢铁装甲", "intent": "defend", "block": 16, "weight": 30 }
-      ]
+        {
+          "id": "split",
+          "name": "分离攻击",
+          "intent": "attack",
+          "damage": 12,
+          "times": 2,
+          "weight": 40
+        },
+        {
+          "id": "rocket",
+          "name": "火箭炮",
+          "intent": "attack",
+          "damage": 18,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "weight": 30
+        },
+        {
+          "id": "armor",
+          "name": "钢铁装甲",
+          "intent": "defend",
+          "block": 16,
+          "weight": 30
+        }
+      ],
+      "art": "assets/art/king_joe.png"
     },
     {
       "id": "guts",
       "name": "噶次星人",
       "glyph": "噶",
       "act": 2,
-      "hp": [80, 90],
+      "hp": [
+        80,
+        90
+      ],
       "atk": 13,
       "def": 4,
-      "spd": 7,
-      "tags": ["宇宙"],
+      "spd": 3,
+      "tags": [
+        "宇宙"
+      ],
       "boss": true,
       "desc": "来自噶次星的猎人，专挑落单的光之巨人下手。他们从来不一个人来。",
       "moves": [
-        { "id": "ray", "name": "破坏光线", "intent": "attack", "damage": 10, "weight": 40 },
-        { "id": "burst", "name": "连射", "intent": "attack", "damage": 6, "times": 2, "weight": 35 },
-        { "id": "jam", "name": "干扰波", "intent": "debuff", "status": "weak", "amount": 2, "weight": 25 }
-      ]
+        {
+          "id": "ray",
+          "name": "破坏光线",
+          "intent": "attack",
+          "damage": 10,
+          "weight": 40
+        },
+        {
+          "id": "burst",
+          "name": "连射",
+          "intent": "attack",
+          "damage": 6,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "jam",
+          "name": "干扰波",
+          "intent": "debuff",
+          "status": "weak",
+          "amount": 2,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/guts.png"
     },
     {
       "id": "takkong",
       "name": "特贡",
       "glyph": "特",
       "act": 3,
-      "hp": [110, 120],
+      "hp": [
+        110,
+        120
+      ],
       "atk": 15,
       "def": 5,
-      "spd": 5,
-      "tags": [],
+      "spd": 0,
+      "tags": [
+        "水生"
+      ],
       "desc": "圆滚滚的海底怪兽，撞起人来像一颗会游泳的炮弹。",
       "moves": [
-        { "id": "charge", "name": "冲撞", "intent": "attack", "damage": 14, "weight": 40 },
-        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 12, "weight": 35 },
-        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 25 }
-      ]
+        {
+          "id": "charge",
+          "name": "冲撞",
+          "intent": "attack",
+          "damage": 14,
+          "weight": 40
+        },
+        {
+          "id": "flame",
+          "name": "火焰放射",
+          "intent": "attack",
+          "damage": 12,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "weight": 35
+        },
+        {
+          "id": "roar",
+          "name": "咆哮",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/takkong.png"
     },
     {
       "id": "saurus_king",
       "name": "萨沃尔斯王三世",
       "glyph": "萨",
       "act": 3,
-      "hp": [120, 130],
+      "hp": [
+        120,
+        130
+      ],
       "atk": 15,
       "def": 6,
-      "spd": 4,
+      "spd": 0,
       "tags": [],
       "desc": "头顶长角的恐龙型怪兽，角上那道光能把地面犁开一条沟。",
       "moves": [
-        { "id": "horn", "name": "头角光线", "intent": "attack", "damage": 13, "weight": 40 },
-        { "id": "bite", "name": "咬击", "intent": "attack", "damage": 9, "times": 2, "weight": 35 },
-        { "id": "harden", "name": "硬化", "intent": "defend", "block": 16, "weight": 25 }
-      ]
+        {
+          "id": "horn",
+          "name": "头角光线",
+          "intent": "attack",
+          "damage": 13,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "bite",
+          "name": "咬击",
+          "intent": "attack",
+          "damage": 9,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "harden",
+          "name": "硬化",
+          "intent": "defend",
+          "block": 16,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/saurus_king.png"
     },
     {
       "id": "seagorath",
       "name": "西格拉斯",
       "glyph": "西",
       "act": 3,
-      "hp": [85, 95],
+      "hp": [
+        85,
+        95
+      ],
       "atk": 13,
       "def": 5,
-      "spd": 5,
-      "tags": [],
+      "spd": 0,
+      "tags": [
+        "水生"
+      ],
       "desc": "能掀起海啸的怪兽。它一叫，海面就开始不安分。",
       "moves": [
-        { "id": "wave", "name": "电磁波", "intent": "attack", "damage": 11, "weight": 40 },
-        { "id": "tide", "name": "海啸", "intent": "attack", "damage": 7, "times": 2, "weight": 35 },
-        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 25 }
-      ]
+        {
+          "id": "wave",
+          "name": "电磁波",
+          "intent": "attack",
+          "damage": 11,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "tide",
+          "name": "海啸",
+          "intent": "attack",
+          "damage": 7,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "roar",
+          "name": "咆哮",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/seagorath.png"
     },
     {
       "id": "seamons",
       "name": "西蒙斯",
       "glyph": "蒙",
       "act": 3,
-      "hp": [85, 95],
+      "hp": [
+        85,
+        95
+      ],
       "atk": 14,
       "def": 5,
-      "spd": 5,
-      "tags": [],
+      "spd": 0,
+      "tags": [
+        "水生"
+      ],
       "desc": "西格拉斯的搭档。一头掀起风浪，另一头就趁机扑上来。",
       "moves": [
-        { "id": "ray", "name": "光线", "intent": "attack", "damage": 12, "weight": 40 },
-        { "id": "pounce", "name": "扑击", "intent": "attack", "damage": 8, "times": 2, "weight": 35 },
-        { "id": "guard", "name": "戒备", "intent": "defend", "block": 12, "weight": 25 }
-      ]
+        {
+          "id": "ray",
+          "name": "光线",
+          "intent": "attack",
+          "damage": 12,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "pounce",
+          "name": "扑击",
+          "intent": "attack",
+          "damage": 8,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "guard",
+          "name": "戒备",
+          "intent": "defend",
+          "block": 12,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/seamons.png"
     },
     {
       "id": "bemstar",
       "name": "贝蒙斯坦",
       "glyph": "贝",
       "act": 3,
-      "hp": [145, 155],
+      "hp": [
+        145,
+        155
+      ],
       "atk": 17,
       "def": 6,
-      "spd": 6,
-      "tags": ["宇宙"],
+      "spd": 0,
+      "tags": [
+        "宇宙"
+      ],
       "elite": true,
       "desc": "肚子上有个能吞掉一切的嘴。光线打过去，它只会更饱一点。",
       "moves": [
-        { "id": "absorb", "name": "吸收", "intent": "defend", "block": 20, "weight": 30 },
-        { "id": "horn", "name": "角击", "intent": "attack", "damage": 14, "times": 2, "weight": 40 },
-        { "id": "blast", "name": "光线弹", "intent": "attack", "damage": 18, "weight": 30 }
-      ]
+        {
+          "id": "absorb",
+          "name": "吸收",
+          "intent": "defend",
+          "block": 20,
+          "weight": 30
+        },
+        {
+          "id": "horn",
+          "name": "角击",
+          "intent": "attack",
+          "damage": 14,
+          "times": 2,
+          "weight": 40
+        },
+        {
+          "id": "blast",
+          "name": "光线弹",
+          "intent": "attack",
+          "damage": 18,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
+          "weight": 30
+        }
+      ],
+      "art": "assets/art/bemstar.png"
     },
     {
       "id": "black_king",
       "name": "布莱克王",
       "glyph": "布",
       "act": 3,
-      "hp": [150, 160],
+      "hp": [
+        150,
+        160
+      ],
       "atk": 17,
       "def": 7,
-      "spd": 4,
-      "tags": ["宇宙"],
+      "spd": 1,
+      "tags": [
+        "宇宙"
+      ],
       "boss": true,
       "desc": "纳克尔星人养大的保镖，两只角比刀还快。它只听一个人的话。",
       "moves": [
-        { "id": "horn", "name": "角突", "intent": "attack", "damage": 13, "times": 2, "weight": 40 },
-        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 19, "weight": 35 },
-        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 25 }
-      ]
+        {
+          "id": "horn",
+          "name": "角突",
+          "intent": "attack",
+          "damage": 13,
+          "times": 2,
+          "weight": 40
+        },
+        {
+          "id": "flame",
+          "name": "火焰放射",
+          "intent": "attack",
+          "damage": 19,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "weight": 35
+        },
+        {
+          "id": "roar",
+          "name": "咆哮",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/black_king.png"
     },
     {
       "id": "nackle",
       "name": "纳克尔星人",
       "glyph": "纳",
       "act": 3,
-      "hp": [110, 120],
+      "hp": [
+        110,
+        120
+      ],
       "atk": 14,
       "def": 4,
-      "spd": 6,
-      "tags": ["宇宙"],
+      "spd": 0,
+      "tags": [
+        "宇宙"
+      ],
       "boss": true,
       "desc": "自称宇宙战争专家的纳克尔星人。他负责下命令，布莱克王负责动手。",
       "moves": [
-        { "id": "ray", "name": "光线枪", "intent": "attack", "damage": 11, "weight": 40 },
-        { "id": "command", "name": "指挥", "intent": "buff", "status": "strength", "amount": 2, "weight": 30 },
-        { "id": "trap", "name": "陷阱", "intent": "debuff", "status": "weak", "amount": 2, "weight": 30 }
-      ]
+        {
+          "id": "ray",
+          "name": "光线枪",
+          "intent": "attack",
+          "damage": 11,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "command",
+          "name": "指挥",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 30
+        },
+        {
+          "id": "trap",
+          "name": "陷阱",
+          "intent": "debuff",
+          "status": "weak",
+          "amount": 2,
+          "weight": 30
+        }
+      ],
+      "art": "assets/art/nackle.png"
     },
     {
       "id": "ace_killer",
       "name": "艾斯杀手",
       "glyph": "杀",
       "act": 4,
-      "hp": [130, 140],
+      "hp": [
+        130,
+        140
+      ],
       "atk": 17,
       "def": 6,
-      "spd": 6,
-      "tags": ["宇宙"],
+      "spd": 0,
+      "tags": [
+        "宇宙",
+        "机械"
+      ],
       "desc": "被造出来专门杀艾斯的机械体，身上装着一整排从别处抢来的光线。",
       "moves": [
-        { "id": "copy", "name": "复制光线", "intent": "attack", "damage": 15, "weight": 40 },
-        { "id": "combo", "name": "连击", "intent": "attack", "damage": 8, "times": 2, "weight": 35 },
-        { "id": "armor", "name": "装甲", "intent": "defend", "block": 16, "weight": 25 }
-      ]
+        {
+          "id": "copy",
+          "name": "复制光线",
+          "intent": "attack",
+          "damage": 15,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "combo",
+          "name": "连击",
+          "intent": "attack",
+          "damage": 8,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "armor",
+          "name": "装甲",
+          "intent": "defend",
+          "block": 16,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/ace_killer.png"
     },
     {
       "id": "doragori",
       "name": "多拉格里",
       "glyph": "多",
       "act": 4,
-      "hp": [125, 135],
+      "hp": [
+        125,
+        135
+      ],
       "atk": 16,
       "def": 6,
-      "spd": 5,
-      "tags": ["宇宙"],
+      "spd": 0,
+      "tags": [
+        "宇宙"
+      ],
       "desc": "从宇宙来的火焰兽，身上的触手专门用来抓那些想跑的人。",
       "moves": [
-        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 13, "weight": 40 },
-        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 9, "times": 2, "weight": 35 },
-        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 25 }
-      ]
+        {
+          "id": "flame",
+          "name": "火焰放射",
+          "intent": "attack",
+          "damage": 13,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "tentacle",
+          "name": "触手",
+          "intent": "attack",
+          "damage": 9,
+          "times": 2,
+          "weight": 35
+        },
+        {
+          "id": "roar",
+          "name": "咆哮",
+          "intent": "buff",
+          "status": "strength",
+          "amount": 2,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/doragori.png"
     },
     {
       "id": "vakishim",
       "name": "巴克西姆",
       "glyph": "克",
       "act": 4,
-      "hp": [135, 145],
+      "hp": [
+        135,
+        145
+      ],
       "atk": 17,
       "def": 6,
-      "spd": 5,
-      "tags": ["宇宙"],
+      "spd": 0,
+      "tags": [
+        "宇宙"
+      ],
       "desc": "超级兽，一只手是火焰，一只手是导弹，脑袋里还藏着第三只手。",
       "moves": [
-        { "id": "missile", "name": "导弹", "intent": "attack", "damage": 10, "times": 2, "weight": 40 },
-        { "id": "flame", "name": "火焰弹", "intent": "attack", "damage": 15, "weight": 35 },
-        { "id": "shield", "name": "屏障", "intent": "defend", "block": 16, "weight": 25 }
-      ]
+        {
+          "id": "missile",
+          "name": "导弹",
+          "intent": "attack",
+          "damage": 10,
+          "times": 2,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "weight": 40
+        },
+        {
+          "id": "flame",
+          "name": "火焰弹",
+          "intent": "attack",
+          "damage": 15,
+          "weight": 35
+        },
+        {
+          "id": "shield",
+          "name": "屏障",
+          "intent": "defend",
+          "block": 16,
+          "weight": 25
+        }
+      ],
+      "art": "assets/art/vakishim.png"
     },
     {
       "id": "hipporit",
       "name": "希波利特星人",
       "glyph": "希",
       "act": 4,
-      "hp": [155, 165],
+      "hp": [
+        155,
+        165
+      ],
       "atk": 18,
       "def": 6,
-      "spd": 6,
-      "tags": ["宇宙"],
+      "spd": 0,
+      "tags": [
+        "宇宙"
+      ],
       "elite": true,
       "desc": "把奥特兄弟封进铜像的宇宙人。他喜欢看对手慢慢变成一座不会动的雕塑。",
       "moves": [
-        { "id": "ray", "name": "希波利特光线", "intent": "attack", "damage": 18, "weight": 35 },
-        { "id": "bind", "name": "束缚", "intent": "debuff", "status": "freeze", "amount": 1, "weight": 25 },
-        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 8, "times": 2, "weight": 40 }
-      ]
+        {
+          "id": "ray",
+          "name": "希波利特光线",
+          "intent": "attack",
+          "damage": 18,
+          "target": "self",
+          "statuses": [{ "status": "energy", "amount": 1 }],
+          "weight": 35
+        },
+        {
+          "id": "bind",
+          "name": "束缚",
+          "intent": "debuff",
+          "status": "freeze",
+          "amount": 1,
+          "weight": 25
+        },
+        {
+          "id": "tentacle",
+          "name": "触手",
+          "intent": "attack",
+          "damage": 8,
+          "times": 2,
+          "weight": 40
+        }
+      ],
+      "art": "assets/art/hipporit.png"
     },
     {
       "id": "jumbo_king",
       "name": "强博王",
       "glyph": "强",
       "act": 4,
-      "hp": [240, 250],
+      "hp": [
+        240,
+        250
+      ],
       "atk": 20,
       "def": 9,
-      "spd": 4,
-      "tags": ["宇宙", "融合兽"],
+      "spd": -2,
+      "tags": [
+        "宇宙",
+        "融合兽"
+      ],
       "boss": true,
       "final": true,
       "desc": "由数头怪兽拼成的合成兽，每一块都还在按自己的本能行动。",
       "moves": [
-        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 24, "weight": 22 },
-        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 10, "times": 3, "weight": 28 },
-        { "id": "charge", "name": "融合冲撞", "intent": "attack", "damage": 34, "cost": 2, "weight": 16 },
-        { "id": "poison", "name": "毒雾", "intent": "attack_debuff", "damage": 8, "status": "poison", "amount": 4, "weight": 14 },
+        {
+          "id": "flame",
+          "name": "火焰放射",
+          "intent": "attack",
+          "damage": 24,
+          "target": "self",
+          "statuses": [{ "status": "firepower", "amount": 2 }],
+          "weight": 22
+        },
+        {
+          "id": "charge",
+          "name": "融合冲撞",
+          "intent": "attack",
+          "damage": 34,
+          "cost": 2,
+          "weight": 16
+        },
+        {
+          "id": "poison",
+          "name": "毒雾",
+          "intent": "attack_debuff",
+          "damage": 8,
+          "status": "poison",
+          "amount": 4,
+          "weight": 14
+        },
+        {
+          "id": "crush",
+          "name": "压制",
+          "intent": "debuff",
+          "status": "vulnerable",
+          "amount": 2,
+          "weight": 10
+        },
+        {
+          "id": "shield",
+          "name": "甲壳",
+          "intent": "defend",
+          "block": 26,
+          "weight": 10
+        }
+      ],
+      "actions": 2,
+      "art": "assets/art/jumbo_king.png"
+    },
+    {
+      "id": "tyrant",
+      "name": "泰兰特",
+      "glyph": "泰",
+      "act": 1,
+      "hp": [108, 116],
+      "atk": 11,
+      "def": 5,
+      "spd": 0,
+      "tags": ["宇宙", "融合兽"],
+      "boss": true,
+      "desc": "在海王星用过去败给奥特兄弟的怪兽身上最优秀的部位拼合而成。它接连击败佐菲、奥特曼、赛文、杰克、艾斯，最后在地球败给泰罗。",
+      "art": "assets/art/tyrant.png",
+      "moves": [
+        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 10, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }], "weight": 35 },
+        { "id": "horn", "name": "巨角冲撞", "intent": "attack", "damage": 14, "weight": 25 },
+        { "id": "sickle", "name": "触手连击", "intent": "attack", "damage": 6, "times": 2, "weight": 25 },
+        { "id": "ice_mist", "name": "冰雾放射", "intent": "attack_debuff", "damage": 8, "status": "freeze", "amount": 1, "chance": 30, "weight": 18 },
+        { "id": "rampage", "name": "暴走", "intent": "buff", "status": "strength", "amount": 2, "block": 8, "weight": 15, "maxUses": 1, "maxHpPct": 50 }
+      ]
+    },
+    {
+      "id": "moruoa",
+      "name": "莫鲁罗亚",
+      "glyph": "莫",
+      "act": 1,
+      "hp": [98, 106],
+      "atk": 12,
+      "def": 4,
+      "spd": 2,
+      "tags": ["宇宙"],
+      "elite": true,
+      "desc": "母星被地球人的托龙弹实验炸毁，因此飞来复仇。白色喷雾能溶解整幢大楼，原子黑雾能遮住地球的光，它一度击败泰罗。",
+      "art": "assets/art/moruoa.png",
+      "moves": [
+        { "id": "mist", "name": "原子黑雾", "intent": "debuff", "status": "weak", "amount": 2, "weight": 30 },
+        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 8, "times": 2, "weight": 35 },
+        { "id": "spray", "name": "白色喷雾", "intent": "attack", "damage": 13, "target": "self", "statuses": [{ "status": "energy", "amount": 1 }], "weight": 35 }
+      ]
+    },
+    {
+      "id": "birdon",
+      "name": "巴顿",
+      "glyph": "鸟",
+      "act": 1,
+      "hp": [92, 100],
+      "atk": 13,
+      "def": 3,
+      "spd": 4,
+      "tags": [],
+      "elite": true,
+      "desc": "从大熊山火山里的古代怪兽蛋中孵化出的肉食性怪鸟。钻石硬度的巨喙能贯穿身体，四万度的高热火焰曾点燃佐菲的头。",
+      "art": "assets/art/birdon.png",
+      "moves": [
+        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 12, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }], "weight": 35 },
+        { "id": "beak", "name": "巨喙", "intent": "attack", "damage": 10, "weight": 30 },
+        { "id": "dive", "name": "俯冲", "intent": "attack", "damage": 15, "weight": 20 },
+        { "id": "wing", "name": "羽搏", "intent": "attack", "damage": 7, "times": 2, "weight": 15 }
+      ]
+    },
+    {
+      "id": "bemstar_taro",
+      "name": "贝蒙斯坦",
+      "glyph": "贝",
+      "act": 1,
+      "hp": [100, 108],
+      "atk": 12,
+      "def": 4,
+      "spd": 0,
+      "tags": ["宇宙"],
+      "elite": true,
+      "desc": "宇宙大怪兽。腹部的五角形器官能吸收光线与能量，连奥特曼的必杀技也能吞下去。",
+      "moves": [
+        { "id": "absorb", "name": "吸收", "intent": "defend", "block": 18, "weight": 30 },
+        { "id": "horn", "name": "角击", "intent": "attack", "damage": 9, "times": 2, "weight": 35 },
+        { "id": "blast", "name": "光线弹", "intent": "attack", "damage": 13, "target": "self", "statuses": [{ "status": "energy", "amount": 1 }], "weight": 35 }
+      ],
+      "art": "assets/art/bemstar.png"
+    },
+    {
+      "id": "astromons",
+      "name": "阿斯托罗姆斯",
+      "glyph": "阿",
+      "act": 1,
+      "hp": [98, 106],
+      "atk": 12,
+      "def": 4,
+      "spd": -2,
+      "tags": ["宇宙"],
+      "elite": true,
+      "desc": "泰罗在地球上遇到的第一只怪兽。乔古里斯花的种子落地后会放出红气、夜间生出食人触手，根部长成新的阿斯托罗姆斯。",
+      "art": "assets/art/astromons.png",
+      "moves": [
+        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 12, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }], "weight": 35 },
+        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 7, "times": 2, "weight": 35 },
+        { "id": "power", "name": "巨力", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 },
+        { "id": "harden", "name": "硬化", "intent": "defend", "block": 12, "weight": 10 }
+      ]
+    },
+    {
+      "id": "samekujira",
+      "name": "鲸鲨",
+      "glyph": "鲨",
+      "act": 1,
+      "hp": [92, 100],
+      "atk": 12,
+      "def": 3,
+      "spd": 0,
+      "tags": ["宇宙", "水生"],
+      "elite": true,
+      "desc": "住在巴尔基星海洋里的宇宙怪兽，被巴尔基星人当作尖兵带到地球。擅长水中战，用尖锐的鼻子撞沉油轮。",
+      "art": "assets/art/samekujira.png",
+      "moves": [
+        { "id": "fang", "name": "鲨齿", "intent": "attack", "damage": 8, "times": 2, "weight": 35 },
+        { "id": "nose", "name": "鼻端冲撞", "intent": "attack", "damage": 14, "weight": 30 },
+        { "id": "tide", "name": "海啸", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 20 },
+        { "id": "dive", "name": "潜航", "intent": "defend", "block": 12, "weight": 15 }
+      ]
+    },
+    {
+      "id": "alien_magma",
+      "name": "马格马星人",
+      "glyph": "马",
+      "act": 2,
+      "hp": [78, 86],
+      "atk": 12,
+      "def": 4,
+      "spd": 1,
+      "tags": ["宇宙"],
+      "boss": true,
+      "desc": "全名「佩刀暴君马格玛星人」。率领雷德基拉斯与布莱克基拉斯毁灭了雷欧的故乡 L77 星云，自身战斗实力并不强。",
+      "art": "assets/art/alien_magma.png",
+      "moves": [
+        { "id": "ray", "name": "马格马光线", "intent": "attack", "damage": 10, "target": "self", "statuses": [{ "status": "energy", "amount": 1 }], "weight": 35 },
+        { "id": "saber", "name": "佩刀", "intent": "attack", "damage": 5, "times": 2, "weight": 35 },
+        { "id": "command", "name": "指挥", "intent": "buff", "status": "strength", "amount": 2, "weight": 15 },
+        { "id": "blink", "name": "瞬移", "intent": "defend", "block": 12, "weight": 15 }
+      ]
+    },
+    {
+      "id": "red_giras",
+      "name": "雷德基拉斯",
+      "glyph": "雷",
+      "act": 2,
+      "hp": [52, 60],
+      "atk": 11,
+      "def": 5,
+      "spd": 0,
+      "tags": ["宇宙"],
+      "boss": true,
+      "desc": "马格玛星人的部下，与布莱克基拉斯是孪生兄弟怪兽中的弟弟，实力与哥哥几乎相同，也是毁灭 L77 的凶手之一。",
+      "art": "assets/art/red_giras.png",
+      "moves": [
+        { "id": "flame", "name": "火焰", "intent": "attack", "damage": 6, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }], "weight": 35 },
+        { "id": "horn", "name": "角撞", "intent": "attack", "damage": 8, "weight": 30 },
+        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 },
+        { "id": "claw", "name": "利爪", "intent": "attack", "damage": 4, "times": 2, "weight": 15 }
+      ]
+    },
+    {
+      "id": "black_giras",
+      "name": "布莱克基拉斯",
+      "glyph": "布",
+      "act": 2,
+      "hp": [52, 60],
+      "atk": 11,
+      "def": 5,
+      "spd": 0,
+      "tags": ["宇宙"],
+      "boss": true,
+      "desc": "双子怪兽中的哥哥，与弟弟雷德基拉斯一起听命于马格玛星人，毁灭了 L77。头角能发射破坏光线。",
+      "art": "assets/art/black_giras.png",
+      "moves": [
+        { "id": "cold", "name": "冷气", "intent": "attack_debuff", "damage": 6, "status": "weak", "amount": 2, "weight": 30 },
+        { "id": "claw", "name": "利爪", "intent": "attack", "damage": 4, "times": 2, "weight": 35 },
+        { "id": "harden", "name": "硬化", "intent": "defend", "block": 14, "weight": 20 },
+        { "id": "horn", "name": "角撞", "intent": "attack", "damage": 8, "weight": 15 }
+      ]
+    },
+    {
+      "id": "alien_babarue",
+      "name": "巴巴尔星人",
+      "glyph": "伪",
+      "act": 2,
+      "hp": [104, 112],
+      "atk": 14,
+      "def": 4,
+      "spd": 2,
+      "tags": ["宇宙"],
+      "elite": true,
+      "desc": "黑暗星人。能自由改变体型与容貌，曾变成阿斯特拉偷走奥特钥匙，让奥特兄弟与雷欧自相残杀。",
+      "art": "assets/art/alien_babarue.png",
+      "moves": [
+        { "id": "ray", "name": "破坏光线", "intent": "attack", "damage": 12, "target": "self", "statuses": [{ "status": "energy", "amount": 1 }], "weight": 35 },
+        { "id": "blade", "name": "双刃", "intent": "attack", "damage": 7, "times": 2, "weight": 30 },
+        { "id": "mimic", "name": "变身", "intent": "buff", "status": "dexterity", "amount": 2, "block": 10, "weight": 20 },
+        { "id": "trick", "name": "欺骗", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 15 }
+      ]
+    },
+    {
+      "id": "silvabulme",
+      "name": "希尔巴布尔美",
+      "glyph": "希",
+      "act": 2,
+      "hp": [112, 120],
+      "atk": 14,
+      "def": 5,
+      "spd": 0,
+      "tags": ["宇宙"],
+      "elite": true,
+      "desc": "布莱克星送来的第一号圆盘生物，由粉尘区的宇宙阿米巴变异而成。顶盖下伸出触手抓住猎物，再用黄色溶解液把人化掉。",
+      "art": "assets/art/silvabulme.png",
+      "moves": [
+        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 8, "times": 3, "weight": 35 },
+        { "id": "melt", "name": "溶解液", "intent": "attack_debuff", "damage": 10, "status": "poison", "amount": 3, "weight": 30 },
+        { "id": "dive", "name": "圆盘突进", "intent": "attack", "damage": 16, "weight": 25 },
+        { "id": "regen", "name": "再生", "intent": "heal", "heal": 8, "weight": 10 }
+      ]
+    },
+    {
+      "id": "nova",
+      "name": "诺巴",
+      "glyph": "诺",
+      "act": 2,
+      "hp": [104, 112],
+      "atk": 15,
+      "def": 4,
+      "spd": 0,
+      "tags": ["宇宙"],
+      "elite": true,
+      "desc": "布莱克星送来的第十号圆盘生物，外表像个晴天娃娃。左手是镰刀、右手是三叉毒触手，嘴里喷出的红色气体能让人凶暴化。",
+      "art": "assets/art/nova.png",
+      "moves": [
+        { "id": "red_gas", "name": "红色疯狂气体", "intent": "attack_debuff", "damage": 8, "status": "weak", "amount": 2, "weight": 30 },
+        { "id": "sickle", "name": "镰刀", "intent": "attack", "damage": 9, "times": 2, "weight": 30 },
+        { "id": "tentacle", "name": "三叉触手", "intent": "attack", "damage": 7, "times": 3, "weight": 25 },
+        { "id": "ram", "name": "突进", "intent": "attack", "damage": 14, "weight": 15 }
+      ]
+    },
+    {
+      "id": "alien_kettle",
+      "name": "凯特尔星人",
+      "glyph": "凯",
+      "act": 2,
+      "hp": [98, 106],
+      "atk": 13,
+      "def": 5,
+      "spd": 0,
+      "tags": ["宇宙"],
+      "elite": true,
+      "desc": "能任意巨大化和缩小化的宇宙人，平时以人类大小潜伏。银色长发是它的标志，被逼入绝境后巨大化，最终败给雷欧飞踢。",
+      "art": "assets/art/alien_kettle.png",
+      "moves": [
+        { "id": "gun", "name": "光线枪", "intent": "attack", "damage": 12, "weight": 35 },
+        { "id": "fight", "name": "格斗", "intent": "attack", "damage": 8, "times": 2, "weight": 30 },
+        { "id": "command", "name": "指挥", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 },
+        { "id": "jam", "name": "干扰", "intent": "debuff", "status": "weak", "amount": 2, "weight": 15 }
+      ]
+    },
+    {
+      "id": "gymaira",
+      "name": "奇玛伊拉",
+      "glyph": "奇",
+      "act": 3,
+      "hp": [120, 128],
+      "atk": 15,
+      "def": 5,
+      "spd": 0,
+      "tags": [],
+      "elite": true,
+      "desc": "盘踞在怪兽岛上的吸血怪兽。用叫声操纵达隆，触手能缠住猎物吸血；岛上的怪兽大多听它指挥。",
+      "art": "assets/art/gymaira.png",
+      "moves": [
+        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 13, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }], "weight": 30 },
+        { "id": "claw", "name": "巨爪", "intent": "attack", "damage": 9, "times": 2, "weight": 30 },
+        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 7, "times": 3, "weight": 20 },
+        { "id": "drain", "name": "吸能", "intent": "attack_heal", "damage": 10, "heal": 6, "weight": 20 }
+      ]
+    },
+    {
+      "id": "daron",
+      "name": "达隆",
+      "glyph": "达",
+      "act": 3,
+      "hp": [94, 102],
+      "atk": 13,
+      "def": 4,
+      "spd": 0,
+      "tags": ["水生"],
+      "elite": true,
+      "desc": "潮风岛近海的章鱼，被奇玛伊拉变异成怪兽。用触手缠住猎物并放出高压电流，在海里一天就能游到美国海岸。",
+      "art": "assets/art/daron.png",
+      "moves": [
+        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 8, "times": 2, "weight": 35 },
+        { "id": "current", "name": "高压电流", "intent": "attack", "damage": 12, "status": "paralyze", "amount": 1, "chance": 30, "weight": 30 },
+        { "id": "ink", "name": "墨汁", "intent": "debuff", "status": "weak", "amount": 2, "weight": 20 },
+        { "id": "ram", "name": "冲撞", "intent": "attack", "damage": 13, "weight": 15 }
+      ]
+    },
+    {
+      "id": "mecha_giras",
+      "name": "麦加奇拉斯",
+      "glyph": "麦",
+      "act": 3,
+      "hp": [110, 118],
+      "atk": 14,
+      "def": 7,
+      "spd": 1,
+      "tags": ["异次元", "机械"],
+      "elite": true,
+      "desc": "巴姆星人设计并控制的机器人怪兽。以光线炮和导弹炮为主要火力，还能在四次元空间与三次元世界之间自由穿梭。",
+      "art": "assets/art/mecha_giras.png",
+      "moves": [
+        { "id": "missile", "name": "导弹", "intent": "attack", "damage": 10, "times": 2, "weight": 35 },
+        { "id": "beam", "name": "光线炮", "intent": "attack", "damage": 14, "weight": 30 },
+        { "id": "armor", "name": "装甲", "intent": "defend", "block": 16, "weight": 20 },
+        { "id": "dimension", "name": "四次元穿梭", "intent": "defend", "block": 12, "statuses": [{ "status": "haste", "amount": 2 }], "weight": 15 }
+      ]
+    },
+    {
+      "id": "ho",
+      "name": "霍",
+      "glyph": "霍",
+      "act": 3,
+      "hp": [98, 106],
+      "atk": 13,
+      "def": 4,
+      "spd": 0,
+      "tags": ["负能量"],
+      "elite": true,
+      "desc": "硫酸怪兽。由樱花中学学生中野真一失恋产生的负能量实体化而成，会流硫酸泪、喷毒气、放负能量波。",
+      "art": "assets/art/ho.png",
+      "moves": [
+        { "id": "tear", "name": "硫酸泪", "intent": "attack_debuff", "damage": 10, "status": "poison", "amount": 3, "weight": 30 },
+        { "id": "gas", "name": "毒气", "intent": "debuff", "status": "weak", "amount": 2, "weight": 25 },
+        { "id": "wave", "name": "负能量波", "intent": "attack", "damage": 12, "weight": 30 },
+        { "id": "raid", "name": "突袭", "intent": "attack", "damage": 14, "weight": 15 }
+      ]
+    },
+    {
+      "id": "red_king",
+      "name": "雷德王",
+      "glyph": "王",
+      "act": 3,
+      "hp": [126, 136],
+      "atk": 16,
+      "def": 6,
+      "spd": -2,
+      "tags": [],
+      "elite": true,
+      "desc": "骷髅怪兽。爱迪遇到的是雷德王第三代，它用怪力压制爱迪，还把爱迪咬伤。",
+      "art": "assets/art/red_king.png",
+      "moves": [
+        { "id": "rock", "name": "岩石投掷", "intent": "attack", "damage": 16, "weight": 30 },
+        { "id": "fist", "name": "巨拳", "intent": "attack", "damage": 9, "times": 2, "weight": 30 },
+        { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 },
+        { "id": "rage", "name": "暴走", "intent": "buff", "status": "strength", "amount": 1, "block": 10, "weight": 20 }
+      ]
+    },
+    {
+      "id": "delusion_seven",
+      "name": "妄想赛文",
+      "glyph": "妄",
+      "act": 3,
+      "hp": [112, 120],
+      "atk": 14,
+      "def": 5,
+      "spd": 0,
+      "tags": ["宇宙", "负能量"],
+      "elite": true,
+      "desc": "由多种负面情绪凝成的高浓度负能量体，并非赛文本体。住院的田岛直人在梦里举起赛文人偶，才变成了它。",
+      "art": "assets/art/delusion_seven.png",
+      "moves": [
+        { "id": "eye_slugger", "name": "头镖", "intent": "attack", "damage": 10, "times": 2, "weight": 35 },
+        { "id": "beam", "name": "集束射线", "intent": "attack", "damage": 15, "weight": 30 },
+        { "id": "fake_ray", "name": "假光线", "intent": "debuff", "status": "weak", "amount": 2, "weight": 20 },
+        { "id": "wall", "name": "铁壁", "intent": "defend", "block": 12, "weight": 15 }
+      ]
+    },
+    {
+      "id": "minazma",
+      "name": "米娜茨玛",
+      "glyph": "米",
+      "act": 3,
+      "hp": [92, 100],
+      "atk": 13,
+      "def": 5,
+      "spd": 0,
+      "tags": ["宇宙", "负能量"],
+      "boss": true,
+      "desc": "合体怪兽兄弟中的弟弟。头顶的角能发射负电荷光线，和哥哥普拉茨玛背靠背合体后力量会翻上数倍。",
+      "art": "assets/art/minazma.png",
+      "moves": [
+        { "id": "minus_ray", "name": "负电荷光线", "intent": "attack", "damage": 13, "target": "self", "statuses": [{ "status": "energy", "amount": 1 }], "weight": 30 },
+        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 7, "times": 2, "weight": 25 },
+        { "id": "combine", "name": "合体", "intent": "buff", "status": "strength", "amount": 2, "block": 10, "weight": 25 },
+        { "id": "shield", "name": "护盾", "intent": "defend", "block": 14, "weight": 20 }
+      ]
+    },
+    {
+      "id": "punazma",
+      "name": "普拉茨玛",
+      "glyph": "普",
+      "act": 3,
+      "hp": [92, 100],
+      "atk": 13,
+      "def": 5,
+      "spd": 0,
+      "tags": ["宇宙", "负能量"],
+      "boss": true,
+      "desc": "合体怪兽兄弟中的哥哥。头顶的角发射正电荷光线，与弟弟米娜茨玛合体后攻击力大幅提升。",
+      "art": "assets/art/punazma.png",
+      "moves": [
+        { "id": "plus_ray", "name": "正电荷光线", "intent": "attack", "damage": 13, "target": "self", "statuses": [{ "status": "energy", "amount": 1 }], "weight": 30 },
+        { "id": "claw", "name": "爪击", "intent": "attack", "damage": 8, "times": 2, "weight": 25 },
+        { "id": "combine", "name": "合体", "intent": "buff", "status": "strength", "amount": 2, "block": 10, "weight": 25 },
+        { "id": "regen", "name": "再生", "intent": "heal", "heal": 8, "weight": 20 }
+      ]
+    },
+    {
+      "id": "alien_emperor",
+      "name": "帝国星人",
+      "glyph": "帝",
+      "act": 4,
+      "hp": [130, 140],
+      "atk": 15,
+      "def": 6,
+      "spd": 0,
+      "tags": ["宇宙"],
+      "elite": true,
+      "desc": "极恶宇宙人帝国星人。蓝色的身体拥有匹敌奥特六兄弟的实力，狂妄到独自挑战六人，最后被六兄弟联手击败。",
+      "art": "assets/art/alien_emperor.png",
+      "moves": [
+        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 14, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }], "weight": 30 },
+        { "id": "ray", "name": "光线", "intent": "attack", "damage": 16, "weight": 30 },
+        { "id": "brothers_ray", "name": "奥特兄弟必杀光线", "intent": "attack", "damage": 16, "bonusVsUltraBrothers": 5, "weight": 22 },
+        { "id": "grow", "name": "巨大化", "intent": "buff", "status": "strength", "amount": 2, "block": 12, "weight": 20 },
+        { "id": "whip", "name": "鞭击", "intent": "attack", "damage": 8, "times": 2, "weight": 20 }
+      ]
+    },
+    {
+      "id": "enmargo",
+      "name": "恩马戈",
+      "glyph": "阎",
+      "act": 4,
+      "hp": [124, 134],
+      "atk": 15,
+      "def": 7,
+      "spd": -2,
+      "tags": ["宇宙"],
+      "elite": true,
+      "desc": "以阎罗王为主题设计的怪兽。口中喷出的黑色毒烟能让植物枯萎、让人麻痹，手中的宝刀足以斩下泰罗的首级，盾牌还能挡住光线。",
+      "art": "assets/art/enmargo.png",
+      "moves": [
+        { "id": "poison_smoke", "name": "黑色毒烟", "intent": "attack_debuff", "damage": 8, "status": "paralyze", "amount": 1, "chance": 30, "weight": 30 },
+        { "id": "blade", "name": "宝刀", "intent": "attack", "damage": 10, "times": 2, "weight": 30 },
+        { "id": "shield", "name": "盾牌", "intent": "defend", "block": 18, "weight": 20 },
+        { "id": "power", "name": "怪力", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 }
+      ]
+    },
+    {
+      "id": "baltan_elite",
+      "name": "巴尔坦",
+      "glyph": "巴",
+      "act": 4,
+      "hp": [120, 130],
+      "atk": 14,
+      "def": 5,
+      "spd": 2,
+      "tags": ["宇宙"],
+      "elite": true,
+      "desc": "来自巴尔坦星的宇宙人，号称有二十亿三千万同胞。双手是巨大的钳子，能分身、冷冻和再生；最初只是为了修理飞船来到地球。",
+      "moves": [
+        { "id": "ray", "name": "白色破坏光线", "intent": "attack", "damage": 14, "target": "self", "statuses": [{ "status": "energy", "amount": 1 }], "weight": 30 },
+        { "id": "freeze", "name": "冷冻", "intent": "debuff", "status": "freeze", "amount": 1, "weight": 20 },
+        { "id": "clone", "name": "分身", "intent": "defend", "block": 14, "statuses": [{ "status": "dexterity", "amount": 1 }], "weight": 25 },
+        { "id": "claw", "name": "巨钳", "intent": "attack", "damage": 8, "times": 2, "weight": 25 }
+      ],
+      "art": "assets/art/baltan.png"
+    },
+    {
+      "id": "grand_king",
+      "name": "古兰特王",
+      "glyph": "古",
+      "act": 4,
+      "hp": [210, 220],
+      "atk": 17,
+      "def": 9,
+      "spd": -3,
+      "tags": ["宇宙", "融合兽"],
+      "boss": true,
+      "final": true,
+      "desc": "宇宙帝王宙达集结怪兽墓场亡灵融合成的超合体怪兽。哥莫拉的角、萨德拉的双钳拼在身上，全身覆盖金属装甲，尾部能发射激光。",
+      "art": "assets/art/grand_king.png",
+      "moves": [
+        { "id": "tail_laser", "name": "尾部激光", "intent": "attack", "damage": 20, "target": "self", "statuses": [{ "status": "energy", "amount": 2 }], "weight": 22 },
+        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 9, "times": 3, "weight": 28 },
+        { "id": "charge", "name": "巨型冲撞", "intent": "attack", "damage": 30, "cost": 2, "weight": 16 },
+        { "id": "corrode", "name": "黑暗侵蚀", "intent": "attack_debuff", "damage": 10, "status": "poison", "amount": 4, "weight": 14 },
         { "id": "crush", "name": "压制", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 10 },
-        { "id": "shield", "name": "甲壳", "intent": "defend", "block": 26, "weight": 10 }
+        { "id": "shield", "name": "装甲", "intent": "defend", "block": 24, "weight": 10 }
       ],
       "actions": 2
     }

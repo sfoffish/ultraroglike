@@ -10,8 +10,15 @@ import { Rng } from '../js/core/rng.js';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (n) => JSON.parse(fs.readFileSync(path.join(root, 'data', `${n}.json`), 'utf8'));
 const raw = {};
-for (const n of ['config', 'cards', 'enemies', 'encounters', 'bonds', 'events', 'acts']) raw[n] = read(n);
+for (const n of ['config', 'cards', 'enemies', 'encounters', 'bonds', 'events', 'acts', 'scenarios']) raw[n] = read(n);
 const db = buildDatabase(raw);
+
+// SCENARIO / DIFFICULTY 选择要模拟的剧本与难度：默认「致以辉煌的人 · 简单」。
+const SCENARIO = process.env.SCENARIO || 'glory';
+const DIFFICULTY = process.env.DIFFICULTY || 'normal';
+const scenarioDef = (raw.scenarios.scenarios || []).find((s) => s.id === SCENARIO);
+const difficultyDef = (scenarioDef?.difficulties || []).find((d) => d.id === DIFFICULTY);
+if (!difficultyDef) throw new Error(`找不到剧本难度：${SCENARIO} / ${DIFFICULTY}`);
 
 // PASSIVES=all 时模拟「五条被动全解锁」；也可以传逗号分隔的 key 列表。
 const PASSIVES =
@@ -82,7 +89,7 @@ function playVehicleBattle(run, enc, seed) {
     battle.takeFx();
   }
   battle.finish();
-  return { phase: battle.phase, turns: guard, hp: battle.v.hp, maxHp: battle.v.maxHp };
+  return { phase: battle.phase, turns: guard, hp: battle.v.hp, maxHp: battle.v.maxHp, forced: battle.forcedTransform };
 }
 
 function buyUpgrades(run) {
@@ -112,6 +119,9 @@ function simulate(seed) {
     protagonist: 'daigo',
     bonds: [db.bondList[seed % 6].id],
     passives: PASSIVES, // 不设置时按默认（只解锁第一条）
+    scenarioId: SCENARIO,
+    difficulty: DIFFICULTY,
+    acts: difficultyDef.acts,
   });
   let guard = 0;
   let battleCount = 0;
@@ -133,6 +143,20 @@ function simulate(seed) {
       const result = playVehicleBattle(run, enc, seed * 31 + battleCount);
       const phase = result.phase;
       if (process.env.TRACE) console.log(`  ${node.type} 第${node.row + 1}层 ${enc.name} -> ${phase} 回合${result.turns} HP ${hpBefore}->${run.vehicleHp} 经费${run.budget}`);
+      // 道中机体被击落：变身后无论胜负，本局结束
+      if (result.forced) {
+        return {
+          act: run.actIndex,
+          floor: run.stats.floors,
+          victory: false,
+          transformEnd: true,
+          hp: run.vehicleHp,
+          upgrades:
+            Object.values(run.vehicleUp).reduce((a, b) => a + b, 0) +
+            Object.values(run.humanUp).reduce((a, b) => a + b, 0),
+          death: null,
+        };
+      }
       if (phase === 'lost') {
         run.defeated = true;
         run.deathInfo = { act: run.actIndex + 1, type: node.type };
@@ -180,11 +204,19 @@ for (let i = 0; i < N; i++) {
   }
 }
 const wins = results.filter((r) => r.victory).length;
-const act1 = results.filter((r) => r.act >= 1).length;
-const act2 = results.filter((r) => r.act >= 2).length;
+const forced = results.filter((r) => r.transformEnd).length;
 const avgFloor = (results.reduce((s, r) => s + r.floor, 0) / results.length).toFixed(1);
 const avgUp = (results.reduce((s, r) => s + r.upgrades, 0) / results.length).toFixed(1);
 const deaths = {};
 for (const r of results) if (r.death) { const k = `第${r.death.act}幕·${r.death.type}`; deaths[k] = (deaths[k] || 0) + 1; }
+// 每一幕的通过率：actIndex 表示已经打到第几幕，>= k 就是打过了第 k 幕
+const passRates = difficultyDef.acts
+  .map((_, i) => {
+    const passed = results.filter((r) => r.act >= i + 1).length;
+    return `过${i + 1}幕 ${((passed / N) * 100).toFixed(1)}%`;
+  })
+  .join('  ');
 console.log('死亡分布:', JSON.stringify(deaths));
-console.log(`局数 ${N}  通关 ${wins} (${((wins / N) * 100).toFixed(1)}%)  过一幕 ${((act1 / N) * 100).toFixed(1)}%  过二幕 ${((act2 / N) * 100).toFixed(1)}%  平均层数 ${avgFloor}  平均强化 ${avgUp}`);
+console.log(
+  `剧本 ${SCENARIO}/${DIFFICULTY}  局数 ${N}  通关 ${wins} (${((wins / N) * 100).toFixed(1)}%)  道中强制变身 ${((forced / N) * 100).toFixed(1)}%  ${passRates}  平均层数 ${avgFloor}  平均强化 ${avgUp}`
+);

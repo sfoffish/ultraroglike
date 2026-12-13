@@ -45,6 +45,9 @@ export function initTooltip() {
     const el = e.target.closest && e.target.closest('[data-tip]');
     if (!el || el === current) return;
     if (e.relatedTarget && el.contains(e.relatedTarget)) return;
+    // 带 data-tip 的元素如果同时还有 title，浏览器会在延迟后弹出原生白色气泡，
+    // 把自定义气泡盖住。悬停时直接摘掉 title，只留自定义气泡（文案仍然在 data-tip 里）。
+    if (el.hasAttribute('title')) el.removeAttribute('title');
     show(el, e.clientX, e.clientY);
   });
   document.addEventListener('mouseout', (e) => {

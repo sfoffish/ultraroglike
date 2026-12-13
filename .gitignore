@@ -16,3 +16,4 @@ android/local.properties
 android/.idea/
 *.iml
 .tmp/
+dsh-image-gen/

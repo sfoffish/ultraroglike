@@ -1,6 +1,6 @@
 // 道中补给：翻出经费，再从五张随机卡里挑最多两张，替换牌库里现有的卡。
 import { h } from '../dom.js';
-import { cardEl } from '../components.js';
+import { cardEl, cardRefreshButton } from '../components.js';
 
 const MAX_PICKS = 2;
 
@@ -35,7 +35,8 @@ export function supplyScreen(app) {
         'div',
         { class: 'supply-head' },
         h('span', {}, `本次可替换 ${max} 张 · 还剩 ${left} 张`),
-        h('span', { class: 'hint' }, `当前牌库 ${app.run.deck.length} 张`)
+        h('span', { class: 'hint' }, `当前经费 ${app.run.budget} · 牌库 ${app.run.deck.length} 张`),
+        cardRefreshButton(app, supply, 'supply')
       ),
       h('div', { class: 'deck-grid supply-grid' }, ...cards),
       h(

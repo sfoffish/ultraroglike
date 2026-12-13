@@ -10,8 +10,14 @@
 4. `endTurn()`：弃手牌 → 玩家状态衰减 → 玩家回合结束羁绊 → 敌人行动 → 燃油/补给 → MG5 → 迪迦回合递减 → 下一回合。
 5. 胜利后 `afterBattle()`：奖励、3% 维修、回地图；最终 boss 胜利则结算光粒子并结束。
 6. 失败：机体在道中归零会 `pendingTransform` 强制变身；最终战归零/回合耗尽/石化等判负。
+7. 变身继承：`transform()` 会把机体身上的**全部状态**（buff 与 debuff，含层数）搬到奥特曼身上，并把机体侧清空、`freshStatuses` 一起带过去（避免当回合立刻衰减）。**硬控例外**：眩晕 / 冻结 / 石化 / 麻痹在变身时解除，不继承。早川里美进阶「不要忘了你就是你」在继承前处理（硬控也能甩给敌方），之后再过滤硬控。
 
 核心文件：`js/core/battle.js`。
+
+### 战斗动画的排队规则
+- 引擎只负责把结算按顺序 `push` 进 `battle.fx`，UI 由 `App.playFx` 逐条播放。**每次调用引擎后都必须 `b.takeFx()` 取走并清空**（`playCard` / `endTurn` / `start` 都是这样）：`endTurn()` 曾经只取返回值、不清队列，残留的敌方攻击会在下一张牌打出时重播一遍，看起来就是「敌方动画抢在我方伤害前面」。
+- `playFx` 的完成回调（里面才 `render()` 出手牌）必须排在**最后一条**特效之后：`total = 最后一条的时间 + 收招/抽牌尾巴`，不能再用固定上限截断，否则下一回合的手牌会提前出现在敌方行动动画播完之前。
+- 敌方动作在 `enemy_move` 特效里表现：敌人卡加 `.acting`（红光 + 提亮，用 `filter`/`box-shadow`，不改盒子尺寸以免被滚动容器裁字），同时飘出招式名（`.popup.enemy`）。
 
 ## 2. 伤害与状态
 
@@ -25,15 +31,37 @@
 - 每回合结束三种都自然 -1；绿川麻衣进阶「我最喜欢的戴拿」让自己这三种不衰减。
 
 ### 暴击
-- 迪迦攻击：`run.critChance`（20 + 10×瞄准等级）% 概率，伤害 ×2；喜比基础羁绊暴击再 +5。
-- 机体攻击：无暴击。
-- 怪物攻击：暴击率 = `ATK × (2 - 0.2×机体防护等级)%`，每段独立判定，暴击 ×2。
+- 统一入口 `Battle.critChanceOf(actor)`：`run.critChance` + 锐视（keen_sight）×5 + 奥特曼阶段额外项。
+- `run.critChance` = 模板 `baseCrit`（20）+ 瞄准等级×`human.aimCrit`(10) + 羁绊 crit + 「不死的飞鸟」10。
+- 机体阶段也判定暴击（`vehicleDamage` 末尾），锐视按机体身上的层数算；变身时所有状态整体继承（见第 1 节第 7 条），锐视自然跟着走。
+- 奥特曼阶段额外项：`forms[form].crit`（戴拿闪亮 +10）+ `crit_up` 层数。
+- 暴击乘数 `critMultiplier()`：默认 ×2，「你那眼泪是什么」×3。
+- 怪物攻击：暴击率 = `ATK × (2 - 0.2×机体防护等级)%`（`enemyCritChance`），每段独立判定，暴击 ×2。
 - 暴击在防御/易伤之后、护盾之前结算。
+
+### 战斗界面数值提示
+- 敌人卡片的「攻 / 防 / 速」都带 `data-tip`：`js/ui/screens/battle.js` 的 `enemyStatTips(b, e)` 按当前 Battle 现算——攻→暴击率与算式、防→减伤百分比与基础+词条拆分（光明无视、装甲破损 +50%、机械 dr）、速→速度评级 / 有效速度（含失衡/减速/迅捷）、负评级的连击 miss 率与「最快目标」用途。
+- 玩家面板新增「暴击」一行，同一套算式拆成 基础 + 瞄准 + 羁绊 + 被动 + 锐视。
+- 提示气泡走 `js/ui/tooltip.js`：`data-tip` 第一行是标题，`\n` 换行其余是正文（CSS `white-space: pre-line`）。
+
+### 敌方行动意图
+- `rollIntent(e)` 按 `actions` 把这一回合的行动排成 `e.plans`（多动敌人 2 条，如加坦杰厄 / 迪莫杰厄 / 强博王 / 古兰特王）。
+- 默认只显示**第一动**：`Battle.intentText(e)`（UI 里 `意图 · …`）。
+- 「富士明子·通讯中枢」羁绊（`fuji`）显示**全部行动**：UI 走 `e.plans` 编号列表 + `Battle.fullIntentText(e)`，悬停 `data-tip` 列出招式库全部招式。
+- 改这块时注意：别在别处直接用 `intentText` 把 `plans` join 起来，会泄露第二动。
 
 ### 防御与护盾
 - 敌人 DEF：玩家伤害 × `(1 - min(0.6, DEF×0.06))`；装甲破损（vulnerable）再 ×1.5。
 - 护盾 block 最后吸收伤害；`pierce` 无视护盾，`bond` 伤害通常无视护盾。
 - 玩家没有 DEF 属性，靠护盾、被动、羁绊减伤。
+- 词条减伤走 `config.tags[].effects` + `tagValue`，在 `dealDamage` 里按每段结算：`机械` 的 `dr` = 所有攻击伤害 −2；`负能量` 新增 `lightDr` = **只减光线伤害 1**（物理 / 火力不减）。
+
+### 速度评级（2026-12-13 重评两次，最终版）
+- 怪兽 `spd` 是 **-5 ~ 7** 的评级，全部 87 只按「体型 / 是否飞行 / 敏捷描写 / 是否固定」重新排过，逐只理由见 `agents/ultraroglike/enemy-speed-ratings.md`。
+- 分档：7 光速级（希特拉）｜6 高速群（佐加·群）｜5 高速空战 / 瞬移（佐加·王、希玛拉、古雷格尔人）｜4 飞行（美尔巴、佐加、巴顿）｜3 敏捷飞行 / 猎手｜1~2 灵活 / 突进｜0 标准｜-1~-2 重装｜-3 笨重巨体｜-4~-5 植物 / 要塞 / 星球级。
+- 评级直接用于 `speedOf`（允许负数）：「最快目标」与速度差伤害都按它算。
+- 负评级的怪兽，多段招式每一段 miss = `30% + 5% × |评级|`（-1 = 35%，-3 = 45%，-5 = 55%），在 `enemyAct` 里逐段判定，`config.enemySpeed` 可调（`multiHitMissMode: all` 每段都判定，改成 `afterFirst` 就是第一段必中）。
+- 评级 0 及以上不会因速度落空。
 
 ### 关键状态
 | key | 名称 | 效果 |
@@ -41,6 +69,12 @@
 | strength | 力量 | 物理 +1/层，回合 -1 |
 | energy | 能源 | 光线 +1/层，回合 -1 |
 | firepower | 炮火 | 火力 +1/层，回合 -1 |
+| weakness | 虚弱 | 物理 -1/层（力量的反向），回合 -1 |
+| out_of_ammo | 弹尽 | 火力 -1/层（炮火的反向），回合 -1 |
+| power_drain | 空能 | 光线 -1/层（能源的反向），回合 -1 |
+| stall | 凝滞 | 速度 -1/层（加速的反向），`speedOf` 里扣层数，回合 -1 |
+
+**正反抵消**：力量↔虚弱、火力↔弹尽、光线↔空能 在 `addStatus` 里先互相抵扣层数（3 炮火 + 2 弹尽 = 1 炮火），所以同一角色身上不会同时存在一对正反状态；伤害计算里的加减只是兜底（老存档 / 直接改 `statuses` 的情况）。
 | vulnerable | 装甲破损 | 受伤 +50%，回合 -1 |
 | weak | 干扰 | 伤害 -25%，回合 -1 |
 | poison | 侵蚀 | 回合开始失去等量耐久，然后 -1 |
@@ -50,7 +84,13 @@
 | paralyze/freeze/petrify | 麻痹/冻结/石化 | 跳过行动 |
 | stun | 眩晕 | 玩家只回 1 能量；敌人只行动 1 次 |
 | ammo | 弹药充足 | 下回合能量 +1 |
+| crit_up | 蓄力 | 暴击率 +X%，每回合降低 10 点（不足 10 清空） |
 | imbalance/slow | 失衡/减速 | 速度 -1 |
+
+新增卡用到的判定型 effect（都在 `applyEffects` 里，已进 `KNOWN_EFFECTS` / `needsTarget` / `describeEffects`）：
+- `damage_speed_gap`：9 + 速度差×5，速度差 = 我方 `speedTotal + speedTemp + bondSpeed` − `speedOf(目标)`（高速打击）。
+- `damage_bonus_if`：目标带指定状态时伤害 ×multiplier（铁球作战对冰冻 ×2）。
+- `status_enemy_if_extra`：先施加状态，目标若已带 `ifStatuses` 中任一状态就再多 1 层（粘黏弹对凝滞/失衡追加）。
 
 ## 3. 当前人间体
 
@@ -80,8 +120,47 @@
   - 胜利神鹰：龙卷雷鸣 18 光线 35% 麻痹；三体战术 1 费分离。分离后协战每回合 +3 盾并净化 1 破甲/侵蚀，龙卷雷鸣替换为三机齐射（3 费，10+6×火力等级，给弹药）。未分离协战：攻击后目标仍有盾则追加 5（穿透，每次出牌一次）。
   - 库拉克呼：新麦克斯炮 35 光线 25% 眩晕并清空自身护盾；居韦恩炮 15 伤害，对眩晕目标 +25%。
 
+### 飞鸟的奥特曼：戴拿（dyna）
+- 生命 = 机体耐久 ×1.8，3 回合，3 能量，4 手牌；模板在 `data/config.json` → `dyna`，人间体用 `protagonists[].ultra` 指向它。
+- 闪亮型（起手）：暴击 +10%；蓄力索尔捷特 / 索尔捷特光线 / 奥特投球 / 闪亮爆破 / 闪亮光弹。
+- 强壮型：每回合获得 1 层护盾强化（dexterity），交叉拳击 / 强壮拳击额外给自己套盾；加尔奈特轰炸 / 交叉拳击 / 强壮拳击 / 火神甩动 / 强壮指节击。
+- 奇迹型：每回合手牌 +1；立波留姆光波·射线（16 光线 +3 能源）/ 立波留姆光波·反转（2 费，上回合受伤 +5 的光线伤害）/ 奇迹充能（1 回合反击，反弹受击 50%）/ 奇迹高速移动（3 护盾 + 2 层自动护盾）/ 奥特魔术（1 费全体 4×3）/ 雷霆充能（1 费，存续 +1 回合）。
+- 分支锁：`switchGraph` 规定闪亮 → 强壮 / 奇迹，之后只能回闪亮；另一分支切换卡由 `canSwitchTo` 拦下。
+- 切换不占行动，费用按本回合第几次切换递增（`dyna.switchRamp`，0/1/2…）；`beginPlayerTurn` 重置 `switchCount`。
+- 敌人的反击（杰顿吸收）仍是等量反弹；玩家的反击按 50%，并在敌方阶段后由 `decayCounter` 清掉。
+
 ### 早田进（hayata）
-- 仍是预留位，locked=true，无机体与羁绊。
+- 600 光粒子解锁（`locked=false`、`ultra="ultraman"`），开局机体科特队专用车。
+- 机体分线（T1→T4）：科特队专用车 → 小型威托 → 喷气威托 → 宇宙威托；美术 `assets/art/sssp_car.png` 等，全部由原著商品图换背景得到。
+- 协战：`barrier` 每场挡第一下（`battle.barrierUsed`）/ `anesthesia` 开场全体 3 伤 +15% 眩晕 / `mars133` 多段卡每段 25% 追击 4 物理 / `torpedo` 单卡 >25 伤给 3 炮火。
+- 特有卡：私车公用（1 费，光明 2 回合）/ 强效麻醉弹（2 费，眩晕 2）/ 吊装（1 费，2×4 物理，35% 得力量）/ 火花8号掩护（2 费，11+炮火×2 火力，走 `damage_salvo`）。
+- 注意：把 `mechId` 固定成 `falcon1` 的旧测试是因为这些测试原本在无机体回退下写的，改早田机体后要显式指定。
+
+### 早田的奥特曼：初代（ultraman）
+- 单形态模板，`startForm: "ultra"`，没有 `switchGraph` / 切换卡；生命 = 机体耐久 ×2，4 回合，3 能量，4 手牌，暴击 20%。
+- 卡池 9 张（`decks.ultra`）：三面英雄 0 费 ×1（力量/能源/炮火各 +1）、断雾斩 1 费 ×2（9 物理）、岩石抛落 1 费 ×2（6×2 物理）、奥特甩动 1 费 ×1（11 物理）、斯派修姆光线 2 费 ×1（25 光线）、八分光轮 2 费 ×1（12 物理 + 8 护盾）、奥特攻击光线 2 费 ×1（13 光线 + 35% 眩晕）。
+- 斯派修姆的追击：自身「能源」层数 > 3 时自动追击隐藏卡「千兆斯派修姆光线」（`u_giga_specium`，`hidden/unplayable`）。追击条件走 `resolveFollowup` 的新字段 `energyAbove`；伤害用 effect `damage_energy_ray`（25 + 能源×3，带 `skipStatus` 避免 `tigaAttack` 再把能源算一遍），随后 `consume_status` 清空能源。
+- 隐藏的追击卡不需要写进牌组：图鉴「追击卡」区会自动从各卡的 `followup` 反查出触发条件（`requireText` 也支持 `energyAbove`）。
+- `ultraList` 是硬编码数组（tiga / dyna / gaia / ultraman / seven），新增奥特曼要同时改它，图鉴「已实装」与 `ultraByName` 都靠它。
+- 立绘直接用 `assets/art/ultra_ultraman.png`（开局立绘库里的那张），没有单独做 4 张形态图。
+
+### 奥特飞鹰线（诸星团 / 风森正辉，机体与赛文模板已入库）
+- 诸星团 `dan_moroboshi`：奥特飞鹰一号α → 二号 → 三号 → 一号；风森正辉 `kazamori_masaki`：一号β → 一号γ → 三号改 → 一号改。两人都用 `ultra: "seven"`（奥特赛文），`locked=false`、600 光粒子解锁。
+- 协战钩子：`hawk_break`（飞鹰解体攻击，多段卡追加一次「机体速度」= `speedTotal + speedTemp + bondSpeed` 的物理伤害，每张卡一次，在 `playCard` 里调 `tryHawkBreak`）/ `tunnel_ram`（每次攻击削 1 层 `power_block` 自动护盾；三号改用乌英达姆后暂无机体使用，钩子保留）/ `wave_scout`（未分离伤害 +2，分离后受伤 -2）/ `hound_patrol`（火力 +2）。`hawk_supply` / `windom` / `miclas` 只是「卡组获得卡牌」，没有战斗钩子。
+- 三号 `hawk3` 的协战是乌英达姆（`windom`），卡组 11 张，带两张「乌英达姆电击」（1 费 12 火力，25% 麻痹）；一号 `hawk1` 卡组 10 张，防御机动 ×3。
+- 分离战术：`hawk_separate` 走通用 `separate` → `enterSeparated()`（已去掉「胜利神鹰」硬编码文本）；只有 `dig` 会在分离后换成每回合 +3 护盾，其余机体的分离只改变协战判定。
+- 奥特飞鹰一号 / 一号改的分离：`hawk_separate` 各 1 张。`HAWK_SPLIT_MECHS`（battle.js）里的机体打出分离战术后，`separateHawkCards()` 会从所有牌堆收起「高能激光」，往抽牌堆追加 α光束 / β激光炮 / γ火箭炮 与 0 费「空中合体」；`hawk_air_combine` 的 `recombine` 效果走 `leaveSeparated()` → `combineHawkCards()`，收回四张追加卡、拿回「高能激光」并恢复一体形态（一号改的米克拉斯一直保留）。图鉴用 `mechs[].variants` 展示这些「分离后追加」的卡。
+- 8 台机体暂时没有立绘（`art` 为空，图鉴显示 T# 占位），需要单独出图。
+
+### 奥特赛文（seven）
+- 单形态模板 `config.seven`：生命 = 机体耐久 ×2，4 回合，3 能量，4 手牌，暴击 20%，`startForm: "seven"`；诸星团 / 风森正辉用 `ultra: "seven"`，自定义主角解锁任一人后也可选。
+- 卡池 12 张：艾梅利姆光线 1 费 ×3（12 光线）/ 手里剑光线 2 费 ×2（5×4 光线）/ 冰斧劈砍 1 费 ×2（8 物理 + 17% 破甲）/ 冰斧念力切割 1 费 ×2（8 火力 + 17% 破甲）/ 集束光线 0 费 ×1（消耗全部能量，每点 8 光线，走 `damage_energy_spend`）/ 太阳能蓄力 2 费 ×1（蓄力 +30）/ 装甲板吸能 2 费 ×1（`add_turns` +2，会把回合数抬到 `turnsMax` 以上，回合编号用 `turnsMax` 反推）。
+- 追击（`resolveFollowup` 新增判定字段：`protagonist` / `crit` / `turnsFull` / `sameIceAx`，`cardCrit` 在 `tigaAttack` / `vehicleDamage` 暴击时置位，`lastCardId` 每回合重置）：
+  - 奥特十字攻击 `s_cross_attack`：风森正辉的集束光线暴击后追击；15 光线 + `strip_defense`（清空护盾 / 自动护盾 / 护盾强化）。
+  - 头镖撞击战法 `s_slugger_ram`：诸星团的太阳能蓄力后，若 `turnsLeft >= turnsMax` 追击；17 火力 `damage_pierce` 无视护盾。
+  - 幻影冰斧 `s_phantom_axe`：自定义主角本回合连续两张冰斧卡时追击；8 光线 + 17% 破甲。
+- 蓄力（`crit_up`）现在每回合降低 10 点（`decayStatuses` 单独处理，不再是 -1 层），30% 蓄力约持续 3 回合。
+- 8 台机体暂时没有立绘（`art` 为空，图鉴显示 T# 占位），需要单独出图。
 
 ## 4. 光粒子与元进度
 
@@ -89,16 +168,22 @@
 - 存储 key：`ultraman_tiga.meta.v1`；单局存档 `ultraman_tiga.run.v2`。
 - 机体升级费：tier 2/3/4 = 120/260/480（`mechCosts`）。
 - 被动解锁费：大古 [0,120,200,320,480]；飞鸟同理。
+- 人间体解锁：飞鸟 / 早田 / 诸星团 / 风森正辉各 600 光粒子（`unlockCost`）。
 - 羁绊进阶：200 经费，`bondAbilityCost`。
+- 开局携带羁绊数：由当前机体 tier 决定，`startingBondLimit` → T1=1 / T2=2 / T3=2 / T4=3；自定义主角按玩家选的那台机体算。选择界面 `js/ui/screens/bond.js` 会同时展示每条羁绊的进阶能力。
 
 ## 5. 数据与扩展
 
-- `data/config.json`：statuses、tags、mechs、protagonists、tiga、vehicle、budget、lightParticle、bondAbilityCost。
+- `data/config.json`：statuses、tags、mechs、protagonists、tiga、dyna、vehicle、budget、lightParticle、bondAbilityCost、menuHeroes。
+- 开局立绘：候选 = `menuHeroes.order` + `ultraArts`（迪迦 / 戴拿额外写在 `menuHeroes.arts`），英文标题在 `menuHeroes.english`，列表短名在 `labels`，两位奥特曼同框的立绘列在 `duo`（列表里带 ×2 角标）；玩家选择存在 `meta.menuHero`（预设存 id，自定义图存 data URL + 两行英文），UI 在 `js/ui/screens/menu-hero.js`。
+- 奥特曼模板：`config.tiga` / `config.dyna` / `config.gaia` / `config.ultraman` / `config.seven`；`protagonists[].ultra` 指向它，`run.ultra` 解析（自定义主角按选中的奥特曼名字认）。`forms[form]` 可带 `crit` / `blockPerTurn` / `handBonus` / `note` / `color`。
+- `mechs[].variants`：开战不在牌组、满足条件后才替换进来的形态卡（胜利神鹰号三体战术 → 三机齐射）；图鉴「形态卡」与强化页「特有卡」都会读取。
 - `data/cards.json`：卡牌；`effects[].type` 必须加入 `js/core/data.js` 的 `KNOWN_EFFECTS`，否则测试报警。
 - `data/bonds.json`：`protagonist` 决定归属；`effects` 为基础效果；`abilityName/abilityDesc` 为进阶。
-- `data/enemies.json`：`atk`（暴击率）、`def`、`spd`、`tags`、`moves`、`actions`、`art`。
+- `data/enemies.json`：`atk`（暴击率）、`def`、`spd`（-5~7 速度评级）、`tags`、`moves`、`actions`、`art`。
 - `data/encounters.json`：敌人组合与 display name。
 - `data/events.json` + `acts.json`：事件与幕配置。
+- `data/scenarios.json`：剧本与难度。每个难度可带 `stars`（1-5，难度评级）与 `starNote`（一句话主要卡点）；剧本选择页把星级挂在难度 chip 上（悬停看卡点），难度选择页显示「难度评级 x / 5」+ 主要卡点。**`starNote` 只描述玩家会遇到什么难处（哪一幕、什么类型的压力），不要写策划侧的调整记录或数值改动**。评分来自模拟（新手 / 满配两套档案，各 200 局 × 8 组）；改数值后用 `SCENARIO=xxx DIFFICULTY=yyy node tests/balance.mjs 200` 重跑再更新星级。
 
 新增效果类型时：
 1. 在 `data.js` 的 `KNOWN_EFFECTS` 加名字。
@@ -109,9 +194,14 @@
 
 - 参考图：`assets/ref/`（gitignore），来自百度百科/360 等官方剧照或设定稿。
 - 生成：`tools/comfy-run2.mjs`（Qwen-Image-2.1 Turbo Edit）或直接裁官方图。
+- **机体 / 载具必须用原著图换背景，不许文生图重画造型**：`node tools/comfy-edit.mjs "<提示词>" <名> <seed> "assets/ref/xxx.jpg"`，提示词要点见 `agents/ultraroglike/agent.md` 的「美术流程（硬性）」。输出在 `assets/raw/`，裁 16:9 后进 `art_hd`，再像素化进 `art`。
 - 像素化：`tools/pixelize.py`，输出 200px 高、40 色。
 - **注意**：pixelize 会优先使用 `assets/art_hd/<name>.png` 作为源图；替换立绘时必须同时更新 `art_hd` 和 `art`，否则会拿旧备份重新像素化。
-- 当前正式图：迪迦三形态、飞燕四机、大古/飞鸟/早田、怪兽约 20 种、飞鸟四机（带机库/战场/宇宙背景）。
+- 当前正式图：迪迦三形态、飞燕四机、大古/飞鸟/早田、怪兽约 20 种、飞鸟四机（带机库/战场/宇宙背景）、早田四机（SSSP 车 / 小型威托 / 喷气威托 / 宇宙威托，统一机库背景）。
+- 2026-12-13 补齐最后两只缺图怪兽：希玛拉 `assets/art/himala.png`、弗加斯 `assets/art/forgas.png`。参考图为百度百科官方皮套照（`assets/ref/mon_himala_1/3.jpg`、`mon_forgas_1.jpg`），提示词沿用「保持设计、只换背景和光」的胸像模板（希玛拉绯红边缘光、弗加斯琥珀边缘光），高清源在 `assets/art_hd/`，像素化后 265×200 / 224×200；`enemies.json` 已挂 `art`，87 只怪兽全部有图。
+- 2026-12-13 重绘背景过于单调的六只：`astromons`（燃烧街区）、`alien_magma`（红月异星废城）、`alien_babarue`（雷雨楼顶）、`black_giras`（积水夜街，参考图从 `black_giras_1.jpg` 杂志页裁出皮套大图）、`nova`（红雾楼顶）、`ho`（月夜校园，参考图用 `assets/ref/mon_hoe_1.png`）。提示词里必须写清具体环境（城市/森林/校园/废城），不要用「纯色背景」；生成后先裁成 4:3 胸像（`assets/raw/*_bg.png` → `.tmp/crops/` → `art_hd`），再 `pixelize.py`，否则竖构图在敌方卡面会被 `object-fit: cover` 裁掉头。
+- 奥特飞鹰三机（2026-12-13 补）：参考图为万代 メカコレ `No.08 ウルトラホーク2号`（JAN 4549660121985）与 `No.10 ウルトラホーク3号`（JAN 4549660144991）商品图、1/48 ウルトラホーク1号 模型图；机库背景用同一套提示词换出，成品 `assets/art/hawk1.png`（一号 / 一号改）、`hawk2.png`（二号）、`hawk3.png`（三号 / 三号改）。
+- 三机分离立绘（同日晚补）：α / β / γ 由用户提供的三机俯视截图分别裁出、提亮、做 16:9 画布（背景用原图强模糊铺满，避免出现边框），再走同一套机库提示词；成品 `hawk1_alpha.png`（中心机体）、`hawk1_beta.png`（双三角前翼）、`hawk1_gamma.png`（主翼部）。注意俯视图很暗、分辨率只有 655×631，细节是模型按剪影补的。
 - 官方图优先，禁止自由设计造型；亚种按官方形态取图。
 
 ## 7. UI 与移动端

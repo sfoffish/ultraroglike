@@ -120,7 +120,7 @@ export function customHostScreen(app) {
     h(
       'div',
       { class: 'panel-sub' },
-      '给自己起个名字，再挑一位要变身的奥特曼和一台机体。羁绊完全随机，最多六位。'
+      '给自己起个名字，再挑一位要变身的奥特曼和一台机体。羁绊不看出身，最多六位。'
     ),
     h(
       'div',

@@ -1,7 +1,7 @@
 // 图鉴：人间体 / 奥特曼 / 机体 / 怪兽。开局界面进入，纯查看，不改任何状态。
 import { h } from '../dom.js';
 import { cardEl } from '../components.js';
-import { FORM_NAME, FORM_COLOR } from '../../core/data.js';
+import { FORM_NAME, FORM_COLOR, ultraByName, mechVariants } from '../../core/data.js';
 import { unlockedPassives, protagonistUnlocked, mechList, ownedMechIds } from '../../core/meta.js';
 
 const TABS = [
@@ -23,6 +23,24 @@ const INTENT_LABEL = {
   heal: '回复',
 };
 
+// 图鉴头图。立绘原本取景不统一（有的画得像半身像，有的把整条身子都画进去），
+// 所以允许在配置里给一个 artFocus = { zoom, x, y }：在固定框里放大 + 裁切，
+// 让各家头部落在同一个高度、同一个大小，看起来才是同一套立绘。
+function heroArt(src, focus) {
+  if (!src) return null;
+  const style = focus
+    ? {
+        transform: `scale(${focus.zoom || 1})`,
+        transformOrigin: `${focus.x ?? 50}% ${focus.y ?? 50}%`,
+      }
+    : null;
+  return h(
+    'div',
+    { class: 'codex-hero-frame' },
+    h('img', { class: 'codex-hero-art', src, alt: '', style })
+  );
+}
+
 function moveText(db, m) {
   const parts = [];
   if (m.damage) parts.push(m.times > 1 ? `攻击 ${m.damage}×${m.times}` : `攻击 ${m.damage}`);
@@ -32,7 +50,9 @@ function moveText(db, m) {
     const s = db.config.statuses[m.status]?.name || m.status;
     parts.push(`${s} ${m.amount > 0 ? '+' : ''}${m.amount}`);
   }
+  if (m.drain) parts.push(`${m.drain.chance != null ? m.drain.chance + '% ' : ''}燃料/持续回合 -${m.drain.fuel || 1}`);
   if (m.cost > 1) parts.push(`消耗 ${m.cost} 行动`);
+  if (m.bonusVsUltraBrothers) parts.push(`对奥特六兄弟 +${m.bonusVsUltraBrothers}`);
   return parts.join(' · ') || '—';
 }
 
@@ -54,7 +74,7 @@ function entriesFor(app, tab) {
       const name = p.ultraman;
       if (!name || seen.has(name)) continue;
       seen.add(name);
-      const implemented = name === db.config.tiga?.name;
+      const implemented = !!ultraByName(db, name);
       out.push({ id: name, name, glyph: name.slice(0, 1), sub: implemented ? '已实装' : '内容制作中', locked: !implemented });
     }
     return out;
@@ -108,7 +128,18 @@ function requireText(db, req = {}) {
   if (req.physique != null) parts.push(`体格 ≥ ${req.physique}`);
   if (req.hpBelowPct != null) parts.push(`自身生命低于 ${req.hpBelowPct}%`);
   if (req.speedAbove != null) parts.push(`当前速度 > ${req.speedAbove}`);
+  if (req.energyAbove != null) parts.push(`自身「能源」> ${req.energyAbove} 层`);
   if (req.chainHitsAbove != null) parts.push(`本次连击命中 > ${req.chainHitsAbove}`);
+  if (req.protagonist) {
+    const list = Array.isArray(req.protagonist) ? req.protagonist : [req.protagonist];
+    const names = list.map((id) =>
+      id === 'custom' ? '自定义主角' : db.config.protagonists?.find((p) => p.id === id)?.name || id
+    );
+    parts.push(`人间体为${names.join(' / ')}`);
+  }
+  if (req.crit) parts.push('这张卡造成暴击');
+  if (req.turnsFull) parts.push('剩余持续回合为最大值');
+  if (req.sameIceAx) parts.push('本回合连续使用冰斧劈砍 / 冰斧念力切割');
   return parts.join('，');
 }
 
@@ -124,9 +155,10 @@ function followupSources(db) {
   return map;
 }
 
-function followupSection(app) {
+function followupSection(app, cfg = {}) {
   const db = app.db;
-  const hidden = (db.cardList || []).filter((c) => c.mode === 'tiga' && c.hidden);
+  const forms = cfg.forms || {};
+  const hidden = (db.cardList || []).filter((c) => c.mode === 'tiga' && c.hidden && forms[c.form]);
   if (!hidden.length) return null;
   const sources = followupSources(db);
   return section(
@@ -187,7 +219,7 @@ function hostDetail(app, id) {
     h(
       'div',
       { class: 'codex-hero' },
-      p.art ? h('img', { class: 'codex-hero-art', src: p.art, alt: '' }) : h('div', { class: 'codex-hero-glyph' }, p.glyph || '人'),
+      p.art ? heroArt(p.art, p.artFocus) : h('div', { class: 'codex-hero-glyph' }, p.glyph || '人'),
       h(
         'div',
         { class: 'codex-hero-info' },
@@ -273,9 +305,26 @@ function hostDetail(app, id) {
 
 function ultraDetail(app, id) {
   const db = app.db;
-  const cfg = db.config.tiga || {};
-  if (id !== cfg.name) {
-    return h('div', { class: 'codex-detail-inner' }, h('p', { class: 'hint center' }, '这位奥特曼的内容还在制作中。'));
+  const cfg = ultraByName(db, id) || {};
+  const art = cfg.art || (db.config.ultraArts || {})[id] || '';
+  if (!cfg.name || id !== cfg.name) {
+    // 还没实装的奥特曼：有立绘就先展示立绘，别只给一句「制作中」
+    return h(
+      'div',
+      { class: 'codex-detail-inner' },
+      h(
+        'div',
+        { class: 'codex-hero' },
+        art ? heroArt(art, null) : h('div', { class: 'codex-hero-glyph' }, id.slice(0, 1)),
+        h(
+          'div',
+          { class: 'codex-hero-info' },
+          h('div', { class: 'codex-hero-name' }, id),
+          h('div', { class: 'codex-hero-sub' }, '内容制作中'),
+          h('div', { class: 'codex-hero-desc' }, '这位奥特曼的最终战形态还在制作中，先放一张立绘。')
+        )
+      )
+    );
   }
   const forms = Object.keys(cfg.decks || {});
   return h(
@@ -284,7 +333,7 @@ function ultraDetail(app, id) {
     h(
       'div',
       { class: 'codex-hero' },
-      cfg.art ? h('img', { class: 'codex-hero-art', src: cfg.art, alt: '' }) : h('div', { class: 'codex-hero-glyph' }, '光'),
+      cfg.art ? heroArt(cfg.art, cfg.artFocus) : h('div', { class: 'codex-hero-glyph' }, '光'),
       h(
         'div',
         { class: 'codex-hero-info' },
@@ -302,12 +351,16 @@ function ultraDetail(app, id) {
     ]),
     ...forms.map((form) =>
       section(
-        `${FORM_NAME[form] || form} · 卡槽`,
-        h('div', { class: 'codex-form-note', style: { '--fc': FORM_COLOR[form] || '#9b6bd6' } }, form === 'sky' ? '速度 +1' : form === 'power' ? '物理伤害 +1' : '光线伤害 +1'),
+        `${cfg.forms?.[form]?.name || FORM_NAME[form] || form} · 卡槽`,
+        h(
+          'div',
+          { class: 'codex-form-note', style: { '--fc': cfg.forms?.[form]?.color || FORM_COLOR[form] || '#9b6bd6' } },
+          cfg.forms?.[form]?.note || ''
+        ),
         cardGrid(app, cfg.decks[form])
       )
     ),
-    followupSection(app)
+    followupSection(app, cfg)
   );
 }
 
@@ -316,13 +369,14 @@ function mechDetail(app, id) {
   const m = (db.config.mechs || []).find((x) => x.id === id);
   if (!m) return h('p', { class: 'hint' }, '没有这台机体。');
   const special = (m.special || []).map((sid) => db.cards.get(sid)?.name || sid);
+  const variants = mechVariants(db, m);
   return h(
     'div',
     { class: 'codex-detail-inner' },
     h(
       'div',
       { class: 'codex-hero' },
-      m.art ? h('img', { class: 'codex-hero-art', src: m.art, alt: '' }) : h('div', { class: 'codex-hero-glyph' }, `T${m.tier}`),
+      m.art ? heroArt(m.art, m.artFocus) : h('div', { class: 'codex-hero-glyph' }, `T${m.tier}`),
       h(
         'div',
         { class: 'codex-hero-info' },
@@ -338,6 +392,28 @@ function mechDetail(app, id) {
       ['燃油', m.fuelBase],
     ]),
     special.length ? section('特有卡', h('div', { class: 'codex-tags' }, ...special.map((s) => h('span', { class: 'codex-tag' }, s)))) : null,
+    variants.length
+      ? section(
+          '形态卡',
+          h(
+            'div',
+            { class: 'codex-variants' },
+            ...variants.map((v) =>
+              h(
+                'div',
+                { class: 'codex-variant' },
+                cardEl(app, { id: v.id }, {}),
+                h(
+                  'div',
+                  { class: 'codex-variant-info' },
+                  h('div', { class: 'codex-variant-label' }, v.from ? `${v.tag}替换「${v.from.name}」` : `${v.tag}追加`),
+                  v.note ? h('div', { class: 'codex-variant-note' }, v.note) : null
+                )
+              )
+            )
+          )
+        )
+      : null,
     section('卡槽', cardGrid(app, m.deck))
   );
 }
@@ -347,13 +423,19 @@ function monsterDetail(app, id) {
   const e = db.enemies.get(id);
   if (!e) return h('p', { class: 'hint' }, '没有这只怪兽。');
   const tags = e.tags || [];
+  // 速度评级 -5~7：负评级的多段攻击每段按「基础 30% + 每级 5%」落空
+  const missCfg = db.config.enemySpeed || {};
+  const speedMiss =
+    e.spd < 0
+      ? Math.min(95, (missCfg.multiHitMissBase ?? 30) + (missCfg.multiHitMissPerLevel ?? 5) * Math.abs(e.spd))
+      : 0;
   return h(
     'div',
     { class: 'codex-detail-inner' },
     h(
       'div',
       { class: 'codex-hero' },
-      e.art ? h('img', { class: 'codex-hero-art', src: e.art, alt: '' }) : h('div', { class: 'codex-hero-glyph' }, e.glyph || e.name.slice(0, 1)),
+      e.art ? heroArt(e.art, e.artFocus) : h('div', { class: 'codex-hero-glyph' }, e.glyph || e.name.slice(0, 1)),
       h(
         'div',
         { class: 'codex-hero-info' },
@@ -366,9 +448,16 @@ function monsterDetail(app, id) {
       ['耐久', Array.isArray(e.hp) ? `${e.hp[0]} – ${e.hp[1]}` : e.hp],
       ['攻击', e.atk],
       ['防御', e.def],
-      ['速度', e.spd],
+      ['速度评级', speedMiss ? `${e.spd}（连击 miss ${speedMiss}%）` : e.spd],
       ['每回合行动', e.actions && e.actions > 1 ? `${e.actions} 次` : null],
     ]),
+    speedMiss
+      ? h(
+          'p',
+          { class: 'hint', style: { marginTop: '-4px' } },
+          `速度评级 ${e.spd}：多段攻击的每一段有 ${speedMiss}% 几率落空（评级 0 及以上不会因速度落空）。`
+        )
+      : null,
     tags.length
       ? section(
           '词条',
@@ -398,7 +487,7 @@ function monsterDetail(app, id) {
             { class: 'codex-move' },
             h('b', {}, m.name),
             h('span', { class: 'codex-move-intent' }, INTENT_LABEL[m.intent] || m.intent || ''),
-            h('span', { class: 'codex-move-effect' }, moveText(db, m))
+            h('span', { class: 'codex-move-effect' }, moveText(db, m) + ((m.times || 1) > 1 && speedMiss ? `（每段 miss ${speedMiss}%）` : ''))
           )
         )
       )

@@ -1,5 +1,6 @@
 // 强化页：光粒子消费（人间体被动解锁、机体升级）。从主菜单「强化」进入。
 import { h } from '../dom.js';
+import { mechVariants } from '../../core/data.js';
 import {
   protagonistDef,
   protagonistUnlocked,
@@ -61,7 +62,10 @@ function mechRow(app, mech, { owned, current }) {
   const canBuy = !owned && nextMech(app.meta, app.db, app.metaProtagonist)?.id === mech.id;
   const cost = mechCost(app.db, mech);
   const cls = ['lp-mech', owned ? 'owned' : 'locked', current ? 'current' : ''].filter(Boolean).join(' ');
-  const special = (mech.special || []).map((id) => app.db.cards.get(id)?.name || id).join(' / ');
+  const special = [
+    ...(mech.special || []).map((id) => app.db.cards.get(id)?.name || id),
+    ...mechVariants(app.db, mech).map((v) => `${v.card.name}（${v.tag}）`),
+  ].join(' / ');
   return h(
     'div',
     { class: cls },

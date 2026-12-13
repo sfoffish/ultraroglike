@@ -1,5 +1,5 @@
 import { h } from '../dom.js';
-import { cardEl } from '../components.js';
+import { cardEl, cardRefreshButton } from '../components.js';
 
 function pips(level, max) {
   const wrap = h('div', { class: 'stat-pips' });
@@ -70,9 +70,10 @@ function shopSwap(app) {
       { class: 'upgrade-head' },
       h('h3', {}, '整备补给'),
       h(
-        'span',
-        { class: 'sub' },
-        full ? '这次的两张已经选过了' : '随机两张卡，二选一换掉牌库里现有的卡，不换也行'
+        'div',
+        { style: { display: 'flex', alignItems: 'center', gap: '10px' } },
+        h('span', { class: 'sub' }, full ? '这次的两张已经选过了' : '随机两张卡，二选一换掉牌库里现有的卡，不换也行'),
+        cardRefreshButton(app, shop, 'shop')
       )
     ),
     h('div', { class: 'deck-grid shop-swap-grid' }, ...cards)
@@ -102,9 +103,9 @@ export function upgradeScreen(app) {
 
   const humanRows = [
     row(app, 'human', 'physique', '体格', '最终战生命',
-      `迪迦生命 ${run.tigaMaxHp}`, `迪迦生命 ${Math.floor(run.vehicleMaxHp * 2 * (1 + 0.2 * (run.humanUp.physique + 1)))}`),
+      `${run.tigaName}生命 ${run.tigaMaxHp}`, `${run.tigaName}生命 ${Math.floor(run.vehicleMaxHp * run.ultra.hpMultiplier * (1 + (hc.physiqueScale / 100) * (run.humanUp.physique + 1)))}`),
     row(app, 'human', 'control', '操纵', '最终战回合',
-      `迪迦存在 ${run.tigaTurns} 回合`, `迪迦存在 ${run.tigaTurns + hc.controlTurns} 回合`),
+      `${run.tigaName}存在 ${run.tigaTurns} 回合`, `${run.tigaName}存在 ${run.tigaTurns + hc.controlTurns} 回合`),
     row(app, 'human', 'aim', '瞄准', '最终战暴击',
       `暴击 ${run.critChance}%`, `暴击 ${run.critChance + hc.aimCrit}%`),
   ];

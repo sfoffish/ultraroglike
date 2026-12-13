@@ -1,5 +1,21 @@
 import { h } from '../dom.js';
 
+// 一位羁绊的进阶能力（整备时花经费解锁）在开局选择时也完整展示出来
+function bondAdvance(b) {
+  if (!b.abilityName && !b.abilityDesc) return null;
+  return h(
+    'div',
+    { class: 'bond-adv' },
+    h(
+      'div',
+      { class: 'bond-adv-head' },
+      h('span', { class: 'bond-adv-tag' }, '进阶'),
+      b.abilityName ? h('b', {}, b.abilityName) : null
+    ),
+    b.abilityDesc ? h('div', { class: 'bond-adv-desc' }, b.abilityDesc) : null
+  );
+}
+
 export function bondScreen(app) {
   const protagonist = app.pendingProtagonist || 'daigo';
   const custom = protagonist === 'custom';
@@ -7,7 +23,13 @@ export function bondScreen(app) {
   const bond = custom
     ? app.db.bondList
     : app.db.bondList.filter((b) => (b.protagonist || 'daigo') === protagonist);
-  const maxBonds = custom ? 6 : bond.length;
+  const mech = app.bondMech ? app.bondMech() : null;
+  const limit = app.bondPickLimit ? app.bondPickLimit() : 1;
+  const picked = Array.isArray(app.bondDraft) ? app.bondDraft : [];
+  const multi = limit > 1;
+  const noBonds = bond.length === 0;
+  const startNow = (id) => app.chooseBonds([id]);
+
   return h(
     'div',
     { class: 'screen center-screen bond-screen' },
@@ -15,9 +37,15 @@ export function bondScreen(app) {
     h(
       'div',
       { class: 'panel-sub' },
-      custom
-        ? `羁绊完全随机，之后的事件里谁都可能出现。最多 ${maxBonds} 位。`
-        : '出击前，选一位最信任的人。之后还能在事件中招募更多羁绊。'
+      noBonds
+        ? '这一位人间体还没有羁绊同伴，直接出击吧。'
+        : `机体 T${mech?.tier || 1}：出发前可以先带 ${limit} 位羁绊${multi ? `（已选 ${picked.length} / ${limit}）` : ''}。之后还能在事件里招募更多。` +
+            (custom ? '自定义人间体的羁绊不限出身，谁的都可能出现。' : '')
+    ),
+    h(
+      'div',
+      { class: 'panel-sub bond-adv-hint' },
+      `卡下方的「进阶」是伙伴的进阶能力：整备节点花 ${app.db.config.bondAbilityCost ?? 200} 经费解锁，未解锁时只有基础效果。`
     ),
     h(
       'div',
@@ -25,20 +53,41 @@ export function bondScreen(app) {
       h(
         'div',
         { class: 'bond-grid' },
-        ...bond.map((b) =>
-          h(
+        ...bond.map((b) => {
+          const on = picked.includes(b.id);
+          return h(
             'button',
-            { class: 'bond-card', onclick: () => app.chooseBond(b.id) },
+            {
+              class: `bond-card${on ? ' picked' : ''}`,
+              style: on ? { borderColor: 'rgba(201,162,39,.85)', boxShadow: '0 0 0 1px rgba(201,162,39,.35) inset' } : null,
+              onclick: () => (multi ? app.toggleBond(b.id) : startNow(b.id)),
+            },
             h('div', { class: 'bond-glyph' }, b.glyph),
             h('div', { class: 'bond-name' }, b.name),
             h('div', { class: 'bond-role' }, b.role),
-            h('div', { class: 'bond-desc' }, b.desc)
-          )
-        )
+            h('div', { class: 'bond-desc' }, b.desc),
+            bondAdvance(b),
+            on ? h('div', { class: 'hint', style: { marginTop: '6px', color: 'var(--gold-soft)' } }, '已选') : null
+          );
+        })
       ),
       h(
         'div',
-        { style: { textAlign: 'center', marginTop: '18px' } },
+        { style: { display: 'flex', gap: '12px', justifyContent: 'center', alignItems: 'center', marginTop: '18px' } },
+        multi
+          ? h(
+              'button',
+              {
+                class: 'btn primary',
+                disabled: picked.length ? null : 'disabled',
+                style: picked.length ? null : { opacity: '0.45', cursor: 'not-allowed' },
+                onclick: () => app.startBondRun(),
+              },
+              `出击（${picked.length} / ${limit}）`
+            )
+          : noBonds
+            ? h('button', { class: 'btn primary', onclick: () => app.chooseBonds([]) }, '出击')
+            : null,
         h('button', { class: 'btn ghost', onclick: () => app.toMenu() }, '返回')
       )
     )

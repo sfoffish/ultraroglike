@@ -36,7 +36,7 @@ function newBattle(run, encounterId) {
   return b;
 }
 
-test('剧本数据：两条剧本各两档难度，星星只有名字', () => {
+test('剧本数据：四条剧本各两档难度，星星只有名字', () => {
   const glory = scenario('glory');
   assert.ok(glory, '应有「致以辉煌的人」');
   assert.equal(glory.enabled, true);
@@ -55,6 +55,12 @@ test('剧本数据：两条剧本各两档难度，星星只有名字', () => {
   assert.equal(stars.enabled, true, '五颗星已开放');
   assert.deepEqual(stars.difficulties.map((d) => d.id), ['normal', 'hard']);
   assert.equal(difficulty('five_stars', 'hard').requires, 'normal');
+
+  const peace = scenario('peace');
+  assert.ok(peace, '应有「为了爱好和平的众人」');
+  assert.equal(peace.enabled, true, '为了爱好和平的众人已开放');
+  assert.deepEqual(peace.difficulties.map((d) => d.id), ['normal', 'hard']);
+  assert.equal(difficulty('peace', 'hard').requires, 'normal', '困难要简单通关后解锁');
 });
 
 test('简单模式三幕：打完第三幕即通关', () => {
@@ -315,6 +321,7 @@ test('四幕道中一律不给变身：迪迦 / 戴拿 / 五颗星', () => {
     { scenarioId: 'glory', acts: difficulty('glory', 'hard').acts, keyWord: '神光棒' },
     { scenarioId: 'frontier', acts: difficulty('frontier', 'hard').acts, keyWord: '权藤' },
     { scenarioId: 'five_stars', acts: difficulty('five_stars', 'hard').acts, keyWord: '哥哥们' },
+    { scenarioId: 'peace', acts: difficulty('peace', 'hard').acts, keyWord: '奥特兄弟' },
   ];
   for (const line of lines) {
     const run = newRun(line.acts, { scenarioId: line.scenarioId, difficulty: 'hard' });
@@ -356,6 +363,7 @@ test('道中补给：五张候选卡只从本机自有牌与补给池里抽', ()
     'fire_tune', 'phys_train', 'param_tune', 'fuel_save', 'strong_beam', 'anesthetic',
     'armor_patch', 'tactical_read', 'empty_magazine',
     'twin_cannon', 'incendiary', 'emergency_armor', 'tactical_reload', 'preburn',
+    'toxic_injector',
   ]) {
     assert.ok(pool.has(id), `补给池缺少 ${id}`);
   }
@@ -363,9 +371,83 @@ test('道中补给：五张候选卡只从本机自有牌与补给池里抽', ()
   // 按需求核对过的数值
   assert.equal(db.cards.get('fuel_save').cost, 1, '燃油节约 1 费');
   const patch = db.cards.get('armor_patch');
-  assert.equal(patch.effects.find((e) => e.type === 'block').amount, 8);
+  assert.equal(patch.effects.find((e) => e.type === 'block').amount, 5);
   assert.equal(patch.effects.find((e) => e.type === 'heal_pct').amount, 3);
   assert.equal(db.cards.get('empty_magazine').cost, 2);
+});
+
+test('探寻新领域 · 第一幕：斯菲亚只留单体，火焰哥尔赞当强敌，姑获鸟后移', () => {
+  const act1 = db.encounters.filter((e) => (e.scenario || 'glory') === 'frontier' && e.act === 1);
+  const act1Enemies = new Set(act1.flatMap((e) => e.enemies));
+  assert.ok(!act1Enemies.has('sphere_beast'), '第一幕不该出奈奥达兰比尔');
+  assert.ok(!act1Enemies.has('sphere_shell'), '第一幕不该出姑获鸟');
+  // 斯菲亚只留单体：第一幕任何遭遇里最多一只球体
+  for (const e of act1) {
+    const spheres = e.enemies.filter((id) => id === 'sphere').length;
+    assert.ok(spheres <= 1, `${e.id} 不该出现斯菲亚群体`);
+  }
+  const elite = act1.filter((e) => e.kind === 'elite');
+  assert.equal(elite.length, 1);
+  assert.deepEqual(elite[0].enemies, ['boss_gorzan'], '第一幕强敌是火焰哥尔赞');
+
+  const act2 = db.encounters.filter((e) => e.scenario === 'frontier' && e.act === 2);
+  assert.ok(act2.some((e) => e.kind === 'elite' && e.enemies.includes('sphere_shell')), '姑获鸟应该在第二幕');
+  assert.ok(act2.some((e) => e.kind === 'normal' && e.enemies.includes('boss_gorzan')), '火焰哥尔赞也在第二幕');
+  assert.ok(act2.some((e) => e.enemies.includes('sphere_beast')), '奈奥达兰比尔应该在第二幕');
+});
+
+test('为了爱好和平的众人：三幕通关，四幕关底各就各位', () => {
+  assert.deepEqual(difficulty('peace', 'normal').acts, ['p1', 'p2', 'p3']);
+  assert.deepEqual(difficulty('peace', 'hard').acts, ['p1', 'p2', 'p3', 'p4']);
+
+  const run = newRun(difficulty('peace', 'normal').acts, { scenarioId: 'peace' });
+  assert.equal(run.act.title, '超越奥特兄弟');
+  assert.deepEqual(enc('p1_boss').enemies, ['tyrant']);
+  run.advanceAct();
+  assert.equal(run.act.title, '狮子座的战士');
+  assert.deepEqual(enc('p2_boss').enemies, ['alien_magma', 'red_giras', 'black_giras'], '马格马星人与双基拉斯同场');
+  run.advanceAct();
+  assert.equal(run.act.title, '清除负能量');
+  assert.deepEqual(enc('p3_boss').enemies, ['minazma', 'punazma'], '负能量双胞胎同场');
+  assert.equal(run.advanceAct(), true, '三幕打完即通关');
+  assert.equal(run.victory, true);
+
+  const hard = newRun(difficulty('peace', 'hard').acts, { scenarioId: 'peace', difficulty: 'hard' });
+  hard.actIndex = 3;
+  hard.ensureAct();
+  assert.equal(hard.act.title, '奥特物语');
+  assert.equal(enc('p4_boss').kind, 'final');
+  assert.deepEqual(enc('p4_boss').enemies, ['grand_king']);
+});
+
+test('为了爱好和平的众人 · 强敌名册：每一幕的强敌都能在遭遇里遇到', () => {
+  const roster = {
+    1: ['moruoa', 'birdon', 'bemstar_taro', 'astromons', 'samekujira'],
+    2: ['alien_babarue', 'silvabulme', 'nova', 'alien_kettle'],
+    3: ['gymaira', 'daron', 'mecha_giras', 'ho', 'red_king', 'delusion_seven'],
+    4: ['alien_emperor', 'enmargo', 'baltan_elite', 'silvabulme', 'baltan_elite'],
+  };
+  for (const [act, ids] of Object.entries(roster)) {
+    const actNo = Number(act);
+    const elites = db.encounters.filter((e) => e.scenario === 'peace' && e.act === actNo && e.kind === 'elite');
+    assert.ok(elites.length >= 4, `第${actNo}幕应有多个强敌遭遇`);
+    const covered = new Set(elites.flatMap((e) => e.enemies));
+    for (const id of ids) assert.ok(covered.has(id), `第${actNo}幕的强敌缺少 ${id}`);
+    for (const e of elites) for (const id of e.enemies) assert.ok(db.enemies.has(id), `${e.id} 引用未知敌人 ${id}`);
+  }
+  // 第四幕的巴尔坦出现两次：单独一次，和希尔巴布尔美一起一次
+  const p4 = db.encounters.filter((e) => e.scenario === 'peace' && e.act === 4 && e.kind === 'elite');
+  assert.ok(p4.some((e) => e.enemies.length === 1 && e.enemies[0] === 'baltan_elite'), '巴尔坦应该单独出现');
+  assert.ok(
+    p4.some((e) => e.enemies.includes('baltan_elite') && e.enemies.includes('silvabulme')),
+    '巴尔坦也会和希尔巴布尔美同场'
+  );
+  // 第一幕的贝蒙斯坦是泰罗线那只，不能沿用五颗星第三幕的高数值个体
+  assert.notEqual(enc('p1_bemstar').enemies[0], 'bemstar');
+  // 第四幕道中补给与普通战都按幕分池，不会串到别的剧本
+  for (const e of db.encounters.filter((x) => x.scenario === 'peace')) {
+    assert.ok(e.id.startsWith('p'), `和平剧本的遭遇 id 应以 p 开头：${e.id}`);
+  }
 });
 
 

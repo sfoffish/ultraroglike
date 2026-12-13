@@ -2,6 +2,52 @@ import { h } from '../dom.js';
 import { cardEl, hpBar, statusChips } from '../components.js';
 import { cardView, FORM_NAME, FORM_COLOR } from '../../core/data.js';
 
+// 敌人「攻 / 防 / 速」在本次战斗里实际给了它什么：全部按当前 Battle 状态现算。
+// 数值来源：battle.js 的 enemyCritChance（攻→暴击率）、vehicleDamage 的防御减免、speedOf（有效速度）。
+function enemyStatTips(b, e) {
+  const base = b.db.enemies.get(e.tid) || {};
+  const armor = b.run.vehicleUp.armor || 0;
+  const crit = Math.round(b.enemyCritChance(e));
+  const defPct = Math.min(60, Math.round((e.def || 0) * 6));
+  const spd = b.speedOf(e);
+  const diff = spd - (e.spd || 0);
+
+  const atk = [`每段攻击独立判定：${crit}% 几率暴击，暴击伤害 ×2。`];
+  atk.push(`算式：攻 ${e.atk} × (2 − 0.2 × 你机体防护 ${armor} 级) = ${crit}%。`);
+  if ((e.tagAtk || 0) > 0) atk.push(`词条加成：每段伤害 +${e.tagAtk}。`);
+
+  const def = [`你打它：每段伤害 −${defPct}%（防御 ×6%，上限 60%）。`];
+  if (base.def != null && base.def !== e.def) def.push(`数值：基础 ${base.def} + 词条 ${e.def - base.def}。`);
+  def.push('你处于「光明」时无视防御；它被「装甲破损」时受伤 +50%。');
+  const dr = b.tagValue(e, 'dr');
+  if (dr > 0) def.push(`词条「机械」：它受到的攻击伤害再 −${dr}。`);
+  const lightDr = b.tagValue(e, 'lightDr');
+  if (lightDr > 0) def.push(`词条「负能量」：它受到的光线伤害 −${lightDr}。`);
+
+  const spdLines = [];
+  const miss = b.enemyMultiHitMiss(e);
+  if (diff !== 0) {
+    spdLines.push(`当前有效速度 ${spd}（评级 ${e.spd}，状态 ${diff > 0 ? '+' : ''}${diff}）。`);
+  } else {
+    spdLines.push(`当前速度 = 评级 ${e.spd}。`);
+  }
+  spdLines.push('速度评级 -5~7：决定谁是「最快目标」，速度差类伤害也按它结算。');
+  const spdCfg = b.cfg.enemySpeed || {};
+  const missBase = spdCfg.multiHitMissBase ?? 30;
+  const missPer = spdCfg.multiHitMissPerLevel ?? 5;
+  if (miss > 0) {
+    spdLines.push(`评级 ${e.spd}：多段攻击的每一段有 ${Math.round(miss * 100)}% 几率落空（基础 ${missBase}% + 每级 ${missPer}%）。`);
+  } else {
+    spdLines.push('评级 ≥ 0：多段攻击不会因速度落空。');
+  }
+
+  return {
+    atk: [`攻 ${e.atk} · 暴击 ${crit}%`, ...atk].join('\n'),
+    def: [`防 ${e.def} · 减伤 ${defPct}%`, ...def].join('\n'),
+    spd: [`速 ${e.spd}`, ...spdLines].join('\n'),
+  };
+}
+
 export function battleScreen(app) {
   const b = app.battle;
   const run = app.run;
@@ -13,7 +59,7 @@ export function battleScreen(app) {
   // ---- 左侧：载具 / 迪迦 ----
   const leftCol = h('div', { class: 'player-col' });
   const unitArt = isTiga
-    ? b.cfg.tiga.forms?.[actor.form]?.art || b.cfg.tiga.art
+    ? b.ultraCfg.forms?.[actor.form]?.art || b.ultraCfg.art
     : b.mech?.art || b.cfg.vehicle.art;
   leftCol.appendChild(
     h(
@@ -27,6 +73,28 @@ export function battleScreen(app) {
   );
 
   if (!isTiga) {
+    // 机体暴击率：基础 + 瞄准 + 羁绊 + 被动余项 + 锐视×5，和 battle.critChanceOf 同源
+    const vehicleCrit = (() => {
+      const cfg = b.cfg;
+      const base = run.ultra?.baseCrit ?? 20;
+      const aim = (run.humanUp.aim || 0) * cfg.human.aimCrit;
+      const bond = run.bondBonus('crit');
+      const rest = run.critChance - base - aim - bond;
+      const sight = (b.v.statuses.keen_sight || 0) * 5;
+      const total = Math.round(b.critChanceOf(b.v));
+      const parts = [`基础 ${base}`, `瞄准 ${aim}`, `羁绊 ${bond}`];
+      if (rest) parts.push(`被动 ${rest}`);
+      if (sight) parts.push(`锐视 ${sight}`);
+      return {
+        total,
+        tip: [
+          `暴击 ${total}%`,
+          '机体每一段攻击独立判定，暴击伤害 ×2。',
+          `算式：${parts.join(' + ')} = ${total}%。`,
+          '（「锐视」每层 +5%，机体阶段拿到会带进变身后的奥特曼）',
+        ].join('\n'),
+      };
+    })();
     leftCol.appendChild(
       h(
         'div',
@@ -56,6 +124,7 @@ export function battleScreen(app) {
           h('div', { class: 'vstat' }, h('span', {}, '火力'), h('b', {}, `火力 +${run.firepower * 10}%`)),
           h('div', { class: 'vstat' }, h('span', {}, '防护'), h('b', {}, `护盾 +${run.armorLevel * 10}%`)),
           h('div', { class: 'vstat' }, h('span', {}, '速度'), h('b', {}, `命中衰减 ${Math.max(0, b.cfg.vehicle.accuracyDecay - (run.speedTotal + b.speedTemp) * b.cfg.vehicle.speedReduce)}%`)),
+          h('div', { class: 'vstat', 'data-tip': vehicleCrit.tip, title: vehicleCrit.tip }, h('span', {}, '暴击'), h('b', {}, `${vehicleCrit.total}%`)),
           h('div', { class: 'vstat' }, h('span', {}, '能量'), h('b', {}, `${actor.energy} / ${actor.energyMax}`))
         ),
         statusChips(app, actor.statuses)
@@ -69,12 +138,19 @@ export function battleScreen(app) {
         actor.block > 0 ? h('div', { class: 'block-badge', title: '护盾' }, actor.block) : null,
         h('div', { class: 'fhead' }, h('div', { class: 'fname' }, run.tigaName), h('div', { class: 'frole' }, '光之巨人')),
         hpBar(actor.hp, actor.maxHp, 'fbar'),
-        h('div', { class: 'fbartext' }, h('span', {}, `生命 ${actor.hp} / ${actor.maxHp}`), h('span', { class: 'crit-badge' }, `暴击 ${run.critChance}%`)),
+        h('div', { class: 'fbartext' }, h('span', {}, `生命 ${actor.hp} / ${actor.maxHp}`), h('span', { class: 'crit-badge' }, `暴击 ${Math.round(b.critChanceOf(actor))}%`)),
         h(
           'div',
-          { class: 'tiga-form', style: { '--fc': FORM_COLOR[actor.form] } },
-          FORM_NAME[actor.form] || actor.form
+          { class: 'tiga-form', style: { '--fc': b.ultraCfg.forms?.[actor.form]?.color || FORM_COLOR[actor.form] } },
+          b.ultraCfg.forms?.[actor.form]?.name || FORM_NAME[actor.form] || actor.form
         ),
+        b.ultraCfg.duo
+          ? h(
+              'div',
+              { style: { textAlign: 'center', fontSize: '11px', letterSpacing: '2px', color: 'var(--ink-faint)' } },
+              `SV ${b.sv} / 5${b.duoMerged ? ' · 已合体' : ''}`
+            )
+          : null,
         h(
           'div',
           { class: 'tiga-timer' },
@@ -94,6 +170,7 @@ export function battleScreen(app) {
   for (const e of b.enemies) {
     const dotClass = e.move?.intent?.startsWith('attack') ? '' : e.move?.intent === 'defend' ? 'def' : 'buf';
     const enemyArt = b.db.enemies.get(e.tid)?.art;
+    const tips = enemyStatTips(b, e);
     enemyArea.appendChild(
       h(
         'div',
@@ -121,15 +198,40 @@ export function battleScreen(app) {
               })
             )
           : null,
-        h('div', { class: 'intent' }, e.alive ? h('span', { class: `i-dot ${dotClass}` }) : null, e.alive ? `意图 · ${b.intentText(e)}` : '已倒下'),
+        e.alive && b.run.hasBond('fuji') && (e.plans?.length || 0) > 1
+          ? h(
+              'div',
+              {
+                class: 'intent',
+                style: { display: 'block' },
+                'data-tip': (b.db.enemies.get(e.tid)?.moves || [])
+                  .map((m) => `${m.name}：${b.moveText(e, m)}`)
+                  .join('\n'),
+              },
+              h(
+                'div',
+                { style: { display: 'flex', alignItems: 'center', gap: '6px' } },
+                h('span', { class: `i-dot ${dotClass}` }),
+                `意图 · 共 ${e.plans.length} 动`
+              ),
+              ...e.plans.map((m, i) =>
+                h('div', { style: { paddingLeft: '11px', marginTop: '2px' } }, `${i + 1}. ${b.moveText(e, m)}`)
+              )
+            )
+          : h(
+              'div',
+              { class: 'intent' },
+              e.alive ? h('span', { class: `i-dot ${dotClass}` }) : null,
+              e.alive ? `意图 · ${b.intentText(e)}` : '已倒下'
+            ),
         hpBar(e.hp, e.maxHp, 'ebar'),
         h('div', { class: 'fbartext', style: { marginTop: '4px', fontSize: '11px' } }, h('span', {}, `${e.hp} / ${e.maxHp}`), h('span', {}, e.move?.name || '')),
         h(
           'div',
           { class: 'enemy-stats' },
-          h('span', { title: `暴击率 ${Math.round(b.enemyCritChance?.(e) || 0)}%` }, `攻 ${e.atk}`),
-          h('span', {}, `防 ${e.def}`),
-          h('span', {}, `速 ${e.spd}`)
+          h('span', { 'data-tip': tips.atk, title: tips.atk }, `攻 ${e.atk}`),
+          h('span', { 'data-tip': tips.def, title: tips.def }, `防 ${e.def}`),
+          h('span', { 'data-tip': tips.spd, title: tips.spd }, `速 ${b.speedOf(e)}`)
         ),
         statusChips(app, e.statuses)
       )
@@ -150,7 +252,9 @@ export function battleScreen(app) {
   b.piles.hand.forEach((inst, i) => {
     const view = cardView(app.db, inst);
     const cost = typeof b.costOf === 'function' ? b.costOf(inst) : view.cost;
-    const blocked = view.unplayable || cost > actor.energy || (b.phase === 'vehicle' && b.refueling) || (b.phase !== 'vehicle' && b.phase !== 'tiga');
+    const switchEffect = (view.effects || []).find((e) => e.type === 'switch_form');
+    const formLocked = !!switchEffect && b.phase === 'tiga' && !b.canSwitchTo(switchEffect.form);
+    const blocked = view.unplayable || formLocked || cost > actor.energy || (b.phase === 'vehicle' && b.refueling) || (b.phase !== 'vehicle' && b.phase !== 'tiga');
     hand.appendChild(cardEl(app, inst, { selected: app.selected === i, disabled: blocked, energyBlocked: blocked, costOverride: cost, onClick: () => app.clickCard(i) }));
   });
 

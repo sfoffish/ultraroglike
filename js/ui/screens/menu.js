@@ -1,11 +1,14 @@
 import { h } from '../dom.js';
-import { currentMech } from '../../core/meta.js';
+import { currentMech, resolveMenuHero } from '../../core/meta.js';
 import { updateBadge, manualCheck } from '../update.js';
+import { openMenuHeroPicker } from './menu-hero.js';
 
 export function menuScreen(app) {
   const save = app.loadSaveMeta();
   const meta = app.meta || { light: 0, protagonists: {} };
   const mech = currentMech(meta, app.db, app.metaProtagonist || 'daigo');
+  // 右侧立绘：默认迪迦，玩家换过就按 meta 里存的来（英文标题跟着图走）
+  const hero = resolveMenuHero(meta, app.db);
   // 版本号来自 version.json（随包发布），点一下可以手动查更新
   const ver = app.version || null;
   const buildText = ver && ver.version ? `build ${ver.date || '—'} · v${ver.version}` : 'build 2026-12-11 · 60';
@@ -48,6 +51,15 @@ export function menuScreen(app) {
         h('span', { class: 'menu-meta-mech' }, mech ? `机体 · ${mech.name}` : '机体 · —')
       ),
       actions,
+      // 窄屏没有右侧立绘：从这里换，标题跟着当前选择走
+      h(
+        'button',
+        { class: 'menu-hero-entry', title: '更换开局立绘', onclick: () => openMenuHeroPicker(app) },
+        h('span', {}, '开局立绘'),
+        h('b', {}, hero.title),
+        hero.sub ? h('em', {}, hero.sub) : null,
+        h('i', {}, '更换')
+      ),
       updateBadge(app),
       h('div', { class: 'menu-seed' }, '种子', seedInput),
       h('div', { class: 'menu-foot' }, '光粒子 · 机体分线 · 迪迦变身　·　', buildEl)
@@ -55,9 +67,21 @@ export function menuScreen(app) {
     h(
       'div',
       { class: 'menu-right' },
-      h('img', { class: 'menu-art', src: 'assets/art/tiga_multi.png', alt: '' }),
+      h('img', {
+        class: `menu-art${hero.isCustom ? ' custom' : ''}`,
+        src: hero.art,
+        alt: hero.isCustom ? '自己上传的开局立绘' : hero.label || hero.name,
+        title: '点击更换开局立绘',
+        onclick: () => openMenuHeroPicker(app),
+      }),
       h('div', { class: 'menu-art-fade' }),
-      h('div', { class: 'menu-art-caption' }, h('b', {}, 'ULTRAMAN TIGA'), h('span', {}, 'MULTI TYPE'))
+      h('button', { class: 'menu-art-pick', onclick: () => openMenuHeroPicker(app) }, '更换立绘'),
+      h(
+        'div',
+        { class: `menu-art-caption${hero.title.length > 18 ? ' long' : ''}` },
+        h('b', {}, hero.title),
+        hero.sub ? h('span', {}, hero.sub) : null
+      )
     )
   );
 }

@@ -21,6 +21,9 @@
   "knowledge": [
     "knowledge.md"
   ],
+  "tasks": [
+    "tasks/comfy-build-image_qwen_image_2_1_turbo_image_edit.md"
+  ],
   "commands": {
     "serve": "python serve.py 8000",
     "test": "node --test tests/engine.test.mjs",
@@ -44,6 +47,7 @@
     "新 effect type 必须加入 data.js 的 KNOWN_EFFECTS",
     "新增衰减状态必须加入 battle.js 的 decayStatuses",
     "美术优先使用官方参考图，禁止自由设计造型",
+    "机体 / 载具必须直接取原著图只换背景（tools/comfy-edit.mjs），禁止文生图重画造型",
     "替换立绘时同时更新 assets/art_hd 与 assets/art",
     "push 失败优先用 GitHub API 备用脚本，不要重试到阻塞"
   ]

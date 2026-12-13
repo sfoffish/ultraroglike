@@ -16,6 +16,7 @@ import {
   protagonistUnlocked,
   protagonistDef,
   orderedProtagonists,
+  startingBondLimit,
   unlockProtagonist,
   markScenarioCleared,
   difficultyUnlocked,
@@ -25,6 +26,7 @@ import { openUpdateModal } from './ui/update.js';
 import { h, pct } from './ui/dom.js';
 import { topBar, toast, banner, showPopup, hitFlash, deckModal, helpModal, setModal, cardEl, bondModal, bondInfoModal } from './ui/components.js';
 import { menuScreen } from './ui/screens/menu.js';
+import { openMenuHeroPicker } from './ui/screens/menu-hero.js';
 import { scenarioScreen } from './ui/screens/scenario.js';
 import { difficultyScreen } from './ui/screens/difficulty.js';
 import { protagonistScreen } from './ui/screens/protagonist.js';
@@ -66,6 +68,7 @@ class App {
     this.codexTab = 'host';
     this.codexSel = null;
     this.mobileLog = false;
+    this.bondDraft = [];
   this.handScroll = 0;
     this.version = null; // 本地 version.json 的内容
     this.update = null; // 最近一次远端检测结果
@@ -272,6 +275,7 @@ class App {
 
   chooseProtagonist(id) {
     this.pendingProtagonist = id;
+    this.bondDraft = [];
     // 自定义人间体先让玩家填名字、挑奥特曼
     this.screen = id === 'custom' ? 'customHost' : 'bond';
     this.render();
@@ -302,6 +306,7 @@ class App {
     this.customName = name.slice(0, 8);
     this.customUltra = ultra;
     this.customMech = mechId;
+    this.bondDraft = [];
     this.screen = 'bond';
     this.render();
   }
@@ -315,18 +320,73 @@ class App {
     this.render();
   }
 
-  chooseBond(bondId) {
+  // 当前选择/驾驶的机体（自定义人间体用玩家挑的那台）
+  bondMech() {
+    const protagonist = this.pendingProtagonist || 'daigo';
+    if (protagonist === 'custom') {
+      return (this.db.config.mechs || []).find((m) => m.id === this.customMech) || null;
+    }
+    return currentMech(this.meta || loadMeta(), this.db, protagonist);
+  }
+
+  // 开局最多能带几位羁绊：由机体阶级决定（T1=1 / T2=2 / T3=2 / T4=3），且不超过羁绊池
+  bondPickLimit() {
+    const protagonist = this.pendingProtagonist || 'daigo';
+    const pool =
+      protagonist === 'custom'
+        ? this.db.bondList
+        : this.db.bondList.filter((b) => (b.protagonist || 'daigo') === protagonist);
+    return Math.min(startingBondLimit(this.bondMech()), pool.length);
+  }
+
+  toggleBond(id) {
+    const limit = this.bondPickLimit();
+    const list = Array.isArray(this.bondDraft) ? this.bondDraft.slice() : [];
+    const i = list.indexOf(id);
+    if (i >= 0) list.splice(i, 1);
+    else if (list.length < limit) list.push(id);
+    else {
+      toast(`当前机体最多先带 ${limit} 位羁绊`);
+      return;
+    }
+    this.bondDraft = list;
+    this.render();
+  }
+
+  startBondRun() {
+    if (!this.bondDraft.length) {
+      toast('至少选一位羁绊');
+      return;
+    }
+    this.chooseBonds(this.bondDraft);
+  }
+
+  chooseBonds(ids) {
     const seed = this.parseSeed();
     const protagonist = this.pendingProtagonist || 'daigo';
     const custom = protagonist === 'custom';
-    const mech = currentMech(this.meta || { protagonists: {} }, this.db, protagonist);
-    const passives = unlockedPassives(this.meta || { protagonists: {} }, this.db, protagonist);
+    // 只接受本主角羁绊池里的（自定义主角全收），并按机体上限截断
+    const pool = custom
+      ? this.db.bondList
+      : this.db.bondList.filter((b) => (b.protagonist || 'daigo') === protagonist);
+    const poolIds = new Set(pool.map((b) => b.id));
+    const list = [...new Set((ids || []).filter((id) => poolIds.has(id)))].slice(0, this.bondPickLimit());
+    // 没有羁绊可选的预留位允许空手出发；有羁绊池的必须至少选一位
+    if (!list.length && pool.length) return;
+    const meta = this.meta || loadMeta();
+    const mech = currentMech(meta, this.db, protagonist);
+    const passives = unlockedPassives(meta, this.db, protagonist);
+    // 东光太郎「现在正是拯救地球之时」：四位奥特兄弟里已经解锁了几位
+    const allies = ['hayata', 'dan_moroboshi', 'go_hideki', 'hokuto_minami'].filter((id) =>
+      protagonistUnlocked(meta, this.db, id)
+    ).length;
     const diff = this.currentDifficulty();
     this.run = new Run(this.db, seed, {
       protagonist,
-      bonds: [bondId],
+      bonds: list,
       mechId: custom ? this.customMech : mech?.id,
       passives,
+      allies,
       // 自定义人间体：玩家取的名字与挑选的奥特曼
       name: custom ? this.customName || '无名战士' : undefined,
       ultraman: custom ? this.customUltra || '' : undefined,
@@ -341,9 +401,14 @@ class App {
     this.selected = -1;
     this.busy = false;
     this.modal = null;
+    this.bondDraft = [];
     this.save();
     this.render();
     banner(this.run.act.name, this.run.act.title, 1500);
+  }
+
+  chooseBond(bondId) {
+    this.chooseBonds([bondId]);
   }
 
   // ---------- 光粒子 / 机体 / 人间体 ----------
@@ -486,6 +551,12 @@ class App {
     helpModal(this);
   }
 
+  // 开局界面右侧立绘：换奥特曼或上传自己的图（英文标题跟着换）
+  showMenuHero() {
+    if (!this.meta) this.meta = loadMeta();
+    openMenuHeroPicker(this);
+  }
+
   // ---------- 整备 ----------
 
   showUpgrade() {
@@ -520,7 +591,8 @@ class App {
     if (kind === 'vehicle' && key === 'armor') run.repair(5);
     this.save();
     this.render();
-    toast(`整备完成 · ${kind === 'vehicle' ? run.mechName : '真角大古'} +1`);
+    const free = kind === 'vehicle' && run.lastUpgradeFree;
+    toast(`整备完成 · ${kind === 'vehicle' ? run.mechName : run.name} +1${free ? '（极速开发：没花经费）' : ''}`);
   }
 
   finishUpgrade() {
@@ -597,9 +669,8 @@ class App {
     }
 
     if (node.type === 'event') {
-      const pool = (this.run.act.events || []).filter((e) => this.db.events.has(e));
-      const eventId = pool.length ? this.run.rng.pick(pool) : null;
-      const event = eventId ? this.db.events.get(eventId) : null;
+      const pool = this.run.eventPool();
+      const event = pool.length ? this.run.rng.pick(pool) : null;
       this.payload = {
         event: event || { title: '空无一物', text: '这里什么都没有。', options: [{ label: '离开', effects: [] }] },
       };
@@ -613,7 +684,7 @@ class App {
       this.postBattleNode = node;
       this.upgradeReturn = 'map';
       // 每次整备都随机给两张卡，二选一换掉牌库里现有的卡
-      this.payload = { node, shop: { options: this.run.supplyOptions(this.run.rng, 2), used: [], max: 1 } };
+      this.payload = { node, shop: { options: this.run.supplyOptions(this.run.rng, 2), used: [], max: 1, count: 2 } };
       this.screen = 'upgrade';
       this.save();
       this.render();
@@ -634,7 +705,7 @@ class App {
       this.payload = {
         node,
         budget,
-        supply: { options: this.run.supplyOptions(this.run.rng), used: [] },
+        supply: { options: this.run.supplyOptions(this.run.rng), used: [], count: 5 },
       };
       this.screen = 'supply';
       this.save();
@@ -689,7 +760,10 @@ class App {
     if (this.busy || !this.battle) return;
     const b = this.battle;
     if (b.phase !== 'vehicle' && b.phase !== 'tiga') return;
-    const fx = b.endTurn();
+    // 引擎把这一回合的结算（我方收尾 → 敌方行动 → 抽下一回合的手牌）按顺序塞进 fx；
+    // 这里必须立刻取走，否则残留的敌方攻击会在下一张牌打出时被重新播一遍。
+    b.endTurn();
+    const fx = b.takeFx();
     this.selected = -1;
     this.playFx(fx, () => {
       if (b.phase === 'won' || b.phase === 'lost') this.afterBattle();
@@ -739,6 +813,13 @@ class App {
           at(t, () => showPopup('vehicle', `燃油 +${e.amount}`, 'block'));
           t += 90 * scale;
           break;
+        case 'drain':
+          at(t, () => {
+            showPopup(e.target, e.text || '资源流失', 'status');
+            toast(e.text || '资源流失');
+          });
+          t += 140 * scale;
+          break;
         case 'cleanse': {
           at(t, () => {
             const name = this.db.config.statuses[e.status]?.name || e.status;
@@ -782,9 +863,26 @@ class App {
           at(t, () => toast(`持续回合 ${e.amount}`));
           t += 120 * scale;
           break;
-        case 'enemy_move':
-          t += 200 * scale;
+        case 'enemy_move': {
+          // 敌方出手：卡片压向玩家，并飘出招式名——这是「敌方行动」的起手帧，
+          // 紧跟着的 damage 特效才是打在机体上的伤害。
+          const d = t;
+          at(d, () => {
+            const el = document.querySelector(`[data-uid="${e.target}"]`);
+            if (el) {
+              // 连动的敌人（boss 一回合多次行动）会把高亮接上，别让上一段定时器提前收灯
+              clearTimeout(el.__actTimer);
+              el.classList.add('acting');
+              el.__actTimer = setTimeout(() => {
+                el.classList.remove('acting');
+                el.__actTimer = null;
+              }, 430 * scale);
+            }
+            showPopup(e.target, e.name ? `「${e.name}」` : '行动', 'enemy');
+          });
+          t += 220 * scale;
           break;
+        }
         case 'death':
           at(t, () => {
             const el = document.querySelector(`[data-uid="${e.target}"]`);
@@ -794,6 +892,13 @@ class App {
           break;
         case 'card':
           t += 50 * scale;
+          break;
+        case 'draw':
+          // 抽牌：排在敌方动作之后，抽完才重绘，下一回合的手牌不会抢在敌方动画前面出现
+          t += 55 * scale;
+          break;
+        case 'reshuffle':
+          t += 90 * scale;
           break;
         case 'refuel':
           at(t, () => {
@@ -821,7 +926,9 @@ class App {
           break;
       }
     }
-    const total = Math.min(Math.max(t, 340 * scale), 2200 * scale);
+    // 最后一条特效（含收招与抽牌）播完才回调 done()，done() 里才会重绘出手牌。
+    // 这里不能再按上限截断：一旦截断，下一回合的手牌就会在敌方行动动画播完前出现。
+    const total = Math.max(t, 340 * scale) + 300 * scale;
     setTimeout(() => {
       this.busy = false;
       done();
@@ -907,6 +1014,25 @@ class App {
     this.pickDeckSwapCard(this.payload && this.payload.shop, id);
   }
 
+  // 补给 / 整备：花经费刷新随机到的可替换卡牌（第一次免费，之后 10 / 20 / 40 / 80…）
+  refreshCards(kind) {
+    const rec = this.payload && (kind === 'shop' ? this.payload.shop : this.payload.supply);
+    if (!rec) return;
+    const max = rec.max || (kind === 'shop' ? 1 : 2);
+    if ((rec.used || []).length >= max) {
+      toast('替换名额已经用完了');
+      return;
+    }
+    const result = this.run.refreshOptions(rec);
+    if (!result.ok) {
+      toast(`经费不足，刷新需要 ${result.cost} 经费`);
+      return;
+    }
+    toast(result.cost === 0 ? '卡牌已刷新（免费）' : `卡牌已刷新，消耗 ${result.cost} 经费`);
+    this.save();
+    this.render();
+  }
+
   replaceDeckCard(index, newId, record) {
     const rec = record || (this.payload && (this.payload.supply || this.payload.shop));
     if (!rec || rec.used.length >= (rec.max || 2)) return;
@@ -972,7 +1098,7 @@ class App {
     this.run.clearCurrent();
     this.postBattleNode = null;
     this.upgradeReturn = 'map';
-    this.payload = { shop: { options: this.run.supplyOptions(this.run.rng, 2), used: [], max: 1 } };
+    this.payload = { shop: { options: this.run.supplyOptions(this.run.rng, 2), used: [], max: 1, count: 2 } };
     this.screen = 'upgrade';
     this.save();
     this.render();
@@ -1039,7 +1165,8 @@ class App {
           if (ok) summary.push(`获得羁绊「${this.db.bonds.get(e.bond)?.name || e.bond}」`);
           else {
             this.run.addBudget(40);
-            summary.push('羁绊已满，改为获得 40 经费');
+            const full = this.run.bonds.length >= this.run.maxBonds;
+            summary.push(full ? '羁绊已满，改为获得 40 经费' : '这名羁绊不在本局路线上，改为获得 40 经费');
           }
           break;
         }
@@ -1072,6 +1199,16 @@ class App {
   leaveEvent() {
     this.run.clearCurrent();
     this.payload = null;
+    // 人类自己的意志：这次事件拿到羁绊，先补一次整备
+    if (this.run.pendingUpgrade) {
+      this.run.pendingUpgrade = false;
+      this.upgradeReturn = 'map';
+      this.payload = { shop: { options: this.run.supplyOptions(this.run.rng, 2), used: [], max: 1, count: 2 } };
+      this.screen = 'upgrade';
+      this.save();
+      this.render();
+      return;
+    }
     this.screen = 'map';
     this.save();
     this.render();

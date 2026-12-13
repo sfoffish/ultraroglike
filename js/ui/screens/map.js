@@ -163,7 +163,7 @@ export function mapScreen(app) {
       h(
         'div',
         { class: 'side-panel panel' },
-        h('div', { class: 'side-title' }, '羁绊', h('span', { class: 'count' }, `${run.bonds.length} / ${app.db.bondList.length}`)),
+        h('div', { class: 'side-title' }, '羁绊', h('span', { class: 'count' }, `${run.bonds.length} / ${run.maxBonds}`)),
         run.bonds.length
           ? h('div', { style: { display: 'flex', flexDirection: 'column', gap: '8px' } },
               ...run.bonds.map((id) => {

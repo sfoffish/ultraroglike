@@ -1,15 +1,15 @@
 {
   "events": [
     {
-      "id": "rena_comm", "title": "丽娜的通讯", "act": 0,
-      "text": "无线电里传来丽娜的声音：「大古，你又在逞强了。」她停顿了一下，「飞燕一号的弹道我已经帮你算好了，别死。」",
+      "id": "rena_comm", "title": "丽娜的通讯", "act": 0, "protagonist": "daigo", "bond": "rena",
+      "text": "无线电里传来丽娜的声音：「你又在逞强了。」她停顿了一下，「你的弹道我已经帮你算好了，别死。」",
       "options": [
         { "label": "接受她的弹道修正（获得羁绊·七濑丽娜）", "effects": [ { "type": "add_bond", "bond": "rena" } ], "result": "耳机里只剩下她平稳的呼吸声。下一次开火，你会打得更准。" },
         { "label": "「我没事。」（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "你关掉通讯，把节流阀推到底。基地随后批下来一笔额外的维修经费。" }
       ]
     },
     {
-      "id": "shinjoh_train", "title": "新城的射击课", "act": 0,
+      "id": "shinjoh_train", "title": "新城的射击课", "act": 0, "protagonist": "daigo", "bond": "shinjoh",
       "text": "新城把你拽到靶场：「你那个连射，第二发就开始飘了。来，我教你压枪。」",
       "options": [
         { "label": "练到手臂发麻（获得羁绊·新城哲夫）", "effects": [ { "type": "add_bond", "bond": "shinjoh" } ], "result": "「记住这个手感。」新城说，「追不上就别追，让子弹去追。」" },
@@ -17,15 +17,15 @@
       ]
     },
     {
-      "id": "iruma_order", "title": "队长的命令", "act": 0,
-      "text": "居间惠队长把一份档案推到你面前：「大古，你是我们最后的底牌。别让我后悔这个决定。」",
+      "id": "iruma_order", "title": "队长的命令", "act": 0, "protagonist": "daigo", "bond": "iruma",
+      "text": "居间惠队长把一份档案推到你面前：「你是我们最后的底牌。别让我后悔这个决定。」",
       "options": [
-        { "label": "立正敬礼（获得羁绊·居间惠）", "effects": [ { "type": "add_bond", "bond": "iruma" } ], "result": "队长点了点头。出击前，你收到一份额外的护盾参数。" },
+        { "label": "立正敬礼（获得羁绊·居间惠）", "effects": [ { "type": "add_bond", "bond": "iruma" } ], "result": "队长点了点头。出击前，你收到一份额外的护盾强化参数。" },
         { "label": "申请更多经费（经费 +60）", "effects": [ { "type": "budget", "amount": 60 } ], "result": "队长在申请书上签了字，附言：别拿去喝酒。" }
       ]
     },
     {
-      "id": "munakata_sniper", "title": "宗方的狙击课", "act": 0,
+      "id": "munakata_sniper", "title": "宗方的狙击课", "act": 0, "protagonist": "daigo", "bond": "munakata",
       "text": "宗方副队长把一枚穿甲弹放在你手心：「怪兽也有要害。找到它，然后只开一枪。」",
       "options": [
         { "label": "记住他的话（获得羁绊·宗方诚一）", "effects": [ { "type": "add_bond", "bond": "munakata" } ], "result": "你把这枚弹壳收进口袋。下次扣扳机时，手会更稳。" },
@@ -33,19 +33,259 @@
       ]
     },
     {
-      "id": "horii_tune", "title": "崛井的改装", "act": 0,
-      "text": "崛井钻在飞燕一号的引擎舱里，只露出两条腿：「燃油管路我改过了，能多撑一会儿——别告诉队长。」",
+      "id": "horii_tune", "title": "崛井的改装", "act": 0, "protagonist": "daigo", "bond": "horii",
+      "text": "崛井钻在你机体的引擎舱里，只露出两条腿：「燃油管路我改过了，能多撑一会儿——别告诉队长。」",
       "options": [
         { "label": "给他打下手（获得羁绊·崛井正美）", "effects": [ { "type": "add_bond", "bond": "horii" } ], "result": "改装完成后，燃油表的读数比以前多了一格。" },
         { "label": "让他顺便修修机体（耐久回复 20）", "effects": [ { "type": "heal", "amount": 20 } ], "result": "「顺手的事。」崛井拍了拍机身，掉下来一层灰。" }
       ]
     },
     {
-      "id": "yazumi_analysis", "title": "野瑞的分析", "act": 0,
-      "text": "野瑞把一叠数据摊在桌上：「大古，我分析了怪兽的行动模式。它们的攻击有规律——你的手牌也是。」",
+      "id": "yazumi_analysis", "title": "野瑞的分析", "act": 0, "protagonist": "daigo", "bond": "yazumi",
+      "text": "野瑞把一叠数据摊在桌上：「我分析了怪兽的行动模式。它们的攻击有规律——你的手牌也是。」",
       "options": [
-        { "label": "听完整份分析（获得羁绊·野瑞八隅）", "effects": [ { "type": "add_bond", "bond": "yazumi" } ], "result": "你在出击前多看了一眼战术屏。开局时，会多一张牌。" },
+        { "label": "听完整份分析（获得羁绊·野瑞八隅）", "effects": [ { "type": "add_bond", "bond": "yazumi" } ], "result": "你在出击前多看了一眼战术屏。之后每回合，都能多抽一张战术卡。" },
         { "label": "去机库检查机体（经费 +45）", "effects": [ { "type": "budget", "amount": 45 } ], "result": "你检查了一遍挂架，顺手把该换的零件都换了。账单最后由基地报销。" }
+      ]
+    },
+    {
+      "id": "hibiki_lesson", "title": "喜比的出击前训话", "act": 0, "protagonist": "shin", "bond": "hibiki",
+      "text": "喜比队长把你堵在机库门口，手里还攥着半个饭团：「听好了，赢了回来再逞强。输了的话，我可没力气替你写报告。」",
+      "options": [
+        { "label": "站直听训（获得羁绊·喜比刚助）", "effects": [ { "type": "add_bond", "bond": "hibiki" } ], "result": "他把饭团塞给你：「吃完再上。」你咬了一口，手不抖了。" },
+        { "label": "先把报告推给他（经费 +45）", "effects": [ { "type": "budget", "amount": 45 } ], "result": "他瞪了你一眼，还是签了字：「下次别让我替你写这个。」" }
+      ]
+    },
+    {
+      "id": "yumimura_wing", "title": "由美村的僚机", "act": 0, "protagonist": "shin", "bond": "yumimura",
+      "text": "由美村良把头盔夹在腋下，敲了敲你的座舱：「今天我做你的僚机。你往前冲的时候，记得身后有人。」",
+      "options": [
+        { "label": "让她跟紧（获得羁绊·由美村良）", "effects": [ { "type": "add_bond", "bond": "yumimura" } ], "result": "编队灯亮起。之后每次回头，那道灯都在。" },
+        { "label": "让她留守（耐久回复 18）", "effects": [ { "type": "heal", "amount": 18 } ], "result": "她没争，只把备用氧气瓶塞进你的机舱。" }
+      ]
+    },
+    {
+      "id": "nakajima_wiring", "title": "中岛的线路整改", "act": 0, "protagonist": "shin", "bond": "nakajima",
+      "text": "中岛勉从机腹下钻出来，满脸油污：「线路我重新走了，响应会快半拍——不过别告诉整备班是我干的。」",
+      "options": [
+        { "label": "陪他熬到天亮（获得羁绊·中岛勉）", "effects": [ { "type": "add_bond", "bond": "nakajima" } ], "result": "天快亮时，机体发出一声轻快的启动音。" },
+        { "label": "先回去睡（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "第二天你发现机库里多了一箱零件，账单被人抹掉了。" }
+      ]
+    },
+    {
+      "id": "kouda_drill", "title": "幸田的突进演练", "act": 0, "protagonist": "shin", "bond": "kouda",
+      "text": "幸田副队长把战术板拍在你面前：「滑翔突进不是蛮冲。什么时候收油门、什么时候咬住它，都得算好。」",
+      "options": [
+        { "label": "跟着他飞一遍（获得羁绊·幸田敏行）", "effects": [ { "type": "add_bond", "bond": "kouda" } ], "result": "落地时他拍了拍你的机翼：「记住这个角度。」" },
+        { "label": "自己加练（耐久回复 20）", "effects": [ { "type": "heal", "amount": 20 } ], "result": "你在跑道上反复起降，直到轮胎冒烟。" }
+      ]
+    },
+    {
+      "id": "kariya_cannon", "title": "狩矢的主炮预瞄", "act": 0, "protagonist": "shin", "bond": "kariya",
+      "text": "狩矢幸平蹲在主炮旁边，用粉笔在炮管上画了一道线：「我把角度调好了。你把它引到这条线上，剩下的交给炮。」",
+      "options": [
+        { "label": "记住这条线（获得羁绊·狩矢幸平）", "effects": [ { "type": "add_bond", "bond": "kariya" } ], "result": "你伸手抹掉粉笔灰，把角度记在心里。" },
+        { "label": "帮他把炮弹搬完（经费 +50）", "effects": [ { "type": "budget", "amount": 50 } ], "result": "他扔给你一副手套：「搬完这箱，算你一份。」" }
+      ]
+    },
+    {
+      "id": "midorikawa_data", "title": "绿川的数据分析", "act": 0, "protagonist": "shin", "bond": "midorikawa",
+      "text": "绿川麻衣把终端转过来，屏幕上全是怪兽的运动轨迹：「它的攻击有节拍。你只要别踩在重拍上。」",
+      "options": [
+        { "label": "听她讲完（获得羁绊·绿川麻衣）", "effects": [ { "type": "add_bond", "bond": "midorikawa" } ], "result": "她把分析存进你的座舱终端，文件名写着「别死」。" },
+        { "label": "先去检查弹药（经费 +35）", "effects": [ { "type": "budget", "amount": 35 } ], "result": "你多领了一箱弹药，账单记在通讯班的账上。" }
+      ]
+    },
+    {
+      "id": "yamamoto_shot", "title": "山里的一枪", "act": 0, "protagonist": "hokuto_minami", "bond": "yamamoto",
+      "text": "山中一郎把靶纸贴到最远的那面墙上，回头看你：「神枪手不是打得准，是知道什么时候该开枪。」",
+      "options": [
+        { "label": "陪他打空一个弹匣（获得羁绊·山中一郎）", "effects": [ { "type": "add_bond", "bond": "yamamoto" } ], "result": "最后一枪正中靶心。他把枪递给你：「该你了。」" },
+        { "label": "去补给处领弹药（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "你多领了两盒弹，管理员嘟囔着记了账。" }
+      ]
+    },
+    {
+      "id": "ryu_support", "title": "队长的炮火支援", "act": 0, "protagonist": "hokuto_minami", "bond": "ryu",
+      "text": "龙五郎队长在地图前站了很久，终于把一枚红色标记按在怪兽的退路上：「这一片，我让炮火先等你。」",
+      "options": [
+        { "label": "谢过队长（获得羁绊·龙五郎）", "effects": [ { "type": "add_bond", "bond": "ryu" } ], "result": "他摆摆手：「别谢我，把命带回来就行。」" },
+        { "label": "去炮位帮忙（经费 +50）", "effects": [ { "type": "budget", "amount": 50 } ], "result": "你搬了一下午炮弹，炮手们请了你一顿饭。" }
+      ]
+    },
+    {
+      "id": "umezu_star", "title": "梅津的奥特之星", "act": 0, "protagonist": "hokuto_minami", "bond": "umezu",
+      "text": "梅津段靠在机库的栏杆上，仰头看着夜空：「你看见那颗星了吗？看见的人，会多一条命。」",
+      "options": [
+        { "label": "陪他看一会儿（获得羁绊·梅津段）", "effects": [ { "type": "add_bond", "bond": "umezu" } ], "result": "你们谁都没再说话。回机库时，你觉得背后有什么东西亮了一下。" },
+        { "label": "回舱休息（耐久回复 22）", "effects": [ { "type": "heal", "amount": 22 } ], "result": "你睡得很沉，梦里那颗星一直没落。" }
+      ]
+    },
+    {
+      "id": "yoshimura_dict", "title": "生物字典", "act": 0, "protagonist": "hokuto_minami", "bond": "yoshimura",
+      "text": "吉村公三把一本翻烂的生物图鉴摊在桌上：「怪兽的弱点都写在这上面。看不出来的人，只能拿命去试。」",
+      "options": [
+        { "label": "跟他一起翻完（获得羁绊·吉村公三）", "effects": [ { "type": "add_bond", "bond": "yoshimura" } ], "result": "合上书的时候，他已经把几种常见怪兽的要害圈了出来。" },
+        { "label": "去医务室处理伤口（耐久回复 18）", "effects": [ { "type": "heal", "amount": 18 } ], "result": "他一边给你上药一边念叨：「下次别再拿胳膊挡了。」" }
+      ]
+    },
+    {
+      "id": "kaji_dev", "title": "极速开发", "act": 0, "protagonist": "hokuto_minami", "bond": "kaji",
+      "text": "木梶洋一从机体下面滑出来，手里举着一枚新弹头：「细胞破坏弹，还没做过怪兽试验。你要不要当第一个试的？」",
+      "options": [
+        { "label": "帮他装填（获得羁绊·木梶洋一）", "effects": [ { "type": "add_bond", "bond": "kaji" } ], "result": "他拍了拍弹头：「打中就行，别问原理。」" },
+        { "label": "去补给处领材料（经费 +45）", "effects": [ { "type": "budget", "amount": 45 } ], "result": "你扛回两箱零件，他头也不抬地说了声谢。" }
+      ]
+    },
+    {
+      "id": "mikawa_brooch", "title": "胸针炸弹", "act": 0, "protagonist": "hokuto_minami", "bond": "mikawa",
+      "text": "美川典子把胸针别回领口，冲你笑了笑：「这里面装的是炸弹。别靠太近。」",
+      "options": [
+        { "label": "记住她的话（获得羁绊·美川典子）", "effects": [ { "type": "add_bond", "bond": "mikawa" } ], "result": "她眨眨眼：「放心，炸不到自己人。」" },
+        { "label": "帮她检查线路（经费 +35）", "effects": [ { "type": "budget", "amount": 35 } ], "result": "你检查了一遍线路，她把备用引信塞进你口袋。" }
+      ]
+    },
+    {
+      "id": "muramatsu_calm", "title": "村松的决断", "act": 0, "protagonist": "hayata", "bond": "muramatsu",
+      "text": "村松队长把作战图摊在桌上，手指停在一个红点上：「听好，这次的决定由我来下。你只负责活着回来。」",
+      "options": [
+        { "label": "记住这份冷静（获得羁绊·村松敏夫）", "effects": [ { "type": "add_bond", "bond": "muramatsu" } ], "result": "他把红点圈了起来：「去吧，别让我后悔。」" },
+        { "label": "去补给处领物资（经费 +45）", "effects": [ { "type": "budget", "amount": 45 } ], "result": "你多领了一箱物资，队长在单子上签了字。" }
+      ]
+    },
+    {
+      "id": "ide_fire", "title": "伊初的火力改造", "act": 0, "protagonist": "hayata", "bond": "ide",
+      "text": "伊初光弘举着扳手从机腹下探出头：「我把火力线路全改了，保证猛——大概吧。」",
+      "options": [
+        { "label": "让他改完（获得羁绊·伊初光弘）", "effects": [ { "type": "add_bond", "bond": "ide" } ], "result": "他拧上最后一颗螺丝：「信我一次，这次不会炸。」" },
+        { "label": "帮他递工具（耐久回复 18）", "effects": [ { "type": "heal", "amount": 18 } ], "result": "他一边拧螺丝一边念叨，你听了一下午。" }
+      ]
+    },
+    {
+      "id": "arashi_advice", "title": "岚的嘱咐", "act": 0, "protagonist": "hayata", "bond": "arashi",
+      "text": "岚大助把护目镜往上一推：「枪少开两发，命只有一条。」",
+      "options": [
+        { "label": "听他的（获得羁绊·岚大助）", "effects": [ { "type": "add_bond", "bond": "arashi" } ], "result": "他拍了拍你的肩：「记住，活着才能再飞。」" },
+        { "label": "回去加练（经费 +35）", "effects": [ { "type": "budget", "amount": 35 } ], "result": "你在靶场待到天黑，弹药账单记在队里。" }
+      ]
+    },
+    {
+      "id": "fuji_comm", "title": "富士的通讯", "act": 0, "protagonist": "hayata", "bond": "fuji",
+      "text": "富士明子把耳机扣在你头上：「频道我全天开着。它们的每一步，我都替你盯着。」",
+      "options": [
+        { "label": "戴上耳机（获得羁绊·富士明子）", "effects": [ { "type": "add_bond", "bond": "fuji" } ], "result": "电流声里，她的声音很稳：「听我指挥。」" },
+        { "label": "帮她整理记录（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "你抄完最后一页，她把咖啡推到你面前。" }
+      ]
+    },
+    {
+      "id": "hoshino_board", "title": "星野的请求", "act": 0, "protagonist": "hayata", "bond": "hoshino",
+      "text": "星野勇抱着头盔站在登机梯下：「带我一个。我保证不添乱——就这一次。」",
+      "options": [
+        { "label": "让他登机（获得羁绊·星野勇）", "effects": [ { "type": "add_bond", "bond": "hoshino" } ], "result": "他系安全带的动作比谁都熟练，手却一直在抖。" },
+        { "label": "把他交给地勤（耐久回复 15）", "effects": [ { "type": "heal", "amount": 15 } ], "result": "地勤把他领走，他回头喊：「下次一定带我！」" }
+      ]
+    },
+    {
+      "id": "iwamoto_lab", "title": "岩本的改造", "act": 0, "protagonist": "hayata", "bond": "iwamoto",
+      "text": "岩本博士把一枚银色小球放进挂架：「无重力弹，理论上能掀翻一头怪兽。理论。」",
+      "options": [
+        { "label": "让他装上（获得羁绊·岩本博士）", "effects": [ { "type": "add_bond", "bond": "iwamoto" } ], "result": "他推了推眼镜：「数据不会骗人，我也不会。」" },
+        { "label": "帮忙搬器材（经费 +45）", "effects": [ { "type": "budget", "amount": 45 } ], "result": "你搬完最后一箱，他塞给你一张报销单。" }
+      ]
+    },
+    {
+      "id": "kiriyama_support", "title": "队长的支援", "act": 0, "protagonist": "dan_moroboshi", "bond": "kiriyama",
+      "text": "桐山队长把 V3 的发射键按在你手边：「记住，打不中的时候，还有我在。」",
+      "options": [
+        { "label": "记住这句话（获得羁绊·桐山薰）", "effects": [ { "type": "add_bond", "bond": "kiriyama" } ], "result": "他拍了拍控制台：「去吧，V3 会替我看住你。」" },
+        { "label": "去机库检查机体（经费 +45）", "effects": [ { "type": "budget", "amount": 45 } ], "result": "你检查完挂架，队里的报销单已经签好了。" }
+      ]
+    },
+    {
+      "id": "furuhashi_hokkaido", "title": "北国的男儿", "act": 0, "protagonist": "dan_moroboshi", "bond": "furuhashi",
+      "text": "古桥茂望着窗外的雪：「我老家在北海道。那里的冬天，比怪兽难熬多了。」",
+      "options": [
+        { "label": "听他讲完（获得羁绊·古桥茂）", "effects": [ { "type": "add_bond", "bond": "furuhashi" } ], "result": "他笑了一下：「等打完，请你喝一杯热的。」" },
+        { "label": "帮他修整机体（耐久回复 18）", "effects": [ { "type": "heal", "amount": 18 } ], "result": "他钻到机腹下，出来时手上全是油。" }
+      ]
+    },
+    {
+      "id": "yuriannu_medic", "title": "安奴的包扎", "act": 0, "protagonist": "dan_moroboshi", "bond": "yuriannu",
+      "text": "尤里安奴把绷带一圈圈缠好，动作轻得不像在战场上：「疼就说。别硬撑。」",
+      "options": [
+        { "label": "让她包扎完（获得羁绊·尤里安奴）", "effects": [ { "type": "add_bond", "bond": "yuriannu" } ], "result": "她打了个结：「好了。下次别把伤口藏起来。」" },
+        { "label": "去医务室休息（耐久回复 20）", "effects": [ { "type": "heal", "amount": 20 } ], "result": "你睡了一会儿，醒来时床头放着一杯温水。" }
+      ]
+    },
+    {
+      "id": "amagi_powder", "title": "天成的火药", "act": 0, "protagonist": "dan_moroboshi", "bond": "amagi",
+      "text": "天成盯着那箱火药，半天才开口：「我小时候被这东西吓过。现在，我得靠它。」",
+      "options": [
+        { "label": "陪他站一会儿（获得羁绊·天成）", "effects": [ { "type": "add_bond", "bond": "amagi" } ], "result": "他深吸一口气，把箱子搬上了挂架。" },
+        { "label": "帮他把箱子搬走（经费 +35）", "effects": [ { "type": "budget", "amount": 35 } ], "result": "你们把火药搬进库房，他小声说了句谢谢。" }
+      ]
+    },
+    {
+      "id": "soga_instant", "title": "索加的 0.1 秒", "act": 0, "protagonist": "dan_moroboshi", "bond": "soga",
+      "text": "索加的手指在枪套上敲了敲：「拔枪只要 0.1 秒。可这 0.1 秒，得练一辈子。」",
+      "options": [
+        { "label": "跟他练拔枪（获得羁绊·索加）", "effects": [ { "type": "add_bond", "bond": "soga" } ], "result": "你练到手指发烫，他终于点了点头。" },
+        { "label": "去靶场加练（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "你在靶场待到天黑，弹药账单记在队里。" }
+      ]
+    },
+    {
+      "id": "seven_boss_advice", "title": "上司的忠告", "act": 0, "protagonist": "dan_moroboshi", "bond": "seven_boss",
+      "text": "赛文上司的声音从光里传来：「我只给你一个忠告——别把命当成可以再借一次的东西。」",
+      "options": [
+        { "label": "记下这句忠告（获得羁绊·赛文上司）", "effects": [ { "type": "add_bond", "bond": "seven_boss" } ], "result": "光散去之后，你觉得胸口多了一点重量。" },
+        { "label": "回去整备（经费 +50）", "effects": [ { "type": "budget", "amount": 50 } ], "result": "你把该换的零件全换了，账单被红笔批了两个字：准了。" }
+      ]
+    },
+    {
+      "id": "shirogane_truth", "title": "队长的判断", "act": 0, "protagonist": "kazamori_masaki", "bond": "shirogane",
+      "text": "白勇队长把一叠被涂黑的报告推到你面前：「真相不会永远被埋没。这次，我们把它挖出来。」",
+      "options": [
+        { "label": "接过报告（获得羁绊·白勇三四郎）", "effects": [ { "type": "add_bond", "bond": "shirogane" } ], "result": "他把最上面那页翻正：「看清楚，然后活着回来。」" },
+        { "label": "去档案室查证（经费 +45）", "effects": [ { "type": "budget", "amount": 45 } ], "result": "你在档案室待到深夜，翻出几张能报销的旧单据。" }
+      ]
+    },
+    {
+      "id": "shima_support", "title": "驾驶支援", "act": 0, "protagonist": "kazamori_masaki", "bond": "shima",
+      "text": "圭介志摩把操纵杆的灵敏度调高了一格：「这样才跟得上你。别摔了。」",
+      "options": [
+        { "label": "试试新手感（获得羁绊·圭介志摩）", "effects": [ { "type": "add_bond", "bond": "shima" } ], "result": "你推动操纵杆，机体轻快地抬起机头。" },
+        { "label": "让他再调一遍（耐久回复 18）", "effects": [ { "type": "heal", "amount": 18 } ], "result": "他嘟囔着拆开面板，顺手把老化线路也换了。" }
+      ]
+    },
+    {
+      "id": "mizuno_analysis", "title": "情报分析", "act": 0, "protagonist": "kazamori_masaki", "bond": "mizuno",
+      "text": "水野琢磨盯着屏幕：「它们的能量在按固定节奏衰减。只要打乱这个节奏——」",
+      "options": [
+        { "label": "听完分析（获得羁绊·水野琢磨）", "effects": [ { "type": "add_bond", "bond": "mizuno" } ], "result": "他把分析结果拷进你的终端：「别让它们把节奏找回来。」" },
+        { "label": "去机房帮忙（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "你搬了一下午设备，他给你批了一笔加班费。" }
+      ]
+    },
+    {
+      "id": "hayakawa_stars", "title": "星之物语", "act": 0, "protagonist": "kazamori_masaki", "bond": "hayakawa",
+      "text": "早川里美指着夜空：「那颗星的光，是三百万年前发出来的。我们现在才看见。」",
+      "options": [
+        { "label": "陪她看星（获得羁绊·早川里美）", "effects": [ { "type": "add_bond", "bond": "hayakawa" } ], "result": "她笑了笑：「所以别急。我们做的每件事，都会有人看见。」" },
+        { "label": "回去值班（经费 +35）", "effects": [ { "type": "budget", "amount": 35 } ], "result": "你回到值班室，桌上多了一杯没人认领的咖啡。" }
+      ]
+    },
+    {
+      "id": "furuhashi_k_request", "title": "拜托你了", "act": 0, "protagonist": "kazamori_masaki", "bond": "furuhashi_k",
+      "text": "古桥茂把一枚备用弹匣塞进你手里：「拜托你了。这次，换我信你。」",
+      "options": [
+        { "label": "收下弹匣（获得羁绊·古桥茂）", "effects": [ { "type": "add_bond", "bond": "furuhashi_k" } ], "result": "他拍了拍你的肩：「别让我等太久。」" },
+        { "label": "帮他检查机体（耐久回复 20）", "effects": [ { "type": "heal", "amount": 20 } ], "result": "你们把挂架重新过了一遍，他顺手补了块装甲。" }
+      ]
+    },
+    {
+      "id": "kashiwa_plan", "title": "友谊计划", "act": 0, "protagonist": "kazamori_masaki", "bond": "kashiwa",
+      "text": "何志参谋在计划书上签了字：「记住，我们打的不是怪兽，是它们背后的东西。」",
+      "options": [
+        { "label": "记下这句话（获得羁绊·何志参谋）", "effects": [ { "type": "add_bond", "bond": "kashiwa" } ], "result": "他把笔帽扣上：「计划继续。你只要活着。」" },
+        { "label": "去领补给（经费 +50）", "effects": [ { "type": "budget", "amount": 50 } ], "result": "你领到一批新弹药，参谋在单子上多批了一箱。" }
       ]
     },
     {
