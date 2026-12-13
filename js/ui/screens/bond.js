@@ -47,6 +47,13 @@ export function bondScreen(app) {
       { class: 'panel-sub bond-adv-hint' },
       `卡下方的「进阶」是伙伴的进阶能力：整备节点花 ${app.db.config.bondAbilityCost ?? 200} 经费解锁，未解锁时只有基础效果。`
     ),
+    app.pendingTrial
+      ? h(
+          'div',
+          { class: 'host-trial-note', style: { maxWidth: '760px', margin: '0 auto 10px', textAlign: 'center' } },
+          '本篇免费试用：这位人间体你还没有解锁，本局只有第一条被动与初始等级的机体，结束后不会留下解锁。'
+        )
+      : null,
     h(
       'div',
       { class: 'panel panel-wide', style: { padding: '22px 24px' } },

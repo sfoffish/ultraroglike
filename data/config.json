@@ -60,8 +60,7 @@
         320,
         480
       ],
-      "unlocked": true,
-      "unlockCost": 0,
+      "unlockCost": 600,
       "mechs": [
         "falcon1",
         "falcon2",

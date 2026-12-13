@@ -15,6 +15,8 @@ export class Run {
     // 剧本站几条幕：简单三幕，困难追加第四幕（超古代沉睡的光）
     this.actList = resolveActs(db, opts.acts);
     this.protagonist = opts.protagonist || 'daigo';
+    // 本篇免费试用：只有第一条被动与初始机体，本局结束不会留下解锁
+    this.trial = !!opts.trial;
     const protagonistDef = db.config.protagonists?.find((p) => p.id === this.protagonist);
     // 自定义人间体由玩家自己取名、自己挑奥特曼
     this.name = opts.name || protagonistDef?.name || '真角大古';
@@ -458,6 +460,7 @@ export class Run {
       difficulty: this.difficulty,
       actIds: this.actList.map((a) => a.id),
       protagonist: this.protagonist,
+      trial: this.trial,
       name: this.name,
       ultraman: this.ultraman,
       device: this.device,
@@ -506,6 +509,7 @@ export class Run {
     run.difficulty = data.difficulty || 'normal';
     run.actList = resolveActs(db, data.actIds);
     run.protagonist = data.protagonist || 'daigo';
+    run.trial = !!data.trial;
     run.name = data.name || '真角大古';
     run.ultraman = data.ultraman || '';
     run.device = data.device || '';

@@ -35,7 +35,7 @@ function heroArtOk(art) {
 }
 
 export function emptyMeta() {
-  return { v: META_VERSION, light: 0, protagonists: {}, cleared: {} };
+  return { v: META_VERSION, light: 0, protagonists: {}, cleared: {}, ultraLight: null };
 }
 
 function storage() {
@@ -75,6 +75,16 @@ export function normalizeMeta(raw) {
       art: hero.art,
       title: heroText(hero.title, ''),
       sub: heroText(hero.sub, ''),
+    };
+  }
+  // 奥特之光：一个存档只有一次，记下用过没有、名字和抽到的人间体
+  const ul = raw.ultraLight;
+  if (ul && typeof ul === 'object' && ul.used) {
+    meta.ultraLight = {
+      used: true,
+      name: heroText(ul.name, '') || '无名的旅人',
+      host: typeof ul.host === 'string' ? ul.host : '',
+      at: Math.max(0, Math.floor(Number(ul.at) || 0)),
     };
   }
   return meta;
@@ -187,13 +197,18 @@ export function unlockCost(meta, db, id) {
   return def?.unlockCost || 0;
 }
 
-// 人间体转轮的顺序：已解锁的排前面，其余保持原有顺序
-export function orderedProtagonists(meta, db) {
+// 人间体转轮的顺序：已解锁的排前面，本篇能试用的其次，其余保持原有顺序
+export function orderedProtagonists(meta, db, scenarioId = '') {
   const list = db.config.protagonists || [];
   const unlocked = [];
+  const trial = [];
   const locked = [];
-  for (const p of list) (protagonistUnlocked(meta, db, p.id) ? unlocked : locked).push(p);
-  return [...unlocked, ...locked];
+  for (const p of list) {
+    if (protagonistUnlocked(meta, db, p.id)) unlocked.push(p);
+    else if (canTrialHost(meta, db, scenarioId, p.id)) trial.push(p);
+    else locked.push(p);
+  }
+  return [...unlocked, ...trial, ...locked];
 }
 
 export function unlockProtagonist(meta, db, id) {
@@ -208,6 +223,91 @@ export function unlockProtagonist(meta, db, id) {
     passives: (def.passives || []).slice(0, 1),
   };
   return { ok: true, cost };
+}
+
+// ---------- 奥特之光：一个存档一次，按玩家的名字换一位人间体 ----------
+
+export const ULTRA_LIGHT_NAME_MAX = 12;
+
+// 已经开放的人间体：预留位（locked）和自定义主角都不参与
+export function ultraLightCandidates(db) {
+  return (db?.config?.protagonists || []).filter((p) => p && !p.custom && p.locked !== true);
+}
+
+export function ultraLightUsed(meta) {
+  return !!(meta && meta.ultraLight && meta.ultraLight.used);
+}
+
+// 名字归一：去掉换行、合并空格、限长
+export function cleanUltraLightName(value) {
+  return String(value ?? '')
+    .replace(/[\r\n\t]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, ULTRA_LIGHT_NAME_MAX);
+}
+
+// 名字 → 序号：同一个名字永远找到同一位人间体（FNV-1a，按码点算，中英文都稳）
+function nameIndex(name, count) {
+  if (!count) return 0;
+  let h = 2166136261;
+  for (const ch of String(name || '')) {
+    h ^= ch.codePointAt(0);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h % count;
+}
+
+// 名字「本来的」那一位（池子全解锁时也能查）
+export function pickUltraLight(db, name) {
+  const pool = ultraLightCandidates(db);
+  return pool.length ? pool[nameIndex(cleanUltraLightName(name), pool.length)] : null;
+}
+
+// 用掉这次机会：把名字对应的那位人间体解锁（首机 + 第一条被动照旧），并记进 meta。
+// 已经用过、名字为空、或者已开放的人间体全解锁了，都不消耗这次机会。
+export function claimUltraLight(meta, db, rawName) {
+  if (!meta) return { ok: false, reason: '没有存档' };
+  if (ultraLightUsed(meta)) return { ok: false, reason: '这个存档已经用过奥特之光了' };
+  const name = cleanUltraLightName(rawName);
+  if (!name) return { ok: false, reason: '先给自己取个名字' };
+  const pool = ultraLightCandidates(db).filter((p) => !protagonistUnlocked(meta, db, p.id));
+  if (!pool.length) return { ok: false, reason: '已经开放的人间体都已解锁' };
+  const host = pool[nameIndex(name, pool.length)];
+  meta.protagonists[host.id] = {
+    unlocked: true,
+    owned: (host.mechs || []).slice(0, 1),
+    passives: (host.passives || []).slice(0, 1),
+  };
+  meta.ultraLight = { used: true, name, host: host.id, at: Date.now() };
+  return { ok: true, name, host };
+}
+
+// ---------- 剧本试用：没解锁的人间体也能在本篇免费借用 ----------
+
+// 剧本用 freeHosts 声明本篇可以借用的人间体
+export function freeHostIds(db, scenarioId) {
+  const s = (db?.scenarios || []).find((x) => x.id === scenarioId);
+  return Array.isArray(s?.freeHosts) ? s.freeHosts.filter((id) => typeof id === 'string') : [];
+}
+
+// 能不能在这条剧本里免费试用：名单里有、内容做完了（有机体也有奥特曼模板）、玩家还没解锁。
+// 已经解锁的走正常进度，不算试用。
+export function canTrialHost(meta, db, scenarioId, id) {
+  if (!id || !freeHostIds(db, scenarioId).includes(id)) return false;
+  const def = protagonistDef(db, id);
+  if (!def || def.locked) return false;
+  if (!(def.mechs || []).length || !def.ultra) return false;
+  return !protagonistUnlocked(meta, db, id);
+}
+
+// 试用的配置：只有第一条被动、只有初始等级的机体
+export function trialLoadout(db, id) {
+  const def = protagonistDef(db, id);
+  return {
+    mech: mechList(db, id)[0] || null,
+    passives: (def?.passives || []).slice(0, 1),
+  };
 }
 
 // ---------- 机体 ----------

@@ -33,6 +33,14 @@ import {
   setMenuHeroCustom,
   resetMenuHero,
   MENU_HERO_ART_MAX,
+  claimUltraLight,
+  cleanUltraLightName,
+  ultraLightCandidates,
+  ultraLightUsed,
+  ULTRA_LIGHT_NAME_MAX,
+  freeHostIds,
+  canTrialHost,
+  trialLoadout,
 } from '../js/core/meta.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -541,11 +549,12 @@ test('光粒子：结算、升级机体、扣费与上限', () => {
   assert.equal(res.reason, '已是最高级机体');
 });
 
-test('人间体：大古默认解锁，飞鸟 / 早田可用光粒子解锁', () => {
+test('人间体：初始不再解锁大古，飞鸟 / 早田可用光粒子解锁', () => {
   const meta = emptyMeta();
-  assert.equal(protagonistUnlocked(meta, db, 'daigo'), true);
+  assert.equal(protagonistUnlocked(meta, db, 'daigo'), false, '大古不再初始解锁');
   assert.equal(protagonistUnlocked(meta, db, 'shin'), false);
   assert.equal(protagonistUnlocked(meta, db, 'hayata'), false);
+  assert.equal(db.config.protagonists.find((p) => p.id === 'daigo').unlockCost, 600, '大古按常规价位解锁');
   const defs = db.config.protagonists;
   assert.ok(defs.length >= 33, '人间体名录已铺到 33 位');
   assert.equal(new Set(defs.map((p) => p.id)).size, defs.length, 'id 不能重复');
@@ -589,6 +598,93 @@ test('人间体：大古默认解锁，飞鸟 / 早田可用光粒子解锁', ()
   assert.equal(kres.ok, true);
   assert.equal(protagonistUnlocked(normalized, db, 'kazamori_masaki'), true);
   assert.equal(normalized.protagonists.kazamori_masaki.owned[0], 'hawk1_beta');
+});
+
+test('奥特之光：按名字给一位已开放的人间体，一个存档只能用一次', () => {
+  const meta = emptyMeta();
+  assert.equal(ultraLightUsed(meta), false);
+
+  const pool = ultraLightCandidates(db);
+  assert.ok(pool.length >= 5, '已开放的人间体都在池子里');
+  assert.ok(pool.every((p) => !p.custom && p.locked !== true), '预留位与自定义主角不参与');
+
+  const first = claimUltraLight(meta, db, ' 林 航 ');
+  assert.equal(first.ok, true);
+  assert.equal(first.name, '林 航', '名字去掉首尾空格');
+  assert.ok(pool.some((p) => p.id === first.host.id), '抽到的是池子里的人间体');
+  assert.equal(protagonistUnlocked(meta, db, first.host.id), true, '抽到就直接解锁');
+  assert.equal(meta.protagonists[first.host.id].owned[0], (first.host.mechs || [])[0], '首机照旧');
+  assert.equal(ultraLightUsed(meta), true);
+
+  // 同一个存档只有一次机会
+  const again = claimUltraLight(meta, db, '另一个名字');
+  assert.equal(again.ok, false);
+  assert.equal(ultraLightUsed(meta), true);
+
+  // 名字决定人选：全新存档里写同样的名字，还是同一位
+  const meta2 = emptyMeta();
+  const same = claimUltraLight(meta2, db, '林 航');
+  assert.equal(same.ok, true);
+  assert.equal(same.host.id, first.host.id);
+
+  // 名字归一与长度上限
+  assert.equal(cleanUltraLightName('  林\n航  '), '林 航');
+  assert.equal(cleanUltraLightName('一'.repeat(40)).length, ULTRA_LIGHT_NAME_MAX);
+  assert.equal(claimUltraLight(emptyMeta(), db, '   ').ok, false, '空名字不消耗机会');
+
+  // 用过之后 normalizeMeta 要留住名字与人间体
+  const restored = normalizeMeta(JSON.parse(JSON.stringify(meta)));
+  assert.equal(restored.ultraLight.used, true);
+  assert.equal(restored.ultraLight.name, '林 航');
+  assert.equal(restored.ultraLight.host, first.host.id);
+
+  // 已开放的人间体全解锁后没有可给的，也不消耗机会
+  const full = emptyMeta();
+  for (const p of ultraLightCandidates(db)) full.protagonists[p.id] = { unlocked: true, owned: [], passives: [] };
+  const none = claimUltraLight(full, db, '林 航');
+  assert.equal(none.ok, false);
+  assert.equal(ultraLightUsed(full), false, '没给出去就不算用过');
+});
+
+test('剧本试用：本篇没解锁也能免费借用，但只有第一条被动与初始机体', () => {
+  // 引擎测试的 db 默认不带剧本，这里补上（试用的名单挂在剧本上）
+  const dbS = { ...db, scenarios: read('scenarios').scenarios };
+  const meta = emptyMeta();
+  // 各篇名单：迪迦篇大古、戴拿篇飞鸟、五颗星早田/诸星团/乡/北斗、和平篇东光太郎/凤源/矢的猛
+  assert.deepEqual(freeHostIds(dbS, 'glory'), ['daigo']);
+  assert.deepEqual(freeHostIds(dbS, 'frontier'), ['shin']);
+  assert.deepEqual(freeHostIds(dbS, 'five_stars'), ['hayata', 'dan_moroboshi', 'go_hideki', 'hokuto_minami']);
+  assert.deepEqual(freeHostIds(dbS, 'peace'), ['higashi_kotaro', 'ohtori_gen', 'yamato_takeshi']);
+
+  assert.equal(canTrialHost(meta, dbS, 'glory', 'daigo'), true);
+  assert.equal(canTrialHost(meta, dbS, 'frontier', 'daigo'), false, '别的篇章不给试用');
+  assert.equal(canTrialHost(meta, dbS, 'frontier', 'shin'), true);
+  assert.equal(canTrialHost(meta, dbS, 'five_stars', 'hayata'), true);
+  assert.equal(canTrialHost(meta, dbS, 'five_stars', 'dan_moroboshi'), true);
+  // 乡秀树 / 北斗星司还没做机体与奥特曼模板，暂时试用不了
+  assert.equal(canTrialHost(meta, dbS, 'five_stars', 'go_hideki'), false);
+  assert.equal(canTrialHost(meta, dbS, 'five_stars', 'hokuto_minami'), false);
+
+  // 试用只给第一条被动与初始等级的机体
+  const load = trialLoadout(dbS, 'hayata');
+  assert.equal(load.mech.id, 'sssp_car');
+  assert.equal(load.mech.tier, 1);
+  assert.deepEqual(load.passives, ['beginning']);
+
+  // 已经解锁/升级过的人走自己的进度，不算试用
+  const rich = emptyMeta();
+  awardLight(rich, 9999);
+  assert.equal(unlockProtagonist(rich, dbS, 'dan_moroboshi').ok, true);
+  assert.equal(upgradeMech(rich, dbS, 'dan_moroboshi').ok, true);
+  assert.equal(canTrialHost(rich, dbS, 'five_stars', 'dan_moroboshi'), false);
+  assert.equal(currentMech(rich, dbS, 'dan_moroboshi').id, 'hawk2');
+
+  // 试用标记会跟着存档走
+  const run = new Run(dbS, 5, { protagonist: 'hayata', trial: true, mechId: 'sssp_car', passives: ['beginning'], bonds: [] });
+  assert.equal(run.trial, true);
+  assert.equal(Run.fromJSON(dbS, JSON.parse(JSON.stringify(run.toJSON()))).trial, true);
+  const normal = new Run(dbS, 5, { protagonist: 'hayata', bonds: [] });
+  assert.equal(normal.trial, false);
 });
 
 test('光粒子：奖励区间来自模板', () => {
@@ -2036,16 +2132,16 @@ test('人间体转轮：已解锁的排在前面', () => {
   const meta = emptyMeta();
   const ordered = orderedProtagonists(meta, db);
   assert.equal(ordered.length, db.config.protagonists.length, '一位不少');
-  assert.equal(ordered[0].id, 'custom', '初始解锁的自定义主角排第一');
-  assert.equal(ordered[1].id, 'daigo', '默认解锁的大古紧随其后');
+  assert.equal(ordered[0].id, 'custom', '自定义主角始终解锁，排第一');
+  assert.equal(ordered[1].id, 'daigo', '大古不再初始解锁，但仍是配置里的第一位');
 
   const m2 = emptyMeta();
   awardLight(m2, 99999);
   assert.equal(unlockProtagonist(m2, db, 'shin').ok, true);
   const o2 = orderedProtagonists(m2, db);
   assert.equal(o2[0].id, 'custom');
-  assert.equal(o2[1].id, 'daigo');
-  assert.equal(o2[2].id, 'shin', '解锁后的飞鸟排进已解锁组');
+  assert.equal(o2[1].id, 'shin', '解锁后的飞鸟排进已解锁组');
+  assert.equal(o2[2].id, 'daigo');
   assert.ok(o2.findIndex((p) => p.id === 'hayata') > 2, '预留位被挤到后面');
 });
 test('自定义人间体：名字与奥特曼自选，羁绊随机且最多六位', () => {
@@ -2107,12 +2203,15 @@ test('自定义主角的五条被动', () => {
 });
 test('自定义主角：机体从已解锁的机体里自由选', () => {
   const meta = emptyMeta();
-  const ids = unlockedMechIds(meta, db);
-  assert.ok(ids.includes('falcon1'), '默认能选大古的飞燕一号');
-  assert.ok(!ids.includes('eagle_alpha'), '飞鸟没解锁时没有胜利神鹰α号');
+  assert.deepEqual(unlockedMechIds(meta, db), [], '新存档一位人间体都没有，自定义主角没有机体可选');
 
   const m2 = emptyMeta();
   awardLight(m2, 99999);
+  assert.equal(unlockProtagonist(m2, db, 'daigo').ok, true);
+  const ids = unlockedMechIds(m2, db);
+  assert.ok(ids.includes('falcon1'), '解锁大古后能选飞燕一号');
+  assert.ok(!ids.includes('eagle_alpha'), '飞鸟没解锁时没有胜利神鹰α号');
+
   assert.equal(unlockProtagonist(m2, db, 'shin').ok, true);
   const ids2 = unlockedMechIds(m2, db);
   assert.ok(ids2.includes('eagle_alpha'), '解锁飞鸟后能选胜利神鹰α号');

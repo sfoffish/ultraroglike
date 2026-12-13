@@ -166,6 +166,50 @@ async function main() {
     }
   }; true`);
 
+  // 0. 奥特之光：主菜单上的独立入口，写一个名字换一位人间体（每个存档一次）
+  const ultraLight = await evaluate(`(() => {
+    const a = window.__app;
+    a.meta = { v: 1, light: 0, protagonists: {}, cleared: {}, ultraLight: null }; // 从干净存档开始
+    a.hostIndex = null;
+    a.render();
+    const seal = document.querySelector('.ultra-light-seal');
+    if (!seal) return { ok: false, reason: '主菜单没有奥特之光入口' };
+    const apart = !document.querySelector('.menu-actions .ultra-light-seal');
+    seal.click();
+    const input = document.querySelector('.ul-input');
+    if (!input) return { ok: false, reason: '点开之后没有名字输入框' };
+    input.value = '星野';
+    document.querySelector('.ul-actions .btn.primary').click();
+    const rec = a.meta.ultraLight || {};
+    return {
+      ok: true,
+      apart,
+      used: !!rec.used,
+      host: rec.host || '',
+      name: rec.name || '',
+      revealed: document.querySelector('.ul-result-name')?.textContent || '',
+    };
+  })()`);
+  if (!ultraLight.ok) fail(`奥特之光：${ultraLight.reason}`);
+  else {
+    if (!ultraLight.apart) fail('奥特之光不该和主菜单按钮排在一起');
+    if (!ultraLight.used) fail('奥特之光的记录没有写进存档');
+    if (!ultraLight.host) fail('奥特之光没有给出人间体');
+    if (ultraLight.name !== '星野') fail(`奥特之光没有记住名字：${ultraLight.name}`);
+    if (!ultraLight.revealed) fail('奥特之光没有展示结果');
+  }
+  await shot('00-ultra-light');
+  await evaluate(`(() => { window.__app.modal = null; window.__app.render(); return true; })()`);
+
+  // 后面的流程按大古的飞燕一号走，这里在内存里补上大古（正式流程靠光粒子解锁）
+  await evaluate(`(() => {
+    const a = window.__app;
+    a.meta.protagonists.daigo = { unlocked: true, owned: ['falcon1'], passives: ['ancient_gene'] };
+    a.hostIndex = null;
+    a.render();
+    return true;
+  })()`);
+
   // 1. 开局：剧本 → 难度 → 人间体 → 羁绊
   const start = await evaluate(`(() => {
     const a = window.__app;

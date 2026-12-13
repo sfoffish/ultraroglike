@@ -8,6 +8,7 @@
       "desc": "从怪兽频发期一路到露露耶。邪神加坦杰厄苏醒的那一夜，你是否能变成光守护一切。",
       "art": "",
       "enabled": true,
+      "freeHosts": ["daigo"],
       "difficulties": [
         {
           "stars": 2,
@@ -38,6 +39,7 @@
       "desc": "人类在探索新的领域，斯菲亚从太阳系边缘涌来。要守护的不是一座基地，而是整个人类的未来。",
       "art": "",
       "enabled": true,
+      "freeHosts": ["shin"],
       "difficulties": [
         {
           "stars": 4,
@@ -70,6 +72,7 @@
       "desc": "和昭和时代的奥特兄弟们一起，同侵略者战斗。",
       "art": "",
       "enabled": true,
+      "freeHosts": ["hayata", "dan_moroboshi", "go_hideki", "hokuto_minami"],
       "difficulties": [
         {
           "stars": 4,
@@ -102,6 +105,7 @@
       "desc": "泰兰特踏过奥特兄弟的防线；狮子座的战士在；负能量在人心深处滋长。为了爱好和平的众人，把这份光继续传下去。",
       "art": "",
       "enabled": true,
+      "freeHosts": ["higashi_kotaro", "ohtori_gen", "yamato_takeshi"],
       "difficulties": [
         {
           "stars": 3,

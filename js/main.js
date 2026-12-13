@@ -18,6 +18,9 @@ import {
   orderedProtagonists,
   startingBondLimit,
   unlockProtagonist,
+  claimUltraLight,
+  canTrialHost,
+  trialLoadout,
   markScenarioCleared,
   difficultyUnlocked,
 } from './core/meta.js';
@@ -65,6 +68,7 @@ class App {
     this.postBattleNode = null;
     this.meta = null;
     this.metaProtagonist = 'daigo';
+    this.pendingTrial = false; // 本篇免费试用的人间体（未解锁、但剧本名单里给了）
     this.codexTab = 'host';
     this.codexSel = null;
     this.mobileLog = false;
@@ -226,6 +230,7 @@ class App {
     this.battle = null;
     this.pendingScenario = null;
     this.pendingDifficulty = null;
+    this.pendingTrial = false;
     this.render();
   }
 
@@ -263,18 +268,31 @@ class App {
       return;
     }
     this.pendingDifficulty = id;
-    // 首次进入时把转轮停在当前启用的人间体上（已解锁的排在前面）
+    // 首次进入时把转轮停在默认启用的人间体上；他不能用就停在第一位能用的（已解锁或本篇可试用）
     if (this.hostIndex == null) {
-      const ordered = orderedProtagonists(this.meta, this.db);
-      const idx = ordered.findIndex((p) => p.enabled);
-      this.hostIndex = idx >= 0 ? idx : 0;
+      const sid = this.pendingScenario || '';
+      const ordered = orderedProtagonists(this.meta, this.db, sid);
+      const isOn = (p) => protagonistUnlocked(this.meta, this.db, p.id) || canTrialHost(this.meta, this.db, sid, p.id);
+      const preferred = ordered.findIndex((p) => p.enabled && isOn(p));
+      const anyOn = ordered.findIndex((p) => !p.custom && isOn(p));
+      this.hostIndex = preferred >= 0 ? preferred : anyOn >= 0 ? anyOn : 0;
     }
     this.screen = 'protagonist';
     this.render();
   }
 
-  chooseProtagonist(id) {
+  chooseProtagonist(id, trial = false) {
+    const def = protagonistDef(this.db, id);
+    if (!def) return;
+    const meta = this.meta || loadMeta();
+    // 本篇名单里能免费试用的，未解锁也放行；其余未解锁的拦下来
+    const trialOk = !!trial && canTrialHost(meta, this.db, this.pendingScenario, id);
+    if (!protagonistUnlocked(meta, this.db, id) && !trialOk) {
+      toast(def.locked ? def.lockNote || '内容制作中' : '尚未解锁');
+      return;
+    }
     this.pendingProtagonist = id;
+    this.pendingTrial = trialOk;
     this.bondDraft = [];
     // 自定义人间体先让玩家填名字、挑奥特曼
     this.screen = id === 'custom' ? 'customHost' : 'bond';
@@ -311,21 +329,22 @@ class App {
     this.render();
   }
 
-  // 人间体转轮：循环翻页（已解锁的排在前面）
+  // 人间体转轮：循环翻页（已解锁的在前，本篇能试用的其次）
   cycleHost(step) {
-    const list = orderedProtagonists(this.meta || loadMeta(), this.db);
+    const list = orderedProtagonists(this.meta || loadMeta(), this.db, this.pendingScenario || '');
     if (!list.length) return;
     const cur = Math.min(Math.max(this.hostIndex || 0, 0), list.length - 1);
     this.hostIndex = (cur + step + list.length) % list.length;
     this.render();
   }
 
-  // 当前选择/驾驶的机体（自定义人间体用玩家挑的那台）
+  // 当前选择/驾驶的机体（试用只有初始机体，自定义人间体用玩家挑的那台）
   bondMech() {
     const protagonist = this.pendingProtagonist || 'daigo';
     if (protagonist === 'custom') {
       return (this.db.config.mechs || []).find((m) => m.id === this.customMech) || null;
     }
+    if (this.pendingTrial) return trialLoadout(this.db, protagonist).mech;
     return currentMech(this.meta || loadMeta(), this.db, protagonist);
   }
 
@@ -374,8 +393,11 @@ class App {
     // 没有羁绊可选的预留位允许空手出发；有羁绊池的必须至少选一位
     if (!list.length && pool.length) return;
     const meta = this.meta || loadMeta();
-    const mech = currentMech(meta, this.db, protagonist);
-    const passives = unlockedPassives(meta, this.db, protagonist);
+    // 本篇免费试用：只有第一条被动与初始机体，本局结束也不会留下解锁
+    const trial = !!this.pendingTrial && canTrialHost(meta, this.db, this.pendingScenario, protagonist);
+    const load = trial ? trialLoadout(this.db, protagonist) : null;
+    const mech = trial ? load.mech : currentMech(meta, this.db, protagonist);
+    const passives = trial ? load.passives : unlockedPassives(meta, this.db, protagonist);
     // 东光太郎「现在正是拯救地球之时」：四位奥特兄弟里已经解锁了几位
     const allies = ['hayata', 'dan_moroboshi', 'go_hideki', 'hokuto_minami'].filter((id) =>
       protagonistUnlocked(meta, this.db, id)
@@ -386,6 +408,7 @@ class App {
       bonds: list,
       mechId: custom ? this.customMech : mech?.id,
       passives,
+      trial,
       allies,
       // 自定义人间体：玩家取的名字与挑选的奥特曼
       name: custom ? this.customName || '无名战士' : undefined,
@@ -395,6 +418,7 @@ class App {
       difficulty: this.pendingDifficulty || 'normal',
       acts: diff?.acts || null,
     });
+    this.pendingTrial = false;
     this.battle = null;
     this.screen = 'map';
     this.payload = null;
@@ -463,6 +487,7 @@ class App {
       return;
     }
     saveMeta(this.meta);
+    this.metaProtagonist = id;
     toast('人间体已解锁');
     this.render();
   }
@@ -476,6 +501,24 @@ class App {
     }
     saveMeta(this.meta);
     toast(`被动解锁（-${res.cost} 光粒子）`);
+    this.render();
+  }
+
+  // ---------- 奥特之光 ----------
+
+  claimUltraLightName(name) {
+    if (!this.meta) this.meta = loadMeta();
+    const res = claimUltraLight(this.meta, this.db, name);
+    if (!res.ok) return res;
+    saveMeta(this.meta);
+    this.metaProtagonist = res.host.id;
+    this.hostIndex = null; // 重新算转轮落点，下次进人间体选择先看到刚拿到的这位
+    return res;
+  }
+
+  // 结果弹窗按「记下了」之后：回到主菜单
+  afterUltraLight() {
+    this.modal = null;
     this.render();
   }
 
@@ -502,6 +545,13 @@ class App {
 
   openMeta() {
     if (!this.meta) this.meta = loadMeta();
+    // 默认停在一位已解锁的人间体上：大古不再初始解锁，别一进来就对着锁着的档案
+    if (!protagonistUnlocked(this.meta, this.db, this.metaProtagonist)) {
+      const first = (this.db.config.protagonists || []).find(
+        (p) => !p.custom && protagonistUnlocked(this.meta, this.db, p.id)
+      );
+      if (first) this.metaProtagonist = first.id;
+    }
     this.screen = 'meta';
     this.modal = null;
     this.render();

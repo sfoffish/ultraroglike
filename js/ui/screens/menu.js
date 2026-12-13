@@ -2,6 +2,7 @@ import { h } from '../dom.js';
 import { currentMech, resolveMenuHero } from '../../core/meta.js';
 import { updateBadge, manualCheck } from '../update.js';
 import { openMenuHeroPicker } from './menu-hero.js';
+import { ultraLightSeal } from './ultra-light.js';
 
 export function menuScreen(app) {
   const save = app.loadSaveMeta();
@@ -50,7 +51,13 @@ export function menuScreen(app) {
         h('span', { class: 'menu-meta-light' }, h('span', {}, '✦'), h('b', {}, meta.light || 0), h('em', {}, '光粒子')),
         h('span', { class: 'menu-meta-mech' }, mech ? `机体 · ${mech.name}` : '机体 · —')
       ),
-      actions,
+      h(
+        'div',
+        { class: 'menu-main' },
+        actions,
+        // 奥特之光：独立入口，浮在按钮旁边，不跟它们排成一列
+        h('div', { class: 'ultra-light-row' }, ultraLightSeal(app))
+      ),
       // 窄屏没有右侧立绘：从这里换，标题跟着当前选择走
       h(
         'button',

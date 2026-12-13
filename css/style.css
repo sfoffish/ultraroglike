@@ -1189,6 +1189,36 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
   pointer-events: none;
 }
+/* 本篇免费试用：卡片不置灰，但把「只有初级配置」写在脸上 */
+.host-lock.trial { color: #bfe4c4; border-color: rgba(120, 200, 150, 0.45); }
+.host-trial-note {
+  margin: 10px 0 2px;
+  padding: 8px 12px;
+  border: 1px dashed rgba(120, 200, 150, 0.35);
+  border-radius: 8px;
+  background: rgba(18, 38, 28, 0.4);
+  color: #a9d9b5;
+  font-size: 11.5px;
+  line-height: 1.8;
+}
+.host-trial-note.muted { border-color: var(--line-2); background: rgba(10, 14, 20, 0.5); color: var(--ink-faint); }
+.host-trial-hint {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 10px; padding: 8px 14px;
+  border: 1px solid rgba(201, 162, 39, 0.35); border-radius: 999px;
+  background: rgba(24, 20, 8, 0.7);
+  color: var(--gold-soft); font-size: 12px; letter-spacing: 1px;
+}
+.host-trial-hint .btn { padding: 5px 12px; font-size: 12px; }
+.tb-trial {
+  padding: 2px 8px;
+  border: 1px solid rgba(120, 200, 150, 0.4);
+  border-radius: 999px;
+  color: #a9d9b5;
+  font-size: 10px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
 .host-meta {
   display: flex; gap: 14px; align-items: center; justify-content: center;
   margin-top: 14px; color: var(--ink-faint); font-size: 12px; letter-spacing: 2px;
@@ -1395,6 +1425,70 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 .menu-hero-entry em { font-style: normal; letter-spacing: 2px; }
 .menu-hero-entry i { margin-left: auto; font-style: normal; color: var(--gold-soft); letter-spacing: 2px; }
 .menu-hero-entry:hover { border-color: var(--gold); color: var(--ink-2); }
+
+/* 奥特之光：主菜单上的独立入口，浮在按钮列右边，不占按钮的位置 */
+.menu-main { position: relative; }
+.ultra-light-row { position: absolute; left: calc(280px + 26px); bottom: 0; }
+.ultra-light-seal {
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  min-width: 172px; padding: 11px 20px 10px;
+  border: 1px solid rgba(201, 162, 39, 0.34); border-radius: 13px;
+  background: radial-gradient(140% 120% at 50% 0%, rgba(201, 162, 39, 0.2), rgba(8, 10, 16, 0.74) 62%);
+  color: var(--gold-soft); cursor: pointer;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.42), inset 0 0 24px rgba(201, 162, 39, 0.08);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.ultra-light-seal:hover {
+  transform: translateY(-2px);
+  border-color: rgba(201, 162, 39, 0.72);
+  box-shadow: 0 20px 46px rgba(0, 0, 0, 0.5), inset 0 0 30px rgba(201, 162, 39, 0.16);
+}
+.ultra-light-seal .ul-mark {
+  font-size: 14px; line-height: 1; color: var(--gold);
+  text-shadow: 0 0 16px rgba(201, 162, 39, 0.85);
+  animation: ul-pulse 3.6s ease-in-out infinite;
+}
+.ultra-light-seal .ul-title { font-family: var(--kai); font-size: 17px; letter-spacing: 6px; padding-left: 6px; color: #f2e4bb; }
+.ultra-light-seal .ul-sub { font-size: 9px; letter-spacing: 1.5px; color: rgba(230, 237, 246, 0.46); }
+.ultra-light-seal.used { opacity: 0.62; }
+.ultra-light-seal.used .ul-mark { animation: none; }
+@keyframes ul-pulse {
+  0%, 100% { opacity: 0.6; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+/* 奥特之光：取名弹窗与结果 */
+.ul-form { display: flex; flex-direction: column; gap: 10px; }
+.ul-lead { margin: 0; text-align: center; font-size: 13px; line-height: 1.9; letter-spacing: 1px; color: var(--ink-2); }
+.ul-lead.dim { color: var(--ink-faint); }
+.ul-input {
+  width: 100%; margin-top: 4px; padding: 12px 14px;
+  border: 1px solid var(--line-2); border-radius: 10px;
+  background: rgba(6, 9, 14, 0.72); color: var(--ink);
+  font-family: inherit; font-size: 17px; letter-spacing: 3px; text-align: center; outline: none;
+}
+.ul-input:focus { border-color: rgba(201, 162, 39, 0.58); box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.08); }
+.ul-note { margin: 0; text-align: center; font-size: 10.5px; letter-spacing: 1px; color: var(--ink-faint); }
+.ul-actions { display: flex; justify-content: center; gap: 12px; margin-top: 8px; }
+.ul-result { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ul-result-art {
+  width: min(340px, 100%); height: 200px; object-fit: cover;
+  border: 1px solid var(--line); border-radius: 10px; image-rendering: pixelated;
+}
+.ul-result-glyph {
+  width: 84px; height: 84px; display: grid; place-items: center;
+  border: 1px solid var(--line-2); border-radius: 50%;
+  font-family: var(--kai); font-size: 34px; color: var(--gold-soft);
+}
+.ul-result-name { font-family: var(--kai); font-size: 25px; letter-spacing: 6px; color: #f2e4bb; }
+.ul-result-title { font-size: 11px; letter-spacing: 3px; color: var(--ink-faint); }
+.ul-result-desc { max-width: 420px; text-align: center; font-size: 12.5px; line-height: 1.9; color: var(--ink-2); }
+.ul-result-line { text-align: center; font-size: 12.5px; letter-spacing: 1px; color: var(--gold-soft); }
+@media (max-width: 900px) {
+  .ultra-light-row { position: static; display: flex; justify-content: flex-start; margin-top: 12px; }
+  .ultra-light-seal { min-width: 0; padding: 9px 16px 8px; }
+  .ultra-light-seal .ul-title { font-size: 15px; letter-spacing: 5px; }
+}
 .menu-art-pick {
   position: absolute; right: calc(var(--lp-w) + 26px); bottom: 64px;
   padding: 4px 12px; border-radius: 999px;
