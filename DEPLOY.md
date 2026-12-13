@@ -52,6 +52,32 @@ assets/bg/                    5 张背景
 
 **更新版本**：改完代码 → `node tools\build-web.mjs` → 在 Pages 项目里 **Create new deployment** 再拖一次 `dist\`。链接不变，存档不丢。
 
+## 绑自有域名（腾讯云 / DNSPod 注册 → Cloudflare 托管）
+
+前提：服务器在境外（Cloudflare / 香港），**不需要 ICP 备案**；域名只需在注册商侧完成实名认证。
+
+1. **确认域名状态**：腾讯云 → 域名注册 → 我的域名，确认实名认证已通过（`.cn` 未实名会被 `serverHold` 停止解析）。
+2. **Cloudflare 添加站点**：dash.cloudflare.com → Add a site → 填域名 → Free 计划 → CF 自动扫一遍现有解析记录；记下它给的**两条 NS**（形如 `ada.ns.cloudflare.com`、`bob.ns.cloudflare.com`）。
+3. **DNSPod 改 NS**：腾讯云 → 我的域名 → 点域名进详情 → **DNS 服务器** → 选「自定义 / 使用其他 DNS」→ 填那两条 CF NS → 提交。
+   - 切走后 DNSPod 里的解析记录**不再生效**，DNS 由 Cloudflare 接管；原记录 CF 在添加站点时已自动导入，切完核对一下 MX / TXT（邮箱、验证）有没有漏。
+4. **等生效**：`nslookup -type=ns 你的域名 223.5.5.5` 能查到 CF 的 NS 就说明注册商侧已改；Cloudflare 后台状态从 `Pending` 变 **Active**（几分钟到 24h）。
+5. **绑到 Worker**：CF → Workers & Pages → 你的 Worker → Settings → **Domains & Routes** → Add → **Custom domain** → 填 `game.你的域名`（或根域名）。证书由 CF 自动签发，几十秒后可访问。
+   - Pages 项目同理：Pages → Custom domains → Set up a custom domain。
+6. **验证**：
+
+```powershell
+node tools\check-deploy.mjs https://game.你的域名
+```
+
+应报 `线上正常: 244 个，异常: 0 个`。
+
+**注意**
+
+- 换域名 = 换 `localStorage` 源，旧地址的存档不会跟过来；**定好最终地址再让朋友开始玩**。
+- `*.workers.dev` 在国内常被干扰，自有域名通常更稳，但免费版仍是境外节点（国内 100–300ms）。
+- 想再快：页面留 CF，把 `assets/art` 放到香港对象存储 + CDN，改 `data/*.json` 的图片前缀即可。
+- Cloudflare 免费版的**自定义域名要求域名在本账号的 CF 区里**，所以必须走 NS 切换；CNAME 接入（partial setup）是付费功能。
+
 ## 备选：itch.io（像"游戏"一样分享，可 Unlisted）
 
 1. 注册 itch.io → **Upload new project**（右上角头像菜单或 <https://itch.io/game/new>）。
