@@ -1,14 +1,13 @@
 {
-  "version": "0.2.1",
-  "code": 2,
+  "version": "0.2.2",
+  "code": 3,
   "date": "2026-12-13",
-  "minVersion": "0.2.1",
+  "minVersion": "0.2.2",
   "notes": [
-    "固定签名：从这一版起，新版本可以直接覆盖安装，存档保留",
-    "早田进四机与初代奥特曼、赛文两台人间体的奥特飞鹰线",
-    "虚弱 / 弹尽 / 空能 / 凝滞四种状态，正反状态互相抵消",
-    "战斗界面悬停查看敌人攻防速的实际效果",
-    "剧本与难度新增星级评级"
+    "更换签名密钥：装过旧 APK 的机器需要卸载后重装这一版（网页版不受影响，存档照旧）",
+    "修复网页部署时被「请用本地服务器启动」提示盖住的问题",
+    "网页版不再请求远端版本号，控制台不再刷 jsDelivr 404 / GitHub CORS 报错",
+    "固定签名：从 0.2.1 起新版本可直接覆盖安装，存档保留"
   ],
   "apk": "https://github.com/sfoffish/ultraroglike/releases/latest",
   "web": "https://github.com/sfoffish/ultraroglike/releases/latest"
