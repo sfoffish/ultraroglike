@@ -54,6 +54,14 @@ jobs:
       - name: Build signed APK
         run: gradle -p android assembleRelease --no-daemon
 
+      - name: Verify signature
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)"
+          echo "build-tools: $BT"
+          "$BT/apksigner" verify --print-certs "$APK"
+          "$BT/aapt" dump badging "$APK" | head -n 3
+
       - name: Rename APK
         run: |
           mkdir -p out
