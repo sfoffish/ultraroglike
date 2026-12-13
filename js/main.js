@@ -1252,6 +1252,7 @@ async function boot() {
     app.db = await loadDatabase('data');
   } catch (err) {
     console.error(err);
+    if (window.__bootClear) window.__bootClear(); // 先撤掉 index.html 的兜底面板，换成真实错误
     root.innerHTML = '';
     root.appendChild(
       h(
@@ -1266,6 +1267,7 @@ async function boot() {
     return;
   }
   window.__booted = true;
+  if (window.__bootClear) window.__bootClear(); // 数据加载成功，撤掉兜底面板
   app.meta = loadMeta();
   app.version = await loadLocalVersion();
   if (app.db.warnings.length) console.warn('[迪迦] 模板警告：', app.db.warnings);
@@ -1275,8 +1277,11 @@ async function boot() {
 
   app.render();
 
-  // 版本检测放后台：离线、被墙、请求失败都只当没这回事，绝不影响开局
-  if (!params.has('demo') && !params.has('still') && !params.has('noupdate')) {
+  // 版本检测放后台：离线、被墙、请求失败都只当没这回事，绝不影响开局。
+  // 只在打包的 APK 里问远端：远端是本仓库的 Release，而网页版靠重新部署更新，
+  // 网页上问一次只会在控制台刷出 jsDelivr 404 和 GitHub 的 CORS 红字。?update 可强制打开。
+  const packaged = location.hostname === 'appassets.local';
+  if (!params.has('demo') && !params.has('still') && !params.has('noupdate') && (packaged || params.has('update'))) {
     checkForUpdate(app.version)
       .then((res) => {
         app.update = res;

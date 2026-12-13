@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 .chrome-*/
 .backup/
 *.log
@@ -17,3 +17,10 @@ android/.idea/
 *.iml
 .tmp/
 dsh-image-gen/
+dist/
+*.zip
+
+# APK 签名私钥绝不入库（仓库是 public）：CI 从 Actions Secrets 还原，本地自己留着
+android/keystore/*.jks
+android/keystore/*.p12
+android/keystore/keystore.properties

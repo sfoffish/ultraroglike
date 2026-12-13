@@ -18,20 +18,66 @@
 
   <noscript><div class="boot-hint">需要启用 JavaScript 才能点燃这盏灯。</div></noscript>
   <script>
-    // 直接双击 index.html 时 ES Module 会被浏览器拦截，给出可执行的提示。
+    // main.js 跑完会把它置 true。跑不起来时在这里给出可执行的诊断，
+    // 而不是笼统的「请用本地服务器启动」——部署漏文件、SPA 回退都会走到这里。
     window.__booted = false;
-    setTimeout(function () {
-      if (window.__booted) return;
-      var hint = document.createElement('div');
-      hint.className = 'boot-hint';
-      hint.innerHTML =
-        '<h2>请用本地服务器启动</h2>' +
-        '<p>浏览器禁止从 <code>file://</code> 加载 ES 模块。请在项目目录双击 <b>start.bat</b>，' +
-        '或运行：</p><pre>python serve.py 17321</pre>' +
-        '<p>然后访问 <a href="http://127.0.0.1:17321">http://127.0.0.1:17321</a></p>';
-      document.body.appendChild(hint);
-    }, 1200);
+    (function () {
+      var shown = false;
+      function panel(title, html) {
+        if (shown) return;
+        shown = true;
+        var hint = document.createElement('div');
+        hint.className = 'boot-hint';
+        hint.innerHTML = '<h2>' + title + '</h2>' + html;
+        document.body.appendChild(hint);
+      }
+      window.__bootClear = function () {
+        // 启动成功后清掉兜底面板：慢网络下 4 秒兜底可能先弹出来，这里兜住误报。
+        shown = true;
+        var nodes = document.querySelectorAll('.boot-hint');
+        for (var i = 0; i < nodes.length; i++) {
+          if (nodes[i].parentNode) nodes[i].parentNode.removeChild(nodes[i]);
+        }
+      };
+      window.__bootFail = function (url) {
+        if (window.__booted) return;
+        if (location.protocol === 'file:') {
+          panel(
+            '请用本地服务器启动',
+            '<p>浏览器禁止从 <code>file://</code> 加载 ES 模块。请在项目目录双击 <b>start.bat</b>，' +
+              '或运行：</p><pre>python serve.py 17321</pre>' +
+              '<p>然后访问 <a href="http://127.0.0.1:17321">http://127.0.0.1:17321</a></p>'
+          );
+          return;
+        }
+        fetch(url, { cache: 'no-store' })
+          .then(function (res) {
+            var ct = res.headers.get('content-type') || '未知类型';
+            if (!res.ok) {
+              panel(
+                '资源没加载成功',
+                '<p><code>' + url + '</code> 返回了 <b>HTTP ' + res.status + '</b>：部署时漏了文件或目录。</p>' +
+                  '<p>确认站点根目录下同时有 <code>js/</code>、<code>css/</code>、<code>data/</code>、<code>assets/</code>。</p>'
+              );
+            } else if (!/javascript|ecmascript/i.test(ct)) {
+              panel(
+                '服务器返回的不是 JS',
+                '<p><code>' + url + '</code> 拿到的是 <code>' + ct + '</code>，不是 JavaScript。</p>' +
+                  '<p>多半开了 SPA 回退：找不到的文件都返回 index.html。把托管设置的 <b>Not found handling</b> 改成 <b>404</b>，或改用 Pages 直传 zip。</p>'
+              );
+            } else {
+              panel('脚本加载了但没启动', '<p>按 F12 打开控制台，第一条红色报错就是原因（通常是某个模块 404 或语法错误）。</p>');
+            }
+          })
+          .catch(function () {
+            panel('无法请求 ' + url, '<p>检查网络或托管平台状态。</p>');
+          });
+      };
+      setTimeout(function () {
+        if (!window.__booted) window.__bootFail('js/main.js');
+      }, 4000);
+    })();
   </script>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js" onerror="window.__bootFail && window.__bootFail('js/main.js')"></script>
 </body>
 </html>

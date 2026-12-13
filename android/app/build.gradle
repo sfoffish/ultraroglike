@@ -7,7 +7,7 @@ def gameVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../versi
 def appVersionName = (gameVersion.version ?: '0.0.0').toString()
 def appVersionCode = (gameVersion.code ?: 1) as int
 
-// 固定签名：环境变量优先（CI / Secrets），否则读仓库里的 keystore.properties
+// 固定签名：环境变量优先（CI / Secrets），本地开发才读 keystore.properties（已被 .gitignore）
 def keystoreProps = new Properties()
 def keystorePropsFile = rootProject.file('keystore/keystore.properties')
 if (keystorePropsFile.exists()) {
