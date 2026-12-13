@@ -1,9 +1,15 @@
 {
-  "version": "0.2.0",
-  "code": 1,
-  "date": "2026-12-12",
-  "minVersion": "0.2.0",
-  "notes": [],
+  "version": "0.2.1",
+  "code": 2,
+  "date": "2026-12-13",
+  "minVersion": "0.2.1",
+  "notes": [
+    "固定签名：从这一版起，新版本可以直接覆盖安装，存档保留",
+    "早田进四机与初代奥特曼、赛文两台人间体的奥特飞鹰线",
+    "虚弱 / 弹尽 / 空能 / 凝滞四种状态，正反状态互相抵消",
+    "战斗界面悬停查看敌人攻防速的实际效果",
+    "剧本与难度新增星级评级"
+  ],
   "apk": "https://github.com/sfoffish/ultraroglike/releases/latest",
   "web": "https://github.com/sfoffish/ultraroglike/releases/latest"
 }

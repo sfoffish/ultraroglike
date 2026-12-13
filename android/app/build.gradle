@@ -2,6 +2,23 @@ plugins {
     id 'com.android.application'
 }
 
+// 版本号来自仓库根的 version.json：改版本只改那一处，CI 与本地构建都读同一份
+def gameVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../version.json'))
+def appVersionName = (gameVersion.version ?: '0.0.0').toString()
+def appVersionCode = (gameVersion.code ?: 1) as int
+
+// 固定签名：环境变量优先（CI / Secrets），否则读仓库里的 keystore.properties
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore/keystore.properties')
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+def storePath = System.getenv('ANDROID_KEYSTORE_PATH') ?: keystoreProps['storeFile']
+def storePass = System.getenv('ANDROID_KEYSTORE_PASSWORD') ?: keystoreProps['storePassword']
+def aliasName = System.getenv('ANDROID_KEY_ALIAS') ?: keystoreProps['keyAlias']
+def aliasPass = System.getenv('ANDROID_KEY_PASSWORD') ?: keystoreProps['keyPassword']
+def hasKeystore = storePath != null && rootProject.file(storePath).exists()
+
 android {
     namespace 'com.ultraroge.tiga'
     compileSdk 34
@@ -10,14 +27,25 @@ android {
         applicationId 'com.ultraroge.tiga'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '0.2.0'
+        versionCode appVersionCode
+        versionName appVersionName
+    }
+
+    signingConfigs {
+        release {
+            if (hasKeystore) {
+                storeFile rootProject.file(storePath)
+                storePassword storePass
+                keyAlias aliasName
+                keyPassword aliasPass
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.debug
+            signingConfig hasKeystore ? signingConfigs.release : signingConfigs.debug
         }
     }
 
@@ -25,9 +53,7 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-
-    // 游戏本体由 script / CI 复制到 src/main/assets/www
 }
 
-dependencies {
-}
+// 包名与签名说明：applicationId 固定为 com.ultraroge.tiga，签名固定为 keystore/ultraroge.jks
+// —— 两者都不变，才能让新版本覆盖安装并保留存档。
