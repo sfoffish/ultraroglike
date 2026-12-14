@@ -102,14 +102,17 @@ Copy-Item (Join-Path $root 'index.html') -Destination $out
 Copy-Item (Join-Path $root 'version.json') -Destination $out   # 客户端自查版本用，必须跟着包走
 foreach ($f in @('serve.py', 'serve-node.mjs', 'serve.ps1')) { Copy-Item (Join-Path $root $f) -Destination $out }
 Copy-Item (Join-Path $root 'start.bat') -Destination (Join-Path $out '开始游戏.bat')
-foreach ($d in @('css', 'js', 'data', 'assets')) { Copy-Item (Join-Path $root $d) -Destination $out -Recurse }
+foreach ($d in @('css', 'js', 'data')) { Copy-Item (Join-Path $root $d) -Destination $out -Recurse }
+# 只收运行时资源：assets/ref、assets/raw、assets/art_hd 是本地素材（1.6 GB 级），绝不能进发布包
+New-Item -ItemType Directory -Path (Join-Path $out 'assets') -Force | Out-Null
+foreach ($d in @('art', 'bg')) { Copy-Item (Join-Path $root "assets\$d") -Destination (Join-Path $out "assets\$d") -Recurse }
 $readme = Join-Path $root 'release\光之羁绊\说明.txt'
 if (Test-Path $readme) { Copy-Item $readme -Destination $out }
 
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
-Add-Type -AssemblyName System.IO.Compression.FileSystem
-[System.IO.Compression.ZipFile]::CreateFromDirectory(
-    $out, $zipPath, [System.IO.Compression.CompressionLevel]::Optimal, $true, [System.Text.Encoding]::UTF8)
+# 用项目的 mkzip（正斜杠路径、UTF-8 文件名），不要退回 .NET ZipFile / Compress-Archive
+& node (Join-Path $root 'tools\mkzip.mjs') $out $zipPath
+if ($LASTEXITCODE -ne 0) { Fail '网页包打包失败' }
 Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
 Ok ("网页包已重建：release\{0}（{1:N2} MB）" -f $zipName, ((Get-Item $zipPath).Length / 1MB))
 
@@ -126,8 +129,16 @@ Ok "已提交并打标签 $tag"
 
 $pushArgs = @()
 if ($Proxy) { $pushArgs += @('-c', "http.proxy=$Proxy") }
-git @pushArgs push origin main 2>&1 | Out-Null
-git @pushArgs push origin $tag 2>&1 | Out-Null
+# Windows PowerShell 5.1 会把 git 写到 stderr 的进度当成错误；这里临时放宽，只看退出码
+$pushPref = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+& git @pushArgs push origin main 2>&1 | Out-Null
+$mainCode = $LASTEXITCODE
+& git @pushArgs push origin $tag 2>&1 | Out-Null
+$tagCode = $LASTEXITCODE
+$ErrorActionPreference = $pushPref
+if ($mainCode -ne 0) { Fail '推送 main 失败。' }
+if ($tagCode -ne 0) { Fail "推送标签 $tag 失败。" }
 Ok "已推送 main 与 $tag"
 
 $sha = (git rev-parse HEAD).Trim()
