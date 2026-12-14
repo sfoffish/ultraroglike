@@ -1,6 +1,6 @@
 {
   "name": "ultraman-tiga",
-  "version": "0.2.0",
+  "version": "0.2.4",
   "private": true,
   "type": "module",
   "description": "光之羁绊 —— 奥特曼题材模板化文字 Roguelike 卡牌爬塔",
