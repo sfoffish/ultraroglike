@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 480" role="img" aria-label="XIO tactical vehicle placeholder">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1b2d"/>
+      <stop offset="0.55" stop-color="#142f4c"/>
+      <stop offset="1" stop-color="#07111d"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2e5a84"/>
+      <stop offset="1" stop-color="#11283f"/>
+    </linearGradient>
+    <pattern id="grid" width="45" height="45" patternUnits="userSpaceOnUse">
+      <path d="M45 0H0V45" fill="none" stroke="#6aa4d6" stroke-opacity="0.12"/>
+    </pattern>
+  </defs>
+  <rect width="900" height="480" fill="url(#bg)"/>
+  <rect width="900" height="480" fill="url(#grid)"/>
+  <path d="M0 365L210 330L430 355L620 315L900 345V480H0Z" fill="#06111d" opacity="0.85"/>
+  <path d="M0 365L210 330L430 355L620 315L900 345" fill="none" stroke="#86c8ff" stroke-opacity="0.35" stroke-width="3"/>
+  <g transform="translate(450 225)">
+    <path d="M-255 0L-132-92H153L268-35V55H187L118 105H-111L-183 56H-255Z" fill="url(#panel)" stroke="#9ad4ff" stroke-width="4"/>
+    <path d="M-183 56L-066 27H170L118 105H-111Z" fill="#173c60" stroke="#6cb7ee" stroke-width="3"/>
+    <path d="M-132-92L-38-38H153L153-92Z" fill="#4075a3" stroke="#a8dcff" stroke-width="3"/>
+    <path d="M-66 27L-14-38H67L116 27Z" fill="#0c253c" stroke="#70b9ed" stroke-width="3"/>
+    <path d="M-255 0H-183M187 55H268" stroke="#d0ecff" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="-16" cy="62" r="18" fill="#07111d" stroke="#c4e8ff" stroke-width="4"/>
+    <circle cx="82" cy="62" r="18" fill="#07111d" stroke="#c4e8ff" stroke-width="4"/>
+    <text x="0" y="-135" text-anchor="middle" fill="#d9f2ff" font-family="Segoe UI, Arial, sans-serif" font-size="38" font-weight="700" letter-spacing="12">XIO</text>
+    <text x="0" y="162" text-anchor="middle" fill="#9bc9e9" font-family="Segoe UI, Arial, sans-serif" font-size="18" letter-spacing="4">战术机体立绘待补</text>
+  </g>
+</svg>

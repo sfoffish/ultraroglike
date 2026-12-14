@@ -303,6 +303,30 @@
         { "label": "伸手触碰石碑（经费 +50，耐久 -10）", "effects": [ { "type": "budget", "amount": 50 }, { "type": "damage", "amount": 10 } ], "result": "一段不属于你的记忆涌进来：三千万年前，也有一个人这样站着。" },
         { "label": "记录坐标后离开（获得随机羁绊）", "effects": [ { "type": "add_bond_random" } ], "result": "你把坐标发给基地。回去的路上，有人一直在频道里陪你说话。" }
       ]
+    },
+    {
+      "id": "xio_asuna_event", "title": "明日奈的格斗训练", "act": 0, "protagonist": "daichi", "bond": "xio_asuna",
+      "text": "山濑明日奈在训练场中央抬手：「数据再漂亮，怪兽也不会等你慢慢分析。来，今天先学会站稳。」",
+      "options": [
+        { "label": "接下她的训练（获得羁绊·山濑明日奈）", "effects": [ { "type": "add_bond", "bond": "xio_asuna" } ], "result": "她把你摔进软垫，又伸手拉你起来：「这就对了。先活下来，再去研究。」" },
+        { "label": "只做些基础拉伸（耐久 +18）", "effects": [ { "type": "heal", "amount": 18 } ], "result": "肌肉的酸痛慢慢散开，你重新调整了呼吸。" }
+      ]
+    },
+    {
+      "id": "xio_kazama_event", "title": "风间渡的现场演练", "act": 0, "protagonist": "daichi", "bond": "xio_kazama",
+      "text": "风间渡把一枚标记弹抛给你：「研究不是躲在屏幕后面。看得见现场，才知道数据在说什么。」",
+      "options": [
+        { "label": "和他一起跑完演练（获得羁绊·风间渡）", "effects": [ { "type": "add_bond", "bond": "xio_kazama" } ], "result": "等你们跑完，风间把标记弹塞进你的口袋：「下次换你带路。」" },
+        { "label": "返回研究所补充数据（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "你把现场记录导进终端，XIO 为这次调查追加了研究经费。" }
+      ]
+    },
+    {
+      "id": "xio_kamiki_event", "title": "神木队长的判断", "act": 0, "protagonist": "daichi", "bond": "xio_kamiki",
+      "text": "神木正太郎看着屏幕上的怪兽信号，却先问你：「你觉得它在害怕什么？」",
+      "options": [
+        { "label": "把推测说给他听（获得羁绊·神木正太郎）", "effects": [ { "type": "add_bond", "bond": "xio_kamiki" } ], "result": "队长点了点头：「不是所有问题都能靠粒子炮解决。记住这一点。」" },
+        { "label": "先申请更多观测经费（经费 +50）", "effects": [ { "type": "budget", "amount": 50 } ], "result": "他批了经费，又在备注里写：别只看怪兽，也看看握枪的人。" }
+      ]
     }
   ]
 }

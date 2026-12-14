@@ -3214,6 +3214,276 @@
       "effects": [
         {"type": "duo_switch", "to": "victory"}
       ]
+    },
+    {
+      "id": "xio_scan",
+      "name": "XIO 战术扫描",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "扫",
+      "text": "对一名敌人施加 1 层「装甲破损」，并抽 1 张牌。",
+      "effects": [
+        {"type": "status_enemy", "status": "vulnerable", "amount": 1},
+        {"type": "draw", "amount": 1}
+      ]
+    },
+    {
+      "id": "xio_particle_shot",
+      "name": "XIO 粒子射击",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "射",
+      "damageType": "firepower",
+      "text": "造成 9 点火力伤害，并施加 1 层「装甲破损」。",
+      "effects": [
+        {"type": "damage", "amount": 9},
+        {"type": "status_enemy", "status": "vulnerable", "amount": 1}
+      ]
+    },
+    {
+      "id": "xio_tactical_strike",
+      "name": "XIO 战术打击",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "击",
+      "damageType": "physical",
+      "text": "造成 10 点物理伤害；若目标已有「装甲破损」，伤害提高 50%。",
+      "effects": [
+        {"type": "damage_bonus_if", "amount": 10, "status": "vulnerable", "multiplier": 1.5}
+      ]
+    },
+    {
+      "id": "xio_ultimate_particle",
+      "name": "XIO 终极粒子炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "极",
+      "damageType": "firepower",
+      "text": "造成 22 点火力伤害，并施加 1 层「装甲破损」。",
+      "effects": [
+        {"type": "damage", "amount": 22},
+        {"type": "status_enemy", "status": "vulnerable", "amount": 1}
+      ]
+    },
+    {
+      "id": "x_switch_beta",
+      "name": "装甲切换 · 贝塔火花",
+      "mode": "tiga",
+      "form": "x",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "β",
+      "exhaust": true,
+      "text": "变身为贝塔火花装甲。",
+      "effects": [
+        {"type": "switch_form", "form": "x_beta"}
+      ]
+    },
+    {
+      "id": "x_switch_zero",
+      "name": "装甲切换 · 终极赛罗",
+      "mode": "tiga",
+      "form": "x_beta",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "终",
+      "exhaust": true,
+      "text": "变身为终极赛罗装甲。",
+      "effects": [
+        {"type": "switch_form", "form": "x_zero"}
+      ]
+    },
+    {
+      "id": "x_switch_base",
+      "name": "解除装甲",
+      "mode": "tiga",
+      "form": "x_zero",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "解",
+      "exhaust": true,
+      "text": "回到艾克斯基础形态。",
+      "effects": [
+        {"type": "switch_form", "form": "x"}
+      ]
+    },
+    {
+      "id": "x_physical_slash",
+      "name": "X 格斗斩击",
+      "mode": "tiga",
+      "form": "x",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "斩",
+      "damageType": "physical",
+      "text": "造成 9 点物理伤害。",
+      "effects": [
+        {"type": "damage", "amount": 9}
+      ]
+    },
+    {
+      "id": "x_beam",
+      "name": "X 光束",
+      "mode": "tiga",
+      "form": "x",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "束",
+      "damageType": "light",
+      "text": "造成 9 点光线伤害。",
+      "effects": [
+        {"type": "damage", "amount": 9}
+      ]
+    },
+    {
+      "id": "x_guard",
+      "name": "X 屏障",
+      "mode": "tiga",
+      "form": "x",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "障",
+      "text": "获得 8 点护盾。",
+      "effects": [
+        {"type": "block", "amount": 8}
+      ]
+    },
+    {
+      "id": "x_scan",
+      "name": "X 扫描",
+      "mode": "tiga",
+      "form": "x",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "析",
+      "text": "对一名敌人施加 1 层「装甲破损」，并抽 1 张牌。",
+      "effects": [
+        {"type": "status_enemy", "status": "vulnerable", "amount": 1},
+        {"type": "draw", "amount": 1}
+      ]
+    },
+    {
+      "id": "x_tactical_strike",
+      "name": "X 战术冲击",
+      "mode": "tiga",
+      "form": "x",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "冲",
+      "damageType": "physical",
+      "text": "造成 14 点物理伤害，并施加 1 层「装甲破损」。",
+      "effects": [
+        {"type": "damage", "amount": 14},
+        {"type": "status_enemy", "status": "vulnerable", "amount": 1}
+      ]
+    },
+    {
+      "id": "x_beta_guard",
+      "name": "贝塔火花护盾",
+      "mode": "tiga",
+      "form": "x_beta",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "护",
+      "text": "获得 10 点护盾和 1 层「能源」。",
+      "effects": [
+        {"type": "block", "amount": 10},
+        {"type": "status_self", "status": "energy", "amount": 1}
+      ]
+    },
+    {
+      "id": "x_beta_cannon",
+      "name": "贝塔火花炮",
+      "mode": "tiga",
+      "form": "x_beta",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "炮",
+      "damageType": "light",
+      "text": "造成 16 点光线伤害，并获得 6 点护盾。",
+      "effects": [
+        {"type": "damage", "amount": 16},
+        {"type": "block", "amount": 6}
+      ]
+    },
+    {
+      "id": "x_beta_pulse",
+      "name": "贝塔火花脉冲",
+      "mode": "tiga",
+      "form": "x_beta",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "脉",
+      "damageType": "light",
+      "text": "造成 9 点光线伤害，并获得 4 点护盾。",
+      "effects": [
+        {"type": "damage", "amount": 9},
+        {"type": "block", "amount": 4}
+      ]
+    },
+    {
+      "id": "x_zero_slash",
+      "name": "终极赛罗斩击",
+      "mode": "tiga",
+      "form": "x_zero",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "斩",
+      "damageType": "physical",
+      "text": "造成 13 点物理伤害。",
+      "effects": [
+        {"type": "damage", "amount": 13}
+      ]
+    },
+    {
+      "id": "x_zero_beam",
+      "name": "终极赛罗光束",
+      "mode": "tiga",
+      "form": "x_zero",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "光",
+      "damageType": "light",
+      "text": "造成 20 点光线伤害。",
+      "effects": [
+        {"type": "damage", "amount": 20}
+      ]
+    },
+    {
+      "id": "x_zero_burst",
+      "name": "终极赛罗冲击波",
+      "mode": "tiga",
+      "form": "x_zero",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 3,
+      "glyph": "爆",
+      "damageType": "light",
+      "text": "造成 13 点光线伤害，共 2 次。",
+      "effects": [
+        {"type": "damage", "amount": 13, "times": 2}
+      ]
     }
   ]
 }

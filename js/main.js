@@ -162,7 +162,10 @@ class App {
   save() {
     if (!this.run || !this.run.toJSON) return;
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify({ at: Date.now(), run: this.run.toJSON() }));
+      // 待救援不能跳回地图；首领奖励必须保留推进下一幕的入口。
+      const pending = this.screen === 'rescue' ? { light: this.payload.light }
+        : this.screen === 'reward' && this.postBattleNode?.type === 'boss' ? { reward: this.payload.reward } : null;
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ at: Date.now(), run: this.run.toJSON(), pending }));
     } catch (e) {
       console.warn('保存失败', e);
     }
@@ -197,8 +200,10 @@ class App {
     this.run = run;
     this.battle = null;
     this.modal = null;
-    this.screen = 'map';
-    this.payload = null;
+    const pending = meta.raw.pending;
+    this.postBattleNode = pending?.reward ? run.currentNode : null;
+    this.screen = pending?.reward ? 'reward' : pending ? 'rescue' : 'map';
+    this.payload = pending ? { ...pending, node: run.currentNode } : null;
     this.render();
   }
 
@@ -444,13 +449,14 @@ class App {
     return n;
   }
 
-  settleLight() {
+  settleLight(bonus = 0) {
     if (!this.run || this.run.lightAwarded) return 0;
     this.run.lightAwarded = true;
     if (!this.meta) this.meta = loadMeta();
     let n = Math.max(0, this.run.lightEarned || 0);
     // 你也能看见奥特之星：结算的光粒子 +20%
     if ((this.run.passives || []).includes('see_star')) n = Math.round(n * 1.2);
+    n += bonus;
     awardLight(this.meta, n);
     saveMeta(this.meta);
     return n;
@@ -999,15 +1005,12 @@ class App {
     this.selected = -1;
     const light = this.accumulateLightFor(node);
 
-    // 道中机体被击毁：变身打完这一场后，无论胜负本局都结束
-    if (forcedTransform) {
+    if (forcedTransform && phase === 'won') {
       this.run.stats.battles++;
-      this.run.defeated = phase !== 'won';
-      if (phase === 'won') this.run.recordVictory();
-      this.clearSave();
-      const settled = this.settleLight();
-      this.payload = { win: phase === 'won', reason: 'transform', node, light: settled };
-      this.screen = 'end';
+      this.run.recordVictory();
+      this.screen = 'rescue';
+      this.payload = { light };
+      this.save();
       this.render();
       return;
     }
@@ -1016,19 +1019,38 @@ class App {
       this.run.defeated = true;
       this.clearSave();
       const settled = this.settleLight();
-      this.payload = { win: false, reason: b.crashNoTransform ? 'crash' : 'defeat', light: settled };
+      if (forcedTransform) this.run.stats.battles++;
+      this.payload = { win: false, reason: forcedTransform ? 'transform' : b.crashNoTransform ? 'crash' : 'defeat', light: settled };
       this.screen = 'end';
       this.render();
       return;
     }
-    this.run.clearCurrent();
     this.run.stats.battles++;
-    // 雷蒙：每战胜一位对手都算一次（耐久上限与 6 / 10 / 15 胜奖励）
     this.run.recordVictory();
+    this.grantBattleReward(light);
+  }
+
+  resolveRescue(choice) {
+    if (this.screen !== 'rescue' || this.run.lightAwarded) return;
+    if (choice === 'return') {
+      if (this.run.returnToTeam()) this.grantBattleReward(this.payload.light, true);
+      return;
+    }
+    if (choice !== 'withdraw') return;
+    const bonus = this.run.withdrawBonus();
+    this.clearSave();
+    this.payload = { win: true, reason: 'transform', bonus, light: this.settleLight(bonus) };
+    this.screen = 'end';
+    this.render();
+  }
+
+  grantBattleReward(light, rescued = false) {
+    const node = this.run.currentNode;
+    this.run.clearCurrent();
     if (node && node.type === 'elite') this.run.stats.elites++;
-    const repair = this.run.afterBattleRepair(this.db.config.afterBattleRepair || 0);
+    const repair = rescued ? 0 : this.run.afterBattleRepair(this.db.config.afterBattleRepair || 0);
     this.run.repair(repair);
-    const reward = this.run.rewardFor(node);
+    const reward = this.run.rewardFor(node, !rescued);
     reward.repair = repair;
     reward.light = light;
     this.run.addBudget(reward.budget);
@@ -1249,6 +1271,7 @@ class App {
         }
         case 'max_hp': {
           this.run.vehicleMaxHp = Math.max(20, this.run.vehicleMaxHp + e.amount);
+          this.run.syncBondMaxHp();
           this.run.vehicleHp = Math.min(this.run.vehicleHp, this.run.vehicleMaxHp);
           summary.push(`载具耐久上限 ${e.amount > 0 ? '+' : ''}${e.amount}`);
           break;

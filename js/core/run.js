@@ -43,9 +43,12 @@ export class Run {
     this.bondAbilities = [];
     this.lightEarned = 0;
     this.lightAwarded = false;
+    this.rescueUsed = false;
+    this.rescueCount = 0;
     const mech = this.mech;
     this.vehicleMaxHp = mech.maxHp;
-    this.vehicleHp = this.vehicleMaxHp;
+    this.testTubeMaxHpApplied = 0;
+    this.bondMaxHpApplied = 0;
     this.deck = mech.deck.map((id) => ({ id }));
     // 矢的战法：出击时给机体牌组补一张「大和战法」（0 费，单体装甲破损）
     if ((this.passives || []).includes('yamato_art') && this.db.cards?.has('yamato_tactics')) {
@@ -68,8 +71,10 @@ export class Run {
       this.deck.push({ id: 'rescue_red_ball' });
       this.deck.push({ id: 'rescue_red_ball' });
     }
-    // 开局就带着的羁绊：结算「获得时」效果（升级 / 追加卡牌）
+    // 开局就带着的羁绊：结算「获得时」效果（升级 / 追加卡牌），再统一结算最大耐久被动。
     for (const id of this.bonds) this.applyBondEffects(id);
+    this.syncBondMaxHp();
+    this.vehicleHp = this.vehicleMaxHp;
     this.actIndex = 0;
     this.maps = [];
     this.current = null;
@@ -169,7 +174,7 @@ export class Run {
   }
 
   get speedTotal() {
-    return this.vehicleUp.speed + this.bondBonus('speed');
+    return this.vehicleUp.speed + this.bondBonus('speed') + ((this.passives || []).includes('two_ten_thousand_years') ? 1 : 0);
   }
 
   // 机体与奥特曼共享的暴击加成：瞄准、羁绊、人间体被动都在这里，两边同吃
@@ -180,6 +185,8 @@ export class Run {
     if (this.passives?.includes('hope_power')) {
       extra += (this.humanUp.control + this.humanUp.physique) * 2;
     }
+    // 朝仓陆·试管英雄：机体与奥特曼基础暴击率 +5%
+    if (this.passives?.includes('test_tube_hero')) extra += 5;
     return this.humanUp.aim * cfg.human.aimCrit + this.bondBonus('crit') + extra;
   }
 
@@ -242,6 +249,7 @@ export class Run {
         this.addBudget(e.amount || 0);
       }
     }
+    this.syncBondMaxHp();
   }
 
   // 事件池：本幕事件 + 本主角尚未招募的羁绊事件；自定义主角可以遇到所有人的羁绊
@@ -338,7 +346,32 @@ export class Run {
     if ((this.passives || []).includes('friend_will')) {
       n += Math.max(1, Math.floor(this.vehicleMaxHp * 0.02));
     }
+    // 令人·繁忙的社畜：战地维修额外恢复 5% 最大耐久
+    if ((this.passives || []).includes('busy_worker')) {
+      n += Math.max(1, Math.floor(this.vehicleMaxHp * 0.05));
+    }
+    // 真中剑悟·微笑吧微笑吧：战斗结束时耐力低于 40%，额外恢复 3% 最大耐久
+    if ((this.passives || []).includes('smile_smile') && this.vehicleHp * 100 < this.vehicleMaxHp * 40) {
+      n += Math.max(1, Math.floor(this.vehicleMaxHp * 0.03));
+    }
     return n;
+  }
+
+  // 朝仓陆·试管英雄（最大耐久 +10%）与红凯·羁绊 +2%/进阶再 +2% 的统一重算入口。
+  syncBondMaxHp() {
+    const passives = this.passives || [];
+    const hasTestTube = passives.includes('test_tube_hero');
+    const hasLove = passives.includes('only_eternal_is_love');
+    if (!hasTestTube && !hasLove) return;
+    const previous = (this.testTubeMaxHpApplied || 0) + (this.bondMaxHpApplied || 0);
+    const base = Math.max(0, this.vehicleMaxHp - previous);
+    const testBonus = hasTestTube ? Math.floor(base * 0.1) : 0;
+    const count = (this.bonds?.length || 0) + (this.bondAbilities?.length || 0);
+    const bondBonus = hasLove ? Math.floor((base + testBonus) * 0.02 * count) : 0;
+    this.vehicleMaxHp = base + testBonus + bondBonus;
+    this.testTubeMaxHpApplied = testBonus;
+    this.bondMaxHpApplied = bondBonus;
+    if (this.vehicleHp > this.vehicleMaxHp) this.vehicleHp = this.vehicleMaxHp;
   }
 
   upgradeCost(kind, key) {
@@ -349,6 +382,10 @@ export class Run {
     // 吐血的马拉松：机体强化费用 -30%
     if (kind === 'vehicle' && (this.passives || []).includes('blood_marathon')) {
       return Math.floor(raw * 0.7);
+    }
+    // 夏川遥辉·队长的特训：人间体强化费用 -20%
+    if (kind === 'human' && (this.passives || []).includes('captain_training')) {
+      return Math.floor(raw * 0.8);
     }
     return raw;
   }
@@ -372,6 +409,7 @@ export class Run {
     if (kind === 'vehicle') this.vehicleUp[key]++;
     else this.humanUp[key]++;
     if (kind === 'vehicle' && key === 'armor') this.vehicleMaxHp += 5;
+    this.syncBondMaxHp();
     return true;
   }
 
@@ -491,11 +529,13 @@ export class Run {
     return { ok: true, cost, options: record.options };
   }
 
-  rewardFor(node) {
+  rewardFor(node, repaired = true) {
     const kind = node.type === 'elite' ? 'elite' : node.type === 'boss' ? 'boss' : 'battle';
     let budget = rollBudget(this.db, this.rng, kind);
     // 终有一日：战斗结束时得到的经费 +20%
     if ((this.passives || []).includes('someday')) budget = Math.round(budget * 1.2);
+    // 明日见奏大·比宇宙煎饼还硬：发生战地维修时额外获得 50 经费
+    if (repaired && (this.passives || []).includes('pancake_hard')) budget += 50;
     return { budget, isBoss: node.type === 'boss', isElite: node.type === 'elite' };
   }
 
@@ -544,12 +584,37 @@ export class Run {
       }
     }
     if (wins === 15 && has('scar_on_heart')) this.addBudget(400);
+    this.syncBondMaxHp();
     return wins;
   }
 
   restHealAmount() {
     const pct = this.db.config.rest.healPercent + this.bondBonus('rest_bonus');
     return Math.floor((this.vehicleMaxHp * pct) / 100);
+  }
+
+  // 道中变身获胜后，先记胜（可能改变耐久上限），再按新上限回队。
+  get rescueHp() {
+    return Math.ceil(this.vehicleMaxHp / 2);
+  }
+
+  // 道中变身回队次数：默认每局 1 次；「闪耀吧，闪耀吧」额外 +1。
+  get rescueLimit() {
+    return 1 + ((this.passives || []).includes('shine_shine') ? 1 : 0);
+  }
+
+  returnToTeam() {
+    if (this.rescueCount >= this.rescueLimit || this.defeated || this.victory || this.lightAwarded) {
+      return false;
+    }
+    this.rescueCount++;
+    this.rescueUsed = true;
+    this.vehicleHp = this.rescueHp;
+    return true;
+  }
+
+  withdrawBonus() {
+    return Math.round(this.lightEarned / 10);
   }
 
   // ---------- 存档 ----------
@@ -575,11 +640,15 @@ export class Run {
       bondAbilities: this.bondAbilities,
       lightEarned: this.lightEarned,
       lightAwarded: this.lightAwarded,
+      rescueUsed: this.rescueUsed,
+      rescueCount: this.rescueCount,
       finalPrepped: this.finalPrepped,
       budget: this.budget,
       vehicleUp: this.vehicleUp,
       humanUp: this.humanUp,
       vehicleMaxHp: this.vehicleMaxHp,
+      testTubeMaxHpApplied: this.testTubeMaxHpApplied,
+      bondMaxHpApplied: this.bondMaxHpApplied,
       vehicleHp: this.vehicleHp,
       deck: this.deck,
       actIndex: this.actIndex,
@@ -633,8 +702,12 @@ export class Run {
     run.bondAbilities = data.bondAbilities || [];
     run.lightEarned = data.lightEarned || 0;
     run.lightAwarded = !!data.lightAwarded;
+    run.rescueUsed = !!data.rescueUsed;
+    run.rescueCount = Number.isFinite(data.rescueCount) ? data.rescueCount : data.rescueUsed ? 1 : 0;
     run.finalPrepped = !!data.finalPrepped;
     run.vehicleMaxHp = data.vehicleMaxHp || run.mech.maxHp;
+    run.testTubeMaxHpApplied = data.testTubeMaxHpApplied || 0;
+    run.bondMaxHpApplied = data.bondMaxHpApplied || 0;
     run.vehicleHp = data.vehicleHp != null ? data.vehicleHp : run.vehicleMaxHp;
     run.deck = data.deck || run.mech.deck.map((id) => ({ id }));
     run.actIndex = data.actIndex || 0;

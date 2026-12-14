@@ -1,222 +1,294 @@
-// 平衡模拟：用简单 AI 跑完整局，统计各幕通过率 / 最终战结果 / 平均强化。
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+// node tests/balance.mjs 120 --scenario all --host auto --rescue both
+// node tests/balance.mjs 1 --seed 1000 --host shin --tier 3 --difficulty hard --passives all --trace
+// --rescue off 旧规则 / on 优先回队 / withdraw 总是脱离 / both 同种子对照 off 和 on。
+// --json 输出全部遭遇和各幕计数；--trace 把逐层过程写到 stderr。参数也可用同名大写环境变量。
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseArgs } from 'node:util';
 import { buildDatabase, cardView } from '../js/core/data.js';
+import { mechList, rollLight, startingBondLimit } from '../js/core/meta.js';
 import { Run } from '../js/core/run.js';
 import { Battle } from '../js/core/battle.js';
-import { Rng } from '../js/core/rng.js';
+import { Rng, hashSeed } from '../js/core/rng.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (n) => JSON.parse(fs.readFileSync(path.join(root, 'data', `${n}.json`), 'utf8'));
 const raw = {};
-for (const n of ['config', 'cards', 'enemies', 'encounters', 'bonds', 'events', 'acts', 'scenarios']) raw[n] = read(n);
+for (const key of ['config', 'cards', 'enemies', 'encounters', 'bonds', 'events', 'acts', 'scenarios']) {
+  raw[key] = JSON.parse(readFileSync(new URL(`../data/${key}.json`, import.meta.url), 'utf8'));
+}
 const db = buildDatabase(raw);
+const defaults = { scenario: 'glory', difficulty: 'normal', host: process.env.PROTAGONIST ?? 'daigo',
+  tier: '1', passives: 'first', seed: '1000', rescue: 'off', top: '5' };
+const options = {};
+for (const [key, value] of Object.entries(defaults)) {
+  options[key] = { type: 'string', default: process.env[key.toUpperCase()] ?? value };
+}
+for (const key of ['json', 'trace']) options[key] = { type: 'boolean', default: process.env[key.toUpperCase()] === '1' };
+const { values: args, positionals } = parseArgs({ options, allowPositionals: true });
+const N = Number(positionals[0] ?? 100);
+const seed0 = Number(args.seed);
+assert(positionals.length <= 1 && Number.isSafeInteger(N) && N > 0, '局数必须为正整数');
+assert(Number.isInteger(seed0) && seed0 >= 0 && seed0 + 7 * (N - 1) <= 0xffffffff, '种子超出 uint32');
+assert(Number.isInteger(+args.top) && +args.top >= 0, '--top 必须为非负整数');
+assert(['on', 'off', 'withdraw', 'both'].includes(args.rescue), '未知救援模式');
+if (['on', 'both'].includes(args.rescue)) assert.equal(typeof Run.prototype.returnToTeam, 'function', '缺少 Run.returnToTeam');
+if (args.rescue !== 'off') assert.equal(typeof Run.prototype.withdrawBonus, 'function', '缺少 Run.withdrawBonus');
+const modes = args.rescue === 'both' ? ['off', 'on'] : [args.rescue];
+const scenarios = raw.scenarios.scenarios.filter(s => s.enabled && (args.scenario === 'all' || s.id === args.scenario));
+const hosts = db.config.protagonists.filter(p => !p.locked && p.mechs?.length && db.config[p.ultra]);
+assert(scenarios.length, `未开放的剧本 ${args.scenario}`);
+const trace = (...items) => { if (args.trace) console.error(...items); };
 
-// SCENARIO / DIFFICULTY 选择要模拟的剧本与难度：默认「致以辉煌的人 · 简单」。
-const SCENARIO = process.env.SCENARIO || 'glory';
-const DIFFICULTY = process.env.DIFFICULTY || 'normal';
-const scenarioDef = (raw.scenarios.scenarios || []).find((s) => s.id === SCENARIO);
-const difficultyDef = (scenarioDef?.difficulties || []).find((d) => d.id === DIFFICULTY);
-if (!difficultyDef) throw new Error(`找不到剧本难度：${SCENARIO} / ${DIFFICULTY}`);
+function setup(scenario) {
+  const difficulty = scenario.difficulties.find(d => d.id === args.difficulty);
+  assert(difficulty, `无此难度 ${scenario.id}/${args.difficulty}`);
+  const host = args.host === 'auto'
+    ? scenario.freeHosts?.map(id => hosts.find(p => p.id === id)).find(Boolean) ?? hosts[0]
+    : hosts.find(p => p.id === args.host);
+  assert(host, `请选择已开放的预设人间体：${hosts.map(p => p.id).join(', ')}`);
+  const mech = mechList(db, host.id).find(m => m.tier === +args.tier);
+  assert(mech, `${host.id} 没有 T${args.tier} 机体`);
+  const keys = host.passives || [];
+  const passives = args.passives === 'first' ? keys.slice(0, 1) : args.passives === 'all' ? keys : args.passives.split(',').map(k => k.trim());
+  assert(passives.every(k => keys.includes(k)) && new Set(passives).size === passives.length, `被动无效，可选 ${keys}`);
+  const pool = db.bondList.filter(b => (b.protagonist || 'daigo') === host.id).map(b => b.id);
+  const opts = { protagonist: host.id, mechId: mech.id, passives, scenarioId: scenario.id, difficulty: difficulty.id, acts: difficulty.acts };
+  return { opts, pool, limit: startingBondLimit(mech) };
+}
 
-// PASSIVES=all 时模拟「五条被动全解锁」；也可以传逗号分隔的 key 列表。
-const PASSIVES =
-  process.env.PASSIVES === 'all'
-    ? db.config.protagonists.find((p) => p.id === 'daigo').passives
-    : process.env.PASSIVES
-      ? process.env.PASSIVES.split(',').map((s) => s.trim()).filter(Boolean)
-      : undefined;
-
-function scoreCard(view, incoming, shield) {
-  let s = 0;
+// 仅用于决策；伤害、费用、状态与胜负均由 Battle 结算。只看敌人第一条可见意图。
+function score(view, cost, incoming, enemies, missing) {
+  let points = 0;
   for (const e of view.effects) {
-    if (e.type === 'damage') s += (e.amount + 2) * (e.times || 1) * 0.9;
-    if (e.type === 'damage_chain') s += (e.amount + 2) * 1.8;
-    if (e.type === 'damage_physique') s += (e.base + 2) * 1.1;
-    if (e.type === 'damage_pierce') s += e.amount * 1.2;
-    if (e.type === 'damage_all') s += e.amount * 2;
-    if (e.type === 'block') s += Math.min(e.amount, Math.max(0, incoming - shield)) * 1.3;
-    if (e.type === 'draw') s += 5;
-    if (e.type === 'fuel') s += 6;
-    if (e.type === 'heal') s += e.amount * 0.8;
-    if (e.type === 'status_enemy') s += 4;
-    if (e.type === 'status_self') s += 4;
+    if (e.type.startsWith('damage')) {
+      points += (e.amount ?? e.base ?? e.per ?? 6) * (e.times || 1) * (e.type === 'damage_all' ? enemies : 1);
+    } else if (e.type === 'block') points += 1.3 * Math.min(incoming, e.amount);
+    else if (e.type === 'heal') points += 1.5 * Math.min(missing, e.amount);
+    else if (e.type === 'energy' || e.type === 'add_turns') points += 12 * e.amount;
+    else if (e.type === 'draw') points += 4 * e.amount;
+    else if (e.type === 'lose_turn') points -= 10;
+    else if (e.type !== 'switch_form') points += 4;
   }
-  return s;
+  return points / Math.max(0.5, cost);
 }
 
-function playVehicleBattle(run, enc, seed) {
-  const battle = new Battle({ run, encounter: enc, db, rng: new Rng(seed) });
-  battle.start();
-  battle.takeFx();
-  let guard = 0;
-  while ((battle.phase === 'vehicle' || battle.phase === 'tiga') && guard++ < 120) {
-    if (!battle.refueling) {
-      let played = true;
-      let inner = 0;
-      while (played && inner++ < 20) {
-        played = false;
-        const incoming = battle.aliveEnemies().reduce((sum, e) => {
-          const m = e.move;
-          return sum + (m && m.damage ? (m.damage + (e.statuses.strength || 0)) * (m.times || 1) : 0);
-        }, 0);
-        const actor = battle.phase === 'tiga' ? battle.tiga : battle.v;
-        let best = -1;
-        let bestScore = -1;
-        for (let i = 0; i < battle.piles.hand.length; i++) {
-          const check = battle.canPlay(i);
-          if (!check.ok) continue;
-          const v = check.view;
-          let sc = scoreCard(v, incoming, actor.block);
-          if (battle.phase === 'tiga' && v.effects.some((e) => e.type === 'switch_form')) sc = -1;
-          if (sc > bestScore) {
-            bestScore = sc;
-            best = i;
-          }
+function fight(run, encounter) {
+  const rng = new Rng(hashSeed(`${run.seed}:battle:${run.actIndex}:${run.current}`));
+  const b = new Battle({ run, encounter, db, rng });
+  let turns = 0, reason;
+  b.start();
+  for (;;) {
+    for (const fx of b.takeFx()) if (fx.kind === 'defeat') reason = fx.reason;
+    if (b.phase === 'won' || b.phase === 'lost') break;
+    assert(['vehicle', 'tiga'].includes(b.phase), `意外阶段 ${b.phase}`);
+    assert(++turns <= 250, '战斗回合超限');
+    for (let plays = 0; ; plays++) {
+      const enemies = b.aliveEnemies().sort((a, z) => (a.hp + a.block) - (z.hp + z.block));
+      const incoming = enemies.reduce((n, e) => n + b.enemyAttackPreview(e) * (e.move?.times || 1), 0);
+      const actor = b.actor;
+      let best = 0, index = -1;
+      for (let i = 0; i < b.piles.hand.length; i++) {
+        const c = b.canPlay(i);
+        if (!c.ok) continue;
+        const value = score(c.view, c.cost, Math.max(0, incoming - actor.block), enemies.length, actor.maxHp - actor.hp);
+        if (value > best) { best = value; index = i; }
+      }
+      if (index < 0) break;
+      assert(plays < 100, '单回合出牌超限');
+      const result = b.playCard(index, enemies[0]?.uid);
+      assert(result.ok, result.reason);
+      if (b.phase === 'won' || b.phase === 'lost') break;
+    }
+    if (b.phase !== 'won' && b.phase !== 'lost') b.endTurn();
+  }
+  return { won: b.finish() === 'won', forced: b.forcedTransform, reason: reason ?? 'defeat', turns };
+}
+
+// 整备二选一、补给五选二；只有找不到更好的牌时才使用一次免费刷新。
+function swap(run, count, max) {
+  const rec = { count, options: run.supplyOptions(run.rng, count), used: [] };
+  function value(inst) {
+    const v = cardView(db, inst);
+    return score(v, v.cost, 10, 1.4, 15);
+  }
+  while (rec.used.length < max) {
+    const options = rec.options.filter(id => !rec.used.includes(id)).map(id => ({ id }));
+    const best = options.sort((a, b) => value(b) - value(a))[0];
+    const worst = run.deck.reduce((a, b) => value(a) <= value(b) ? a : b);
+    if (best && value(best) > value(worst)) {
+      run.deck[run.deck.indexOf(worst)] = best;
+      rec.used.push(best.id);
+    } else if (!rec.refreshes) assert(run.refreshOptions(rec).ok, '免费刷新失败');
+    else break;
+  }
+  return rec.used.length;
+}
+
+function upgrade(run, stats, final = false) {
+  if (!final) stats.swaps += swap(run, 2, 1);
+  const vehicle = ['firepower', 'armor', 'speed', 'fuel'].map(key => ['vehicle', key]);
+  const human = ['control', 'physique', 'aim'].map(key => ['human', key]);
+  const order = final ? human.concat(vehicle) : vehicle.concat(human);
+  for (;;) {
+    const next = order.filter(pair => run.canUpgrade(...pair))
+      .sort((a, b) => run.upgradeCost(...a) - run.upgradeCost(...b))[0];
+    if (!next) break;
+    assert(run.upgrade(...next), '强化失败');
+    if (next[1] === 'armor') run.repair(5);
+    stats.upgrades++;
+  }
+  for (const id of run.bonds) if (run.canUnlockBondAbility(id)) assert(run.unlockBondAbility(id));
+}
+
+function event(run) {
+  const pool = run.eventPool();
+  if (!pool.length) return;
+  const ev = run.rng.pick(pool);
+  const choice = ev.options.find(o => run.budget >= (o.require?.gold ?? 0) && run.vehicleHp >= (o.require?.hp ?? 0));
+  assert(choice, `${ev.id} 无可用选项`);
+  trace('  ', ev.id, choice.label);
+  for (const e of choice.effects || []) {
+    switch (e.type) {
+      case 'heal': run.repair(e.amount); break;
+      case 'damage': run.damageVehicle(e.amount); break;
+      case 'budget': run.addBudget(e.amount); break;
+      case 'max_hp':
+        run.vehicleMaxHp = Math.max(20, run.vehicleMaxHp + e.amount);
+        run.vehicleHp = Math.min(run.vehicleHp, run.vehicleMaxHp);
+        break;
+      case 'add_bond':
+      case 'add_bond_random': {
+        let id = e.bond;
+        if (e.type === 'add_bond_random') {
+          const eligible = run.bondPool.filter(b => !run.hasBond(b.id));
+          if (eligible.length && run.bonds.length < run.maxBonds) id = run.rng.pick(eligible).id;
         }
-        if (best < 0) break;
-        const v = battle.canPlay(best).view;
-        const target = battle.aliveEnemies()[0];
-        const res = battle.playCard(best, target?.uid);
-        battle.takeFx();
-        if (!res.ok) break;
-        played = true;
-      }
-    }
-    if (battle.phase !== 'vehicle' && battle.phase !== 'tiga') break;
-    battle.endTurn();
-    battle.takeFx();
-  }
-  battle.finish();
-  return { phase: battle.phase, turns: guard, hp: battle.v.hp, maxHp: battle.v.maxHp, forced: battle.forcedTransform };
-}
-
-function buyUpgrades(run) {
-  const vehicleOrder = ['firepower', 'armor', 'fuel', 'speed'];
-  const humanOrder = ['physique', 'control', 'aim'];
-  let guard = 0;
-  while (guard++ < 40) {
-    const veh = vehicleOrder
-      .map((key) => ({ kind: 'vehicle', key, cost: run.upgradeCost('vehicle', key) }))
-      .filter((x) => x.cost != null && x.cost <= run.budget)
-      .sort((a, b) => a.cost - b.cost);
-    let pick = veh[0] || null;
-    if (!pick && run.actIndex >= 1) {
-      const hum = humanOrder
-        .map((key) => ({ kind: 'human', key, cost: run.upgradeCost('human', key) }))
-        .filter((x) => x.cost != null && x.cost <= run.budget)
-        .sort((a, b) => a.cost - b.cost);
-      pick = hum[0] || null;
-    }
-    if (!pick) break;
-    run.upgrade(pick.kind, pick.key);
-  }
-}
-
-function simulate(seed) {
-  const run = new Run(db, seed, {
-    protagonist: 'daigo',
-    bonds: [db.bondList[seed % 6].id],
-    passives: PASSIVES, // 不设置时按默认（只解锁第一条）
-    scenarioId: SCENARIO,
-    difficulty: DIFFICULTY,
-    acts: difficultyDef.acts,
-  });
-  let guard = 0;
-  let battleCount = 0;
-  while (!run.victory && !run.defeated && guard++ < 80) {
-    const avail = run.availableNodes();
-    if (!avail.length) break;
-    let pick = avail[0];
-    const preferElite = run.vehicleHp > run.vehicleMaxHp * 0.7;
-    const nice = avail
-      .map((id) => run.map.nodes.get(id))
-      .find((n) => (preferElite && (n.type === 'elite' || n.type === 'treasure')) || n.type === 'rest' && run.vehicleHp < run.vehicleMaxHp * 0.5);
-    if (nice) pick = nice.id;
-    run.travel(pick);
-    const node = run.currentNode;
-    if (['battle', 'elite', 'boss'].includes(node.type)) {
-      const enc = run.encounterFor(node);
-      battleCount++;
-      const hpBefore = run.vehicleHp;
-      const result = playVehicleBattle(run, enc, seed * 31 + battleCount);
-      const phase = result.phase;
-      if (process.env.TRACE) console.log(`  ${node.type} 第${node.row + 1}层 ${enc.name} -> ${phase} 回合${result.turns} HP ${hpBefore}->${run.vehicleHp} 经费${run.budget}`);
-      // 道中机体被击落：变身后无论胜负，本局结束
-      if (result.forced) {
-        return {
-          act: run.actIndex,
-          floor: run.stats.floors,
-          victory: false,
-          transformEnd: true,
-          hp: run.vehicleHp,
-          upgrades:
-            Object.values(run.vehicleUp).reduce((a, b) => a + b, 0) +
-            Object.values(run.humanUp).reduce((a, b) => a + b, 0),
-          death: null,
-        };
-      }
-      if (phase === 'lost') {
-        run.defeated = true;
-        run.deathInfo = { act: run.actIndex + 1, type: node.type };
+        if (!id || !run.addBond(id)) run.addBudget(40);
+        run.lastBondNote = null;
         break;
       }
-      run.clearCurrent();
-      run.stats.battles++;
-      if (node.type === 'elite') run.stats.elites++;
-      const reward = run.rewardFor(node);
-      run.addBudget(reward.budget);
-      buyUpgrades(run);
-      if (node.type === 'boss') {
-        const done = run.advanceAct();
-        if (done) break;
-      }
-    } else {
-      run.clearCurrent();
-      if (node.type === 'rest') run.repair(run.restHealAmount());
-      if (node.type === 'treasure') {
-        run.addBudget(run.rng.int(30, 45));
-        buyUpgrades(run);
-      }
-      if (node.type === 'event') run.addBudget(40);
+      default: throw new Error(`${ev.id} 未处理事件效果 ${e.type}`);
     }
   }
-  return {
-    act: run.actIndex,
-    floor: run.stats.floors,
-    victory: run.victory,
-    hp: run.vehicleHp,
-    budget: run.budget,
-    upgrades: Object.values(run.vehicleUp).reduce((a, b) => a + b, 0) + Object.values(run.humanUp).reduce((a, b) => a + b, 0),
-    death: run.deathInfo || null,
-  };
 }
 
-const N = Number(process.argv[2] || 100);
-const results = [];
-for (let i = 0; i < N; i++) {
-  try {
-    results.push(simulate(1000 + i * 7));
-  } catch (e) {
-    console.error('模拟出错', e);
-    results.push({ act: -1, floor: 0, victory: false, upgrades: 0 });
+function route(run) {
+  const health = run.vehicleHp / run.vehicleMaxHp;
+  const weight = { boss: 10, rest: health < 0.72 ? 9 : 4, shop: run.budget >= 80 ? 8 : 3,
+    treasure: 7, event: 6, battle: 2, elite: health > 0.9 ? 3 : 1 };
+  const nodes = run.availableNodes().map(id => run.map.nodes.get(id));
+  assert(nodes.length && nodes.every(n => n && Object.hasOwn(weight, n.type)), '无路可走或未知节点');
+  return nodes.sort((a, b) => weight[b.type] - weight[a.type])[0];
+}
+
+function combat(run, node, stats, mode) {
+  const enc = run.encounterFor(node);
+  assert(enc, '遭遇缺失');
+  if (node.type === 'boss' && enc.kind === 'final' && !run.finalPrepped) {
+    upgrade(run, stats, true);
+    run.finalPrepped = true;
+  }
+  const row = stats.encounters[enc.id] ??= { name: enc.name, battles: 0, wins: 0, forced: 0, returns: 0, ends: 0, turns: 0 };
+  const result = fight(run, enc);
+  trace('  ', enc.id, result, 'HP', run.vehicleHp);
+  row.battles++;
+  row.turns += result.turns;
+  run.lightEarned += rollLight(db, run.rng, node.type);
+  if (result.forced) { row.forced++; stats.forced++; }
+  if (!result.won) {
+    row.ends++;
+    return (result.forced ? 'forced_' : '') + result.reason;
+  }
+  row.wins++;
+  run.stats.battles++;
+  run.recordVictory();
+  if (result.forced) {
+    stats.forcedWins++;
+    if (mode !== 'on' || run.rescueUsed || !run.returnToTeam()) {
+      row.ends++;
+      if (mode === 'off') return 'legacy_exit';
+      const bonus = run.withdrawBonus();
+      assert(Number.isInteger(bonus) && bonus >= 0, '无效脱离加成');
+      stats.bonus += bonus;
+      run.lightEarned += bonus;
+      return run.rescueUsed ? 'withdraw_after_return' : 'withdraw';
+    }
+    assert(run.rescueUsed && run.vehicleHp > 0, '回队状态错误');
+    row.returns++;
+    stats.returns++;
+  } else run.repair(run.afterBattleRepair(db.config.afterBattleRepair || 0));
+  run.clearCurrent();
+  if (node.type === 'elite') run.stats.elites++;
+  run.addBudget(run.rewardFor(node).budget);
+  if (node.type === 'boss' && run.advanceAct()) return 'victory';
+}
+
+function simulate(seed, config, stats, mode) {
+  const bonds = new Rng(hashSeed(`${seed}:bonds`)).shuffle([...config.pool]).slice(0, config.limit);
+  const run = new Run(db, seed, { ...config.opts, bonds });
+  trace(seed, mode, config.opts, bonds);
+  let end;
+  const maxFloors = run.actList.reduce((n, act) => n + act.floors, 0);
+  while (!end) {
+    const node = route(run);
+    assert(run.travel(node.id), '移动失败');
+    assert(run.path.length <= run.map.rows.length, '地图循环');
+    trace(`第${run.actIndex + 1}幕 ${node.id} ${node.type} HP=${run.vehicleHp} 经费=${run.budget}`);
+    if (['battle', 'elite', 'boss'].includes(node.type)) {
+      end = combat(run, node, stats, mode);
+    } else if (node.type === 'event') {
+      event(run);
+      if (run.vehicleHp <= 0) end = 'event';
+      else {
+        run.clearCurrent();
+        if (run.pendingUpgrade) { run.pendingUpgrade = false; upgrade(run, stats); }
+      }
+    } else if (node.type === 'treasure') {
+      run.addBudget(run.rng.int(...db.config.budget.treasure));
+      run.clearCurrent();
+      stats.swaps += swap(run, 5, 2);
+    } else {
+      run.clearCurrent();
+      if (node.type === 'rest' && run.vehicleHp < run.vehicleMaxHp * 0.85) run.repair(run.restHealAmount());
+      else upgrade(run, stats);
+    }
+  }
+  const light = run.passives.includes('see_star') ? Math.round(run.lightEarned * 1.2) : run.lightEarned;
+  assert(Number.isFinite(light), '光粒子结算异常');
+  trace('结局', end, '光粒子', light);
+  stats.light += light;
+  stats.floors += run.stats.floors;
+  stats.endings[end] = (stats.endings[end] || 0) + 1;
+  for (let i = 0; i < run.actIndex; i++) stats.clears[i]++;
+  if (run.rescueUsed) stats.returnedRuns++;
+}
+
+const pct = (n, d = N) => d ? `${(100 * n / d).toFixed(1)}%` : '—';
+const avg = n => (n / N).toFixed(1);
+function report(s) {
+  const { scenarioId, difficulty, protagonist, mechId, passives } = s.opts;
+  console.log(`${scenarioId}/${difficulty} ${protagonist}/${mechId} 被动=${passives.join(',')} 救援=${s.mode} N=${N} seed=${seed0}+7i`);
+  console.log(`过幕(全部局) ${s.clears.map((n, i) => `${i + 1}:${pct(n)}`).join(' ')} 通关=${pct(s.endings.victory || 0)} 结局=${JSON.stringify(s.endings)}`);
+  console.log(`强制变身=${s.forced}次 胜=${s.forcedWins} 回队=${s.returns}次 回队率(局)=${pct(s.returnedRuns)} 回队/强变胜=${pct(s.returns, s.forcedWins)} 均光粒子=${avg(s.light)}(含均加成${avg(s.bonus)}) 均层=${avg(s.floors)} 均强化=${avg(s.upgrades)} 均换牌=${avg(s.swaps)}`);
+  const rows = Object.entries(s.encounters).sort(([, a], [, b]) => b.ends - a.ends || b.forced - a.forced || b.battles - a.battles);
+  for (const [id, e] of rows.slice(0, +args.top)) {
+    console.log(`  ${id} ${e.name} ${e.battles}战 胜${pct(e.wins, e.battles)} 强变${e.forced} 回队${e.returns} 终局${e.ends} 均回合${(e.turns / e.battles).toFixed(1)}`);
   }
 }
-const wins = results.filter((r) => r.victory).length;
-const forced = results.filter((r) => r.transformEnd).length;
-const avgFloor = (results.reduce((s, r) => s + r.floor, 0) / results.length).toFixed(1);
-const avgUp = (results.reduce((s, r) => s + r.upgrades, 0) / results.length).toFixed(1);
-const deaths = {};
-for (const r of results) if (r.death) { const k = `第${r.death.act}幕·${r.death.type}`; deaths[k] = (deaths[k] || 0) + 1; }
-// 每一幕的通过率：actIndex 表示已经打到第几幕，>= k 就是打过了第 k 幕
-const passRates = difficultyDef.acts
-  .map((_, i) => {
-    const passed = results.filter((r) => r.act >= i + 1).length;
-    return `过${i + 1}幕 ${((passed / N) * 100).toFixed(1)}%`;
-  })
-  .join('  ');
-console.log('死亡分布:', JSON.stringify(deaths));
-console.log(
-  `剧本 ${SCENARIO}/${DIFFICULTY}  局数 ${N}  通关 ${wins} (${((wins / N) * 100).toFixed(1)}%)  道中强制变身 ${((forced / N) * 100).toFixed(1)}%  ${passRates}  平均层数 ${avgFloor}  平均强化 ${avgUp}`
-);
+
+const reports = [];
+for (const scenario of scenarios) {
+  const config = setup(scenario);
+  for (const mode of modes) {
+    const stats = { opts: config.opts, mode, runs: N, seed: seed0, step: 7, clears: config.opts.acts.map(() => 0),
+      endings: {}, encounters: {}, forced: 0, forcedWins: 0, returns: 0, returnedRuns: 0,
+      light: 0, bonus: 0, floors: 0, upgrades: 0, swaps: 0 };
+    for (let i = 0; i < N; i++) {
+      const seed = seed0 + i * 7;
+      try { simulate(seed, config, stats, mode); }
+      catch (cause) { throw new Error(`${scenario.id} ${mode} seed=${seed} ${JSON.stringify(config.opts)}`, { cause }); }
+    }
+    if (args.json) reports.push(stats);
+    else report(stats);
+  }
+}
+if (args.json) console.log(JSON.stringify(reports));

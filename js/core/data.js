@@ -146,9 +146,9 @@ function validate(db) {
   if (db.warnings.length) console.warn('[迪迦] 模板校验警告：\n' + db.warnings.join('\n'));
 }
 
-// 已实装的奥特曼（迪迦 / 戴拿 / 盖亚&阿古茹）。人间体用 ultra 字段指向这里的 config key。
+// 已实装的奥特曼（迪迦 / 戴拿 / 盖亚&阿古茹 / 初代 / 赛文 / 银河 / 艾克斯）。人间体用 ultra 字段指向这里的 config key。
 export function ultraList(db) {
-  return [db.config.tiga, db.config.dyna, db.config.gaia, db.config.ultraman, db.config.seven, db.config.ginga].filter(Boolean);
+  return [db.config.tiga, db.config.dyna, db.config.gaia, db.config.ultraman, db.config.seven, db.config.ginga, db.config.x].filter(Boolean);
 }
 
 // 开局界面右侧立绘：迪迦默认排第一，其余奥特曼按 menuHeroes.order / ultraArts 的顺序。

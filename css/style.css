@@ -1021,22 +1021,83 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 .shop-cols .shop-row { padding: 9px 2px; }
 .shop-cols .shop-desc { max-width: 300px; }
 @media (max-width: 1240px) { .shop-cols { grid-template-columns: 1fr; } }
-/* 选择目标提示 */
-.target-hint {
+/* 选敌时的伤害预览：每张敌人卡上直接显示当前卡牌的预计伤害、暴击线与击杀判断 */
+.enemy-card.targetable {
+  cursor: pointer;
+  border-color: rgba(200, 85, 61, 0.55);
+  box-shadow: 0 0 0 1px rgba(200, 85, 61, 0.22), 0 0 22px rgba(200, 85, 61, 0.14);
+}
+.enemy-card.targetable:hover {
+  transform: translateY(-2px);
+  border-color: var(--red);
+  box-shadow: 0 0 0 2px rgba(200, 85, 61, 0.42), 0 0 30px rgba(200, 85, 61, 0.26);
+}
+.enemy-card:not(.has-art) .dmg-preview { top: 4px; }
+.hint.targeting-hint { color: var(--gold-soft); }
+.dmg-preview {
   position: absolute;
-  top: 8px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 5px 16px;
-  border-radius: 999px;
-  background: rgba(18, 20, 25, 0.94);
-  border: 1px solid rgba(201, 162, 39, 0.45);
-  color: var(--gold-soft);
-  font-size: 12px;
-  letter-spacing: 2px;
+  top: 44px;
+  left: 8px;
+  right: 8px;
   z-index: 4;
-  white-space: nowrap;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  margin: 0;
+  padding: 6px 8px 5px;
+  border: 1px solid rgba(216, 192, 122, 0.42);
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(39, 34, 23, 0.96), rgba(13, 15, 20, 0.96));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45), inset 0 0 18px rgba(201, 162, 39, 0.06);
+  cursor: help;
+  animation: dmg-preview-in 0.18s ease-out both;
+}
+/* 预览浮在敌方立绘上，不把耐久条 / 状态挤到屏幕外；敌名、意图、耐久仍完整可见 */
+.dmg-preview.lethal {
+  border-color: rgba(212, 58, 47, 0.68);
+  background: linear-gradient(180deg, rgba(50, 27, 23, 0.96), rgba(14, 15, 20, 0.96));
+}
+.dmg-preview.none {
+  border-color: var(--line-2);
+  background: linear-gradient(180deg, rgba(27, 30, 37, 0.96), rgba(13, 15, 20, 0.96));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+}
+.dmg-preview .dp-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+.dmg-preview .dp-title { font-size: 10px; letter-spacing: 2px; color: var(--gold-soft); white-space: nowrap; }
+.dmg-preview .dp-title .dp-tag {
+  margin-left: 5px;
+  padding: 1px 4px;
+  border: 1px solid rgba(216, 192, 122, 0.35);
+  border-radius: 3px;
+  font-style: normal;
+  font-size: 8.5px;
+  letter-spacing: 1px;
+  color: var(--ink-dim);
+}
+.dmg-preview .dp-main {
+  font-family: var(--kai);
+  font-size: 27px;
+  line-height: 0.95;
+  color: #f1dc9a;
+  text-shadow: 0 0 12px rgba(216, 192, 122, 0.24);
+}
+.dmg-preview.lethal .dp-main { color: #ffb59f; text-shadow: 0 0 14px rgba(212, 58, 47, 0.35); }
+.dmg-preview .dp-none { margin-left: auto; font-size: 10.5px; color: var(--ink-faint); }
+.dmg-preview .dp-crit { margin-top: 3px; font-size: 10.5px; line-height: 1.25; color: var(--ink-2); }
+.dmg-preview .dp-crit b { color: #ff8b78; font-size: 12px; }
+.dmg-preview .dp-hp {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1px 7px;
+  margin-top: 2px;
+  font-size: 10px;
+  line-height: 1.25;
+  color: var(--ink-2);
+}
+.dmg-preview .dp-blocked { color: #7fb6dd; }
+.dmg-preview .dp-kill { margin-left: auto; color: #ff9a84; font-weight: 700; letter-spacing: 1px; }
+.dmg-preview .dp-kill.crit { color: #e3b46b; font-weight: 600; }
+@keyframes dmg-preview-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 .enemy-card.hit { animation: hit-flash 0.3s ease; }
 /* 敌方出手：卡片亮起一层红光并微微发亮，同时由 playFx 在卡片上飘出招式名。
@@ -2703,6 +2764,15 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   .scenario-desc { min-height: 0; }
   .diff-grid { grid-template-columns: 1fr; width: min(560px, 94%); }
   .diff-desc { min-height: 0; }
+}
+
+/* 手机端伤害预览：卡面更窄，缩小标题 / 主数字并收紧间距 */
+@media (max-width: 900px) {
+  .dmg-preview { top: 6px; left: 6px; right: 6px; padding: 4px 6px; }
+  .dmg-preview .dp-title { font-size: 9px; letter-spacing: 1px; }
+  .dmg-preview .dp-main { font-size: 23px; }
+  .dmg-preview .dp-crit { font-size: 10px; }
+  .dmg-preview .dp-hp { gap: 1px 5px; font-size: 9.5px; }
 }
 
 

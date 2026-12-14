@@ -44,6 +44,7 @@
 - 敌人卡片的「攻 / 防 / 速」都带 `data-tip`：`js/ui/screens/battle.js` 的 `enemyStatTips(b, e)` 按当前 Battle 现算——攻→暴击率与算式、防→减伤百分比与基础+词条拆分（光明无视、装甲破损 +50%、机械 dr）、速→速度评级 / 有效速度（含失衡/减速/迅捷）、负评级的连击 miss 率与「最快目标」用途。
 - 玩家面板新增「暴击」一行，同一套算式拆成 基础 + 瞄准 + 羁绊 + 被动 + 锐视 + 蓄力。
 - 提示气泡走 `js/ui/tooltip.js`：`data-tip` 第一行是标题，`\n` 换行其余是正文（CSS `white-space: pre-line`）。
+- **选敌伤害预览**：点击需要目标的牌后，`Battle.previewCard(index, targetUid)` 在深拷贝的影子战斗（`_previewClone`，只读共享 db / 模板）里按当前状态试打这张牌：每段必中、不触发概率事件，普通与全暴击各试算一次。返回 `normal / crit`（`total / hpLoss / blocked / lethal / hits`）、`critChance`、`hitChances`。`battleScreen` 把 `.dmg-preview` 绝对定位在敌人立绘上（桌面 `top:44px` 避开顶栏，手机 `top:6px`）：显示预计伤害、暴击线、护盾吸收 / 耐久 / 击杀；悬停看逐段命中率与「随机追加 / 持续伤害不计入」说明。必定触发的追击、协战追加、破盾追伤、引爆器等由真实 `playCard` 自然计入，随机追加不计。选敌提示已移到结束回合按钮下方（`.hint.targeting-hint`），不再盖住预览。相关用例在 `tests/engine.test.mjs` 末尾（伤害预览分组）与 `tests/browser-smoke.mjs` 的 2b 段。
 
 ### 敌方行动意图
 - `rollIntent(e)` 按 `actions` 把这一回合的行动排成 `e.plans`（多动敌人 2 条，如加坦杰厄 / 迪莫杰厄 / 强博王 / 古兰特王）。
@@ -201,8 +202,28 @@
 - 状态类被动挂在 `addStatus` 的玩家侧分支：`light_resonance`（获得光明 → +2 能源）、`meaning_of_life`（受到石化 → 回 5% 最大耐久）；`shepardon_doll` 在 `beginPlayerTurn` 里按 `turn % 3 === 0` 给自己 1 回合光明。
 - 斯特利姆借用奥特兄弟的光线：`g_specium`（银河版斯派修姆，2 费 25，**不带**千兆追击）、`s_emerium`（赛文）、`a_metallium`（艾斯，2 费 18 + 破甲，新卡）。初代自己的 `u_specium` 仍保留「能源 >3 追 `u_giga_specium`」，两张同名卡是刻意分开的。卡的 `form` 字段只是归类，不限制谁能用——盖亚的屏障卡也跨形态共用。
 
-### 只有名字的四位（效果待写）
-大空大地 `daichi` / 红凯 `hong_kai` / 朝仓陆 `asakura_riku` / 伊栗贺令人 `izuka_reito`：`passives` 与 `passiveInfo` 已登记十个字的名字，`desc` 统一为「效果制作中。」，引擎里没有对应钩子，图鉴可查看。
+### 大空大地（艾克斯 / XIO）
+`daichi` 已开放（`locked: false`，600 光粒子解锁），`ultra = "x"`，四机 `xio_alpha → xio_beta → xio_gamma → xio_ultimate`，XIO 线 3 位羁绊和 3 个招募事件。
+
+- 形态不走 `duo`，而是 `config.x.switchGraph` 单向循环：`x → x_beta → x_zero → x`，分别由 `x_switch_beta / x_switch_zero / x_switch_base` 触发 `switch_form`；每个形态独立 `decks`。
+- `battle.js` 的五个被动钩子：`gomoraCompanion`（开局与变身各 +1 护盾强化，物理 +2）、`earthNotOnlyHumans`（`isDebuffed` 判断 `statuses` 表 `type=debuff`，每次攻击伤害 +3）、`yourNameAndMine`（`addStatus` 成功施加敌方 debuff 时，用 `daichiDebuffPlayerTurn` 对 `playerTurns` 去重，每玩家回合获得 1 层 `power_draw`）、`bestFusion`（`switchForm` 成功时 +8 护盾 +1 层能源）、`lightConnectingSkyAndEarth`（`applyTurnStartPassives` 检查 3 层 `power_draw`）。
+- 机体协战用通用 `assist.startStatuses` 字段，在 `start()` 首次抽牌前生效；XIO 四机逐级叠加 `power_draw / dexterity / energy`。
+- 机体专属卡：`xio_scan / xio_particle_shot / xio_tactical_strike / xio_ultimate_particle`；奥特曼卡池见 `data/cards.json` 的 `x_*`。当前机体图用 `assets/art/xio_vehicle.svg` 占位，三形态共用 `ultra_x.png`，正式立绘待补。
+
+### 仅实装被动的八位（角色仍锁定）
+红凯 `hong_kai` / 朝仓陆 `asakura_riku` / 伊栗贺令人 `izuka_reito` / 凑活海 & 凑勇海 `minato_katsumi_ishami` / 工藤优幸 `kudo_yuki` / 夏川遥辉 `natsukawa_haruki` / 真中剑悟 `manaka_kengo` / 明日见奏大 `asumi_kanata`：四十个被动已写入 `passiveInfo` 并接上引擎，但八人仍是 `locked: true`、`mechs: []`，没有机体、奥特曼模板、卡组、羁绊或事件。
+
+- 红凯：`secondRateJustice / holdingYourHand / exorcismHarmonica / lendMeYourPower` 在 `battle.js`；`only_eternal_is_love` 在 `Run.syncBondMaxHp()`（招募、进阶、装甲升级、事件改最大耐久时同步）。`lend_me_your_power` 按已解锁进阶能力的羁绊人数计，切换形态后缓存到下一张攻击卡。
+- 朝仓陆：`test_tube_hero` 在 `Run` 构造器（最大耐久 ×1.1）和 `critBonusShared`（+5%）；`cantJustStandBy`、`dongShine`、`fateIsMine`、`dontUseMyFather` 在 `battle.js`。首次暴击、每战首次归零（机体 / 奥特曼分开）均记录在战斗实例上。
+- 令人：`busy_worker` 在 `Run.afterBattleRepair()`；`two_ten_thousand_years` 在 `Run.speedTotal`、变身时的 `tiga.speed` 与统一加伤入口；`family_not_weakness` 在 `dealDamage`；`no_limits` 在 `playCard`（复制卡牌视图给首个伤害效果 +1 段）；`but_i_still_go` 在 `dealDamage` 统计实际耐久伤害次数，第 6 次触发一次全体 5 伤。
+- 凑家兄弟：`dye_me_my_colors` 在 `playerDamageBonus`（物理 / 光线每段 +2）；`ultraman_scorecard` 在 `playCard`（每回合首次防御卡后缓存，下一张攻击卡额外 5 点追击）；`sister_and_witch` 在 `endTurn`（攻击卡 / 防御卡使用标记在 `playCard`，结算放在 `decayStatuses` 之后）；`because_we_are_ultraman` 挂在 `switchForm` 末尾（首次切换后 5 护盾 + 补抽 1 张，补抽用 `drawOneTigaCard`）；`three_siblings_together` 用 `lastCardCategory` 识别相邻的攻防卡，在出牌后恢复 1 点能量并给 2 力量 2 能源。
+- 工藤优幸：`three_person_squad` 在 `start()` 给机体 2 层力量 / 能源 / 炮火（变身继承）；`sage_of_strength`、`overlord_of_wind`、`hero_of_light` 在 `applyElementCardPassive`（出牌结算后按攻击卡伤害类型加状态，首次多段攻击给 1 层加速）；`four_person_squad` 在 `applyFourPersonSquad`，机体与奥特曼回合都在能量初始化后触发，三状态齐备时 +1 点额外能量与 1 回合光明。
+- 速度：新增 `playerSpeed()`，把玩家的「加速 / 凝滞」纳入机体与奥特曼的有效速度；`actorSpeed()` 也计入这两种状态，因此「风之霸者」的加速会影响后续速度判定。
+- 夏川遥辉：`secret_karate` 在 `playerDamageBonus`（物理每段 +3）；`captain_training` 在 `Run.upgradeCost`（人间体费用 ×0.8，机体不受影响）；`warriors_fighting_style` 在 `dealDamage`（每场首次光线攻击命中存活敌人后给 2 层装甲破损）；`needle_of_universe` 在 `start()` 给 4 层锐视、`triggerNeedleOnCrit` 在每回合最多 3 次暴击时给力量；`last_hero` 在 `applyLastHeroTransformBonus`（`transform()` 的回合初始化之后，按三项人间体强化总和每满 3 级给 1 力量 1 能源 5 护盾）。
+- 真中剑悟：`smile_smile` 在 `Run.afterBattleRepair()`（战末机体耐久 <40% 时额外 +3% 最大耐久）；`you_are_light` 在 `playerDamageBonus`（光线每段 +3）；`still_human` 在 `applyStillHumanEnergy`（回合开始有 debuff 时 +1 点额外能量，在花解减益之前判定）；`true_ultraman` 在 `dealDamage`（被敌方攻击击破护盾时给 1 回合光明）；`smiling_flower` 在 `applySmilingFlower`（增益 + 减益同存时解一种减益并给 1 回合爆发，`smilingFlowerCount` 每战最多 2 次，回合初始化后调用）。
+- 明日见奏大：`pancake_hard` 在 `Run.rewardFor(node, repaired)`（`main.js` 传入 `!rescued`，只有实际发生战地维修时 +50 经费）；`brave_warrior` 在 `playCard` 设置攻击卡上下文、`addStatus` 统计成功施加的 debuff，每张攻击卡返还 1 点能量；`entrusted_redemption` 在 `onFuelExhausted`，由回合燃料扣减与敌方 `drain` 把燃料降到 0 时调用；`cross_tragedy` 在 `onFuelRefilled`，在补给回合完成与 `race_not_over` 免费补给时调用；`shine_shine` 在 `Run.rescueLimit`（`rescueCount` 默认上限 1，额外 +1，存档已持久化）。
+- 防御卡定义：`type === 'attack'` 优先算攻击卡（即使带护盾）；其余 `type === 'defense'` 或带 `block` 效果的卡算防御卡。
+- 「驱邪的口琴」「但我还是要去」中的“敌方”按**所有存活敌人**处理；伤害类条件（二流的正义、命运、还早两万年）按每段独立结算。
 
 ### 2026-12-14 被动 / 羁绊数值调整
 - 美川典子进阶「现在应该解除你的禁闭」：免疫眩晕之外，被施加眩晕时恢复 3% 最大耐久（`addStatus` 的 `stun` 拦截分支）。

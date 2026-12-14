@@ -703,9 +703,15 @@
       "ultraman": "艾克斯奥特曼",
       "desc": "把奥特曼当数据研究的科学家，后来自己成了那条数据。",
       "enabled": false,
-      "locked": true,
-      "lockNote": "内容制作中",
+      "locked": false,
       "unlockCost": 600,
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "passives": [
         "gomora_companion",
         "earth_not_only_humans",
@@ -713,7 +719,13 @@
         "best_fusion",
         "light_connecting_sky_and_earth"
       ],
-      "mechs": [],
+      "mechs": [
+        "xio_alpha",
+        "xio_beta",
+        "xio_gamma",
+        "xio_ultimate"
+      ],
+      "ultra": "x",
       "art": "assets/art/daichi.png",
       "banner": ""
     },
@@ -729,6 +741,13 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "passives": [
         "second_rate_justice",
         "holding_your_hand",
@@ -752,6 +771,13 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "passives": [
         "test_tube_hero",
         "cant_just_stand_by",
@@ -775,6 +801,13 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "passives": [
         "busy_worker",
         "two_ten_thousand_years",
@@ -798,7 +831,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
+      "passives": [
+        "dye_me_my_colors",
+        "ultraman_scorecard",
+        "sister_and_witch",
+        "because_we_are_ultraman",
+        "three_siblings_together"
+      ],
       "mechs": [],
       "art": "assets/art/minato_katsumi_ishami.png",
       "banner": ""
@@ -815,7 +861,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
+      "passives": [
+        "three_person_squad",
+        "sage_of_strength",
+        "overlord_of_wind",
+        "hero_of_light",
+        "four_person_squad"
+      ],
       "mechs": [],
       "art": "assets/art/kudo_yuki.png",
       "banner": ""
@@ -832,7 +891,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
+      "passives": [
+        "secret_karate",
+        "captain_training",
+        "warriors_fighting_style",
+        "needle_of_universe",
+        "last_hero"
+      ],
       "mechs": [],
       "art": "assets/art/natsukawa_haruki.png",
       "banner": ""
@@ -849,7 +921,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
+      "passives": [
+        "smile_smile",
+        "you_are_light",
+        "still_human",
+        "true_ultraman",
+        "smiling_flower"
+      ],
       "mechs": [],
       "art": "assets/art/manaka_kengo.png",
       "banner": ""
@@ -866,7 +951,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
+      "passives": [
+        "pancake_hard",
+        "brave_warrior",
+        "entrusted_redemption",
+        "cross_tragedy",
+        "shine_shine"
+      ],
       "mechs": [],
       "art": "assets/art/asumi_kanata.png",
       "banner": ""
@@ -1417,83 +1515,183 @@
     },
     "gomora_companion": {
       "name": "朝夕相处的哥莫拉",
-      "desc": "效果制作中。"
+      "desc": "战斗及变身开始时获得 1 层「护盾强化」；物理类伤害 +2。"
     },
     "earth_not_only_humans": {
       "name": "地球并不只属于人类",
-      "desc": "效果制作中。"
+      "desc": "攻击处于任意异常状态的敌人时，每次伤害 +3。"
     },
     "your_name_and_mine": {
       "name": "你与我的名字",
-      "desc": "效果制作中。"
+      "desc": "每个回合首次成功对敌人施加异常状态时，获得 1 层「战术分析」。"
     },
     "best_fusion": {
       "name": "最棒的融合",
-      "desc": "效果制作中。"
+      "desc": "切换形态时，获得 8 点护盾和 1 层「能源」。"
     },
     "light_connecting_sky_and_earth": {
       "name": "连接天地的光",
-      "desc": "效果制作中。"
+      "desc": "回合开始时，若自身至少有 3 层「战术分析」，获得 1 回合「光明」和 1 层「能源」。"
     },
     "second_rate_justice": {
       "name": "二流的正义",
-      "desc": "效果制作中。"
+      "desc": "攻击当前耐久百分比高于自身的敌人时，每次伤害 +3。"
     },
     "holding_your_hand": {
       "name": "我在握着你的手",
-      "desc": "效果制作中。"
+      "desc": "每场战斗首次受到使自身耐久降至 30% 以下的伤害后，获得 15 点护盾。"
     },
     "exorcism_harmonica": {
       "name": "驱邪的口琴",
-      "desc": "效果制作中。"
+      "desc": "每回合首次获得异常状态时，令所有存活敌人获得 1 回合「干扰」。"
     },
     "only_eternal_is_love": {
       "name": "宇宙中唯一永恒的东西，那就是爱",
-      "desc": "效果制作中。"
+      "desc": "每位已招募羁绊使最大耐久 +2%，完成进阶的羁绊额外 +2%。"
     },
     "lend_me_your_power": {
       "name": "羁绊之力，借我一用",
-      "desc": "效果制作中。"
+      "desc": "奥特曼形态下切换形态后，下一张攻击卡的每次伤害 + 已解锁进阶能力的羁绊人数。"
     },
     "test_tube_hero": {
       "name": "试管英雄",
-      "desc": "效果制作中。"
+      "desc": "最大耐久 +10%，基础暴击率 +5%。"
     },
     "cant_just_stand_by": {
       "name": "遇到事情不能坐以待毙",
-      "desc": "效果制作中。"
+      "desc": "每回合打出的第 3 张攻击卡，每次伤害 +5。"
     },
     "dong_shine": {
       "name": "咚shine",
-      "desc": "效果制作中。"
+      "desc": "每场战斗首次暴击后，获得 1 回合「爆发」。"
     },
     "fate_is_mine": {
       "name": "命运由我自己决定",
-      "desc": "效果制作中。"
+      "desc": "自身耐久低于 50% 时暴击率 +15%；低于 25% 时物理伤害 +3。"
     },
     "dont_use_my_father": {
       "name": "我不许任何人再利用我的父亲",
-      "desc": "效果制作中。"
+      "desc": "每场战斗的机体与奥特曼阶段各首次耐久归零时，保留 1 点耐久，获得 30 点护盾与 2 层力量；奥特曼阶段额外获得 30 层「蓄力」。"
     },
     "busy_worker": {
       "name": "繁忙的社畜",
-      "desc": "效果制作中。"
+      "desc": "战地维修额外恢复 5% 最大耐久。"
     },
     "two_ten_thousand_years": {
       "name": "还早两万年呢",
-      "desc": "效果制作中。"
+      "desc": "速度 +1；攻击速度低于自身的敌人时，每次伤害 +2。"
     },
     "family_not_weakness": {
       "name": "家人并不是弱点",
-      "desc": "效果制作中。"
+      "desc": "每位羁绊使受到的火力伤害 -1 点。"
     },
     "no_limits": {
       "name": "我是没有极限的",
-      "desc": "效果制作中。"
+      "desc": "每回合首次打出多段攻击卡时，该卡额外增加 1 段攻击，新增攻击段正常判定命中。"
     },
     "but_i_still_go": {
       "name": "但我还是要去",
-      "desc": "效果制作中。"
+      "desc": "本回合累计对敌人造成第 6 次实际耐久伤害后，额外对所有存活敌人造成 5 点伤害（每回合一次）。"
+    },
+    "dye_me_my_colors": {
+      "name": "染上我的本色吧",
+      "desc": "物理伤害与光线伤害各 +2。"
+    },
+    "ultraman_scorecard": {
+      "name": "奥特曼的打分表",
+      "desc": "每回合首次使用防御卡（带护盾效果的非攻击卡）后，下一张攻击卡额外追击 5 点伤害。"
+    },
+    "sister_and_witch": {
+      "name": "妹妹与美魔女",
+      "desc": "回合结束时，若本回合使用过攻击卡与防御卡，获得 1 层力量、1 层能源。"
+    },
+    "because_we_are_ultraman": {
+      "name": "因为我们是奥特曼",
+      "desc": "每回合首次切换奥特曼或属性形态时，获得 5 点护盾并抽 1 张牌。"
+    },
+    "three_siblings_together": {
+      "name": "三兄妹同心协力",
+      "desc": "每回合首次连续使用不同类别的攻击卡与防御卡时，恢复 1 点能量，并获得 2 层力量、2 层能源。"
+    },
+    "three_person_squad": {
+      "name": "三人小队",
+      "desc": "战斗开始时获得 2 层力量、2 层能源、2 层炮火。"
+    },
+    "sage_of_strength": {
+      "name": "力之贤者",
+      "desc": "使用物理攻击卡后，获得 1 层力量。"
+    },
+    "overlord_of_wind": {
+      "name": "风之霸者",
+      "desc": "使用火力攻击卡后，获得 1 层炮火；每回合首次使用多段攻击卡后，获得 1 层加速。"
+    },
+    "hero_of_light": {
+      "name": "光之勇者",
+      "desc": "使用光线攻击卡后，获得 1 层能源。"
+    },
+    "four_person_squad": {
+      "name": "我们是四人小队",
+      "desc": "回合开始时，若力量、能源、炮火均至少有 1 层，获得 1 回合光明和 1 点额外能量。"
+    },
+    "secret_karate": {
+      "name": "秘传的空手道",
+      "desc": "物理伤害 +3。"
+    },
+    "captain_training": {
+      "name": "队长的特训",
+      "desc": "人间体强化费用降低 20%。"
+    },
+    "warriors_fighting_style": {
+      "name": "战士的战斗方法",
+      "desc": "每场战斗首次光线攻击命中后，给予目标 2 层「装甲破损」。"
+    },
+    "needle_of_universe": {
+      "name": "宇宙的针",
+      "desc": "战斗开始时获得 4 层「锐视」；暴击时获得 1 层力量，每回合最多触发 3 次。"
+    },
+    "last_hero": {
+      "name": "最后的勇者",
+      "desc": "变身时，人间体三项强化等级总和的每满 3 级，获得 1 层力量、1 层能源和 5 点护盾。"
+    },
+    "smile_smile": {
+      "name": "微笑吧微笑吧",
+      "desc": "战斗结束时若耐力低于 40%，额外恢复最大耐久的 3%。"
+    },
+    "you_are_light": {
+      "name": "剑悟，你是光",
+      "desc": "光线伤害 +3。"
+    },
+    "still_human": {
+      "name": "也是人类",
+      "desc": "具有不良状态时，每回合额外获得 1 点能量。"
+    },
+    "true_ultraman": {
+      "name": "真的特利迦奥特曼",
+      "desc": "每当被敌人击破护盾时，获得 1 回合光明。"
+    },
+    "smiling_flower": {
+      "name": "带来笑容的花",
+      "desc": "回合开始时，若自身同时拥有增益与减益状态，解除一种减益并获得 1 回合爆发；每场战斗最多触发 2 次。"
+    },
+    "pancake_hard": {
+      "name": "比宇宙煎饼还硬",
+      "desc": "战地维修额外获得 50 经费。"
+    },
+    "brave_warrior": {
+      "name": "勇敢的战士啊",
+      "desc": "攻击卡牌施加不良状态成功时，获得 1 点能量。"
+    },
+    "entrusted_redemption": {
+      "name": "被委托的救赎",
+      "desc": "机体的燃料耗尽时，为自身恢复最大耐久的 2%。"
+    },
+    "cross_tragedy": {
+      "name": "从悲剧身上跨越",
+      "desc": "每次完成燃油补给后，获得 3 层力量、3 层能源、3 层炮火。"
+    },
+    "shine_shine": {
+      "name": "闪耀吧，闪耀吧",
+      "desc": "你的道中变身次数额外加一。"
     }
   },
   "vehicle": {
@@ -2194,6 +2392,176 @@
         "name": "米克拉斯",
         "desc": "卡组获得一张「米克拉斯冲撞」（1 费：单体 15 物理伤害，50% 眩晕 1 回合）。分离战术分离后协战不变。"
       }
+    },
+    {
+      "id": "xio_alpha",
+      "name": "XIO 战机 Alpha",
+      "tier": 1,
+      "maxHp": 130,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "xio_scan",
+        "xio_particle_shot",
+        "xio_particle_shot"
+      ],
+      "special": [
+        "xio_scan",
+        "xio_particle_shot"
+      ],
+      "assist": {
+        "id": "xio_alpha",
+        "name": "XIO 数据链",
+        "desc": "战斗开始时获得 1 层「战术分析」。",
+        "startStatuses": [
+          {
+            "status": "power_draw",
+            "amount": 1
+          }
+        ]
+      },
+      "art": "assets/art/xio_vehicle.svg"
+    },
+    {
+      "id": "xio_beta",
+      "name": "XIO 战机 Beta",
+      "tier": 2,
+      "maxHp": 155,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "xio_scan",
+        "xio_particle_shot",
+        "xio_tactical_strike"
+      ],
+      "special": [
+        "xio_scan",
+        "xio_particle_shot",
+        "xio_tactical_strike"
+      ],
+      "assist": {
+        "id": "xio_beta",
+        "name": "XIO 协同分析",
+        "desc": "战斗开始时获得 1 层「战术分析」和 1 层「护盾强化」。",
+        "startStatuses": [
+          {
+            "status": "power_draw",
+            "amount": 1
+          },
+          {
+            "status": "dexterity",
+            "amount": 1
+          }
+        ]
+      },
+      "art": "assets/art/xio_vehicle.svg"
+    },
+    {
+      "id": "xio_gamma",
+      "name": "XIO 战机 Gamma",
+      "tier": 3,
+      "maxHp": 180,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "xio_scan",
+        "xio_tactical_strike",
+        "xio_tactical_strike"
+      ],
+      "special": [
+        "xio_scan",
+        "xio_tactical_strike"
+      ],
+      "assist": {
+        "id": "xio_gamma",
+        "name": "XIO 战术演算",
+        "desc": "战斗开始时获得 1 层「战术分析」、1 层「护盾强化」和 1 层「能源」。",
+        "startStatuses": [
+          {
+            "status": "power_draw",
+            "amount": 1
+          },
+          {
+            "status": "dexterity",
+            "amount": 1
+          },
+          {
+            "status": "energy",
+            "amount": 1
+          }
+        ]
+      },
+      "art": "assets/art/xio_vehicle.svg"
+    },
+    {
+      "id": "xio_ultimate",
+      "name": "XIO 终极战机",
+      "tier": 4,
+      "maxHp": 205,
+      "energy": 4,
+      "draw": 6,
+      "fuelBase": 4,
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "xio_scan",
+        "xio_tactical_strike",
+        "xio_ultimate_particle"
+      ],
+      "special": [
+        "xio_scan",
+        "xio_tactical_strike",
+        "xio_ultimate_particle"
+      ],
+      "assist": {
+        "id": "xio_ultimate",
+        "name": "XIO 终极演算",
+        "desc": "战斗开始时获得 2 层「战术分析」、1 层「护盾强化」和 1 层「能源」。",
+        "startStatuses": [
+          {
+            "status": "power_draw",
+            "amount": 2
+          },
+          {
+            "status": "dexterity",
+            "amount": 1
+          },
+          {
+            "status": "energy",
+            "amount": 1
+          }
+        ]
+      },
+      "art": "assets/art/xio_vehicle.svg"
     }
   ],
   "mechCosts": [
@@ -2660,6 +3028,79 @@
         "note": "两道光融合：同时持有斯特利姆的能量上限 +1 与骑士的光剑，不再切换",
         "energyBonus": 1,
         "lightSwordPerTurn": 1
+      }
+    }
+  },
+  "x": {
+    "name": "艾克斯奥特曼",
+    "hpMultiplier": 2,
+    "baseTurns": 4,
+    "baseCrit": 20,
+    "energy": 3,
+    "handSize": 4,
+    "startForm": "x",
+    "art": "assets/art/ultra_x.png",
+    "switchGraph": {
+      "x": [
+        "x_beta"
+      ],
+      "x_beta": [
+        "x_zero"
+      ],
+      "x_zero": [
+        "x"
+      ]
+    },
+    "decks": {
+      "x": [
+        "x_switch_beta",
+        "x_physical_slash",
+        "x_physical_slash",
+        "x_beam",
+        "x_beam",
+        "x_guard",
+        "x_guard",
+        "x_scan",
+        "x_tactical_strike"
+      ],
+      "x_beta": [
+        "x_switch_zero",
+        "x_beta_guard",
+        "x_beta_guard",
+        "x_beta_cannon",
+        "x_beta_cannon",
+        "x_beta_pulse",
+        "x_beta_pulse",
+        "x_scan",
+        "x_guard"
+      ],
+      "x_zero": [
+        "x_switch_base",
+        "x_zero_slash",
+        "x_zero_slash",
+        "x_zero_beam",
+        "x_zero_beam",
+        "x_zero_burst",
+        "x_zero_burst",
+        "x_scan",
+        "x_guard"
+      ]
+    },
+    "forms": {
+      "x": {
+        "name": "艾克斯",
+        "color": "#7c66cf",
+        "note": "基础形态：物理与异常状态起手，切换装甲后进入循环"
+      },
+      "x_beta": {
+        "name": "贝塔火花装甲",
+        "color": "#c7a84a",
+        "note": "防护与能量循环；切换时触发「最棒的融合」"
+      },
+      "x_zero": {
+        "name": "终极赛罗装甲",
+        "color": "#b8534e",
+        "note": "高消耗高爆发；回到基础形态后重新组织战术分析"
       }
     }
   },

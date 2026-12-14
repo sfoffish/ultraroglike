@@ -531,6 +531,84 @@
       "abilityName": "保护我热爱的人类",
       "abilityDesc": "驾驶机体时每回合抽卡 +2。",
       "protagonist": "kazamori_masaki"
+    },
+    {
+      "id": "xio_asuna",
+      "name": "山濑明日奈·格斗家的支援",
+      "glyph": "奈",
+      "role": "XIO 实战队员",
+      "desc": "战斗开始时，获得 1 层力量。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "strength",
+          "amount": 1
+        }
+      ],
+      "abilityName": "明日奈的训练",
+      "abilityDesc": "人间体体格 +1。",
+      "abilityEffects": [
+        {
+          "type": "upgrade",
+          "kind": "human",
+          "key": "physique",
+          "amount": 1
+        }
+      ],
+      "protagonist": "daichi"
+    },
+    {
+      "id": "xio_kazama",
+      "name": "风间渡·现场应援",
+      "glyph": "渡",
+      "role": "XIO 队员",
+      "desc": "战斗开始时，获得 1 层护盾强化。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "dexterity",
+          "amount": 1
+        }
+      ],
+      "abilityName": "不让你孤军奋战",
+      "abilityDesc": "人间体操纵 +1。",
+      "abilityEffects": [
+        {
+          "type": "upgrade",
+          "kind": "human",
+          "key": "control",
+          "amount": 1
+        }
+      ],
+      "protagonist": "daichi"
+    },
+    {
+      "id": "xio_kamiki",
+      "name": "神木正太郎·队长的判断",
+      "glyph": "神",
+      "role": "XIO 日本支部队长",
+      "desc": "战斗开始时，获得 1 层战术分析。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "power_draw",
+          "amount": 1
+        }
+      ],
+      "abilityName": "并非打倒，而是理解",
+      "abilityDesc": "机体防护 +1。",
+      "abilityEffects": [
+        {
+          "type": "upgrade",
+          "kind": "vehicle",
+          "key": "armor",
+          "amount": 1
+        }
+      ],
+      "protagonist": "daichi"
     }
   ]
 }

@@ -48,6 +48,81 @@ function enemyStatTips(b, e) {
   };
 }
 
+// 伤害预览面板的悬停说明：把普通 / 暴击两种结果、逐段命中率与未计入的随机项说清楚。
+function previewTip(pv, view) {
+  const lines = [];
+  if (!pv.hasDamage) {
+    lines.push(`${pv.cardName} → ${pv.targetName}`);
+    lines.push('没有直接伤害，主要效果是附加状态。');
+    if (view?.text) lines.push(view.text);
+    return lines.join('\n');
+  }
+  const line = (r, label) => {
+    const shield = r.blocked ? `护盾吸收 ${r.blocked}，` : '';
+    return `${label}：${r.total} 点（${shield}耐久 -${r.hpLoss}）${r.lethal ? '，可击杀' : ''}`;
+  };
+  lines.push(`${pv.cardName} → ${pv.targetName}`);
+  if (pv.critChance >= 100) {
+    if (pv.crit) lines.push(line(pv.crit, '必定暴击'));
+  } else {
+    lines.push(line(pv.normal, '不暴击、全部命中'));
+    if (pv.crit) lines.push(line(pv.crit, `全部暴击（${Math.round(pv.critChance)}%）`));
+  }
+  if (pv.critChance > 0 && pv.critChance < 100) lines.push(`每段独立判定暴击，暴击伤害 ×${pv.critMultiplier}。`);
+  if (pv.hitChances.some((c) => c < 0.999)) {
+    lines.push(`逐段命中率：${pv.hitChances.map((c) => `${Math.round(c * 100)}%`).join(' / ')}（数值按全部命中显示）`);
+  }
+  if (pv.chain) lines.push('连发段数按几率触发，这里只计首段。');
+  lines.push('随机触发的追加伤害和后续持续伤害未计入。');
+  return lines.join('\n');
+}
+
+function damagePreviewEl(pv, view) {
+  const tip = previewTip(pv, view);
+  const el = h('div', { class: 'dmg-preview', 'data-tip': tip, title: tip });
+  if (!pv.hasDamage) {
+    el.classList.add('none');
+    el.appendChild(
+      h(
+        'div',
+        { class: 'dp-top' },
+        h('span', { class: 'dp-title' }, '效果预览'),
+        h('span', { class: 'dp-none' }, '无直接伤害')
+      )
+    );
+    return el;
+  }
+  const chance = pv.critChance;
+  const alwaysCrit = chance >= 100;
+  const primary = alwaysCrit && pv.crit ? pv.crit : pv.normal;
+  const risky = pv.hitChances.some((c) => c < 0.999);
+  if (primary.lethal) el.classList.add('lethal');
+  el.appendChild(
+    h(
+      'div',
+      { class: 'dp-top' },
+      h(
+        'span',
+        { class: 'dp-title' },
+        alwaysCrit ? '伤害预览 · 必暴' : '伤害预览',
+        risky ? h('i', { class: 'dp-tag' }, '全中') : null
+      ),
+      h('b', { class: 'dp-main' }, primary.total)
+    )
+  );
+  if (!alwaysCrit && pv.crit) {
+    el.appendChild(h('div', { class: 'dp-crit' }, `暴击 ${Math.round(chance)}% → `, h('b', {}, pv.crit.total)));
+  }
+  const hp = h('div', { class: 'dp-hp' });
+  if (primary.blocked > 0) hp.appendChild(h('span', { class: 'dp-blocked' }, `护盾 −${primary.blocked}`));
+  if (primary.hpLoss > 0) hp.appendChild(h('span', {}, `耐久 −${primary.hpLoss}`));
+  if (primary.hpLoss === 0 && primary.blocked > 0) hp.appendChild(h('span', {}, '未破盾'));
+  if (primary.lethal) hp.appendChild(h('span', { class: 'dp-kill' }, '击杀'));
+  else if (pv.crit && pv.crit.lethal && chance > 0) hp.appendChild(h('span', { class: 'dp-kill crit' }, '暴击可击杀'));
+  el.appendChild(hp);
+  return el;
+}
+
 export function battleScreen(app) {
   const b = app.battle;
   const run = app.run;
@@ -56,6 +131,16 @@ export function battleScreen(app) {
   const isTiga = b.phase === 'tiga';
   const actor = isTiga ? b.tiga : b.v;
   const L = run.labels || { mech: '机体', fuel: '燃油', firepower: '火力' };
+  // 选敌状态：给每名存活敌人算一份当前选中卡牌的伤害预览
+  const selectedView = targeting && b.piles.hand[app.selected] ? cardView(app.db, b.piles.hand[app.selected]) : null;
+  const previews = new Map();
+  if (selectedView) {
+    for (const e of b.enemies) {
+      if (!e.alive) continue;
+      const pv = b.previewCard(app.selected, e.uid);
+      if (pv?.ok) previews.set(e.uid, pv);
+    }
+  }
 
   // ---- 左侧：载具 / 迪迦 ----
   const leftCol = h('div', { class: 'player-col' });
@@ -179,6 +264,7 @@ export function battleScreen(app) {
     const dotClass = e.move?.intent?.startsWith('attack') ? '' : e.move?.intent === 'defend' ? 'def' : 'buf';
     const enemyArt = b.db.enemies.get(e.tid)?.art;
     const tips = enemyStatTips(b, e);
+    const preview = previews.get(e.uid);
     enemyArea.appendChild(
       h(
         'div',
@@ -232,6 +318,7 @@ export function battleScreen(app) {
               e.alive ? h('span', { class: `i-dot ${dotClass}` }) : null,
               e.alive ? `意图 · ${b.intentText(e)}` : '已倒下'
             ),
+        preview ? damagePreviewEl(preview, selectedView) : null,
         hpBar(e.hp, e.maxHp, 'ebar'),
         h('div', { class: 'fbartext', style: { marginTop: '4px', fontSize: '11px' } }, h('span', {}, `${e.hp} / ${e.maxHp}`), h('span', {}, e.move?.name || '')),
         h(
@@ -293,14 +380,17 @@ export function battleScreen(app) {
         app.render();
       },
     }, app.mobileLog ? '收起日志' : '战斗日志'),
-    h('div', { class: 'hint', style: { textAlign: 'center' } }, isTiga ? `剩余 ${actor.turnsLeft} 回合` : `牌堆 ${b.piles.draw.length} · 弃 ${b.piles.discard.length}`)
+    h(
+      'div',
+      { class: `hint${targeting ? ' targeting-hint' : ''}`, style: { textAlign: 'center' } },
+      targeting ? '点击敌人 · Esc 取消' : isTiga ? `剩余 ${actor.turnsLeft} 回合` : `牌堆 ${b.piles.draw.length} · 弃 ${b.piles.discard.length}`
+    )
   );
 
   return h(
     'div',
     { class: `screen battle${b.isFinal ? ' final-battle' : ''}${app.mobileLog ? ' show-log' : ''}` },
     h('div', { class: 'battle-top' }, leftCol, enemyArea, logCol),
-    targeting ? h('div', { class: 'target-hint' }, '选择目标 · 点击敌人（Esc 取消）') : null,
     b.forcedTransform && b.phase === 'tiga'
       ? h('div', { class: 'oath-hint' }, '光之代价 · 本场结束后，本局结束')
       : null,

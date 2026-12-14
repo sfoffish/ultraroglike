@@ -275,6 +275,79 @@ async function main() {
   if (battleStart.fuel !== 3) fail(`初始燃油应为 3，实际 ${battleStart.fuel}`);
   if (battleStart.hand !== 5) fail(`起手应为 5 张，实际 ${battleStart.hand}`);
 
+  // 2b. 选敌伤害预览：点一张需要选目标的攻击牌，每张敌人卡出现预计伤害；取消后状态不变
+  const previewTest = await evaluate(`(async () => {
+    const a = window.__app;
+    const b = a.battle;
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    for (let i = 0; i < 100 && a.busy; i++) await wait(30);
+    const dmgTypes = ['damage','damage_pierce','damage_speed','damage_speed_diff','damage_speed_gap','damage_turns','damage_bond','damage_chain','damage_physique','damage_salvo','damage_energy_ray','damage_energy_spend','damage_bonus_if'];
+    const isDmgTarget = (i) => {
+      const c = b.canPlay(i);
+      return c.ok && c.view.target && (c.view.effects || []).some((e) => dmgTypes.includes(e.type));
+    };
+    let idx = b.piles.hand.findIndex((c, i) => isDmgTarget(i));
+    let injected = false;
+    if (idx < 0) {
+      b.piles.hand.push({ uid: 'pv_smoke', id: 'laser', mode: b.phase === 'tiga' ? 'tiga' : 'vehicle' });
+      idx = b.piles.hand.length - 1;
+      if (b.phase === 'tiga') b.tiga.energy = Math.max(b.tiga.energy, 3);
+      else b.v.energy = Math.max(b.v.energy, 3);
+      a.render();
+      injected = true;
+    }
+    const actor = b.phase === 'tiga' ? b.tiga : b.v;
+    window.__pvBefore = { energy: actor.energy, hand: b.piles.hand.length, hp: b.enemies.map((e) => e.hp) };
+    document.querySelectorAll('.hand .card')[idx].click();
+    await wait(60);
+    const target = b.enemies.find((e) => e.alive);
+    const pv = target && a.selected >= 0 ? b.previewCard(a.selected, target.uid) : null;
+    const panels = [...document.querySelectorAll('.enemy-card.targetable .dmg-preview')].map((el) => ({
+      main: el.querySelector('.dp-main')?.textContent?.trim() || '',
+      crit: el.querySelector('.dp-crit')?.textContent?.trim() || '',
+      body: el.querySelector('.dp-hp')?.textContent?.trim() || '',
+      tip: el.getAttribute('data-tip') || '',
+    }));
+    const targetPanel = target ? document.querySelector('.enemy-card[data-uid="' + target.uid + '"] .dmg-preview') : null;
+    return {
+      selected: a.selected,
+      injected,
+      expected: pv && pv.ok ? String(pv.normal.total) : '',
+      targetMain: targetPanel?.querySelector('.dp-main')?.textContent?.trim() || '',
+      panels,
+      hint: document.querySelector('.endturn-wrap .hint')?.textContent || '',
+      targetPanelTip: targetPanel?.getAttribute('data-tip') || '',
+    };
+  })()`);
+  if (previewTest.selected < 0) fail('点击需要选目标的卡牌后没有进入选敌状态');
+  else {
+    if (!previewTest.panels.length) fail('选敌界面没有显示伤害预览');
+    if (previewTest.expected && previewTest.targetMain !== previewTest.expected) {
+      fail(`伤害预览数字与引擎不一致：页面 ${previewTest.targetMain}，引擎 ${previewTest.expected}`);
+    }
+    if (!previewTest.hint.includes('Esc')) fail(`选敌提示没有显示取消方式：${previewTest.hint}`);
+    if (!previewTest.panels.every((p) => /^\d+$/.test(p.main))) {
+      fail(`有敌人卡片没有显示预计伤害：${JSON.stringify(previewTest.panels)}`);
+    }
+    if (!previewTest.targetPanelTip.includes('未计入')) fail('伤害预览缺少随机项说明');
+  }
+  await wait(120);
+  await shot('04b-damage-preview');
+  const previewCancel = await evaluate(`(() => {
+    const a = window.__app;
+    const b = a.battle;
+    a.selected = -1;
+    a.render();
+    const actor = b.phase === 'tiga' ? b.tiga : b.v;
+    const before = window.__pvBefore;
+    return {
+      stateSame: actor.energy === before.energy && b.piles.hand.length === before.hand && b.enemies.every((e, i) => e.hp === before.hp[i]),
+      panels: document.querySelectorAll('.dmg-preview').length,
+    };
+  })()`);
+  if (!previewCancel.stateSame) fail('取消选敌后手牌 / 能量 / 敌人耐久发生了变化');
+  if (previewCancel.panels !== 0) fail('取消选敌后伤害预览仍然显示');
+
   // 3. 真实 DOM：点卡牌、结束回合
   const domTest = await evaluate(`(async () => {
     const a = window.__app;
@@ -457,7 +530,7 @@ async function main() {
     fail(`存档/读档异常：${JSON.stringify(saveTest)}`);
   }
 
-  // 7. 道中机体被击毁：变身 → 本局强制结束
+  // 7. 道中机体被击毁：变身胜利 → 挥手回队（每局一次）补到 50% 耐久
   const forcedTest = await evaluate(`(async () => {
     const a = window.__app;
     a.pendingProtagonist = 'daigo';
@@ -477,21 +550,43 @@ async function main() {
     for (const e of b.aliveEnemies()) b.dealDamage(e, 99999, { attack: true, attacker: b.tiga });
     const won = b.phase;
     a.afterBattle();
+    const rescueScreen = a.screen;
+    const maxHp = a.run.vehicleMaxHp;
+    const resolveSaved = a.resolveRescue('return');
+    const hpAfterReturn = a.run.vehicleHp;
+    const afterScreen = a.screen;
+    const secondReturn = a.run.returnToTeam();
     return {
       ok: true,
       phase,
       forced,
       won,
-      screen: a.screen,
-      reason: a.payload && a.payload.reason,
-      win: a.payload && a.payload.win,
-      ended: a.screen === 'end',
+      rescueScreen,
+      maxHp,
+      hpAfterReturn,
+      afterScreen,
+      secondReturn,
+      rescueUsed: a.run.rescueUsed,
     };
   })()`);
   await wait(350);
-  await shot('09-forced-end');
-  if (!forcedTest.ok || !forcedTest.forced || forcedTest.phase !== 'tiga' || !forcedTest.ended || forcedTest.reason !== 'transform') {
-    fail(`道中变身结束后本局应结束：${JSON.stringify(forcedTest)}`);
+  await shot('09-forced-rescue');
+  if (
+    !forcedTest.ok ||
+    !forcedTest.forced ||
+    forcedTest.phase !== 'tiga' ||
+    forcedTest.won !== 'won' ||
+    forcedTest.rescueScreen !== 'rescue'
+  ) {
+    fail(`道中变身胜利后应进入回队 / 脱离选择：${JSON.stringify(forcedTest)}`);
+  }
+  if (
+    forcedTest.afterScreen !== 'reward' ||
+    forcedTest.hpAfterReturn !== Math.ceil(forcedTest.maxHp / 2) ||
+    !forcedTest.rescueUsed ||
+    forcedTest.secondReturn !== false
+  ) {
+    fail(`挥手回队应恢复 50% 上限耐久且每局一次：${JSON.stringify(forcedTest)}`);
   }
 
   // 8. 最终战：迪迦形态
