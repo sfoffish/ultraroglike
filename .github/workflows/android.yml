@@ -83,9 +83,11 @@ jobs:
           "$BT/apksigner" verify --print-certs "$APK"
           "$BT/aapt" dump badging "$APK" | head -n 3
 
-          # apksigner 输出小写、无分隔的 hex；README 里记的是大写带冒号，先统一再比
+          # apksigner 输出小写、无分隔的 hex；README 里记的是大写带冒号，先统一再比。
+          # 行首前缀随 build-tools 版本变：旧版 "Signer #1 certificate ..."，37+ 是 "V2 Signer: certificate ..."，
+          # 所以只认 "certificate SHA-256 digest:" 这一段。
           actual="$("$BT/apksigner" verify --print-certs "$APK" \
-            | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n1 \
+            | sed -n 's/.*certificate SHA-256 digest: *//p' | head -n1 \
             | tr -d ':' | tr 'A-F' 'a-f')"
           expected="$(printf '%s' "$EXPECTED_SHA256" | tr -d ':' | tr 'A-F' 'a-f')"
           if [ -z "$actual" ]; then
