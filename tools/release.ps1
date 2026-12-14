@@ -239,7 +239,8 @@ if (-not $release) {
 **Windows / 浏览器**：``$zipName``，解压后双击 ``开始游戏.bat``
 "@
     $relPayload = @{ tag_name = $tag; name = "光之羁绊 $tag"; body = $relBody; draft = $false; prerelease = $false } | ConvertTo-Json
-    $release = Invoke-RestMethod @irm -Uri "$apiBase/releases" -Method Post -Body $relPayload -ContentType 'application/json'
+    # Windows PowerShell 5.1 会把字符串 body 按 ANSI 发送，中文会变成问号；显式用 UTF-8 字节
+    $release = Invoke-RestMethod @irm -Uri "$apiBase/releases" -Method Post -Body ([System.Text.Encoding]::UTF8.GetBytes($relPayload)) -ContentType 'application/json; charset=utf-8'
     Ok "Release 已创建：$($release.html_url)"
 } else {
     Ok "复用已有 Release：$($release.html_url)"
