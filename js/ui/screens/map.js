@@ -155,10 +155,10 @@ export function mapScreen(app) {
         'div',
         { class: 'side-panel panel' },
         h('div', { class: 'side-title' }, run.mechName, h('span', { class: 'count' }, `耐久 ${run.vehicleHp} / ${run.vehicleMaxHp}`)),
-        statRow('燃油', run.vehicleUp.fuel, `续航 ${run.fuelMax} 回合`),
+        statRow(run.labels.fuel, run.vehicleUp.fuel, `续航 ${run.fuelMax} 回合`),
         statRow('防护', run.vehicleUp.armor, `护盾 +${run.armorLevel * 10}%`),
         statRow('速度', run.vehicleUp.speed, `衰减 ${Math.max(0, v.accuracyDecay - (run.speedLevel + run.bondBonus('speed')) * v.speedReduce)}%`),
-        statRow('火力', run.vehicleUp.firepower, `伤害 +${run.firepower * 10}%`)
+        statRow(run.labels.firepower, run.vehicleUp.firepower, `伤害 +${run.firepower * 10}%`)
       ),
       h(
         'div',

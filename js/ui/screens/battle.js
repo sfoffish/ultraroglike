@@ -55,6 +55,7 @@ export function battleScreen(app) {
   const targeting = app.selected >= 0;
   const isTiga = b.phase === 'tiga';
   const actor = isTiga ? b.tiga : b.v;
+  const L = run.labels || { mech: '机体', fuel: '燃油', firepower: '火力' };
 
   // ---- 左侧：载具 / 迪迦 ----
   const leftCol = h('div', { class: 'player-col' });
@@ -73,18 +74,20 @@ export function battleScreen(app) {
   );
 
   if (!isTiga) {
-    // 机体暴击率：基础 + 瞄准 + 羁绊 + 被动余项 + 锐视×5，和 battle.critChanceOf 同源
+    // 机体暴击率：基础 + 瞄准 + 羁绊 + 被动余项 + 锐视×5 + 蓄力，和 battle.critChanceOf 同源
     const vehicleCrit = (() => {
       const cfg = b.cfg;
-      const base = run.ultra?.baseCrit ?? 20;
+      const base = cfg.vehicle?.baseCrit ?? 5;
       const aim = (run.humanUp.aim || 0) * cfg.human.aimCrit;
       const bond = run.bondBonus('crit');
-      const rest = run.critChance - base - aim - bond;
+      const rest = run.vehicleCritChance - base - aim - bond;
       const sight = (b.v.statuses.keen_sight || 0) * 5;
+      const charge = b.v.statuses.crit_up || 0;
       const total = Math.round(b.critChanceOf(b.v));
       const parts = [`基础 ${base}`, `瞄准 ${aim}`, `羁绊 ${bond}`];
       if (rest) parts.push(`被动 ${rest}`);
       if (sight) parts.push(`锐视 ${sight}`);
+      if (charge) parts.push(`蓄力 ${charge}`);
       return {
         total,
         tip: [
@@ -100,7 +103,12 @@ export function battleScreen(app) {
         'div',
         { class: 'fighter player', 'data-uid': 'vehicle' },
         actor.block > 0 ? h('div', { class: 'block-badge', title: '护盾' }, actor.block) : null,
-        h('div', { class: 'fhead' }, h('div', { class: 'fname' }, b.mech.name), h('div', { class: 'frole' }, 'GUTS · 载具')),
+        h(
+          'div',
+          { class: 'fhead' },
+          h('div', { class: 'fname' }, b.mech.name),
+          h('div', { class: 'frole' }, run.isSummonForm ? '雷奥尼克斯' : 'GUTS · 载具')
+        ),
         hpBar(actor.hp, actor.maxHp, 'fbar'),
         h('div', { class: 'fbartext' }, h('span', {}, `耐久 ${actor.hp} / ${actor.maxHp}`), h('span', {}, `护盾 ${actor.block}`)),
         h(
@@ -109,7 +117,7 @@ export function battleScreen(app) {
           h(
             'div',
             { class: 'fuel-head', style: { display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' } },
-            h('span', { class: 'tb-label' }, '燃油'),
+            h('span', { class: 'tb-label' }, L.fuel),
             h('span', { style: { color: b.fuel <= 1 ? 'var(--red)' : 'var(--blue)', fontSize: '12px' } }, `${b.fuel} / ${b.fuelMax}`)
           ),
           (() => {
@@ -121,7 +129,7 @@ export function battleScreen(app) {
         h(
           'div',
           { class: 'vehicle-stats' },
-          h('div', { class: 'vstat' }, h('span', {}, '火力'), h('b', {}, `火力 +${run.firepower * 10}%`)),
+          h('div', { class: 'vstat' }, h('span', {}, L.firepower), h('b', {}, `${L.firepower} +${run.firepower * 10}%`)),
           h('div', { class: 'vstat' }, h('span', {}, '防护'), h('b', {}, `护盾 +${run.armorLevel * 10}%`)),
           h('div', { class: 'vstat' }, h('span', {}, '速度'), h('b', {}, `命中衰减 ${Math.max(0, b.cfg.vehicle.accuracyDecay - (run.speedTotal + b.speedTemp) * b.cfg.vehicle.speedReduce)}%`)),
           h('div', { class: 'vstat', 'data-tip': vehicleCrit.tip, title: vehicleCrit.tip }, h('span', {}, '暴击'), h('b', {}, `${vehicleCrit.total}%`)),
@@ -136,7 +144,7 @@ export function battleScreen(app) {
         'div',
         { class: 'fighter player tiga-panel', 'data-uid': 'vehicle' },
         actor.block > 0 ? h('div', { class: 'block-badge', title: '护盾' }, actor.block) : null,
-        h('div', { class: 'fhead' }, h('div', { class: 'fname' }, run.tigaName), h('div', { class: 'frole' }, '光之巨人')),
+        h('div', { class: 'fhead' }, h('div', { class: 'fname' }, run.tigaName), h('div', { class: 'frole' }, run.isSummonForm ? '怪兽' : '光之巨人')),
         hpBar(actor.hp, actor.maxHp, 'fbar'),
         h('div', { class: 'fbartext' }, h('span', {}, `生命 ${actor.hp} / ${actor.maxHp}`), h('span', { class: 'crit-badge' }, `暴击 ${Math.round(b.critChanceOf(actor))}%`)),
         h(
@@ -148,7 +156,7 @@ export function battleScreen(app) {
           ? h(
               'div',
               { style: { textAlign: 'center', fontSize: '11px', letterSpacing: '2px', color: 'var(--ink-faint)' } },
-              `SV ${b.sv} / 5${b.duoMerged ? ' · 已合体' : ''}`
+      `${b.duoLabel} ${b.sv} / ${b.duoMax}${b.duoMerged ? ' · 已合体' : ''}`
             )
           : null,
         h(

@@ -74,7 +74,7 @@ function entriesFor(app, tab) {
       const name = p.ultraman;
       if (!name || seen.has(name)) continue;
       seen.add(name);
-      const implemented = !!ultraByName(db, name);
+      const implemented = !!ultraByNameLoose(db, name);
       out.push({ id: name, name, glyph: name.slice(0, 1), sub: implemented ? '已实装' : '内容制作中', locked: !implemented });
     }
     return out;
@@ -229,7 +229,7 @@ function hostDetail(app, id) {
       )
     ),
     statRow([
-      ['变身器', p.device || '变身器'],
+      [p.summon ? '道具' : '变身器', p.device || '变身器'],
       ['变身后', p.custom ? '出击时选择' : p.ultraman || '奥特曼'],
       ['可用机体', p.custom ? '自由选择' : mechs.length ? `${ownedMechs.length} / ${mechs.length} 台` : '内容制作中'],
     ]),
@@ -303,11 +303,23 @@ function hostDetail(app, id) {
   );
 }
 
+// 「盖亚奥特曼/阿古茹奥特曼」这类双人名称：按 / 拆开，命中任意一位就算实装
+function ultraByNameLoose(db, name) {
+  if (!name) return null;
+  const direct = ultraByName(db, name);
+  if (direct) return direct;
+  for (const part of String(name).split('/')) {
+    const hit = ultraByName(db, part.trim());
+    if (hit) return hit;
+  }
+  return null;
+}
+
 function ultraDetail(app, id) {
   const db = app.db;
-  const cfg = ultraByName(db, id) || {};
-  const art = cfg.art || (db.config.ultraArts || {})[id] || '';
-  if (!cfg.name || id !== cfg.name) {
+  const cfg = ultraByNameLoose(db, id) || {};
+  const art = cfg.art || (db.config.ultraArts || {})[cfg.name || id] || '';
+  if (!cfg.name) {
     // 还没实装的奥特曼：有立绘就先展示立绘，别只给一句「制作中」
     return h(
       'div',
@@ -346,6 +358,7 @@ function ultraDetail(app, id) {
       ['生命', `机体基础耐久 ×${cfg.hpMultiplier || 2}`],
       ['存在回合', `${cfg.baseTurns || 3} 回合`],
       ['基础暴击', `${cfg.baseCrit || 20}%`],
+      ['机体基础暴击', `${db.config.vehicle?.baseCrit ?? 5}%`],
       ['每回合能量', cfg.energy || 3],
       ['每回合手牌', cfg.handSize || 4],
     ]),

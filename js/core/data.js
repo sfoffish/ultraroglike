@@ -14,7 +14,7 @@ const KNOWN_EFFECTS = new Set([
   'max_hp', 'gold', 'gamble', 'budget',
   'add_card_random', 'add_curse', 'add_bond', 'add_bond_random', 'choose_upgrade', 'choose_remove',
   'lose_turn', 'add_turns', 'damage_bonus', 'damage_firepower', 'damage_speed', 'damage_salvo', 'damage_energy_ray', 'damage_energy_spend', 'separate', 'recombine', 'clear_block_self', 'cost_down', 'heal_pct', 'detonator', 'cleanse', 'cleanse_all', 'poison_double', 'gold_bonus', 'shop_discount', 'lethal_save', 'rest_bonus', 'first_turn_energy', 'strip_defense',
-  'duo_switch', 'duo_v2',
+  'duo_switch', 'duo_v2', 'final_meteor',
 ]);
 
 export async function loadDatabase(baseUrl = 'data') {
@@ -148,7 +148,7 @@ function validate(db) {
 
 // 已实装的奥特曼（迪迦 / 戴拿 / 盖亚&阿古茹）。人间体用 ultra 字段指向这里的 config key。
 export function ultraList(db) {
-  return [db.config.tiga, db.config.dyna, db.config.gaia, db.config.ultraman, db.config.seven].filter(Boolean);
+  return [db.config.tiga, db.config.dyna, db.config.gaia, db.config.ultraman, db.config.seven, db.config.ginga].filter(Boolean);
 }
 
 // 开局界面右侧立绘：迪迦默认排第一，其余奥特曼按 menuHeroes.order / ultraArts 的顺序。

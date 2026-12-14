@@ -51,7 +51,7 @@
         }
       ],
       "abilityName": "我也不再相信命运",
-      "abilityDesc": "获得护盾时，数值 +30%。",
+      "abilityDesc": "使用卡牌获得的护盾 +30%。",
       "protagonist": "daigo"
     },
     {
@@ -222,7 +222,7 @@
         }
       ],
       "abilityName": "决死的挑战",
-      "abilityDesc": "被施加侵蚀或石化时，立即恢复最大耐久的 10%。",
+      "abilityDesc": "被施加炙蚀或石化时，立即恢复最大耐久的 10%。",
       "protagonist": "hokuto_minami"
     },
     {
@@ -270,7 +270,7 @@
       "trigger": "combat_start",
       "effects": [],
       "abilityName": "现在应该解除你的禁闭",
-      "abilityDesc": "不会受到眩晕影响。",
+      "abilityDesc": "不会受到眩晕影响；被施加眩晕时恢复最大耐久的 3%。",
       "protagonist": "hokuto_minami"
     },
     {
@@ -278,7 +278,7 @@
       "name": "村松敏夫·冷静的决策",
       "glyph": "松",
       "role": "SSSP 队长",
-      "desc": "被施加侵蚀或失衡时，随机获得 3~8 经费。",
+      "desc": "被施加炙蚀或失衡时，随机获得 3~8 经费。",
       "trigger": "passive",
       "effects": [],
       "abilityName": "决胜的青石",
@@ -290,12 +290,12 @@
       "name": "伊初光弘·火力改造",
       "glyph": "初",
       "role": "SSSP 队员",
-      "desc": "战斗开始时，获得 3 层炮火。",
+      "desc": "战斗开始时，获得 3 层能源。",
       "trigger": "combat_start",
       "effects": [
         {
           "type": "status_self",
-          "status": "firepower",
+          "status": "energy",
           "amount": 3
         }
       ],
@@ -308,7 +308,7 @@
       "name": "岚大助·超人之躯",
       "glyph": "岚",
       "role": "SSSP 队员",
-      "desc": "受到的单段攻击伤害 -2。",
+      "desc": "受到的单段攻击伤害 -3。",
       "trigger": "passive",
       "effects": [],
       "abilityName": "不要射击，岚",
@@ -416,12 +416,16 @@
       "name": "赛文上司·只有一个忠告",
       "glyph": "文",
       "role": "光之国的上司",
-      "desc": "战斗开始时，获得 1 层战术分析。",
+      "desc": "战斗开始时，降低我方 1 点能量，获得 1 回合爆发。",
       "trigger": "combat_start",
       "effects": [
         {
           "type": "status_self",
-          "status": "power_draw",
+          "status": "burst",
+          "amount": 1
+        },
+        {
+          "type": "first_turn_energy",
           "amount": 1
         }
       ],
@@ -525,7 +529,7 @@
       "trigger": "passive",
       "effects": [],
       "abilityName": "保护我热爱的人类",
-      "abilityDesc": "每回合抽卡 +1。",
+      "abilityDesc": "驾驶机体时每回合抽卡 +2。",
       "protagonist": "kazamori_masaki"
     }
   ]

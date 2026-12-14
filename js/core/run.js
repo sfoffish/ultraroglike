@@ -53,13 +53,26 @@ export class Run {
     if ((this.passives || []).includes('fly_with_you') && this.db.cards?.has('future_energy')) {
       this.deck.push({ id: 'future_energy' });
     }
+    // 麦克斯银河充能：机组卡组补一张「麦克斯银河充能」
+    if ((this.passives || []).includes('max_galaxy_charge') && this.db.cards?.has('max_galaxy_charge')) {
+      this.deck.push({ id: 'max_galaxy_charge' });
+    }
+    // 回应奥特曼的期盼：机组卡组补一张「最终流星技术」
+    if ((this.passives || []).includes('ultraman_wish') && this.db.cards?.has('final_meteor')) {
+      this.deck.push({ id: 'final_meteor' });
+    }
+    // 同伴的救助：机组卡组补两张「救援的红球」
+    if ((this.passives || []).includes('companion_rescue') && this.db.cards?.has('rescue_red_ball')) {
+      this.deck.push({ id: 'rescue_red_ball' });
+      this.deck.push({ id: 'rescue_red_ball' });
+    }
     // 开局就带着的羁绊：结算「获得时」效果（升级 / 追加卡牌）
     for (const id of this.bonds) this.applyBondEffects(id);
     this.actIndex = 0;
     this.maps = [];
     this.current = null;
     this.path = [];
-    this.stats = { floors: 0, battles: 0, elites: 0, budgetEarned: 0, cardsPlayed: 0, startedAt: Date.now() };
+    this.stats = { floors: 0, battles: 0, wins: 0, elites: 0, budgetEarned: 0, cardsPlayed: 0, startedAt: Date.now() };
     // 星野勇·跟随登机：开局就带着他时直接给 50 经费
     if (this.bonds.includes('hoshino')) this.addBudget(50);
     this.victory = false;
@@ -74,9 +87,9 @@ export class Run {
   get mech() {
     const list = this.db.config.mechs || [];
     const found = list.find((m) => m.id === this.mechId);
-    if (found) return found;
+    if (found) return this.mechAlias ? { ...found, name: this.mechAlias } : found;
     const v = this.db.config.vehicle;
-    return {
+    const fallback = {
       id: this.mechId || 'falcon1',
       name: v.name,
       tier: 1,
@@ -88,6 +101,19 @@ export class Run {
       special: [],
       assist: null,
     };
+    if (this.mechAlias) fallback.name = this.mechAlias;
+    return fallback;
+  }
+
+  // 人间体对「机体」的称呼（雷蒙：怪兽 / 饵食 / 膂力）
+  get mechAlias() {
+    const def = this.db.config.protagonists?.find((p) => p.id === this.protagonist);
+    return def?.mechAlias || '';
+  }
+
+  get labels() {
+    const def = this.db.config.protagonists?.find((p) => p.id === this.protagonist);
+    return { mech: '机体', fuel: '燃油', firepower: '火力', ...(def?.labels || {}) };
   }
 
   get mechName() {
@@ -103,6 +129,12 @@ export class Run {
   // 当前人间体变身后的奥特曼名字（优先取人间体配置，回退到模板里的全局名字）
   get tigaName() {
     return this.ultraman || this.ultra?.name || '奥特曼';
+  }
+
+  // 雷蒙这类「自己不变身、用战斗仪把怪兽带上场」的主角：最终形态是怪兽而不是光之巨人
+  get isSummonForm() {
+    const def = this.db.config.protagonists?.find((p) => p.id === this.protagonist);
+    return !!def?.summon;
   }
 
   // 当前人间体的变身器名字（每位人间体各不相同，缺省用「变身器」）
@@ -138,10 +170,26 @@ export class Run {
     return this.vehicleUp.speed + this.bondBonus('speed');
   }
 
-  get critChance() {
+  // 机体与奥特曼共享的暴击加成：瞄准、羁绊、人间体被动都在这里，两边同吃
+  get critBonusShared() {
     const cfg = this.db.config;
-    const extra = this.passives?.includes('immortal_asuka') ? 10 : 0;
-    return this.ultra.baseCrit + this.humanUp.aim * cfg.human.aimCrit + this.bondBonus('crit') + extra;
+    let extra = this.passives?.includes('immortal_asuka') ? 10 : 0;
+    // 这份力量，属于那些绝不放弃希望的人：操纵 / 体格每级 +2% 暴击
+    if (this.passives?.includes('hope_power')) {
+      extra += (this.humanUp.control + this.humanUp.physique) * 2;
+    }
+    return this.humanUp.aim * cfg.human.aimCrit + this.bondBonus('crit') + extra;
+  }
+
+  // 奥特曼（变身）暴击率：基础 20% + 共享加成
+  get critChance() {
+    return this.ultra.baseCrit + this.critBonusShared;
+  }
+
+  // 机体暴击率：基础只有 5%，共享加成照样吃
+  get vehicleCritChance() {
+    const base = this.db.config.vehicle?.baseCrit ?? 5;
+    return base + this.critBonusShared;
   }
 
   get tigaMaxHp() {
@@ -151,9 +199,11 @@ export class Run {
   }
 
   get tigaTurns() {
-    let extra = (this.passives || []).includes('awakening') ? 1 : 0;
+    let extra = 0;
     // 不要放弃这份感情：每 2 位羁绊再多撑 1 回合
     if ((this.passives || []).includes('bond_time')) extra += Math.floor((this.bonds?.length || 0) / 2);
+    // 时间所剩无几：燃料等级每 2 级，奥特曼的持续回合 +1
+    if ((this.passives || []).includes('time_running_out')) extra += Math.floor((this.vehicleUp.fuel || 0) / 2);
     return this.ultra.baseTurns + this.humanUp.control * this.db.config.human.controlTurns + extra;
   }
 
@@ -224,6 +274,22 @@ export class Run {
     // 星野勇·跟随登机：获得时立刻 +50 经费
     if (id === 'hoshino') this.addBudget(50);
     this.applyBondEffects(id);
+    // 共同作战的青年：获得羁绊时恢复 5% 最大耐久
+    if ((this.passives || []).includes('young_ally')) {
+      const heal = Math.max(1, Math.floor(this.vehicleMaxHp * 0.05));
+      const gained = this.repair(heal);
+      if (gained > 0) this.lastBondNote = `「共同作战的青年」恢复 ${gained} 点耐久`;
+    }
+    // 总监的责任：33% 几率直接解锁该羁绊的进阶
+    if (
+      (this.passives || []).includes('director_duty') &&
+      !this.bondAbilities.includes(id) &&
+      this.rng.next() * 100 < 33
+    ) {
+      this.bondAbilities.push(id);
+      this.applyBondEffects(id, 'abilityEffects');
+      this.lastBondNote = `「总监的责任」直接解锁了「${bond.abilityName || bond.name}」的进阶`;
+    }
     return true;
   }
 
@@ -243,6 +309,10 @@ export class Run {
     this.budget -= this.bondAbilityCost;
     this.bondAbilities.push(id);
     this.applyBondEffects(id, 'abilityEffects');
+    // 共同作战的青年：升级羁绊时同样恢复 5% 最大耐久
+    if ((this.passives || []).includes('young_ally')) {
+      this.repair(Math.max(1, Math.floor(this.vehicleMaxHp * 0.05)));
+    }
     return this.db.bonds.get(id);
   }
 
@@ -421,7 +491,9 @@ export class Run {
 
   rewardFor(node) {
     const kind = node.type === 'elite' ? 'elite' : node.type === 'boss' ? 'boss' : 'battle';
-    const budget = rollBudget(this.db, this.rng, kind);
+    let budget = rollBudget(this.db, this.rng, kind);
+    // 终有一日：战斗结束时得到的经费 +20%
+    if ((this.passives || []).includes('someday')) budget = Math.round(budget * 1.2);
     return { budget, isBoss: node.type === 'boss', isElite: node.type === 'elite' };
   }
 
@@ -441,6 +513,36 @@ export class Run {
   damageVehicle(n) {
     this.vehicleHp = Math.max(0, this.vehicleHp - n);
     if (this.vehicleHp <= 0) this.defeated = true;
+  }
+
+  // 雷蒙：一局中每战胜一位对手，耐久上限 +5；6 / 10 / 15 胜触发额外成长。
+  recordVictory() {
+    if (!this.stats) this.stats = {};
+    this.stats.wins = (this.stats.wins || 0) + 1;
+    const wins = this.stats.wins;
+    const has = (k) => (this.passives || []).includes(k);
+    const vCap = this.db.config.vehicle?.maxLevel || 5;
+    const hCap = this.db.config.human?.maxLevel || 5;
+    if (has('reionics_fight')) {
+      this.vehicleMaxHp += 5;
+      this.vehicleHp = Math.min(this.vehicleMaxHp, this.vehicleHp + 5);
+    }
+    if (wins === 6 && has('neo_battle_nizer')) {
+      this.humanUp.control = Math.min(hCap, this.humanUp.control + 1);
+      this.humanUp.physique = Math.min(hCap, this.humanUp.physique + 1);
+      this.humanUp.aim = Math.min(hCap, this.humanUp.aim + 1);
+    }
+    if (wins === 10 && has('not_for_domination')) {
+      this.vehicleUp.fuel = Math.min(vCap, this.vehicleUp.fuel + 1);
+      this.vehicleUp.firepower = Math.min(vCap, this.vehicleUp.firepower + 1);
+      if (this.vehicleUp.armor < vCap) {
+        this.vehicleUp.armor += 1;
+        this.vehicleMaxHp += 5;
+        this.vehicleHp = Math.min(this.vehicleMaxHp, this.vehicleHp + 5);
+      }
+    }
+    if (wins === 15 && has('scar_on_heart')) this.addBudget(400);
+    return wins;
   }
 
   restHealAmount() {
@@ -539,7 +641,8 @@ export class Run {
     });
     run.current = data.current || null;
     run.path = data.path || [];
-    run.stats = data.stats || { floors: 0, battles: 0, elites: 0, budgetEarned: 0, cardsPlayed: 0 };
+    run.stats = data.stats || { floors: 0, battles: 0, wins: 0, elites: 0, budgetEarned: 0, cardsPlayed: 0 };
+    if (run.stats.wins == null) run.stats.wins = 0;
     run.victory = !!data.victory;
     run.defeated = !!data.defeated;
     run.ensureAct();

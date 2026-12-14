@@ -88,16 +88,17 @@ export function upgradeScreen(app) {
   const v = app.db.config.vehicle;
   const hc = app.db.config.human;
   const fuelBond = run.bondBonus('fuel');
+  const L = run.labels || { mech: '机体', fuel: '燃油', firepower: '火力' };
 
   const vehicleRows = [
-    row(app, 'vehicle', 'fuel', '燃油', '每级 +1 回合续航',
+    row(app, 'vehicle', 'fuel', L.fuel, '每级 +1 回合续航',
       `续航 ${run.fuelMax} 回合`, `续航 ${run.fuelMax + 1} 回合`),
     row(app, 'vehicle', 'armor', '防护', '每级 +10% 护盾',
       `护盾 +${run.armorLevel * 10}% · 耐久 ${run.vehicleMaxHp}`, `护盾 +${(run.armorLevel + 1) * 10}% · 耐久 ${run.vehicleMaxHp + 5}`),
     row(app, 'vehicle', 'speed', '速度', '每级 -6% 连射衰减',
       `衰减 ${Math.max(0, v.accuracyDecay - (run.speedLevel + run.bondBonus('speed')) * v.speedReduce)}%`,
       `衰减 ${Math.max(0, v.accuracyDecay - (run.speedLevel + 1 + run.bondBonus('speed')) * v.speedReduce)}%`),
-    row(app, 'vehicle', 'firepower', '火力', '每级 +10% 伤害',
+    row(app, 'vehicle', 'firepower', L.firepower, '每级 +10% 伤害',
       `伤害 +${run.firepower * 10}%`, `伤害 +${(run.firepower + 1) * 10}%`),
   ];
 
@@ -106,8 +107,9 @@ export function upgradeScreen(app) {
       `${run.tigaName}生命 ${run.tigaMaxHp}`, `${run.tigaName}生命 ${Math.floor(run.vehicleMaxHp * run.ultra.hpMultiplier * (1 + (hc.physiqueScale / 100) * (run.humanUp.physique + 1)))}`),
     row(app, 'human', 'control', '操纵', '最终战回合',
       `${run.tigaName}存在 ${run.tigaTurns} 回合`, `${run.tigaName}存在 ${run.tigaTurns + hc.controlTurns} 回合`),
-    row(app, 'human', 'aim', '瞄准', '最终战暴击',
-      `暴击 ${run.critChance}%`, `暴击 ${run.critChance + hc.aimCrit}%`),
+    row(app, 'human', 'aim', '瞄准', `${L.mech}与奥特曼暴击`,
+      `${L.mech} ${run.vehicleCritChance}% / ${run.tigaName} ${run.critChance}%`,
+      `${L.mech} ${run.vehicleCritChance + hc.aimCrit}% / ${run.tigaName} ${run.critChance + hc.aimCrit}%`),
   ];
 
   return h(
@@ -137,7 +139,7 @@ export function upgradeScreen(app) {
           h('img', { class: 'upgrade-art', src: run.mech?.art || app.db.config.vehicle.art, alt: '' }),
           h('div', { class: 'upgrade-head' },
             h('h3', {}, run.mechName),
-            h('span', { class: 'sub' }, run.mech?.assist ? `协战 · ${run.mech.assist.name}` : fuelBond ? `燃油 +${fuelBond}（羁绊）` : 'GUTS 主力机')
+            h('span', { class: 'sub' }, run.mech?.assist ? `协战 · ${run.mech.assist.name}` : fuelBond ? `${L.fuel} +${fuelBond}（羁绊）` : 'GUTS 主力机')
           ),
           ...vehicleRows
         ),
@@ -146,7 +148,7 @@ export function upgradeScreen(app) {
           { class: 'upgrade-panel panel' },
           h('img', { class: 'upgrade-art daigo-art', src: daigoArt, alt: '' }),
           h('div', { class: 'upgrade-head' },
-            h('h3', {}, '真角大古'),
+            h('h3', {}, run.name),
             h('span', { class: 'sub' }, '最终战生效')
           ),
           ...humanRows

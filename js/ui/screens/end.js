@@ -53,7 +53,7 @@ export function endScreen(app) {
       scenario ? h('span', { class: 'end-who-div' }) : null,
       h('span', { class: 'end-who-item' }, h('em', {}, '人间体'), h('b', {}, run.name)),
       h('span', { class: 'end-who-div' }),
-      h('span', { class: 'end-who-item' }, h('em', {}, '机体'), h('b', {}, mechName))
+      h('span', { class: 'end-who-item' }, h('em', {}, run.labels?.mech || '机体'), h('b', {}, mechName))
     ),
     transformed
       ? h(

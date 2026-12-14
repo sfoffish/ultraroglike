@@ -9,6 +9,7 @@ function lockNote(p) {
 
 function profileCard(app, p, ctx) {
   const { info, owned, mech, unlocked } = ctx;
+  const L = { mech: '机体', fuel: '燃油', ...(p.labels || {}) };
   // 自定义主角可以用玩家自己上传的头像
   const art = p.custom ? app.meta?.customArt || '' : p.art;
   const card = h(
@@ -24,15 +25,21 @@ function profileCard(app, p, ctx) {
     h(
       'div',
       { class: 'proto-mech' },
-      h('div', { class: 'pm-head' }, `${p.custom ? '道具' : p.ultraman ? '变身器' : '道具'} · ${p.device || '待补'}`),
+      h('div', { class: 'pm-head' }, `${p.custom || p.summon ? '道具' : p.ultraman ? '变身器' : '道具'} · ${p.device || '待补'}`),
       h(
         'div',
         { class: 'pm-stats' },
-        p.custom ? '形态 · 出击时选择奥特曼' : p.ultraman ? `变身之后 · ${p.ultraman}` : '形态 · 不变身'
+        p.custom
+          ? '形态 · 出击时选择奥特曼'
+          : p.summon
+            ? `召唤之后 · ${p.ultraman || '怪兽'}`
+            : p.ultraman
+              ? `变身之后 · ${p.ultraman}`
+              : '形态 · 不变身'
       ),
       mech
-        ? h('div', { class: 'pm-stats' }, `机体 · ${mech.name}　耐久 ${mech.maxHp} · 能量 ${mech.energy} · 抽 ${mech.draw} · 燃油 ${mech.fuelBase}`)
-        : h('div', { class: 'pm-stats' }, p.custom ? '机体 · 出击时自由选择' : '机体 · 尚未配置'),
+        ? h('div', { class: 'pm-stats' }, `${L.mech} · ${mech.name}　耐久 ${mech.maxHp} · 能量 ${mech.energy} · 抽 ${mech.draw} · ${L.fuel} ${mech.fuelBase}`)
+        : h('div', { class: 'pm-stats' }, p.custom ? `${L.mech} · 出击时自由选择` : `${L.mech} · 尚未配置`),
       mech && mech.assist
         ? h('div', { class: 'pm-assist' }, h('b', {}, `协战 · ${mech.assist.name}`), h('span', {}, `　${mech.assist.desc}`))
         : null
