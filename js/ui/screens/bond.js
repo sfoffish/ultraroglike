@@ -24,6 +24,8 @@ export function bondScreen(app) {
     ? app.db.bondList
     : app.db.bondList.filter((b) => (b.protagonist || 'daigo') === protagonist);
   const mech = app.bondMech ? app.bondMech() : null;
+  const hostDef = app.db.config.protagonists?.find((p) => p.id === protagonist);
+  const mechLabel = hostDef?.labels?.mech || '机体';
   const limit = app.bondPickLimit ? app.bondPickLimit() : 1;
   const picked = Array.isArray(app.bondDraft) ? app.bondDraft : [];
   const multi = limit > 1;
@@ -39,7 +41,7 @@ export function bondScreen(app) {
       { class: 'panel-sub' },
       noBonds
         ? '这一位人间体还没有羁绊同伴，直接出击吧。'
-        : `机体 T${mech?.tier || 1}：出发前可以先带 ${limit} 位羁绊${multi ? `（已选 ${picked.length} / ${limit}）` : ''}。之后还能在事件里招募更多。` +
+        : `${mechLabel} T${mech?.tier || 1}：出发前可以先带 ${limit} 位羁绊${multi ? `（已选 ${picked.length} / ${limit}）` : ''}。之后还能在事件里招募更多。` +
             (custom ? '自定义人间体的羁绊不限出身，谁的都可能出现。' : '')
     ),
     h(

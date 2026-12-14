@@ -19,8 +19,9 @@ export function topBar(app) {
   const act = run.act;
   const fuel = b && b.phase === 'vehicle' ? b.fuel : run.fuelMax;
   const fuelMax = b && b.phase === 'vehicle' ? b.fuelMax : run.fuelMax;
+  const L = run.labels || { fuel: '燃油' };
 
-  const pips = h('div', { class: 'fuel-pips', title: '燃油：每次行动消耗 1 点，耗尽后需补给 1 回合' });
+  const pips = h('div', { class: 'fuel-pips', title: `${L.fuel}：每次行动消耗 1 点，耗尽后需补给 1 回合` });
   for (let i = 0; i < Math.max(fuelMax, 1); i++) {
     pips.appendChild(h('i', { class: i < fuel ? 'on' : '' }));
   }
@@ -46,7 +47,7 @@ export function topBar(app) {
     h(
       'div',
       { class: 'tb-group' },
-      h('span', { class: 'tb-label' }, inTiga ? '剩余' : '燃油'),
+      h('span', { class: 'tb-label' }, inTiga ? '剩余' : L.fuel),
       inTiga ? h('span', { class: 'gold', style: { fontSize: '12px' } }, `${b.tiga.turnsLeft} 回合`) : pips
     ),
     bondStrip(app),

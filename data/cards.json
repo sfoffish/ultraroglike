@@ -867,7 +867,7 @@
       "rarity": "epic",
       "cost": 1,
       "glyph": "体",
-      "text": "切换为分离形态：协战改为每回合 +3 护盾并净化 1 层装甲破损/侵蚀；龙卷雷鸣变为三机齐射。",
+      "text": "切换为分离形态：协战改为每回合 +3 护盾并净化 1 层装甲破损/炙蚀；龙卷雷鸣变为三机齐射。",
       "effects": [
         {
           "type": "separate"
@@ -1106,7 +1106,7 @@
       "cost": 2,
       "glyph": "燃",
       "damageType": "firepower",
-      "text": "造成 9 点伤害，给予 3 层侵蚀。",
+      "text": "造成 9 点伤害，给予 3 层炙蚀。",
       "effects": [
         {
           "type": "damage",
@@ -1199,7 +1199,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "引",
-      "text": "本回合内，每次攻击额外造成目标身上「侵蚀」层数的伤害。",
+      "text": "本回合内，每次攻击额外造成目标身上「炙蚀」层数的伤害。",
       "effects": [
         {
           "type": "detonator"
@@ -1259,7 +1259,7 @@
       "cost": 2,
       "glyph": "酸",
       "damageType": "firepower",
-      "text": "造成 5 点火力伤害，赋予 1 层「侵蚀」，并令目标身上的侵蚀层数翻倍。",
+      "text": "造成 5 点火力伤害，赋予 1 层「炙蚀」，并令目标身上的炙蚀层数翻倍。",
       "effects": [
         {
           "type": "damage",
@@ -2441,7 +2441,7 @@
       "cost": 2,
       "glyph": "鹰",
       "damageType": "firepower",
-      "text": "对所有敌人造成 10 点火力伤害，并给予 1 层侵蚀。",
+      "text": "对所有敌人造成 10 点火力伤害，并给予 1 层炙蚀。",
       "effects": [
         {
           "type": "damage_all",
@@ -2583,7 +2583,7 @@
       "cost": 1,
       "glyph": "毒",
       "damageType": "physical",
-      "text": "造成 6 点物理伤害，并赋予 2 层侵蚀。",
+      "text": "造成 6 点物理伤害，并赋予 2 层炙蚀。",
       "effects": [
         {"type": "damage", "amount": 6},
         {"type": "status_enemy", "status": "poison", "amount": 2}
@@ -2860,6 +2860,359 @@
       "effects": [
         {"type": "damage", "amount": 8},
         {"type": "status_enemy", "status": "vulnerable", "amount": 1, "chance": 17}
+      ]
+    },
+    {
+      "id": "max_galaxy_charge",
+      "name": "麦克斯银河充能",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "银",
+      "text": "获得 5 回合光明、3 回合弹药充足。",
+      "effects": [
+        {"type": "status_self", "status": "light", "amount": 5},
+        {"type": "status_self", "status": "ammo", "amount": 3}
+      ]
+    },
+    {
+      "id": "final_meteor",
+      "name": "最终流星技术",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "流",
+      "text": "获得 2 回合爆发、2 回合弹药充足，自身获得 10 层炙蚀；第三、四幕关底战时改为 3 回合爆发、3 回合弹药充足、110 层炙蚀。",
+      "effects": [
+        {"type": "final_meteor"}
+      ]
+    },
+    {
+      "id": "companion_thoughts",
+      "name": "伙伴的思念",
+      "mode": "tiga",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "念",
+      "damageType": "light",
+      "text": "获得 1 回合爆发、10 点护盾；对敌方单体造成 15 点光线伤害。",
+      "effects": [
+        {"type": "damage", "amount": 15},
+        {"type": "block", "amount": 10},
+        {"type": "status_self", "status": "burst", "amount": 1}
+      ]
+    },
+    {
+      "id": "rescue_red_ball",
+      "name": "救援的红球",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "球",
+      "text": "本回合所有卡消耗的能量 -1。",
+      "effects": [
+        {"type": "cost_down", "amount": 1}
+      ]
+    },
+    {
+      "id": "g_barrier",
+      "name": "银河屏障",
+      "mode": "tiga",
+      "form": "ginga",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "屏",
+      "text": "获得 9 点护盾。",
+      "effects": [
+        {"type": "block", "amount": 9}
+      ]
+    },
+    {
+      "id": "g_spark_shot",
+      "name": "银河火花射击",
+      "mode": "tiga",
+      "form": "ginga",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "火",
+      "damageType": "light",
+      "text": "造成 9 点光线伤害。",
+      "effects": [
+        {"type": "damage", "amount": 9}
+      ]
+    },
+    {
+      "id": "g_cross_shoot",
+      "name": "银河穿击光线",
+      "mode": "tiga",
+      "form": "ginga",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "穿",
+      "damageType": "light",
+      "text": "造成 15 点光线伤害。",
+      "effects": [
+        {"type": "damage", "amount": 15}
+      ]
+    },
+    {
+      "id": "g_thunder",
+      "name": "银河雷电",
+      "mode": "tiga",
+      "form": "ginga",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "雷",
+      "damageType": "light",
+      "text": "造成 6 点光线伤害，共 3 次。",
+      "effects": [
+        {"type": "damage", "amount": 6, "times": 3}
+      ]
+    },
+    {
+      "id": "g_slash",
+      "name": "银河切割",
+      "mode": "tiga",
+      "form": "ginga",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "割",
+      "damageType": "physical",
+      "text": "造成 12 点物理伤害，给予 1 层装甲破损。",
+      "effects": [
+        {"type": "damage", "amount": 12},
+        {"type": "status_enemy", "status": "vulnerable", "amount": 1}
+      ]
+    },
+    {
+      "id": "g_change_strium",
+      "name": "变身为银河斯特利姆",
+      "mode": "tiga",
+      "form": "ginga",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "斯",
+      "text": "变身为银河斯特利姆：本场战斗不再回落。",
+      "effects": [
+        {"type": "duo_v2", "side": "ginga"}
+      ]
+    },
+    {
+      "id": "s_strium_beam",
+      "name": "斯特利姆光线",
+      "mode": "tiga",
+      "form": "ginga_strium",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 3,
+      "glyph": "斯",
+      "damageType": "light",
+      "text": "造成 22 点光线伤害，获得 1 回合爆发。",
+      "effects": [
+        {"type": "damage", "amount": 22},
+        {"type": "status_self", "status": "burst", "amount": 1}
+      ]
+    },
+    {
+      "id": "s_strium_burst",
+      "name": "斯特利姆冲击",
+      "mode": "tiga",
+      "form": "ginga_strium",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "冲",
+      "damageType": "light",
+      "text": "造成 8 点光线伤害。",
+      "effects": [
+        {"type": "damage", "amount": 8}
+      ]
+    },
+    {
+      "id": "a_metallium",
+      "name": "梅塔利姆光线",
+      "mode": "tiga",
+      "form": "ginga_strium",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "梅",
+      "damageType": "light",
+      "text": "造成 18 点光线伤害，给予 1 层装甲破损。",
+      "effects": [
+        {"type": "damage", "amount": 18},
+        {"type": "status_enemy", "status": "vulnerable", "amount": 1}
+      ]
+    },
+    {
+      "id": "g_specium",
+      "name": "斯派修姆光线",
+      "mode": "tiga",
+      "form": "ginga_strium",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "斯",
+      "damageType": "light",
+      "text": "造成 25 点光线伤害。",
+      "effects": [
+        {"type": "damage", "amount": 25}
+      ]
+    },
+    {
+      "id": "v_victorium_ray",
+      "name": "维克特利姆射线",
+      "mode": "tiga",
+      "form": "victory",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "维",
+      "damageType": "light",
+      "text": "造成 14 点光线伤害。",
+      "effects": [
+        {"type": "damage", "amount": 14}
+      ]
+    },
+    {
+      "id": "v_victorium_slash",
+      "name": "维克特利姆斩击",
+      "mode": "tiga",
+      "form": "victory",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "斩",
+      "damageType": "physical",
+      "text": "造成 8 点物理伤害。",
+      "effects": [
+        {"type": "damage", "amount": 8}
+      ]
+    },
+    {
+      "id": "v_shepardon_sword",
+      "name": "谢帕顿圣剑",
+      "mode": "tiga",
+      "form": "victory",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "剑",
+      "damageType": "physical",
+      "text": "造成 13 点物理伤害，给予 1 层装甲破损。",
+      "effects": [
+        {"type": "damage", "amount": 13},
+        {"type": "status_enemy", "status": "vulnerable", "amount": 1}
+      ]
+    },
+    {
+      "id": "v_change_knight",
+      "name": "变身为骑士维克特利",
+      "mode": "tiga",
+      "form": "victory",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "骑",
+      "text": "变身为骑士维克特利：本场战斗不再回落。",
+      "effects": [
+        {"type": "duo_v2", "side": "victory"}
+      ]
+    },
+    {
+      "id": "k_knight_ray",
+      "name": "骑士维克特利姆射线",
+      "mode": "tiga",
+      "form": "victory_knight",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 3,
+      "glyph": "骑",
+      "damageType": "light",
+      "text": "造成 24 点光线伤害。",
+      "effects": [
+        {"type": "damage", "amount": 24}
+      ]
+    },
+    {
+      "id": "k_knight_slash",
+      "name": "骑士维克特利姆斩击",
+      "mode": "tiga",
+      "form": "victory_knight",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "骑",
+      "damageType": "physical",
+      "text": "造成 10 点物理伤害。",
+      "effects": [
+        {"type": "damage", "amount": 10}
+      ]
+    },
+    {
+      "id": "gv_break",
+      "name": "银河维克特利光线",
+      "mode": "tiga",
+      "form": "ginga_victory",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 3,
+      "glyph": "融",
+      "damageType": "light",
+      "text": "造成 34 点光线伤害。",
+      "effects": [
+        {"type": "damage", "amount": 34}
+      ]
+    },
+    {
+      "id": "gv_fusion_ray",
+      "name": "奥特融合光线",
+      "mode": "tiga",
+      "form": "ginga_victory",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "融",
+      "damageType": "light",
+      "text": "对所有敌人造成 12 点光线伤害。",
+      "effects": [
+        {"type": "damage_all", "amount": 12}
+      ]
+    },
+    {
+      "id": "switch_to_ginga",
+      "name": "切换到银河",
+      "mode": "tiga",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "换",
+      "text": "切换到银河，银维槽 +1。",
+      "effects": [
+        {"type": "duo_switch", "to": "ginga"}
+      ]
+    },
+    {
+      "id": "switch_to_victory",
+      "name": "切换到维克特利",
+      "mode": "tiga",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "换",
+      "text": "切换到维克特利，银维槽 +1。",
+      "effects": [
+        {"type": "duo_switch", "to": "victory"}
       ]
     }
   ]

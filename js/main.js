@@ -860,7 +860,7 @@ class App {
           t += 95 * scale;
           break;
         case 'fuel':
-          at(t, () => showPopup('vehicle', `燃油 +${e.amount}`, 'block'));
+          at(t, () => showPopup('vehicle', `${this.run?.labels?.fuel || '燃油'} +${e.amount}`, 'block'));
           t += 90 * scale;
           break;
         case 'drain':
@@ -958,7 +958,11 @@ class App {
           break;
         case 'transform':
           at(t, () => {
-            banner(this.run?.tigaName || '奥特曼', e.forced ? `${this.run?.mechName || '载具'}坠毁 · 光之代价` : '光之巨人 · 登场', 1700);
+            banner(
+              this.run?.tigaName || '奥特曼',
+              e.forced ? `${this.run?.mechName || '载具'}坠毁 · 光之代价` : this.run?.isSummonForm ? '怪兽 · 登场' : '光之巨人 · 登场',
+              1700
+            );
             document.body.classList.add('flash');
             setTimeout(() => document.body.classList.remove('flash'), 420);
           });
@@ -999,6 +1003,7 @@ class App {
     if (forcedTransform) {
       this.run.stats.battles++;
       this.run.defeated = phase !== 'won';
+      if (phase === 'won') this.run.recordVictory();
       this.clearSave();
       const settled = this.settleLight();
       this.payload = { win: phase === 'won', reason: 'transform', node, light: settled };
@@ -1018,6 +1023,8 @@ class App {
     }
     this.run.clearCurrent();
     this.run.stats.battles++;
+    // 雷蒙：每战胜一位对手都算一次（耐久上限与 6 / 10 / 15 胜奖励）
+    this.run.recordVictory();
     if (node && node.type === 'elite') this.run.stats.elites++;
     const repair = this.run.afterBattleRepair(this.db.config.afterBattleRepair || 0);
     this.run.repair(repair);
@@ -1212,12 +1219,17 @@ class App {
           break;
         case 'add_bond': {
           const ok = this.run.addBond(e.bond);
-          if (ok) summary.push(`获得羁绊「${this.db.bonds.get(e.bond)?.name || e.bond}」`);
+          if (ok) {
+            let text = `获得羁绊「${this.db.bonds.get(e.bond)?.name || e.bond}」`;
+            if (this.run.lastBondNote) text += ` · ${this.run.lastBondNote}`;
+            summary.push(text);
+          }
           else {
             this.run.addBudget(40);
             const full = this.run.bonds.length >= this.run.maxBonds;
             summary.push(full ? '羁绊已满，改为获得 40 经费' : '这名羁绊不在本局路线上，改为获得 40 经费');
           }
+          this.run.lastBondNote = null;
           break;
         }
         case 'add_bond_random': {
@@ -1225,11 +1237,14 @@ class App {
           if (pool.length && this.run.bonds.length < this.run.maxBonds) {
             const b = this.run.rng.pick(pool);
             this.run.addBond(b.id);
-            summary.push(`获得羁绊「${b.name}」`);
+            let text = `获得羁绊「${b.name}」`;
+            if (this.run.lastBondNote) text += ` · ${this.run.lastBondNote}`;
+            summary.push(text);
           } else {
             this.run.addBudget(40);
             summary.push('羁绊已满，改为获得 40 经费');
           }
+          this.run.lastBondNote = null;
           break;
         }
         case 'max_hp': {

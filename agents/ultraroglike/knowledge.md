@@ -31,17 +31,18 @@
 - 每回合结束三种都自然 -1；绿川麻衣进阶「我最喜欢的戴拿」让自己这三种不衰减。
 
 ### 暴击
-- 统一入口 `Battle.critChanceOf(actor)`：`run.critChance` + 锐视（keen_sight）×5 + 奥特曼阶段额外项。
-- `run.critChance` = 模板 `baseCrit`（20）+ 瞄准等级×`human.aimCrit`(10) + 羁绊 crit + 「不死的飞鸟」10。
-- 机体阶段也判定暴击（`vehicleDamage` 末尾），锐视按机体身上的层数算；变身时所有状态整体继承（见第 1 节第 7 条），锐视自然跟着走。
-- 奥特曼阶段额外项：`forms[form].crit`（戴拿闪亮 +10）+ `crit_up` 层数。
+- 统一入口 `Battle.critChanceOf(actor)`：机体取 `run.vehicleCritChance`、奥特曼取 `run.critChance`，再加上锐视（keen_sight）×5 与蓄力（crit_up）。
+- 基础暴击两边不同：机体 `config.vehicle.baseCrit` = 5，变身后模板 `baseCrit` = 20。
+- 共享加成 `run.critBonusShared` = 瞄准等级×`human.aimCrit`(10) + 羁绊 crit + 「不死身的飞鸟」10；机体与奥特曼同吃，这就是「瞄准提升的暴击两边都给」。
+- 机体阶段也判定暴击（`vehicleDamage` 末尾）；变身时所有状态整体继承（见第 1 节第 7 条），锐视与蓄力自然跟着走。
+- 奥特曼额外项：`forms[form].crit`（戴拿闪亮 +10）。
 - 暴击乘数 `critMultiplier()`：默认 ×2，「你那眼泪是什么」×3。
 - 怪物攻击：暴击率 = `ATK × (2 - 0.2×机体防护等级)%`（`enemyCritChance`），每段独立判定，暴击 ×2。
 - 暴击在防御/易伤之后、护盾之前结算。
 
 ### 战斗界面数值提示
 - 敌人卡片的「攻 / 防 / 速」都带 `data-tip`：`js/ui/screens/battle.js` 的 `enemyStatTips(b, e)` 按当前 Battle 现算——攻→暴击率与算式、防→减伤百分比与基础+词条拆分（光明无视、装甲破损 +50%、机械 dr）、速→速度评级 / 有效速度（含失衡/减速/迅捷）、负评级的连击 miss 率与「最快目标」用途。
-- 玩家面板新增「暴击」一行，同一套算式拆成 基础 + 瞄准 + 羁绊 + 被动 + 锐视。
+- 玩家面板新增「暴击」一行，同一套算式拆成 基础 + 瞄准 + 羁绊 + 被动 + 锐视 + 蓄力。
 - 提示气泡走 `js/ui/tooltip.js`：`data-tip` 第一行是标题，`\n` 换行其余是正文（CSS `white-space: pre-line`）。
 
 ### 敌方行动意图
@@ -77,7 +78,7 @@
 **正反抵消**：力量↔虚弱、火力↔弹尽、光线↔空能 在 `addStatus` 里先互相抵扣层数（3 炮火 + 2 弹尽 = 1 炮火），所以同一角色身上不会同时存在一对正反状态；伤害计算里的加减只是兜底（老存档 / 直接改 `statuses` 的情况）。
 | vulnerable | 装甲破损 | 受伤 +50%，回合 -1 |
 | weak | 干扰 | 伤害 -25%，回合 -1 |
-| poison | 侵蚀 | 回合开始失去等量耐久，然后 -1 |
+| poison | 炙蚀 | 回合开始失去等量耐久，然后 -1 |
 | light | 光明 | 光系角色攻击无视防御，1 回合 |
 | radiance | 光芒 | 非光系无法获得力量，1 回合 |
 | lifesteal | 能量吸收 | 攻击命中回复造成伤害 30%，1 回合 |
@@ -117,7 +118,7 @@
   - 绿川：每回合随机削敌一种三类层数 / 自身三类不衰减，且每回合 +1 力量。
 - 三机特有卡：
   - 斯佩里奥：火花轰炮 14 火力 +1 破甲；协战火力 +2。
-  - 胜利神鹰：龙卷雷鸣 18 光线 35% 麻痹；三体战术 1 费分离。分离后协战每回合 +3 盾并净化 1 破甲/侵蚀，龙卷雷鸣替换为三机齐射（3 费，10+6×火力等级，给弹药）。未分离协战：攻击后目标仍有盾则追加 5（穿透，每次出牌一次）。
+  - 胜利神鹰：龙卷雷鸣 18 光线 35% 麻痹；三体战术 1 费分离。分离后协战每回合 +3 盾并净化 1 破甲/炙蚀，龙卷雷鸣替换为三机齐射（3 费，10+6×火力等级，给弹药）。未分离协战：攻击后目标仍有盾则追加 5（穿透，每次出牌一次）。
   - 库拉克呼：新麦克斯炮 35 光线 25% 眩晕并清空自身护盾；居韦恩炮 15 伤害，对眩晕目标 +25%。
 
 ### 飞鸟的奥特曼：戴拿（dyna）
@@ -161,6 +162,56 @@
   - 幻影冰斧 `s_phantom_axe`：自定义主角本回合连续两张冰斧卡时追击；8 光线 + 17% 破甲。
 - 蓄力（`crit_up`）现在每回合降低 10 点（`decayStatuses` 单独处理，不再是 -1 层），30% 蓄力约持续 3 回合。
 - 8 台机体暂时没有立绘（`art` 为空，图鉴显示 T# 占位），需要单独出图。
+
+### 制作中的八位人间体（被动已入库，机体 / 羁绊未做）
+这八位仍是 `locked: true`（界面「内容制作中」），但 `protagonists[].passives` 与 `passiveInfo` 已经补齐，图鉴能看到五条被动：
+
+- 姬矢准 `himeya_jun`：战地摄像 `war_camera` / 疗伤的石之翼 `stone_wing` / 与宿命战斗 `fight_fate` / 绝不放弃希望 `hope_power` / 光是纽带 `light_bond`。
+- 千树怜 `chigusa_ren`：普罗米修斯之子 `prometheus_son` / 生命的倒计时 `life_countdown` / 竭尽全力的呐喊 `desperate_cry` / 星空之鸟欲渡大洋 `star_bird` / 拉斐尔 `raphael`。
+- 东马快斗 `toma_kaito`：共同作战的青年 `young_ally` / 文明监视员 `civilization_observer` / 麦克斯银河充能 `max_galaxy_charge` / 亲手抓住未来 `grab_future` / 我也是麦克斯 `i_am_max`。
+- 日比野未来 `hibi_mirai`：优秀新人 `excellent_rookie` / 保护了些什么 `protected_something` / 未来的每一天 `future_days` / 火焰的图案 `flame_pattern` / 珍藏的图拉依伽枪 `turayga_gun`。
+- 迫水真吾 `sakomizu_shingo`：终有一日 `someday` / 总监的责任 `director_duty` / 回应奥特曼的期盼 `ultraman_wish` / 一起去吧 `together` / 衷心的话语 `heartfelt_words`。
+- 杰克辛多 `jack_shindo`：火星救援 `mars_rescue` / 它自由了 `its_free` / 为自己的生命而骄傲 `proud_of_life` / 即便你赢了也是输 `even_if_you_win` / 火与混沌归于石中 `fire_chaos_stone`。
+- 建一凯恩 `kenichi_cain`：时间所剩无几 `time_running_out` / 比太阳还强的光 `brighter_than_sun` / 接化发 `jujutsu` / 同伴的救助 `companion_rescue` / 睁开眼睛就能看见我 `open_eyes`。
+- 雷蒙 `reimon`：雷奥尼克斯格斗 `reionics_fight` / Neo格斗仪 `neo_battle_nizer` / 并非为了支配的战斗 `not_for_domination` / 心口的伤痕 `scar_on_heart` / 一百头怪兽们，听听我的心声 `hundred_monsters`。
+
+实现钩子（都在 `battle.js` / `run.js`）：
+- `applyTurnStartPassives(first)`：战地摄像、与宿命战斗、亲手抓住未来、我也是麦克斯、竭尽全力的呐喊、未来的每一天；机体阶段与奥特曼阶段各调一次。
+- `stoneWingHeal` 在 `endTurn` 结算（`blockGainedThisTurn === 0` 才回血）；`countdownActive()` = `refueling` 或奥特曼 `turnsLeft <= 1`，`life_countdown` 在 `dealDamage` / `tickPoison` 里翻倍，`raphael` 同条件直接免伤。
+- `tryUltraRevive`：耐久归零时先于「母亲的相片 / 绝不会逃避」结算；`light_bond` 每消耗 1 回合回 35%，`turayga_gun` 消耗 1 回合回 10% 并把 `companion_thoughts` 排进 `bonusHand`，在下一回合抽完牌后由 `flushBonusHand` 塞进手牌（`temp: true`，不进牌堆）。
+- `Run.critBonusShared` 吃 `hope_power`；`Run.addBond` / `unlockBondAbility` 接 `young_ally`（回 5% 耐久）与 `director_duty`（33% 免费进阶，`lastBondNote` 给事件结算文案用）；`Run.rewardFor` 接 `someday`（经费 ×1.2）。
+- 新卡：`max_galaxy_charge`、`final_meteor`（效果类型 `final_meteor`，关底 + 第三 / 四幕判定在 `applyEffects`）、`companion_thoughts`。
+- 杰克辛多：`its_free` 在敌人死亡的 `dealDamage` / `tickPoison` 分支调 `itsFreeStun`；`even_if_you_win` / `jujutsu` 在 `addStatus` 拦下 `lifesteal` / `stall`；`proud_of_life` 直接加进机体 `drawCount` 与奥特曼 `drawTigaHand` 的手牌数；`light_sword` 现在在 `vehicleDamage` 里也吃（物理 ×1.25），所以「战斗开始」那段不是空 buff。
+- 建一凯恩：`time_running_out` 加在 `Run.tigaTurns`（`floor(vehicleUp.fuel / 2)`）；`companion_rescue` 在 `Run` 构造时把 2 张 `rescue_red_ball` 塞进 `deck`；`open_eyes` 与 `fire_chaos_stone` 都走 `applyTurnStartPassives(first)`。
+- 雷蒙：`Run.recordVictory()` 维护 `stats.wins`，每胜 +5 耐久上限，6 / 10 / 15 胜分别给人类三维 +1、车辆三维 +1、400 经费；`main.afterBattle` 在胜利分支调用（含道中强制变身胜利）。
+- 雷蒙的显示层：`protagonists[].mechAlias` 让 `Run.mech` 返回 name 被替换的浅拷贝（机体名显示「怪兽」），`Run.labels` 提供 `mech / fuel / firepower`（怪兽 / 饵食 / 膂力），顶栏、战斗面板、整备、地图、结算、休息、人间体 / 羁绊选择与战斗记录都读它。
+- 改名：`poison` 显示名「侵蚀」→「炙蚀」（id 不变）；诸星团被动「行星观测员」→「恒星观测员」（id `planet_observer` 不变，`battle.js` 的伤害来源文字同步）。
+
+### 礼堂光 & 翔（银河 / 维克特利：机制已接，机体与羁绊未做）
+`locked: true`，但 `config.ginga`、卡组与五条被动都已入库，`protagonists[].ultra = ginga`。
+
+- 双形态是**配置驱动**的：`config.<ultra>.duo = { label, max, sides: { side: { base, up } }, fusion, fusionRequire?, switchCards }`。
+  - 盖亚 / 阿古茹：label `SV`、sides `gaia`/`agul`、fusion `sv`、无 `fusionRequire`。
+  - 银河 / 维克特利：label `银维`、sides `ginga`/`victory`、fusion `ginga_victory`、`fusionRequire: "ginga_strium"`。
+- 入口全在 `battle.js`：`duoCfg / duoLabel / duoMax / duoSides / duoSideOf / duoForm` 取配置，`duoSwitch`（切换 + 涨槽）、`duoV2`（强化本侧）、`checkDuoFusion`（槽满 + 形态条件）、`mergeDuo`（合体换卡组）。强化状态存在 `this.duoUp[side]`，旧的 `gaiaV2 / agulV2` 已并入。
+- 切换卡每回合由 `drawTigaHand` 注入（`temp: true`，不占抽牌数），卡 id 来自 `duo.switchCards`；合体后不再注入。
+- 槽满时**仍允许切换但不涨槽**：合体可能要求特定形态（银河要斯特利姆），切过去才满足条件。
+- 登场形态：`toward_our_dream` → `duoUp.ginga`（登场即斯特利姆，`tiga.energyMax +1`）；`beyond_yesterday` → `duoUp.victory`（维克特利登场即骑士，`drawTigaHand` +1 张）；`ocean_light` / `undying_world` 同理给盖亚 / 阿古茹 V2。
+- 形态自带的加成写在 `config.<ultra>.forms[form]`：`energyBonus`（斯特利姆 / 银河维克特利 +1 能量上限，由 `refreshTigaEnergyMax()` 在登场 / 切换 / 合体时重算；回合开始回能读 `tiga.energyMax`，不再直接读 `ultraCfg.energy`）、`lightSwordPerTurn`（骑士维克特利 / 银河维克特利每回合 1 回合光剑，和 `blockPerTurn` / `dexterityPerTurn` 一起在 `beginPlayerTurn` 结算）。银河维克特利两条都继承。
+- 状态类被动挂在 `addStatus` 的玩家侧分支：`light_resonance`（获得光明 → +2 能源）、`meaning_of_life`（受到石化 → 回 5% 最大耐久）；`shepardon_doll` 在 `beginPlayerTurn` 里按 `turn % 3 === 0` 给自己 1 回合光明。
+- 斯特利姆借用奥特兄弟的光线：`g_specium`（银河版斯派修姆，2 费 25，**不带**千兆追击）、`s_emerium`（赛文）、`a_metallium`（艾斯，2 费 18 + 破甲，新卡）。初代自己的 `u_specium` 仍保留「能源 >3 追 `u_giga_specium`」，两张同名卡是刻意分开的。卡的 `form` 字段只是归类，不限制谁能用——盖亚的屏障卡也跨形态共用。
+
+### 只有名字的四位（效果待写）
+大空大地 `daichi` / 红凯 `hong_kai` / 朝仓陆 `asakura_riku` / 伊栗贺令人 `izuka_reito`：`passives` 与 `passiveInfo` 已登记十个字的名字，`desc` 统一为「效果制作中。」，引擎里没有对应钩子，图鉴可查看。
+
+### 2026-12-14 被动 / 羁绊数值调整
+- 美川典子进阶「现在应该解除你的禁闭」：免疫眩晕之外，被施加眩晕时恢复 3% 最大耐久（`addStatus` 的 `stun` 拦截分支）。
+- 何志参谋进阶「保护我热爱的人类」：驾驶机体时每回合抽卡 +2（`drawCount` 的 `kashiwa` 项，仅机体阶段）。
+- 岚大助「超人之躯」：单段攻击伤害 -2 → -3。
+- 居间惠进阶「我也不再相信命运」：从“获得护盾 +30%”收紧为“使用卡牌获得的护盾 +30%”（`gainBlock(..., { fromCard: true })`，只有卡牌 `block` 效果带这个标记）。
+- 风森正辉「觉悟的象征」：不再 +1 持续回合，改为造成伤害时 25% 给目标 1 回合干扰（`dealDamage` 的 `awakening` 钩子）；`Run.tigaTurns` 已移除旧的 `awakening` +1。
+- 伊初光弘·火力改造：开场 3 层炮火 → 3 层能源（和龙五郎的 3 炮火不再重复）。
+- 赛文上司·只有一个忠告：开场 1 层战术分析 → 开场能量 -1、获得 1 回合爆发（羁绊效果 `first_turn_energy` 记录 `firstTurnEnergyPenalty`，在第一回合能量结算后扣除）。
 
 ## 4. 光粒子与元进度
 

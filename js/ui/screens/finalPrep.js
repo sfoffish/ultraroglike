@@ -14,7 +14,7 @@ export function finalPrepScreen(app) {
       h(
         'div',
         { class: 'prep-stats' },
-        h('div', {}, `机体耐久 ${run.vehicleHp} / ${run.vehicleMaxHp}`),
+        h('div', {}, `${run.labels?.mech || '机体'}耐久 ${run.vehicleHp} / ${run.vehicleMaxHp}`),
         h('div', {}, `经费 ${run.budget}`),
         h('div', {}, `羁绊 ${run.bonds.length} 人 · 已进阶 ${run.bondAbilities.length} 人`)
       ),

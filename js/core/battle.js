@@ -30,6 +30,24 @@ const OPPOSITE_STATUS = {
   out_of_ammo: 'firepower',
 };
 
+// 不良状态（千树怜「星空之鸟欲渡大洋」判定用）
+const DEBUFF_STATUS = [
+  'poison',
+  'weak',
+  'vulnerable',
+  'imbalance',
+  'freeze',
+  'paralyze',
+  'petrify',
+  'stun',
+  'weathering',
+  'weakness',
+  'out_of_ammo',
+  'power_drain',
+  'stall',
+  'intel',
+];
+
 // 奥特六兄弟：佐菲、初代、赛文、杰克、艾斯、泰罗。
 // 「奥特兄弟必杀光线」这类招式按对手的奥特曼身份判定，人间体阶段同样生效。
 const ULTRA_BROTHERS = new Set(['佐菲', '奥特曼', '奥特赛文', '杰克奥特曼', '艾斯奥特曼', '泰罗奥特曼']);
@@ -49,6 +67,8 @@ export class Battle {
     this.encounter = encounter;
     this.cfg = db.config;
     this.mech = run.mech;
+    // 人间体的显示名词（雷蒙：机体→怪兽、燃油→饵食、火力→膂力）
+    this.labels = run.labels || { mech: '机体', fuel: '燃油', firepower: '火力' };
     this.isFinal = encounter.kind === 'final';
     // 第四幕的遭遇标了这个：机体在此坠毁没有变身机会，直接判负
     this.noTransformOnCrash = !!encounter.noTransformOnCrash;
@@ -61,6 +81,8 @@ export class Battle {
     this.uidSeq = 0;
     // 战斗中动态生成卡牌的 uid（奥特飞鹰分离 / 合体追加的特有卡）
     this.cardUid = 0;
+    // 续命被动排队等待加入手牌的卡（见 addCardToHand / flushBonusHand）
+    this.bonusHand = [];
     this.refueling = false;
     this.refuelFreeUsed = false;
     this.pendingTransform = false;
@@ -83,9 +105,11 @@ export class Battle {
     this.crashNoTransform = false;
     this.speedTemp = 0;
     this.turnDamageBonus = 0;
+    // 赛文上司·只有一个忠告：战斗开始时的能量代价，在第一回合扣掉
+    this.firstTurnEnergyPenalty = 0;
     // 本回合所有卡的费用减免（空仓战法），回合开始时归零
     this.costDown = 0;
-    // 引爆器：本回合每次攻击额外造成目标侵蚀层数的伤害
+    // 引爆器：本回合每次攻击额外造成目标炙蚀层数的伤害
     this.detonator = false;
     this.attackedThisTurn = false;
     this.defendedThisTurn = false;
@@ -136,6 +160,7 @@ export class Battle {
       // 风森正辉
       friendship: plist.includes('friendship'),
       noRegret: plist.includes('no_regret'),
+      awakening: plist.includes('awakening'),
       evolutionTree: plist.includes('evolution_tree'),
       // 乡秀树
       matSalute: plist.includes('mat_salute'),
@@ -178,12 +203,53 @@ export class Battle {
       gentlePower: plist.includes('gentle_power'),
       flyWithYou: plist.includes('fly_with_you'),
       believe: plist.includes('believe'),
+      // 姬矢准
+      warCamera: plist.includes('war_camera'),
+      stoneWing: plist.includes('stone_wing'),
+      fightFate: plist.includes('fight_fate'),
+      lightBond: plist.includes('light_bond'),
+      // 千树怜
+      prometheusSon: plist.includes('prometheus_son'),
+      lifeCountdown: plist.includes('life_countdown'),
+      desperateCry: plist.includes('desperate_cry'),
+      starBird: plist.includes('star_bird'),
+      raphael: plist.includes('raphael'),
+      // 东马快斗
+      civilizationObserver: plist.includes('civilization_observer'),
+      grabFuture: plist.includes('grab_future'),
+      iAmMax: plist.includes('i_am_max'),
+      // 日比野未来
+      excellentRookie: plist.includes('excellent_rookie'),
+      protectedSomething: plist.includes('protected_something'),
+      futureDays: plist.includes('future_days'),
+      flamePattern: plist.includes('flame_pattern'),
+      turaygaGun: plist.includes('turayga_gun'),
+      // 迫水真吾
+      together: plist.includes('together'),
+      heartfeltWords: plist.includes('heartfelt_words'),
+      // 杰克辛多
+      marsRescue: plist.includes('mars_rescue'),
+      itsFree: plist.includes('its_free'),
+      proudOfLife: plist.includes('proud_of_life'),
+      evenIfYouWin: plist.includes('even_if_you_win'),
+      fireChaosStone: plist.includes('fire_chaos_stone'),
+      // 建一凯恩
+      brighterThanSun: plist.includes('brighter_than_sun'),
+      jujutsu: plist.includes('jujutsu'),
+      openEyes: plist.includes('open_eyes'),
+      // 雷蒙
+      hundredMonsters: plist.includes('hundred_monsters'),
+      // 礼堂光 & 翔
+      lightResonance: plist.includes('light_resonance'),
+      shepardonDoll: plist.includes('shepardon_doll'),
+      meaningOfLife: plist.includes('meaning_of_life'),
+      towardOurDream: plist.includes('toward_our_dream'),
+      beyondYesterday: plist.includes('beyond_yesterday'),
     };
 
-    // 盖亚 & 阿古茹：SV 进度与 V2 状态
+    // 双形态机制（盖亚 & 阿古茹 / 银河 & 维克特利）：合体槽与各侧强化状态
     this.sv = 0;
-    this.gaiaV2 = false;
-    this.agulV2 = false;
+    this.duoUp = {};
     this.duoMerged = false;
     this.duoSwitchGiven = false;
     this.duoUid = 0;
@@ -355,6 +421,8 @@ export class Battle {
           this.gainBlock(this.v, e.amount);
         } else if (e.type === 'draw') {
           this.drawCards(e.amount);
+        } else if (e.type === 'first_turn_energy') {
+          this.firstTurnEnergyPenalty += e.amount || 1;
         }
       }
     }
@@ -385,7 +453,7 @@ export class Battle {
     if (this.run.hasBond('fuji') && this.hasAbility('fuji')) {
       this.fuelMax += 2;
       this.fuel += 2;
-      this.logMsg('「加班的咖啡」：燃油上限 +2');
+      this.logMsg(`「加班的咖啡」：${this.labels.fuel}上限 +2`);
     }
     // 桐山薰·V3的支援：开场眩晕耐久最少的敌人
     if (this.run.hasBond('kiriyama')) {
@@ -414,6 +482,11 @@ export class Battle {
       const info = this.summonInfo(e);
       if (info && info.first) this.summonMinion(e, '初次登场就');
     }
+    // 日比野未来·保护了些什么：战斗开始时 2 层护盾强化
+    if (this.passives.protectedSomething) {
+      this.addStatus(this.v, 'dexterity', 2);
+      this.logMsg('「保护了些什么」：护盾强化 +2');
+    }
     this.beginPlayerTurn(true);
     this.applyStartAssist();
     return this.fx;
@@ -428,6 +501,14 @@ export class Battle {
   beginPlayerTurn(first = false) {
     this.turn++;
     this.playerTurns++;
+    // 礼堂光·谢帕顿人偶：回合数为 3 的倍数时，为自身施加 1 回合光明
+    if (this.passives.shepardonDoll && this.turn % 3 === 0) {
+      const self = this.actor;
+      if (self) {
+        this.addStatus(self, 'light', 1);
+        this.logMsg('「谢帕顿人偶」：谢帕顿的灵力附身，光明 1 回合');
+      }
+    }
     this.lastTurnDamageTaken = this.damageTakenThisTurn;
     this.damageTakenThisTurn = 0;
     this.switchCount = 0;
@@ -528,7 +609,7 @@ export class Battle {
         } else {
           this.refueling = true;
           this.v.energy = 0;
-          this.logMsg('—— 燃油耗尽，本回合补给 ——');
+          this.logMsg(`—— ${this.labels.fuel}耗尽，本回合补给 ——`);
           this.fx.push({ kind: 'refuel', active: true });
           return;
         }
@@ -536,7 +617,16 @@ export class Battle {
         this.refueling = false;
       }
       this.turnDamageBonus = 0;
+      this.applyTurnStartPassives(first);
       this.v.energy = this.v.energyMax + this.desperateEnergy(this.v);
+      // 赛文上司·只有一个忠告：第一回合能量 -1（换取 1 回合爆发）
+      if (this.firstTurnEnergyPenalty) {
+        const n = this.firstTurnEnergyPenalty;
+        this.firstTurnEnergyPenalty = 0;
+        this.v.energy = Math.max(0, this.v.energy - n);
+        this.fx.push({ kind: 'assist', name: '只有一个忠告', text: `能量 -${n}` });
+        this.logMsg(`「只有一个忠告」：本回合能量 -${n}`);
+      }
       if (this.v.statuses.ammo) {
         this.v.energy += 1;
         this.fx.push({ kind: 'status', target: this.v.uid, status: 'ammo', amount: this.v.statuses.ammo });
@@ -548,7 +638,7 @@ export class Battle {
         this.v.statuses.stun -= 1;
         if (this.v.statuses.stun <= 0) delete this.v.statuses.stun;
         this.fx.push({ kind: 'skip', target: this.v.uid, status: 'stun' });
-        this.logMsg('机体处于眩晕：本回合只恢复 1 点能量');
+        this.logMsg(`${this.labels.mech}处于眩晕：本回合只恢复 1 点能量`);
         denied = true;
       }
       this.applyTurnAssist();
@@ -572,9 +662,12 @@ export class Battle {
         denied = true;
         break;
       }
-      // 无悔的大罪：被眩晕 / 石化 / 冻结 / 麻痹时也留 1 点能量
-      if (this.passives.noRegret && denied) this.v.energy = Math.max(this.v.energy, 1);
-      this.logMsg(`—— 第 ${this.turn} 回合 · 剩余燃油 ${this.fuel} ——`);
+      // 无悔的大罪：被眩晕 / 石化 / 冻结 / 麻痹时也留 2 点能量
+      if (this.passives.noRegret && denied) {
+        this.v.energy = Math.max(this.v.energy, 2);
+        this.logMsg('「无悔的大罪」：本回合仍保留 2 点能量');
+      }
+      this.logMsg(`—— 第 ${this.turn} 回合 · 剩余${this.labels.fuel} ${this.fuel} ——`);
       this.tickPoison(this.v);
       if (this.checkEnd()) return;
       const pb = this.v.statuses.power_block || 0;
@@ -585,10 +678,12 @@ export class Battle {
         (this.v.statuses.power_draw || 0) +
         (first && this.passives.beginning ? 2 : 0) +
         (this.passives.morningStar && this.v.hp / this.v.maxHp < 0.5 ? 2 : 0) +
-        ((this.run.bondAbilities || []).includes('kashiwa') ? 1 : 0);
+        (this.passives.proudOfLife && this.v.hp / this.v.maxHp > 0.75 ? 1 : 0) +
+        ((this.run.bondAbilities || []).includes('kashiwa') ? 2 : 0);
       if (first && this.passives.beginning) this.logMsg('「一切的开始」：第一回合多抽 2 张卡');
       this.applyTurnBonds();
       this.drawCards(drawCount);
+      this.flushBonusHand();
       return;
     }
 
@@ -613,11 +708,13 @@ export class Battle {
       this.fx.push({ kind: 'defeat', reason: 'time' });
       return;
     }
-    this.tiga.energy = this.ultraCfg.energy + this.desperateEnergy(this.tiga);
-    // 形态加成：强壮型每回合开始获得护盾
+    this.tiga.energy = this.tiga.energyMax + this.desperateEnergy(this.tiga);
+    this.applyTurnStartPassives(first);
+    // 形态加成：强壮型每回合护盾 / 骑士维克特利每回合光剑
     const formBonus = this.ultraCfg.forms?.[this.tiga.form] || {};
     if (formBonus.blockPerTurn) this.gainBlock(this.tiga, formBonus.blockPerTurn);
     if (formBonus.dexterityPerTurn) this.addStatus(this.tiga, 'dexterity', formBonus.dexterityPerTurn);
+    if (formBonus.lightSwordPerTurn) this.addStatus(this.tiga, 'light_sword', formBonus.lightSwordPerTurn);
     let deniedT = !!this.tiga.statuses.stun;
     if (this.tiga.statuses.stun) {
       this.tiga.energy = Math.min(1, this.tiga.energy);
@@ -645,8 +742,11 @@ export class Battle {
       deniedT = true;
       break;
     }
-    // 无悔的大罪：被眩晕 / 石化 / 冻结 / 麻痹时也留 1 点能量
-    if (this.passives.noRegret && deniedT) this.tiga.energy = Math.max(this.tiga.energy, 1);
+    // 无悔的大罪：被眩晕 / 石化 / 冻结 / 麻痹时也留 2 点能量
+    if (this.passives.noRegret && deniedT) {
+      this.tiga.energy = Math.max(this.tiga.energy, 2);
+      this.logMsg('「无悔的大罪」：本回合仍保留 2 点能量');
+    }
     this.tickPoison(this.tiga);
     if (this.checkEnd()) return;
     // 装甲板吸能会把回合数抬到上限以上，这里用 turnsMax 保证回合编号从 1 开始
@@ -654,19 +754,20 @@ export class Battle {
     this.logMsg(`—— ${this.run.tigaName}第 ${turnNo} 回合 · 剩余 ${this.tiga.turnsLeft} ——`);
     this.rollBecomeLight();
     this.applyTurnBonds();
-    // 盖亚 & 阿古茹：每回合重置切换卡，并按敌方数量积攒 SV
-    if (this.ultraCfg.duo) {
+    // 双形态：每回合重置切换卡；「这个世界绝不会灭亡」按敌人数积攒合体槽
+    if (this.duoCfg) {
       this.duoSwitchGiven = false;
       if (this.passives.undyingWorld && !this.duoMerged) {
         const n = this.aliveEnemies().length;
         if (n > 0) {
-          this.sv = Math.min(5, this.sv + n);
-          this.logMsg(`「这个世界绝不会灭亡」：敌方 ${n} 体，SV ${this.sv} / 5`);
-          if (this.sv >= 5) this.mergeDuo(false);
+          this.sv = Math.min(this.duoMax, this.sv + n);
+          this.logMsg(`「这个世界绝不会灭亡」：敌方 ${n} 体，${this.duoLabel} ${this.sv} / ${this.duoMax}`);
+          this.checkDuoFusion(false);
         }
       }
     }
     this.drawTigaHand();
+    this.flushBonusHand();
   }
 
   endTurn() {
@@ -683,6 +784,7 @@ export class Battle {
     const target = this.actor;
     this.decayStatuses(target);
     this.applyEndTurnBonds();
+    this.stoneWingHeal(target);
     this.risingSunHeal(target);
     this.kingMiracle();
     // 只要肯去相信：残血敌人退场
@@ -705,7 +807,7 @@ export class Battle {
       this.fuel = this.fuelMax;
       this.refueling = false;
       this.fx.push({ kind: 'refuel', active: false });
-      this.logMsg('补给完成，燃油已加满');
+      this.logMsg(`补给完成，${this.labels.fuel}已加满`);
     } else if (this.phase === 'vehicle') {
       // 古桥茂·团一定还活着（进阶）：15% 几率本回合不消耗燃料
       if (
@@ -808,13 +910,13 @@ export class Battle {
     this.applyEffects(view, target);
     // 飞鹰解体攻击：多段卡额外打一次「机体速度」的物理伤害
     this.tryHawkBreak(view, target);
-    // 北岛在旁边：火力攻击的卡牌有 10% 几率额外使用一次（不耗能量、只多打一次）
+    // 北岛在旁边：火力攻击的卡牌有 25% 几率额外使用一次（不耗能量、只多打一次）
     if (
       this.passives.kitajimaBeside &&
       view.type === 'attack' &&
       view.damageType === 'firepower' &&
       this.aliveEnemies().length &&
-      this.rng.next() * 100 < 10
+      this.rng.next() * 100 < 25
     ) {
       this.fx.push({ kind: 'passive', name: '北岛在旁边' });
       this.logMsg(`「北岛在旁边」：${view.name}再来一次`);
@@ -847,6 +949,15 @@ export class Battle {
         this.addStatus(cur, 'strength', 1);
         this.addStatus(cur, 'energy', 1);
         this.logMsg('「奥特曼太强了」：力量 / 能源各 +1');
+      }
+    }
+    // 火焰的图案：使用攻击卡时，40% 几率对敌方施加 1 层炙蚀
+    if (this.passives.flamePattern && view.type === 'attack' && this.aliveEnemies().length && this.rng.next() * 100 < 40) {
+      const t = this.resolveTarget(target);
+      if (t) {
+        this.addStatus(t, 'poison', 1);
+        this.fx.push({ kind: 'passive', name: '火焰的图案' });
+        this.logMsg(`「火焰的图案」：${t.name} 炙蚀 +1`);
       }
     }
     if (this.phase === 'tiga' || this.phase === 'vehicle') this.resolveFollowup(view, target);
@@ -1230,7 +1341,7 @@ export class Battle {
           break;
         }
         case 'block':
-          this.gainBlock(this.actor, e.amount);
+          this.gainBlock(this.actor, e.amount, { fromCard: true });
           break;
         case 'draw':
           this.drawCards(e.amount);
@@ -1241,8 +1352,8 @@ export class Battle {
           break;
         case 'detonator': {
           this.detonator = true;
-          this.logMsg('引爆器已装填：本回合每次攻击额外造成目标侵蚀层数的伤害');
-          this.fx.push({ kind: 'assist', name: '引爆器', text: '本回合攻击附带侵蚀伤害' });
+          this.logMsg('引爆器已装填：本回合每次攻击额外造成目标炙蚀层数的伤害');
+          this.fx.push({ kind: 'assist', name: '引爆器', text: '本回合攻击附带炙蚀伤害' });
           break;
         }
         case 'cleanse':
@@ -1327,9 +1438,9 @@ export class Battle {
           const stacks = t.statuses.poison || 0;
           if (stacks > 0) {
             this.addStatus(t, 'poison', stacks);
-            this.logMsg(`侵蚀层数翻倍：${stacks} → ${stacks * 2}`);
+            this.logMsg(`炙蚀层数翻倍：${stacks} → ${stacks * 2}`);
           } else {
-            this.logMsg(`${t.name}身上没有侵蚀，翻倍落空`);
+            this.logMsg(`${t.name}身上没有炙蚀，翻倍落空`);
           }
           break;
         }
@@ -1371,6 +1482,21 @@ export class Battle {
         case 'duo_v2':
           this.duoV2(e.side);
           break;
+        case 'final_meteor': {
+          // 迫水真吾·回应奥特曼的期盼：第三 / 四幕关底战强化
+          const bossFight = this.encounter.kind === 'boss' || this.encounter.kind === 'final';
+          const strong = bossFight && (this.run.actIndex ?? 0) >= 2;
+          const turns = strong ? 3 : 2;
+          const poison = strong ? 110 : 10;
+          const who = this.actor;
+          if (!who) break;
+          this.addStatus(who, 'burst', turns);
+          this.addStatus(who, 'ammo', turns);
+          this.addStatus(who, 'poison', poison);
+          this.fx.push({ kind: 'assist', name: '最终流星技术', text: `爆发 ${turns} · 弹药 ${turns} · 炙蚀 ${poison}` });
+          this.logMsg(`「最终流星技术」：爆发 / 弹药充足 ${turns} 回合，自身炙蚀 ${poison} 层`);
+          break;
+        }
         case 'speed_temp':
           this.speedTemp += e.amount;
           this.fx.push({ kind: 'speed', amount: e.amount });
@@ -1599,7 +1725,7 @@ export class Battle {
     const speed = this.run.speedTotal + (this.speedTemp || 0) + this.bondSpeed();
     if (speed <= 0) return;
     this.fx.push({ kind: 'assist', id: 'hawk_break', name: this.assist.name, text: `解体攻击 ${speed}` });
-    this.logMsg(`飞鹰解体攻击：机体速度 ${speed}，对${t.name}追加 ${speed} 点物理伤害`);
+    this.logMsg(`飞鹰解体攻击：${this.labels.mech}速度 ${speed}，对${t.name}追加 ${speed} 点物理伤害`);
     this.dealDamage(t, speed, { attack: true, type: 'physical', sources: ['飞鹰解体攻击'] });
   }
 
@@ -1673,8 +1799,8 @@ export class Battle {
       d += pb.flat;
       src.push(...pb.sources);
     }
-    // 行星观测员：对宇宙词条的敌人 +2
-    if (this.passives.planetObserver && enemy.tags?.includes('宇宙')) { d += 2; src.push('行星观测员'); }
+    // 恒星观测员：对宇宙词条的敌人 +2
+    if (this.passives.planetObserver && enemy.tags?.includes('宇宙')) { d += 2; src.push('恒星观测员'); }
     // 友谊的背后：火力每升 1 级，伤害 +1
     if (this.passives.friendship && this.run.vehicleUp.firepower > 0) {
       d += this.run.vehicleUp.firepower;
@@ -1690,6 +1816,19 @@ export class Battle {
     if (this.passives.oceanLight && enemy.tags?.includes('水生')) { d += 2; src.push('海洋之光'); }
     // 回忆中的老师：对「负能量」词条的怪兽 +2
     if (this.passives.memoryTeacher && enemy.tags?.includes('负能量')) { d += 2; src.push('回忆中的老师'); }
+    // 文明的监视员：对「机械」词条的敌人 +2
+    if (this.passives.civilizationObserver && enemy.tags?.includes('机械')) { d += 2; src.push('文明监视员'); }
+    // 火星救援：对「融合兽」词条的敌人 +2
+    if (this.passives.marsRescue && enemy.tags?.includes('融合兽')) { d += 2; src.push('火星救援'); }
+    // 比太阳还强的光：物理伤害 +3
+    if (this.passives.brighterThanSun && damageType === 'physical') { d += 3; src.push('比太阳还强的光'); }
+    // 光剑：物理伤害 +25%
+    if (damageType === 'physical' && this.v.statuses.light_sword) { d = Math.round(d * 1.25); src.push('光剑'); }
+    // 生命的倒计时：不在修整 / 最后一回合时，物理伤害 +5
+    if (this.passives.lifeCountdown && damageType === 'physical' && !this.countdownActive()) {
+      d += 5;
+      src.push('生命的倒计时');
+    }
     // 爆发：造成的伤害翻倍
     if (this.burstActive(this.v)) { d *= 2; src.push('爆发'); }
     // 奇迹之人：第七回合伤害翻倍
@@ -1741,8 +1880,8 @@ export class Battle {
       d += pb.flat;
       src.push(...pb.sources);
     }
-    // 行星观测员 / 奇迹之人
-    if (this.passives.planetObserver && enemy.tags?.includes('宇宙')) { d += 2; src.push('行星观测员'); }
+    // 恒星观测员 / 奇迹之人
+    if (this.passives.planetObserver && enemy.tags?.includes('宇宙')) { d += 2; src.push('恒星观测员'); }
     if (this.passives.friendship && this.run.vehicleUp.firepower > 0) {
       d += this.run.vehicleUp.firepower;
       src.push('友谊的背后');
@@ -1751,6 +1890,17 @@ export class Battle {
     if (this.passives.flowers && this.aliveEnemies().length > 1) { d += 2; src.push('花·太阳·雨'); }
     if (this.passives.noPain && enemy.tags?.includes('超兽')) { d += 2; src.push('超兽没有痛觉'); }
     if (this.passives.memoryTeacher && enemy.tags?.includes('负能量')) { d += 2; src.push('回忆中的老师'); }
+    // 文明的监视员：对「机械」词条的敌人 +2
+    if (this.passives.civilizationObserver && enemy.tags?.includes('机械')) { d += 2; src.push('文明监视员'); }
+    // 火星救援：对「融合兽」词条的敌人 +2
+    if (this.passives.marsRescue && enemy.tags?.includes('融合兽')) { d += 2; src.push('火星救援'); }
+    // 比太阳还强的光：物理伤害 +3
+    if (this.passives.brighterThanSun && damageType === 'physical') { d += 3; src.push('比太阳还强的光'); }
+    // 生命的倒计时：不在修整 / 最后一回合时，物理伤害 +5
+    if (this.passives.lifeCountdown && damageType === 'physical' && !this.countdownActive()) {
+      d += 5;
+      src.push('生命的倒计时');
+    }
     if (this.burstActive(this.tiga)) { d *= 2; src.push('爆发'); }
     if (this.passives.miracleMan && this.turn === 7) { d *= 2; src.push('奇迹之人'); }
     // 海洋之光 / 盖亚 V2 / 光剑
@@ -1798,19 +1948,162 @@ export class Battle {
         out.sources.push('英雄是必要的');
       }
     }
+    // 优秀新人：造成的伤害 +1
+    if (this.passives.excellentRookie) {
+      out.flat += 1;
+      out.sources.push('优秀新人');
+    }
     return out;
   }
 
-  // 暴击率：基础值 + 每层「锐视」5%（机体阶段拿到的锐视会带进迪迦形态）+ 形态 / 蓄力加成
+  // 千树怜的「生命的倒计时」/「拉斐尔」生效时点：机体修整（燃油耗尽补给）中，
+  // 或奥特曼只剩最后一个持续回合。
+  countdownActive() {
+    if (!this.passives.lifeCountdown && !this.passives.raphael) return false;
+    if (this.refueling) return true;
+    return this.phase === 'tiga' && !!this.tiga && this.tiga.turnsLeft <= 1;
+  }
+
+  // 回合开始的被动：姬矢准 / 千树怜 / 东马快斗 / 日比野未来。
+  applyTurnStartPassives(first = false) {
+    const actor = this.actor;
+    if (!actor) return;
+    // 竭尽全力的呐喊：战斗或变身的第一回合，3 回合光明
+    if (this.passives.desperateCry && first) {
+      this.addStatus(actor, 'light', 3);
+      this.fx.push({ kind: 'passive', name: '竭尽全力的呐喊' });
+      this.logMsg('「竭尽全力的呐喊」：光明 3 回合');
+    }
+    // 与宿命战斗：机体战第一回合 15 护盾 + 3 力量
+    if (this.passives.fightFate && first && this.phase === 'vehicle') {
+      this.gainBlock(this.v, 15);
+      this.addStatus(this.v, 'strength', 3);
+      this.fx.push({ kind: 'passive', name: '与宿命战斗' });
+      this.logMsg('「与宿命战斗」：护盾 +15、力量 +3');
+    }
+    // 亲手抓住未来：开战时耐久高于 80%，或变身时，1 回合爆发
+    if (this.passives.grabFuture && first) {
+      const highHp = this.phase === 'vehicle' && this.v.hp > this.v.maxHp * 0.8;
+      if (highHp || this.phase === 'tiga') {
+        this.addStatus(actor, 'burst', 1);
+        this.fx.push({ kind: 'passive', name: '亲手抓住未来' });
+        this.logMsg('「亲手抓住未来」：爆发 1 回合');
+      }
+    }
+    // 我也是麦克斯：最终战第 1 回合 2 层弹药充足
+    if (this.passives.iAmMax && this.isFinal && this.turn === 1 && this.phase === 'vehicle') {
+      this.addStatus(this.v, 'ammo', 2);
+      this.logMsg('「我也是麦克斯」：弹药充足 +2');
+    }
+    // 火与混沌归于石中：战斗 / 变身第一回合 2 回合光剑
+    if (this.passives.fireChaosStone && first) {
+      this.addStatus(actor, 'light_sword', 2);
+      this.fx.push({ kind: 'passive', name: '火与混沌归于石中' });
+      this.logMsg('「火与混沌归于石中」：光剑 2 回合');
+    }
+    // 睁开眼睛就能看见我：战斗 / 变身第一回合 3 层锐视
+    if (this.passives.openEyes && first) {
+      this.addStatus(actor, 'keen_sight', 3);
+      this.fx.push({ kind: 'passive', name: '睁开眼睛就能看见我' });
+      this.logMsg('「睁开眼睛就能看见我」：锐视 +3');
+    }
+    // 战地摄像：每回合 25% 获得 1 层战术分析
+    if (this.passives.warCamera && this.rng.next() * 100 < 25) {
+      this.addStatus(actor, 'power_draw', 1);
+      this.fx.push({ kind: 'passive', name: '战地摄像' });
+      this.logMsg('「战地摄像」：战术分析 +1');
+    }
+    // 未来的每一天：每回合 40% 获得 2 回合加速
+    if (this.passives.futureDays && this.rng.next() * 100 < 40) {
+      this.addStatus(actor, 'haste', 2);
+      this.logMsg('「未来的每一天」：加速 +2');
+    }
+  }
+
+  // 疗伤的石之翼：本回合没有获得护盾时，回合结束恢复 0.5% 最大耐久（至少 1 点）
+  stoneWingHeal(actor = this.actor) {
+    if (!this.passives.stoneWing) return 0;
+    if (!actor || actor.alive === false || (actor.hp || 0) <= 0) return 0;
+    if (this.blockGainedThisTurn > 0) return 0;
+    const heal = Math.max(1, Math.floor((actor.maxHp || 0) * 0.005));
+    this.heal(actor, heal);
+    this.fx.push({ kind: 'passive', name: '疗伤的石之翼' });
+    this.logMsg(`「疗伤的石之翼」：本回合没有使用护盾，恢复 ${heal} 点耐久`);
+    return heal;
+  }
+
+  // 光是纽带 / 珍藏的图拉依伽枪：奥特曼耐久耗尽时，消耗持续回合换取续命。
+  tryUltraRevive(target) {
+    if (!target || target !== this.tiga) return false;
+    if (!this.passives.lightBond && !this.passives.turaygaGun) return false;
+    if (target.hp > 0) return false;
+    let revived = false;
+    if (this.passives.lightBond) {
+      while (target.hp <= 0 && target.turnsLeft > 1) {
+        target.turnsLeft -= 1;
+        const heal = Math.max(1, Math.floor(target.maxHp * 0.35));
+        target.hp = 0;
+        this.heal(target, heal);
+        this.fx.push({ kind: 'turn', amount: -1 });
+        this.logMsg(`「光是纽带」：消耗 1 个持续回合，恢复 ${heal} 点耐久（剩余 ${target.turnsLeft}）`);
+        revived = true;
+      }
+    }
+    if (this.passives.turaygaGun && target.hp <= 0 && target.turnsLeft > 1) {
+      target.turnsLeft -= 1;
+      const heal = Math.max(1, Math.floor(target.maxHp * 0.1));
+      target.hp = 0;
+      this.heal(target, heal);
+      this.addCardToHand('companion_thoughts');
+      this.fx.push({ kind: 'turn', amount: -1 });
+      this.logMsg(`「珍藏的图拉依伽枪」：失去 1 个持续回合，恢复 ${heal} 点耐久，手牌加入「伙伴的思念」`);
+      revived = true;
+    }
+    return revived;
+  }
+
+  // 它自由了：击败敌人时，25% 让剩下的敌人眩晕 1 回合
+  itsFreeStun() {
+    if (!this.passives.itsFree) return;
+    if (this.rng.next() * 100 >= 25) return;
+    const rest = this.aliveEnemies();
+    if (!rest.length) return;
+    for (const e of rest) this.addStatus(e, 'stun', 1);
+    this.fx.push({ kind: 'passive', name: '它自由了' });
+    this.logMsg(`「它自由了」：剩下的 ${rest.length} 名敌人眩晕 1 回合`);
+  }
+
+  // 动态把一张卡加进手牌（不进牌堆，回合结束自动消失）。
+  // 续命类被动通常在敌方阶段触发，此时手牌已经弃掉，先排队、等下一回合抽完牌再补进来。
+  addCardToHand(id) {
+    if (!this.db.cards.has(id)) return null;
+    if (!this.bonusHand) this.bonusHand = [];
+    this.bonusHand.push(id);
+    return id;
+  }
+
+  flushBonusHand() {
+    if (!this.bonusHand || !this.bonusHand.length) return;
+    const ids = this.bonusHand;
+    this.bonusHand = [];
+    for (const id of ids) {
+      const inst = { uid: `h${++this.cardUid}`, id, mode: this.phase === 'tiga' ? 'tiga' : 'vehicle', temp: true };
+      this.piles.hand.push(inst);
+      this.fx.push({ kind: 'draw', card: id });
+      this.logMsg(`手牌加入「${this.db.cards.get(id)?.name || id}」`);
+    }
+  }
+
+  // 暴击率：基础值 + 每层「锐视」5%（机体阶段拿到的锐视会带进迪迦形态）+ 蓄力 + 形态加成
   critChanceOf(actor = this.actor) {
     let sight = actor?.statuses?.keen_sight || 0;
     if (actor && actor !== this.v) sight += this.v?.statuses?.keen_sight || 0;
-    let extra = 0;
-    if (actor === this.tiga) {
-      extra += this.ultraCfg.forms?.[actor.form]?.crit || 0;
-      extra += actor.statuses?.crit_up || 0;
-    }
-    return this.run.critChance + sight * 5 + extra;
+    // 蓄力对机体与奥特曼都生效（机体侧的来源见鹰号「高能激光」）；形态暴击只属于奥特曼形态
+    let extra = actor?.statuses?.crit_up || 0;
+    if (actor === this.tiga) extra += this.ultraCfg.forms?.[actor.form]?.crit || 0;
+    // 基础暴击两边不同：机体 5%，变身后 20%；瞄准等共享加成在 run 里已经并进来
+    const base = actor === this.v ? this.run.vehicleCritChance : this.run.critChance;
+    return base + sight * 5 + extra;
   }
 
   // 你那眼泪是什么：暴击伤害 ×3（默认 ×2）
@@ -1989,7 +2282,7 @@ export class Battle {
       if (f.selfStatus) this.addStatus(target, f.selfStatus, f.selfAmount || 1);
       if (f.attackerStatus) this.addStatus(attacker, f.attackerStatus, f.attackerAmount || 1);
       this.fx.push({ kind: 'tag', target: target.uid, tag: '黑暗的支配者' });
-      this.logMsg(`${target.name} 发动「黑暗的支配者」：能量吸收，${attacker.name} 获得 ${f.attackerAmount || 0} 点侵蚀`);
+      this.logMsg(`${target.name} 发动「黑暗的支配者」：能量吸收，${attacker.name} 获得 ${f.attackerAmount || 0} 点炙蚀`);
     }
   }
 
@@ -2098,7 +2391,7 @@ export class Battle {
     const attacker = opts.attacker || (isPlayerTarget ? null : this.actor);
     if (opts.attack && attacker && (attacker === this.v || attacker === this.tiga)) this.attackedThisTurn = true;
     const sources = opts.sources || (isPlayerTarget ? [] : this._sources || []);
-    // 引爆器：本回合玩家每次攻击，额外造成目标身上「侵蚀」层数的伤害
+    // 引爆器：本回合玩家每次攻击，额外造成目标身上「炙蚀」层数的伤害
     if (opts.attack && this.detonator && !opts.assistBonus && !isPlayerTarget) {
       const stacks = target.statuses?.poison || 0;
       if (stacks > 0) {
@@ -2123,7 +2416,7 @@ export class Battle {
         if (Array.isArray(sources)) sources.push('负能量');
       }
     }
-    // 行星观测员：来自「宇宙」词条敌人的伤害 -2
+    // 恒星观测员：来自「宇宙」词条敌人的伤害 -2
     if (opts.attack && isPlayerTarget && this.passives.planetObserver && opts.attacker?.tags?.includes('宇宙')) {
       dmg = Math.max(1, dmg - 2);
     }
@@ -2147,6 +2440,18 @@ export class Battle {
     if (opts.attack && isPlayerTarget && this.passives.oceanLight && opts.attacker?.tags?.includes('水生')) {
       dmg = Math.max(1, dmg - 2);
     }
+    // 优秀新人：受到的伤害 -1
+    if (opts.attack && isPlayerTarget && this.passives.excellentRookie) {
+      dmg = Math.max(1, dmg - 1);
+    }
+    // 文明的监视员：受到「机械」词条敌人的伤害 -2
+    if (opts.attack && isPlayerTarget && this.passives.civilizationObserver && opts.attacker?.tags?.includes('机械')) {
+      dmg = Math.max(1, dmg - 2);
+    }
+    // 火星救援：受到「融合兽」词条敌人的伤害 -2
+    if (opts.attack && isPlayerTarget && this.passives.marsRescue && opts.attacker?.tags?.includes('融合兽')) {
+      dmg = Math.max(1, dmg - 2);
+    }
     // 阿古茹 V2：受到的伤害 -1
     if (
       opts.attack &&
@@ -2156,9 +2461,9 @@ export class Battle {
     ) {
       dmg = Math.max(1, dmg - 1);
     }
-    // 岚大助·超人之躯：受到的单段攻击伤害 -2
+    // 岚大助·超人之躯：受到的单段攻击伤害 -3
     if (opts.attack && isPlayerTarget && opts.singleHit && this.run.hasBond('arashi')) {
-      dmg = Math.max(1, dmg - 2);
+      dmg = Math.max(1, dmg - 3);
     }
     // 古桥茂·北海道男儿的使命：燃料耗尽修整时，受到的伤害 -35%
     if (opts.attack && isPlayerTarget && this.refueling && this.run.hasBond('furuhashi')) {
@@ -2185,6 +2490,19 @@ export class Battle {
     if (opts.attack && isPlayerTarget && this.passives.seventhBrother && this.turn === 7) {
       dmg = Math.max(1, Math.round(dmg * 0.5));
     }
+    // 生命的倒计时 / 拉斐尔：机体修整或奥特曼最后一回合时，伤害翻倍或完全免疫
+    if (isPlayerTarget && this.countdownActive()) {
+      if (this.passives.raphael) {
+        this.logMsg(`「拉斐尔」：${target.name} 不会受到伤害`);
+        this.fx.push({ kind: 'assist', name: '拉斐尔', text: '伤害无效' });
+        return 0;
+      }
+      if (this.passives.lifeCountdown) {
+        dmg *= 2;
+        if (Array.isArray(sources)) sources.push('生命的倒计时');
+        this.logMsg(`「生命的倒计时」：受到的伤害翻倍（${dmg}）`);
+      }
+    }
     const hadBlock = (target.block || 0) > 0;
     const canBlock = !opts.pierce && !opts.bond;
     let blocked = canBlock ? Math.min(target.block, dmg) : 0;
@@ -2204,6 +2522,32 @@ export class Battle {
     }
     // 统计玩家本回合受到的伤害，供「立波留姆光波·反转」下一回合结算
     if (isPlayerTarget && loss > 0) this.damageTakenThisTurn += loss;
+    // 一百头怪兽们，听听我的心声：敌方多于 1 个时，受到伤害 15% 给敌方附加「同战」
+    if (opts.attack && isPlayerTarget && loss > 0 && this.passives.hundredMonsters && this.aliveEnemies().length > 1) {
+      if (this.rng.next() * 100 < 15) {
+        const e = this.rng.pick(this.aliveEnemies());
+        if (e) {
+          this.addStatus(e, 'ally', 1);
+          this.fx.push({ kind: 'passive', name: '一百头怪兽们，听听我的心声' });
+          this.logMsg(`「一百头怪兽们，听听我的心声」：${e.name} 倒戈 1 回合`);
+        }
+      }
+    }
+    // 觉悟的象征：造成伤害时 25% 给目标施加 1 回合干扰
+    if (
+      opts.attack &&
+      !isPlayerTarget &&
+      attacker &&
+      (attacker === this.v || attacker === this.tiga) &&
+      loss > 0 &&
+      target.hp > 0 &&
+      this.passives.awakening &&
+      this.rng.next() * 100 < 25
+    ) {
+      this.addStatus(target, 'weak', 1);
+      this.fx.push({ kind: 'passive', name: '觉悟的象征' });
+      this.logMsg(`「觉悟的象征」：${target.name} 干扰 1 回合`);
+    }
     // 闪光的雄狮之瞳：受伤时 15% 获得 3 层锐视（每层暴击率 +5%）
     if (opts.attack && isPlayerTarget && loss > 0 && target.hp > 0 && this.passives.lionEye) {
       if (this.rng.next() * 100 < 15) {
@@ -2328,6 +2672,8 @@ export class Battle {
     if (target.hp <= 0) {
       const overkill = Math.max(0, -target.hp);
       target.hp = 0;
+      // 光是纽带 / 图拉依伽枪：奥特曼耐久耗尽时先烧持续回合续命
+      if (this.tryUltraRevive(target)) return loss;
       // 母亲的相片：致命伤先撑住，再看「绝不会逃避」
       if (this.tryMotherPhoto(target)) return loss;
       if (this.tryLastStand(target)) return loss;
@@ -2347,6 +2693,7 @@ export class Battle {
       } else {
         target.alive = false;
         this.fx.push({ kind: 'death', target: target.uid });
+        this.itsFreeStun();
         // 背负败者的怨念：溢出的伤害翻倍砸向剩下的敌人
         if (this.passives.grudge && overkill > 0 && !opts.grudgeChain) {
           const rest = this.aliveEnemies();
@@ -2445,11 +2792,14 @@ export class Battle {
     if (gained > 0) this.fx.push({ kind: 'heal', target: target.uid, amount: gained });
   }
 
-  gainBlock(target, amount) {
+  gainBlock(target, amount, opts = {}) {
     if (!target || amount <= 0) return;
     let add = amount + (target.statuses.dexterity || 0);
     if (target.isVehicle) add = Math.floor(amount * (1 + (this.cfg.vehicle.armorScale / 100) * this.run.armorLevel)) + (target.statuses.dexterity || 0);
-    if ((target === this.v || target === this.tiga) && this.hasAbility('iruma')) add = Math.round(add * 1.3);
+    // 居间惠·我也不再相信命运（进阶）：使用卡牌获得的护盾 +30%
+    if ((target === this.v || target === this.tiga) && opts.fromCard && this.hasAbility('iruma')) {
+      add = Math.round(add * 1.3);
+    }
     // 我就是我：每有 1 位羁绊，获得护盾时 +1；完成进阶的羁绊额外 +1
     if ((target === this.v || target === this.tiga) && this.passives.iAmMe) {
       add += (this.run.bonds?.length || 0) + (this.run.bondAbilities?.length || 0);
@@ -2474,11 +2824,33 @@ export class Battle {
 
   addStatus(target, key, amount, opts = {}) {
     if (!target || !key || !amount) return;
+    const isPlayerTarget = target === this.v || target === this.tiga;
+    // 迫水真吾·一起去吧：获得能源时，额外获得 1 层
+    if (key === 'energy' && amount > 0 && isPlayerTarget && this.passives.together) amount += 1;
+    // 千树怜·普罗米修斯之子：不会受到情报透明的影响
+    if (key === 'intel' && this.passives.prometheusSon && isPlayerTarget) {
+      this.fx.push({ kind: 'status_block', target: target.uid, status: key });
+      this.logMsg('「普罗米修斯之子」：情报透明无效');
+      return;
+    }
+    // 杰克辛多·即便你赢了也是输：敌人获得能量吸收时取消，自身获得 5 层能源
+    if (key === 'lifesteal' && !isPlayerTarget && amount > 0 && this.passives.evenIfYouWin) {
+      this.fx.push({ kind: 'status_block', target: target.uid, status: key });
+      this.logMsg('「即便你赢了也是输」：能量吸收无效，自身获得 5 层能源');
+      this.addStatus(this.actor, 'energy', 5);
+      return;
+    }
+    // 建一凯恩·接化发：免疫凝滞
+    if (key === 'stall' && isPlayerTarget && amount > 0 && this.passives.jujutsu) {
+      this.fx.push({ kind: 'status_block', target: target.uid, status: key });
+      this.logMsg('「接化发」：凝滞无效');
+      return;
+    }
     // 天成·克服火药：玩家获得炮火时，额外 +1 层
     if (key === 'firepower' && amount > 0 && (target === this.v || target === this.tiga) && this.run.hasBond('amagi')) {
       amount += 1;
     }
-    // 神秘进化树：不会受到侵蚀影响
+    // 神秘进化树：不会受到炙蚀影响
     if (
       key === 'poison' &&
       this.passives.evolutionTree &&
@@ -2486,7 +2858,7 @@ export class Battle {
       (amount || 0) > 0
     ) {
       this.fx.push({ kind: 'status_block', target: target.uid, status: key });
-      this.logMsg(`${target.name} 不惧侵蚀`);
+      this.logMsg(`${target.name} 不惧炙蚀`);
       return;
     }
     if (key === 'strength' && target.statuses?.radiance) {
@@ -2494,10 +2866,14 @@ export class Battle {
       this.logMsg(`${target.name} 被光芒笼罩，无法获得力量`);
       return;
     }
-    // 美川典子·现在应该解除你的禁闭（进阶）：免疫眩晕
+    // 美川典子·现在应该解除你的禁闭（进阶）：免疫眩晕，被施加眩晕时恢复 3% 最大耐久
     if (key === 'stun' && (target === this.v || target === this.tiga) && this.hasAbility('mikawa')) {
+      const heal = Math.max(1, Math.floor((target.maxHp || 0) * 0.03));
+      const before = target.hp;
+      this.heal(target, heal);
+      const gained = target.hp - before;
       this.fx.push({ kind: 'status_block', target: target.uid, status: key });
-      this.logMsg('「现在应该解除你的禁闭」：眩晕无效');
+      this.logMsg(`「现在应该解除你的禁闭」：眩晕无效，恢复 ${gained} 点耐久`);
       return;
     }
     // 星野勇·潜入解救（进阶）：免疫眩晕 / 石化 / 冻结 / 麻痹
@@ -2530,7 +2906,7 @@ export class Battle {
         this.addStatus(target, 'energy', 3);
         this.logMsg('「再见月之妹」：被干扰激怒，力量 +6、能源 +3');
       }
-      // 决死的挑战：被侵蚀 / 石化时恢复 10% 耐久
+      // 决死的挑战：被炙蚀 / 石化时恢复 10% 耐久
       if ((key === 'poison' || key === 'petrify') && this.hasAbility('ryu')) {
         const heal = Math.max(1, Math.floor((target.maxHp || 0) * 0.1));
         this.heal(target, heal);
@@ -2553,6 +2929,25 @@ export class Battle {
         this.addStatus(target, 'firepower', amount);
         this.logMsg(`「像人类一样生活」：火力 +${amount}`);
       }
+      // 礼堂光·光芒共鸣：获得光明时，获得 2 层能源
+      if (key === 'light' && this.passives.lightResonance) {
+        this.addStatus(target, 'energy', 2);
+        this.logMsg('「光芒共鸣」：光明引动能源 +2');
+      }
+      // 礼堂光·生命流动的意义：受到石化时恢复 5% 最大耐久
+      if (key === 'petrify' && this.passives.meaningOfLife) {
+        const heal = Math.max(1, Math.floor((target.maxHp || 0) * 0.05));
+        const before = target.hp;
+        this.heal(target, heal);
+        const gained = target.hp - before;
+        this.fx.push({ kind: 'heal', target: target.uid, amount: gained });
+        this.logMsg(`「生命流动的意义」：石化中恢复 ${gained} 点耐久`);
+      }
+    }
+    // 星空之鸟欲渡大洋：每次被施加不良状态时，获得 10 点蓄力
+    if (isPlayerTarget && amount > 0 && DEBUFF_STATUS.includes(key) && this.passives.starBird) {
+      this.addStatus(target, 'crit_up', 10);
+      this.logMsg('「星空之鸟欲渡大洋」：蓄力 +10');
     }
     // 正反状态互相抵消：先扣掉对方已有的层数，剩下的才记到自己身上
     if (OPPOSITE_STATUS[key] && amount > 0) {
@@ -2577,7 +2972,7 @@ export class Battle {
       target.freshStatuses.add(key);
     }
     this.fx.push({ kind: 'status', target: target.uid, status: key, amount });
-    // 村松敏夫·冷静的决策：玩家被施加侵蚀 / 失衡时，随机拿到 3~8 经费
+    // 村松敏夫·冷静的决策：玩家被施加炙蚀 / 失衡时，随机拿到 3~8 经费
     if (
       (target === this.v || target === this.tiga) &&
       (key === 'poison' || key === 'imbalance') &&
@@ -2626,10 +3021,14 @@ export class Battle {
   }
 
   decayStatuses(target) {
+    const isPlayerTarget = target === this.v || target === this.tiga;
+    // 迫水真吾·衷心的话语：能源大于 4 时，力量与炮火每回合不再衰减
+    const holdPower = this.passives.heartfeltWords && isPlayerTarget && (target.statuses.energy || 0) > 4;
     for (const key of ['strength', 'energy', 'firepower', 'weakness', 'out_of_ammo', 'power_drain', 'stall', 'vulnerable', 'weak', 'imbalance', 'light', 'radiance', 'ammo', 'lifesteal', 'weathering', 'keen_sight', 'haste', 'crit_up', 'thorns', 'burst', 'light_sword', 'ally']) {
       // 玩家这边的反击要撑过敌方阶段，交给 endTurn 里的 decayCounter 结算
       if (key === 'thorns' && (target === this.v || target === this.tiga)) continue;
       if (target.freshStatuses && target.freshStatuses.has(key)) continue;
+      if (holdPower && (key === 'strength' || key === 'firepower')) continue;
       if (
         (target === this.v || target === this.tiga) &&
         this.hasAbility('midorikawa') &&
@@ -2658,23 +3057,37 @@ export class Battle {
   }
 
   tickPoison(target) {
-    // 神秘进化树：侵蚀不生效
+    // 神秘进化树：炙蚀不生效
     if (this.passives.evolutionTree && (target === this.v || target === this.tiga)) return;
     const p = target.statuses.poison;
     if (!p) return;
-    // 风化：侵蚀造成的伤害翻倍
+    // 风化：炙蚀造成的伤害翻倍
     const weathered = !!target.statuses.weathering;
-    const dmg = weathered ? p * 2 : p;
-    this.logMsg(`${target.name} 受到 ${dmg} 点侵蚀${weathered ? '（风化翻倍）' : ''}`);
-    target.hp -= dmg;
-    this.fx.push({ kind: 'damage', target: target.uid, amount: dmg, blocked: 0 });
+    let dmg = weathered ? p * 2 : p;
+    const isPlayerTarget = target === this.v || target === this.tiga;
+    // 生命的倒计时 / 拉斐尔：机体修整或奥特曼最后一回合
+    if (isPlayerTarget && this.countdownActive()) {
+      if (this.passives.raphael) {
+        dmg = 0;
+        this.logMsg(`「拉斐尔」：${target.name} 不会受到炙蚀伤害`);
+      } else if (this.passives.lifeCountdown) {
+        dmg *= 2;
+        this.logMsg('「生命的倒计时」：炙蚀伤害翻倍');
+      }
+    }
+    if (dmg > 0) {
+      this.logMsg(`${target.name} 受到 ${dmg} 点炙蚀${weathered ? '（风化翻倍）' : ''}`);
+      target.hp -= dmg;
+      this.fx.push({ kind: 'damage', target: target.uid, amount: dmg, blocked: 0 });
+    }
     target.statuses.poison = p - 1 - this.tagValue(target, 'poison_extra');
     if (this.tagValue(target, 'poison_extra') > 0) {
-      this.logMsg(`水生：${target.name} 的侵蚀额外下降 ${this.tagValue(target, 'poison_extra')} 层`);
+      this.logMsg(`水生：${target.name} 的炙蚀额外下降 ${this.tagValue(target, 'poison_extra')} 层`);
     }
     if (target.statuses.poison <= 0) delete target.statuses.poison;
     if (target.hp <= 0) {
       target.hp = 0;
+      if (this.tryUltraRevive(target)) return;
       if (this.tryMotherPhoto(target)) return;
       if (this.tryLastStand(target)) return;
       if (this.tryShiroganeSave(target)) return;
@@ -2688,6 +3101,7 @@ export class Battle {
       } else {
         target.alive = false;
         this.fx.push({ kind: 'death', target: target.uid });
+        this.itsFreeStun();
         this.checkEnd();
       }
     }
@@ -2731,7 +3145,7 @@ export class Battle {
       speed: 3,
       alive: true,
     };
-    // 设定：机体上的状态整体继承给光之巨人——buff 与 debuff 都跟着走（力量/能源/炮火、虚弱/凝滞、侵蚀……）
+    // 设定：机体上的状态整体继承给光之巨人——buff 与 debuff 都跟着走（力量/能源/炮火、虚弱/凝滞、炙蚀……）
     // 例外：硬控（眩晕 / 冻结 / 石化 / 麻痹）不继承，变身即解除。
     const carried = { ...(this.v?.statuses || {}) };
     // 早川里美·不要忘了你就是你（进阶）：变身时把身上的不良状态甩给敌方（先于硬控过滤，硬控也能甩出去）
@@ -2759,7 +3173,7 @@ export class Battle {
       const names = Object.keys(carried)
         .map((k) => `${this.cfg.statuses?.[k]?.name || k}${carried[k] > 1 ? `×${carried[k]}` : ''}`)
         .join('、');
-      this.logMsg(`机体状态继承：${names}`);
+      this.logMsg(`${this.labels.mech}状态继承：${names}`);
     }
     if (this.v?.freshStatuses?.size) {
       this.tiga.freshStatuses = new Set(this.v.freshStatuses);
@@ -2771,17 +3185,27 @@ export class Battle {
     this.turn = 0;
     this.switchCount = 0;
     this.formBranch = null;
-    // 盖亚 & 阿古茹：登场时的 V2 状态与 SV 归零
-    if (this.ultraCfg.duo) {
+    // 双形态：登场时的强化状态与合体槽归零
+    if (this.duoCfg) {
       this.sv = 0;
       this.duoMerged = false;
       this.duoSwitchGiven = false;
-      if (this.passives.oceanLight) this.gaiaV2 = true;
-      if (this.passives.undyingWorld) this.agulV2 = true;
-      this.tiga.form = this.duoForm(this.tiga.form === 'agul' ? 'agul' : 'gaia');
+      this.duoUp = {};
+      // 盖亚 / 阿古茹：海洋之光、这个世界绝不会灭亡，登场即为 V2
+      if (this.passives.oceanLight) this.duoUp.gaia = true;
+      if (this.passives.undyingWorld) this.duoUp.agul = true;
+      // 礼堂光：银河 / 维克特利登场即为对应强化形态
+      if (this.passives.towardOurDream) this.duoUp.ginga = true;
+      if (this.passives.beyondYesterday) this.duoUp.victory = true;
+      const startSide = this.duoSideOf(this.tiga.form) || this.duoCfg.defaultSide || Object.keys(this.duoSides())[0];
+      this.tiga.form = this.duoForm(startSide);
       if (this.tiga.form === 'gaia2') this.logMsg('「海洋之光」：盖亚登场即为 V2');
       if (this.tiga.form === 'agul2') this.logMsg('「这个世界绝不会灭亡」：阿古茹登场即为 V2');
+      if (this.tiga.form === 'ginga_strium') this.logMsg('「向着我们的梦想」：银河登场即为银河斯特利姆');
+      if (this.tiga.form === 'victory_knight') this.logMsg('「不断超越昨天的自己」：维克特利登场即为骑士维克特利');
     }
+    // 形态自带的能量上限加成（银河斯特利姆 / 银河维克特利）
+    this.refreshTigaEnergyMax();
     this.fx.push({
       kind: 'transform',
       hp: maxHp,
@@ -2811,61 +3235,104 @@ export class Battle {
     this.beginPlayerTurn(true);
   }
 
-  // ---------- 盖亚 & 阿古茹：双形态 / SV ----------
+  // ---------- 双形态：盖亚 & 阿古茹 / 银河 & 维克特利 ----------
 
-  // 当前该走哪一边：V2 之后固定用 V2 卡组，本场不再回到 V1
-  duoForm(side) {
-    if (side === 'agul') return this.agulV2 ? 'agul2' : 'agul';
-    return this.gaiaV2 ? 'gaia2' : 'gaia';
+  // 配置在 config.<ultra>.duo：label / max / sides / fusion / fusionRequire / switchCards
+  get duoCfg() {
+    return this.ultraCfg?.duo || null;
   }
 
-  // 切换卡：切换形态并 +1 SV，满 5 点合体
+  get duoLabel() {
+    return this.duoCfg?.label || 'SV';
+  }
+
+  get duoMax() {
+    return this.duoCfg?.max || 5;
+  }
+
+  duoSides() {
+    return this.duoCfg?.sides || {};
+  }
+
+  // 形态自带的能量上限加成（银河斯特利姆 / 银河维克特利 +1），切换形态时重算
+  refreshTigaEnergyMax() {
+    if (!this.tiga) return;
+    const bonus = this.ultraCfg.forms?.[this.tiga.form]?.energyBonus || 0;
+    this.tiga.energyMax = (this.ultraCfg.energy || 3) + bonus;
+  }
+
+  // 这个形态属于哪一侧（基础形态或强化形态都认）
+  duoSideOf(form) {
+    for (const [side, s] of Object.entries(this.duoSides())) {
+      if (s.base === form || s.up === form) return side;
+    }
+    return null;
+  }
+
+  // 当前该走哪一边：强化过就用强化形态，本场不再回落
+  duoForm(side) {
+    const s = this.duoSides()[side];
+    if (!s) return this.tiga?.form;
+    return this.duoUp[side] ? s.up : s.base;
+  }
+
+  // 切换卡：切换形态并 +1 合体槽，槽满且满足合体条件时合体
   duoSwitch(side) {
-    if (!this.tiga || !this.ultraCfg.duo) return;
-    if (this.duoMerged || this.sv >= 5) {
-      this.logMsg('SV 已满，盖亚SV & 阿古茹V2 不再切换');
+    if (!this.tiga || !this.duoCfg) return;
+    if (this.duoMerged) {
+      this.logMsg(`${this.duoLabel} 已合体，不再切换`);
       return;
     }
-    this.sv = Math.min(5, this.sv + 1);
-    const form = this.duoForm(side);
-    this.switchForm(form);
-    this.logMsg(`SV 进度 ${this.sv} / 5`);
+    // 槽满了还允许切换：合体可能要指定形态（如银河斯特利姆），切过去才满足条件
+    if (this.sv < this.duoMax) this.sv = Math.min(this.duoMax, this.sv + 1);
+    this.switchForm(this.duoForm(side));
+    this.logMsg(`${this.duoLabel} 进度 ${this.sv} / ${this.duoMax}`);
     this.fx.push({ kind: 'sv', value: this.sv });
-    if (this.sv >= 5) this.mergeDuo(true);
+    this.checkDuoFusion(true);
   }
 
-  // V2 变身卡：永久强化这一边
+  // 强化卡：永久强化这一边
   duoV2(side) {
-    if (!this.tiga || !this.ultraCfg.duo || this.duoMerged) return;
-    if (side === 'agul') {
-      if (this.agulV2) return;
-      this.agulV2 = true;
-      if (this.tiga.form === 'agul') this.switchForm('agul2');
-    } else {
-      if (this.gaiaV2) return;
-      this.gaiaV2 = true;
-      if (this.tiga.form === 'gaia') this.switchForm('gaia2');
-    }
-    this.logMsg(`${side === 'agul' ? '阿古茹' : '盖亚'} V2：本场战斗不再回到 V1`);
+    if (!this.tiga || !this.duoCfg || this.duoMerged) return;
+    if (this.duoUp[side]) return;
+    this.duoUp[side] = true;
+    const upForm = this.duoSides()[side]?.up;
+    if (upForm && this.duoSideOf(this.tiga.form) === side) this.switchForm(upForm);
+    this.logMsg(`${this.ultraCfg.forms?.[upForm]?.name || upForm}：本场战斗不再回落`);
+    this.checkDuoFusion(true);
   }
 
-  // 合体：固定为盖亚SV & 阿古茹V2，不再持有切换卡
+  // 合体条件：槽满 +（可选）当前形态必须是某个形态
+  checkDuoFusion(draw = true) {
+    if (!this.duoCfg || this.duoMerged) return false;
+    if (this.sv < this.duoMax) return false;
+    const need = this.duoCfg.fusionRequire;
+    if (need && this.tiga?.form !== need) {
+      this.logMsg(`合体还需「${this.ultraCfg.forms?.[need]?.name || need}」`);
+      return false;
+    }
+    this.mergeDuo(draw);
+    return true;
+  }
+
+  // 合体：固定为融合形态，不再持有切换卡
   mergeDuo(draw = true) {
-    if (this.duoMerged) return;
+    if (this.duoMerged || !this.duoCfg) return;
+    const fusion = this.duoCfg.fusion;
     this.duoMerged = true;
-    this.gaiaV2 = true;
-    this.agulV2 = true;
-    this.sv = 5;
-    this.tiga.form = 'sv';
-    this.fx.push({ kind: 'form', form: 'sv' });
-    this.fx.push({ kind: 'sv', value: 5 });
-    this.logMsg('盖亚SV & 阿古茹V2：两道光合而为一，本场不再切换');
+    for (const side of Object.keys(this.duoSides())) this.duoUp[side] = true;
+    this.sv = this.duoMax;
+    this.tiga.form = fusion;
+    this.refreshTigaEnergyMax();
+    this.fx.push({ kind: 'form', form: fusion });
+    this.fx.push({ kind: 'sv', value: this.duoMax });
+    this.logMsg(`${this.ultraCfg.forms?.[fusion]?.name || '合体形态'}：两道光合而为一，本场不再切换`);
     if (draw) {
       this.piles.hand = [];
-      this.resetTigaPiles('sv');
+      this.resetTigaPiles(fusion);
       this.drawTigaHand();
     } else {
-      this.resetTigaPiles('sv');
+      this.resetTigaPiles(fusion);
     }
   }
 
@@ -2887,6 +3354,7 @@ export class Battle {
     if (start && form !== start) this.formBranch = form;
     this.switchCount++;
     this.tiga.form = form;
+    this.refreshTigaEnergyMax();
     this.fx.push({ kind: 'form', form });
     this.logMsg(`${this.run.tigaName}切换为${this.ultraCfg.forms?.[form]?.name || FORM_NAME[form] || form}`);
     // 只想守护你：切换形态时获得 10 护盾
@@ -2917,7 +3385,10 @@ export class Battle {
     const size =
       (this.ultraCfg.handSize || 4) +
       handBonus +
-      (this.passives.morningStar && this.tiga.hp / this.tiga.maxHp < 0.5 ? 2 : 0);
+      (this.tiga.statuses.power_draw || 0) +
+      (this.passives.proudOfLife && this.tiga.hp / this.tiga.maxHp > 0.75 ? 1 : 0) +
+      (this.passives.morningStar && this.tiga.hp / this.tiga.maxHp < 0.5 ? 2 : 0) +
+      (this.passives.beyondYesterday ? 1 : 0);
     for (let i = 0; i < size; i++) {
       if (!this.piles.tigaDraw.length) {
         this.piles.tigaDraw = this.rng.shuffle(this.piles.tigaDiscard);
@@ -2927,16 +3398,15 @@ export class Battle {
       if (!c) break;
       this.piles.hand.push(c);
     }
-    // 盖亚 & 阿古茹：每回合额外手持一张切换卡，不占抽牌数
-    if (this.ultraCfg.duo && !this.duoMerged && this.tiga.form !== 'sv' && !this.duoSwitchGiven) {
-      const toAgul = this.tiga.form === 'gaia' || this.tiga.form === 'gaia2';
-      this.piles.hand.push({
-        uid: `sw${++this.duoUid}`,
-        id: toAgul ? 'switch_to_agul' : 'switch_to_gaia',
-        mode: 'tiga',
-        temp: true,
-      });
-      this.duoSwitchGiven = true;
+    // 双形态：每回合额外手持一张「切换到另一侧」的卡，不占抽牌数
+    if (this.duoCfg && !this.duoMerged && !this.duoSwitchGiven) {
+      const curSide = this.duoSideOf(this.tiga.form);
+      const other = Object.keys(this.duoSides()).find((s) => s !== curSide);
+      const cardId = this.duoCfg.switchCards?.[other];
+      if (cardId) {
+        this.piles.hand.push({ uid: `sw${++this.duoUid}`, id: cardId, mode: 'tiga', temp: true });
+        this.duoSwitchGiven = true;
+      }
     }
     this.fx.push({ kind: 'redraw' });
   }

@@ -12,7 +12,7 @@ export function restScreen(app) {
       'div',
       { class: 'panel panel-wide' },
       h('h2', { class: 'panel-title' }, '机库维修'),
-      h('div', { class: 'panel-sub' }, '飞燕一号的装甲上还带着怪兽的血。维修班正在等你。'),
+      h('div', { class: 'panel-sub' }, `${run.mechName}的装甲上还带着怪兽的血。维修班正在等你。`),
       h(
         'div',
         { class: 'rest-options' },
@@ -21,7 +21,7 @@ export function restScreen(app) {
           { class: `rest-card ${canHeal ? '' : 'disabled'}`, onclick: canHeal ? () => app.restHeal() : null },
           h('div', { class: 'r-glyph' }, '修'),
           h('div', { class: 'r-title' }, '全面维修'),
-          h('div', { class: 'r-desc' }, canHeal ? `回复 ${amount} 点耐久。` : '机体完好，无需维修。')
+          h('div', { class: 'r-desc' }, canHeal ? `回复 ${amount} 点耐久。` : `${run.labels?.mech || '机体'}完好，无需维修。`)
         ),
         h(
           'div',

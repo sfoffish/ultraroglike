@@ -71,13 +71,34 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle -p android assembleRelease --no-daemon
 
+      # 换钥之后必须断言「签出来的是哪把钥」：Secrets 里若残留旧钥（轮换最常犯的错），
+      # 这里当场失败，而不是等用户装不上才发现。期望值 = android/keystore/README.md 记录的新钥指纹。
       - name: Verify signature
+        env:
+          EXPECTED_SHA256: '17:55:CC:6B:2A:89:6C:42:09:D4:94:28:15:5C:1C:46:AB:64:8E:58:30:11:05:2E:80:E0:92:7C:B5:41:FB:97'
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)"
           echo "build-tools: $BT"
           "$BT/apksigner" verify --print-certs "$APK"
           "$BT/aapt" dump badging "$APK" | head -n 3
+
+          # apksigner 输出小写、无分隔的 hex；README 里记的是大写带冒号，先统一再比。
+          # 行首前缀随 build-tools 版本变：旧版 "Signer #1 certificate ..."，37+ 是 "V2 Signer: certificate ..."，
+          # 所以只认 "certificate SHA-256 digest:" 这一段。
+          actual="$("$BT/apksigner" verify --print-certs "$APK" \
+            | sed -n 's/.*certificate SHA-256 digest: *//p' | head -n1 \
+            | tr -d ':' | tr 'A-F' 'a-f')"
+          expected="$(printf '%s' "$EXPECTED_SHA256" | tr -d ':' | tr 'A-F' 'a-f')"
+          if [ -z "$actual" ]; then
+            echo "::error::读不到 APK 的签名证书指纹，apksigner 输出格式可能变了"
+            exit 1
+          fi
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::签名指纹不匹配：期望新钥 $expected，实际 $actual（多半是 Secrets 里还是旧钥，或构建回落到了 debug 签名）"
+            exit 1
+          fi
+          echo "签名指纹校验通过：$actual"
 
       - name: Rename APK
         run: |

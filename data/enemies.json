@@ -456,7 +456,7 @@
         "光"
       ],
       "elite": true,
-      "desc": "另一个光之巨人，被黑暗侵蚀。",
+      "desc": "另一个光之巨人，被黑暗炙蚀。",
       "moves": [
         {
           "id": "dark_ray",
@@ -692,7 +692,7 @@
       "moves": [
         {
           "id": "corrode",
-          "name": "黑暗侵蚀",
+          "name": "黑暗炙蚀",
           "intent": "attack_debuff",
           "damage": 15,
           "status": "weak",
@@ -1554,7 +1554,7 @@
       "moves": [
         {
           "id": "bolt",
-          "name": "斯菲亚侵蚀",
+          "name": "斯菲亚炙蚀",
           "intent": "attack_debuff",
           "damage": 19,
           "status": "vulnerable",
@@ -3432,7 +3432,7 @@
         { "id": "tail_laser", "name": "尾部激光", "intent": "attack", "damage": 20, "target": "self", "statuses": [{ "status": "energy", "amount": 2 }], "weight": 22 },
         { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 9, "times": 3, "weight": 28 },
         { "id": "charge", "name": "巨型冲撞", "intent": "attack", "damage": 30, "cost": 2, "weight": 16 },
-        { "id": "corrode", "name": "黑暗侵蚀", "intent": "attack_debuff", "damage": 10, "status": "poison", "amount": 4, "weight": 14 },
+        { "id": "corrode", "name": "黑暗炙蚀", "intent": "attack_debuff", "damage": 10, "status": "poison", "amount": 4, "weight": 14 },
         { "id": "crush", "name": "压制", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 10 },
         { "id": "shield", "name": "装甲", "intent": "defend", "block": 24, "weight": 10 }
       ],

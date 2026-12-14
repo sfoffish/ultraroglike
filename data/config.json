@@ -148,7 +148,7 @@
       "device": "奥特眼镜",
       "ultraman": "奥特赛文",
       "ultra": "seven",
-      "desc": "行星观测员340号，宇宙中有许多行星观测员，但是如他一般的，只有一个。",
+      "desc": "恒星观测员340号，宇宙中有许多恒星观测员，但是如他一般的，只有一个。",
       "enabled": false,
       "locked": false,
       "lockNote": "内容制作中",
@@ -435,7 +435,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "war_camera",
+        "stone_wing",
+        "fight_fate",
+        "hope_power",
+        "light_bond"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
       "art": "assets/art/himeya_jun.png",
       "banner": ""
@@ -452,7 +465,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "prometheus_son",
+        "life_countdown",
+        "desperate_cry",
+        "star_bird",
+        "raphael"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
       "art": "assets/art/chigusa_ren.png",
       "banner": ""
@@ -469,7 +495,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "young_ally",
+        "civilization_observer",
+        "max_galaxy_charge",
+        "grab_future",
+        "i_am_max"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
       "art": "assets/art/toma_kaito.png",
       "banner": ""
@@ -486,7 +525,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "excellent_rookie",
+        "protected_something",
+        "future_days",
+        "flame_pattern",
+        "turayga_gun"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
       "art": "assets/art/hibi_mirai.png",
       "banner": ""
@@ -503,7 +555,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "someday",
+        "director_duty",
+        "ultraman_wish",
+        "together",
+        "heartfelt_words"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
       "art": "assets/art/sakomizu_shingo.png",
       "banner": ""
@@ -514,13 +579,33 @@
       "title": "雷奥尼克斯 · 召唤怪兽",
       "glyph": "雷",
       "device": "战斗仪",
-      "ultraman": "",
+      "ultraman": "哥莫拉",
+      "summon": true,
+      "mechAlias": "怪兽",
+      "labels": {
+        "mech": "怪兽",
+        "fuel": "饵食",
+        "firepower": "膂力"
+      },
       "desc": "全名雷蒙，大家都叫他雷。他不是人间体，也不变身——雷奥尼克斯的血让他能与怪兽共鸣，用战斗仪把怪兽拉上战场替他作战。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "reionics_fight",
+        "neo_battle_nizer",
+        "not_for_domination",
+        "scar_on_heart",
+        "hundred_monsters"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
       "art": "assets/art/reimon.png",
       "banner": ""
@@ -537,7 +622,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "mars_rescue",
+        "its_free",
+        "proud_of_life",
+        "even_if_you_win",
+        "fire_chaos_stone"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
       "art": "assets/art/jack_shindo.png",
       "banner": ""
@@ -554,7 +652,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "time_running_out",
+        "brighter_than_sun",
+        "jujutsu",
+        "companion_rescue",
+        "open_eyes"
+      ],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
       "mechs": [],
       "art": "assets/art/kenichi_cain.png",
       "banner": ""
@@ -566,12 +677,19 @@
       "glyph": "光",
       "device": "银河火花/维克特利圣枪",
       "ultraman": "银河奥特曼/维克特利奥特曼",
+      "ultra": "ginga",
       "desc": "一个从山里跑出来的少年，和一个守在地下神殿的战士。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "light_resonance",
+        "shepardon_doll",
+        "meaning_of_life",
+        "toward_our_dream",
+        "beyond_yesterday"
+      ],
       "mechs": [],
       "art": "assets/art/hikari_sho.png",
       "banner": ""
@@ -588,7 +706,13 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "gomora_companion",
+        "earth_not_only_humans",
+        "your_name_and_mine",
+        "best_fusion",
+        "light_connecting_sky_and_earth"
+      ],
       "mechs": [],
       "art": "assets/art/daichi.png",
       "banner": ""
@@ -605,7 +729,13 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "second_rate_justice",
+        "holding_your_hand",
+        "exorcism_harmonica",
+        "only_eternal_is_love",
+        "lend_me_your_power"
+      ],
       "mechs": [],
       "art": "assets/art/hong_kai.png",
       "banner": ""
@@ -622,7 +752,13 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "test_tube_hero",
+        "cant_just_stand_by",
+        "dong_shine",
+        "fate_is_mine",
+        "dont_use_my_father"
+      ],
       "mechs": [],
       "art": "assets/art/asakura_riku.png",
       "banner": ""
@@ -639,7 +775,13 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passives": [
+        "busy_worker",
+        "two_ten_thousand_years",
+        "family_not_weakness",
+        "no_limits",
+        "but_i_still_go"
+      ],
       "mechs": [],
       "art": "assets/art/izuka_reito.png",
       "banner": ""
@@ -918,7 +1060,7 @@
       "desc": "每场战斗第 7 回合，造成的伤害翻倍。"
     },
     "planet_observer": {
-      "name": "行星观测员",
+      "name": "恒星观测员",
       "desc": "对「宇宙」词条的敌人伤害 +2，受到它们的伤害 -2。"
     },
     "blood_marathon": {
@@ -943,15 +1085,15 @@
     },
     "no_regret": {
       "name": "无悔的大罪",
-      "desc": "受到眩晕、石化、冻结或麻痹时，该回合仍保留 1 点能量。"
+      "desc": "受到眩晕、石化、冻结或麻痹时，该回合仍保留 2 点能量。"
     },
     "awakening": {
       "name": "觉悟的象征",
-      "desc": "奥特曼形态的持续回合 +1。"
+      "desc": "造成伤害时，有 25% 几率对目标施加 1 回合干扰。"
     },
     "evolution_tree": {
       "name": "神秘进化树",
-      "desc": "对「植物」词条的敌人伤害 +2，受到它们的伤害 -2，且免疫侵蚀。"
+      "desc": "对「植物」词条的敌人伤害 +2，受到它们的伤害 -2，且免疫炙蚀。"
     },
     "mat_salute": {
       "name": "向勇敢的MAT战士致敬",
@@ -1007,7 +1149,7 @@
     },
     "kitajima_beside": {
       "name": "北岛在旁边",
-      "desc": "使用火力攻击卡牌时，有 10% 几率额外再使用一次。"
+      "desc": "使用火力攻击卡牌时，有 25% 几率额外再使用一次。"
     },
     "live_on_my_own": {
       "name": "凭自己的力量生存下去",
@@ -1092,6 +1234,266 @@
     "believe": {
       "name": "只要肯去相信",
       "desc": "回合结束时，耐久低于 20% 的非关底 Boss 敌人退场，视为击败。"
+    },
+    "war_camera": {
+      "name": "战地摄像",
+      "desc": "每回合开始时，有 25% 几率获得 1 层战术分析。"
+    },
+    "stone_wing": {
+      "name": "疗伤的石之翼",
+      "desc": "没有使用护盾的回合结束时，恢复最大耐久的 0.5%（至少 1 点）。"
+    },
+    "fight_fate": {
+      "name": "与宿命战斗",
+      "desc": "战斗的第一回合，为自身赋予 15 点护盾、3 层力量。"
+    },
+    "hope_power": {
+      "name": "这份力量，属于那些绝不放弃希望的人",
+      "desc": "人间体的操纵与体格每有 1 级，暴击率 +2%（机体与奥特曼形态都生效）。"
+    },
+    "light_bond": {
+      "name": "光是纽带",
+      "desc": "奥特曼形态下耐久耗尽时，消耗 1 个持续回合恢复 35% 最大耐久，直到耐久为正数。"
+    },
+    "prometheus_son": {
+      "name": "普罗米修斯之子",
+      "desc": "不会受到情报透明的影响。"
+    },
+    "life_countdown": {
+      "name": "生命的倒计时",
+      "desc": "机体修整或奥特曼处于最后一回合时，受到的伤害翻倍；其他时候造成的物理伤害 +5。"
+    },
+    "desperate_cry": {
+      "name": "竭尽全力的呐喊",
+      "desc": "战斗或变身的第一回合，为自身赋予 3 回合光明。"
+    },
+    "star_bird": {
+      "name": "星空之鸟欲渡大洋",
+      "desc": "每次被施加不良状态时，获得 10 点蓄力。"
+    },
+    "raphael": {
+      "name": "拉斐尔",
+      "desc": "机体修整或奥特曼处于最后一回合时，不会受到伤害。"
+    },
+    "young_ally": {
+      "name": "共同作战的青年",
+      "desc": "获得或升级羁绊时，恢复最大耐久的 5%。"
+    },
+    "civilization_observer": {
+      "name": "文明监视员",
+      "desc": "对「机械」词条的敌人伤害 +2，受到它们的伤害 -2。"
+    },
+    "max_galaxy_charge": {
+      "name": "麦克斯银河充能",
+      "desc": "机体牌组追加 1 张「麦克斯银河充能」：3 费，获得 5 回合光明、3 回合弹药充足。"
+    },
+    "grab_future": {
+      "name": "亲手抓住未来",
+      "desc": "战斗开始时耐久高于 80%，或变身时，获得 1 回合爆发。"
+    },
+    "i_am_max": {
+      "name": "我也是麦克斯",
+      "desc": "最终战第 1 回合，获得 2 层弹药充足。"
+    },
+    "excellent_rookie": {
+      "name": "优秀新人",
+      "desc": "造成的伤害 +1，受到的伤害 -1。"
+    },
+    "protected_something": {
+      "name": "保护了些什么",
+      "desc": "战斗开始时，获得 2 层护盾强化。"
+    },
+    "future_days": {
+      "name": "未来的每一天",
+      "desc": "每回合开始时，有 40% 几率获得 2 回合加速。"
+    },
+    "flame_pattern": {
+      "name": "火焰的图案",
+      "desc": "使用攻击卡时，有 40% 几率对敌方施加 1 层炙蚀。"
+    },
+    "turayga_gun": {
+      "name": "珍藏的图拉依伽枪",
+      "desc": "奥特曼形态下每次耐久耗尽时，失去 1 个持续回合，恢复 10% 最大耐久，并在当回合手牌加入 1 张「伙伴的思念」：0 费，获得 1 回合爆发、10 点护盾，对敌方单体造成 15 点伤害。"
+    },
+    "someday": {
+      "name": "终有一日",
+      "desc": "战斗结束时获得的经费 +20%。"
+    },
+    "director_duty": {
+      "name": "总监的责任",
+      "desc": "获得羁绊时，有 33% 几率直接解锁该羁绊的进阶。"
+    },
+    "ultraman_wish": {
+      "name": "回应奥特曼的期盼",
+      "desc": "机体牌组追加 1 张「最终流星技术」：3 费，获得 2 回合爆发、2 回合弹药充足，自身获得 10 层炙蚀；第三、四幕关底战时增益 +1 回合、炙蚀 +100 层。"
+    },
+    "together": {
+      "name": "一起去吧",
+      "desc": "获得能源时，额外获得 1 层能源。"
+    },
+    "heartfelt_words": {
+      "name": "衷心的话语",
+      "desc": "能源大于 4 时，力量与炮火每回合不再衰减。"
+    },
+    "mars_rescue": {
+      "name": "火星救援",
+      "desc": "对「融合兽」词条的敌人伤害 +2，受到它们的伤害 -2。"
+    },
+    "its_free": {
+      "name": "它自由了",
+      "desc": "击败敌人时，有 25% 几率使剩余敌人眩晕 1 回合。"
+    },
+    "proud_of_life": {
+      "name": "为自己的生命而骄傲",
+      "desc": "耐久高于 75% 时，每回合抽牌 +1。"
+    },
+    "even_if_you_win": {
+      "name": "即便你赢了也是输",
+      "desc": "敌人获得「能量吸收」时，取消该效果，自身获得 5 层能源。"
+    },
+    "fire_chaos_stone": {
+      "name": "火与混沌归于石中",
+      "desc": "战斗开始或变身时，获得 2 回合光剑。"
+    },
+    "time_running_out": {
+      "name": "时间所剩无几",
+      "desc": "燃料等级每有 2 级，奥特曼的持续回合 +1。"
+    },
+    "brighter_than_sun": {
+      "name": "比太阳还强的光",
+      "desc": "物理伤害 +3。"
+    },
+    "jujutsu": {
+      "name": "接化发",
+      "desc": "不会受到「凝滞」的影响。"
+    },
+    "companion_rescue": {
+      "name": "同伴的救助",
+      "desc": "机组牌组追加 2 张「救援的红球」：1 费，本回合所有卡消耗的能量 -1。"
+    },
+    "open_eyes": {
+      "name": "睁开眼睛就能看见我",
+      "desc": "进入战斗或变身时，获得 3 层锐视。"
+    },
+    "reionics_fight": {
+      "name": "雷奥尼克斯格斗",
+      "desc": "一局中每次战胜对手时，耐久上限 +5。"
+    },
+    "neo_battle_nizer": {
+      "name": "Neo格斗仪",
+      "desc": "一局中累计战胜 6 次时，操纵 / 体格 / 瞄准各 +1 级。"
+    },
+    "not_for_domination": {
+      "name": "并非为了支配的战斗",
+      "desc": "一局中累计战胜 10 次时，饵食 / 膂力 / 防护各 +1 级。"
+    },
+    "scar_on_heart": {
+      "name": "心口的伤痕",
+      "desc": "一局中累计战胜 15 次时，获得 400 经费。"
+    },
+    "hundred_monsters": {
+      "name": "一百头怪兽们，听听我的心声",
+      "desc": "敌方多于 1 个时，受到伤害有 15% 几率为敌方附加「同战」。"
+    },
+    "light_resonance": {
+      "name": "光芒共鸣",
+      "desc": "获得光明时，获得 2 层能源。"
+    },
+    "shepardon_doll": {
+      "name": "谢帕顿人偶",
+      "desc": "回合数为 3 的倍数时，为自身施加 1 回合光明。"
+    },
+    "meaning_of_life": {
+      "name": "生命流动的意义",
+      "desc": "受到石化的影响时，恢复最大耐久的 5%。"
+    },
+    "toward_our_dream": {
+      "name": "向着我们的梦想",
+      "desc": "银河登场时即为银河斯特利姆（该形态能量上限 +1）。"
+    },
+    "beyond_yesterday": {
+      "name": "不断超越昨天的自己",
+      "desc": "维克特利登场时即为骑士维克特利，奥特曼形态每回合抽卡数 +1。"
+    },
+    "gomora_companion": {
+      "name": "朝夕相处的哥莫拉",
+      "desc": "效果制作中。"
+    },
+    "earth_not_only_humans": {
+      "name": "地球并不只属于人类",
+      "desc": "效果制作中。"
+    },
+    "your_name_and_mine": {
+      "name": "你与我的名字",
+      "desc": "效果制作中。"
+    },
+    "best_fusion": {
+      "name": "最棒的融合",
+      "desc": "效果制作中。"
+    },
+    "light_connecting_sky_and_earth": {
+      "name": "连接天地的光",
+      "desc": "效果制作中。"
+    },
+    "second_rate_justice": {
+      "name": "二流的正义",
+      "desc": "效果制作中。"
+    },
+    "holding_your_hand": {
+      "name": "我在握着你的手",
+      "desc": "效果制作中。"
+    },
+    "exorcism_harmonica": {
+      "name": "驱邪的口琴",
+      "desc": "效果制作中。"
+    },
+    "only_eternal_is_love": {
+      "name": "宇宙中唯一永恒的东西，那就是爱",
+      "desc": "效果制作中。"
+    },
+    "lend_me_your_power": {
+      "name": "羁绊之力，借我一用",
+      "desc": "效果制作中。"
+    },
+    "test_tube_hero": {
+      "name": "试管英雄",
+      "desc": "效果制作中。"
+    },
+    "cant_just_stand_by": {
+      "name": "遇到事情不能坐以待毙",
+      "desc": "效果制作中。"
+    },
+    "dong_shine": {
+      "name": "咚shine",
+      "desc": "效果制作中。"
+    },
+    "fate_is_mine": {
+      "name": "命运由我自己决定",
+      "desc": "效果制作中。"
+    },
+    "dont_use_my_father": {
+      "name": "我不许任何人再利用我的父亲",
+      "desc": "效果制作中。"
+    },
+    "busy_worker": {
+      "name": "繁忙的社畜",
+      "desc": "效果制作中。"
+    },
+    "two_ten_thousand_years": {
+      "name": "还早两万年呢",
+      "desc": "效果制作中。"
+    },
+    "family_not_weakness": {
+      "name": "家人并不是弱点",
+      "desc": "效果制作中。"
+    },
+    "no_limits": {
+      "name": "我是没有极限的",
+      "desc": "效果制作中。"
+    },
+    "but_i_still_go": {
+      "name": "但我还是要去",
+      "desc": "效果制作中。"
     }
   },
   "vehicle": {
@@ -1099,6 +1501,7 @@
     "name": "飞燕一号",
     "glyph": "燕",
     "maxHp": 140,
+    "baseCrit": 5,
     "energy": 3,
     "draw": 5,
     "handLimit": 8,
@@ -1350,7 +1753,7 @@
           "id": "tornado_three",
           "from": "tornado",
           "tag": "分离后",
-          "note": "「三体战术」分离后替换龙卷雷鸣；协战同时改为每回合 +3 护盾并净化 1 层装甲破损 / 侵蚀。"
+          "note": "「三体战术」分离后替换龙卷雷鸣；协战同时改为每回合 +3 护盾并净化 1 层装甲破损 / 炙蚀。"
         }
       ]
     },
@@ -2010,7 +2413,16 @@
     "energy": 3,
     "handSize": 4,
     "startForm": "gaia",
-    "duo": true,
+    "duo": {
+      "label": "SV",
+      "max": 5,
+      "sides": {
+        "gaia": { "base": "gaia", "up": "gaia2" },
+        "agul": { "base": "agul", "up": "agul2" }
+      },
+      "fusion": "sv",
+      "switchCards": { "gaia": "switch_to_gaia", "agul": "switch_to_agul" }
+    },
     "decks": {
       "gaia": [
         "gaia_v2",
@@ -2139,6 +2551,118 @@
       }
     }
   },
+  "ginga": {
+    "name": "银河奥特曼",
+    "hpMultiplier": 2,
+    "baseTurns": 4,
+    "baseCrit": 20,
+    "energy": 3,
+    "handSize": 4,
+    "startForm": "ginga",
+    "duo": {
+      "label": "银维",
+      "max": 5,
+      "sides": {
+        "ginga": { "base": "ginga", "up": "ginga_strium" },
+        "victory": { "base": "victory", "up": "victory_knight" }
+      },
+      "fusion": "ginga_victory",
+      "fusionRequire": "ginga_strium",
+      "switchCards": { "ginga": "switch_to_ginga", "victory": "switch_to_victory" }
+    },
+    "decks": {
+      "ginga": [
+        "g_change_strium",
+        "g_spark_shot",
+        "g_spark_shot",
+        "g_cross_shoot",
+        "g_thunder",
+        "g_slash",
+        "g_barrier",
+        "g_barrier",
+        "g_spark_shot"
+      ],
+      "ginga_strium": [
+        "s_strium_beam",
+        "g_specium",
+        "a_metallium",
+        "s_emerium",
+        "s_strium_burst",
+        "s_strium_burst",
+        "g_barrier",
+        "g_barrier",
+        "g_cross_shoot"
+      ],
+      "victory": [
+        "v_change_knight",
+        "v_victorium_ray",
+        "v_victorium_ray",
+        "v_victorium_slash",
+        "v_victorium_slash",
+        "v_shepardon_sword",
+        "g_barrier",
+        "g_barrier"
+      ],
+      "victory_knight": [
+        "k_knight_ray",
+        "k_knight_ray",
+        "k_knight_slash",
+        "k_knight_slash",
+        "v_victorium_ray",
+        "v_shepardon_sword",
+        "g_barrier",
+        "g_barrier"
+      ],
+      "ginga_victory": [
+        "gv_break",
+        "gv_fusion_ray",
+        "gv_fusion_ray",
+        "s_strium_beam",
+        "k_knight_ray",
+        "v_shepardon_sword",
+        "g_cross_shoot",
+        "g_barrier",
+        "g_barrier"
+      ]
+    },
+    "art": "",
+    "forms": {
+      "ginga": {
+        "name": "银河",
+        "art": "assets/art/ultra_ginga.png",
+        "color": "#3f6fd8",
+        "note": "火花枪与光刃，切换形态积攒银维槽"
+      },
+      "ginga_strium": {
+        "name": "银河斯特利姆",
+        "art": "assets/art/ultra_ginga.png",
+        "color": "#5b8ce8",
+        "note": "斯特利姆光线威力更高，能量上限 +1",
+        "energyBonus": 1
+      },
+      "victory": {
+        "name": "维克特利",
+        "art": "assets/art/ultra_victory.png",
+        "color": "#b0503c",
+        "note": "维克特利姆射线与谢帕顿圣剑"
+      },
+      "victory_knight": {
+        "name": "骑士维克特利",
+        "art": "assets/art/ultra_victory.png",
+        "color": "#d0705a",
+        "note": "骑士维克特利姆，物理与光线双线；每回合获得 1 回合光剑",
+        "lightSwordPerTurn": 1
+      },
+      "ginga_victory": {
+        "name": "银河维克特利",
+        "art": "assets/art/ultra_ginga_victory.png",
+        "color": "#d8b45a",
+        "note": "两道光融合：同时持有斯特利姆的能量上限 +1 与骑士的光剑，不再切换",
+        "energyBonus": 1,
+        "lightSwordPerTurn": 1
+      }
+    }
+  },
   "budget": {
     "battle": [
       70,
@@ -2203,7 +2727,7 @@
       "desc": "造成的伤害 -25%，己方回合结束时减少 1 层。"
     },
     "poison": {
-      "name": "侵蚀",
+      "name": "炙蚀",
       "glyph": "蚀",
       "color": "#6fa36f",
       "type": "debuff",
@@ -2328,7 +2852,7 @@
       "color": "#9bb39a",
       "type": "debuff",
       "decay": true,
-      "desc": "受到的侵蚀伤害翻倍，每回合结束减少 1 层。"
+      "desc": "受到的炙蚀伤害翻倍，每回合结束减少 1 层。"
     },
     "keen_sight": {
       "name": "锐视",
@@ -2510,7 +3034,7 @@
     },
     "黑暗的支配者": {
       "name": "黑暗的支配者",
-      "desc": "每次受到攻击时，30% 获得 1 回合能量吸收（攻击命中吸血），并令攻击者获得 2 点侵蚀。",
+      "desc": "每次受到攻击时，30% 获得 1 回合能量吸收（攻击命中吸血），并令攻击者获得 2 点炙蚀。",
       "effects": [
         {
           "type": "on_attacked",
@@ -2547,7 +3071,7 @@
     },
     "水生": {
       "name": "水生",
-      "desc": "水生怪兽：每回合侵蚀额外下降 1 层。",
+      "desc": "水生怪兽：每回合炙蚀额外下降 1 层。",
       "effects": [
         {
           "type": "poison_extra",
