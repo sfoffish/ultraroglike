@@ -31,6 +31,8 @@ Set-Location $root
 
 $repo = 'sfoffish/ultraroglike'
 $tag = "v$Version"
+$zipName = "光之羁绊-$tag.zip"
+$zipPath = Join-Path $root "release\$zipName"
 
 # ---------- 基本检查 ----------
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { Fail "版本号要写成 0.3.0 这种格式，收到：$Version" }
@@ -45,46 +47,28 @@ Ok '工作区干净'
 
 if (git tag -l $tag) { Fail "标签 $tag 已存在。换一个版本号，或先删除旧标签。" }
 
-# ---------- 版本号 ----------
-$gradle = 'android\app\build.gradle'
-$gradlePath = Join-Path $root $gradle
-$gradleText = [System.IO.File]::ReadAllText($gradlePath, [System.Text.Encoding]::UTF8)
-$curName = ([regex]::Match($gradleText, "versionName\s+'([^']+)'")).Groups[1].Value
-$curCode = [int]([regex]::Match($gradleText, 'versionCode\s+(\d+)')).Groups[1].Value
-Info "当前版本：$curName (versionCode $curCode)  ->  $Version (versionCode $($curCode + 1))"
-
-$menu = 'js\ui\screens\menu.js'
-$menuPath = Join-Path $root $menu
-$buildLabel = "build $(Get-Date -Format 'yyyy-MM-dd') · v$Version"
-
-# ---------- version.json 取值：客户端拿它判断要不要更新 ----------
+# ---------- 版本号：version.json 是唯一来源（Android 构建也读它） ----------
 $versionPath = Join-Path $root 'version.json'
 $prevVersion = $null
 if (Test-Path $versionPath) {
     try { $prevVersion = Get-Content $versionPath -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $prevVersion = $null }
 }
+$curName = if ($prevVersion -and $prevVersion.version) { [string]$prevVersion.version } else { '0.0.0' }
+$curCode = if ($prevVersion -and $prevVersion.code) { [int]$prevVersion.code } else { 0 }
+Info "当前版本：$curName (versionCode $curCode)  ->  $Version (versionCode $($curCode + 1))"
+
 # 没显式指定就沿用上次的最低支持版本，避免一次发版把所有人都强制升级
 $minVer = if ($MinVersion) { $MinVersion } elseif ($prevVersion -and $prevVersion.minVersion) { $prevVersion.minVersion } else { $Version }
 if ($minVer -notmatch '^\d+\.\d+\.\d+$') { Fail "MinVersion 要写成 0.2.0 这种格式，收到：$minVer" }
 if ([version]$minVer -gt [version]$Version) { Fail "MinVersion（$minVer）不能高于本次版本 $Version" }
 
 if ($DryRun) {
-    Info "[DryRun] 将修改 $gradle 与 $menu"
     Info "[DryRun] 将改写 version.json（$Version / versionCode $($curCode + 1) / 最低 $minVer）与 package.json"
-    Info "[DryRun] 将重建 release\光之羁绊-$tag.zip"
-    Info "[DryRun] 将提交、打标签 $tag、推送、等 CI、建 Release"
+    Info "[DryRun] 将重建 release\$zipName"
+    Info "[DryRun] 将提交、打标签 $tag、推送、等 CI、建/补 Release"
     Ok 'DryRun 结束，未写入任何文件'
     exit 0
 }
-
-$newGradle = $gradleText -replace "versionName\s+'[^']+'", "versionName '$Version'"
-$newGradle = $newGradle -replace 'versionCode\s+\d+', "versionCode $($curCode + 1)"
-[System.IO.File]::WriteAllText($gradlePath, $newGradle, (New-Object System.Text.UTF8Encoding($false)))
-
-$menuText = [System.IO.File]::ReadAllText($menuPath, [System.Text.Encoding]::UTF8)
-$menuText = $menuText -replace 'build \d{4}-\d{2}-\d{2} · [^''<]*', $buildLabel
-[System.IO.File]::WriteAllText($menuPath, $menuText, (New-Object System.Text.UTF8Encoding($false)))
-Ok '版本号已写入'
 
 # ---------- version.json / package.json ----------
 $noteList = @()
@@ -96,7 +80,8 @@ $verObj = [ordered]@{
     date       = (Get-Date -Format 'yyyy-MM-dd')
     minVersion = $minVer
     notes      = $noteList
-    apk        = "https://github.com/$repo/releases/latest/download/ultraroge-$tag-debug.apk"
+    # 发布页地址：CI 构建的 APK 叫 ultraroge-<version>.apk，旧脚本叫过 -debug，统一指向 Release 页面最稳
+    apk        = "https://github.com/$repo/releases/latest"
     web        = "https://github.com/$repo/releases/latest"
 }
 [System.IO.File]::WriteAllText($versionPath, ($verObj | ConvertTo-Json -Depth 4), (New-Object System.Text.UTF8Encoding($false)))
@@ -109,8 +94,6 @@ $pkgText = $pkgText -replace '"version"\s*:\s*"[^"]*"', ('"version": "{0}"' -f $
 Ok "version.json / package.json 已写入 $Version（最低支持 $minVer，说明 $($noteList.Count) 条）"
 
 # ---------- 重建网页包 ----------
-$zipName = "光之羁绊-$tag.zip"
-$zipPath = Join-Path $root "release\$zipName"
 $stage = Join-Path $env:TEMP ("ultraroge-release-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
 $out = Join-Path $stage '光之羁绊'
 New-Item -ItemType Directory -Path $out -Force | Out-Null
@@ -233,17 +216,23 @@ else {
     Ok ("APK 已下载：release\ultraroge-{0}-debug.apk（{1:N2} MB）" -f $tag, ((Get-Item $apkPath).Length / 1MB))
 }
 
-# ---------- 建 Release ----------
-Info '创建 GitHub Release...'
-$relBody = @"
+# ---------- Release：CI 会自动建 vX，有就复用，没有再手动建 ----------
+$release = $null
+try { $release = Invoke-RestMethod @irm -Uri "$apiBase/releases/tags/$tag" -Method Get } catch { $release = $null }
+if (-not $release) {
+    Info 'CI 尚未创建 Release，手动创建...'
+    $relBody = @"
 ## 安卓安装包 + Windows 网页版
 
-**Android**：``ultraroge-$tag-debug.apk``（Android 8.0+，允许未知来源安装即可，无需联网）
+**Android**：``ultraroge-$Version.apk``（Android 8.0+，允许未知来源安装即可，无需联网）
 **Windows / 浏览器**：``$zipName``，解压后双击 ``开始游戏.bat``
 "@
-$relPayload = @{ tag_name = $tag; name = "光之羁绊 $tag"; body = $relBody; draft = $false; prerelease = $false } | ConvertTo-Json
-$release = Invoke-RestMethod @irm -Uri "$apiBase/releases" -Method Post -Body $relPayload -ContentType 'application/json'
-Ok "Release 已创建：$($release.html_url)"
+    $relPayload = @{ tag_name = $tag; name = "光之羁绊 $tag"; body = $relBody; draft = $false; prerelease = $false } | ConvertTo-Json
+    $release = Invoke-RestMethod @irm -Uri "$apiBase/releases" -Method Post -Body $relPayload -ContentType 'application/json'
+    Ok "Release 已创建：$($release.html_url)"
+} else {
+    Ok "复用已有 Release：$($release.html_url)"
+}
 
 # ---------- 上传附件 ----------
 function Upload-Asset($filePath, $assetName) {
@@ -259,13 +248,38 @@ function Upload-Asset($filePath, $assetName) {
     $obj = $resp.Content.ReadAsStringAsync().Result | ConvertFrom-Json
     Ok ("  上传完成：{0}（{1:N2} MB）" -f $assetName, ($obj.size / 1MB))
 }
+function Get-ReleaseAssets {
+    return @(Invoke-RestMethod @irm -Uri "$apiBase/releases/$($release.id)/assets" -Method Get)
+}
+function Remove-ReleaseAsset($assetName) {
+    foreach ($a in (Get-ReleaseAssets)) {
+        if ($a.name -eq $assetName) {
+            Invoke-RestMethod @irm -Uri "$apiBase/releases/assets/$($a.id)" -Method Delete | Out-Null
+            Ok "  已移除旧附件：$assetName"
+        }
+    }
+}
 
-if ($apkPath) { Upload-Asset $apkPath "ultraroge-$tag-debug.apk" }
+$assets = Get-ReleaseAssets
+if (@($assets | Where-Object { $_.name -like '*.apk' }).Count -gt 0) {
+    Ok '  Release 已有 APK（CI 产物），不重复上传'
+} elseif ($apkPath) {
+    Upload-Asset $apkPath "ultraroge-$Version.apk"
+} else {
+    Warn '  Release 里没有 APK 可上传（既没等到 CI 产物，也没传 -Apk）'
+}
+
+Remove-ReleaseAsset "ultraroge-$tag-web.zip"
 Upload-Asset $zipPath "ultraroge-$tag-web.zip"
-# 挂在 Release 上，客户端就能从 releases/latest/download/version.json 读到最新版本
-Upload-Asset (Join-Path $root 'version.json') 'version.json'
+$assets = Get-ReleaseAssets
+if (@($assets | Where-Object { $_.name -eq 'version.json' }).Count -eq 0) {
+    # 挂在 Release 上，客户端就能从 releases/latest/download/version.json 读到最新版本
+    Upload-Asset (Join-Path $root 'version.json') 'version.json'
+}
 
 Write-Host ''
 Ok '发版完成'
 Write-Host "  代码：$sha" -ForegroundColor DarkGray
 Write-Host "  Release：$($release.html_url)" -ForegroundColor Green
+Write-Host "  APK 本地副本：$(if ($apkPath) { $apkPath } else { '（无）' })" -ForegroundColor DarkGray
+Write-Host "  网页包：$zipPath" -ForegroundColor DarkGray
