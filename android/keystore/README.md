@@ -19,6 +19,19 @@ keyPassword=……
 
 文件实际是 **PKCS#12** 格式（不是 JKS），扩展名 `.jks` 只是沿用历史。
 
+## 拷回来之后先验指纹
+
+`tools/check-keystore.ps1` 会比对本文档下面记录的官方指纹。这一步不能省：
+`build.gradle` 只看文件在不在、密码对不对，**拿错钥匙也能一路顺利构建**，
+产出的包却装不上现有版本。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\check-keystore.ps1              # 只校验
+powershell -ExecutionPolicy Bypass -File tools\check-keystore.ps1 -EmitBase64  # 校验通过后输出 ANDROID_KEYSTORE_BASE64
+```
+
+CI 侧同理：`Verify signature` 步骤断言了同一个指纹，Secrets 里若残留旧钥会当场失败。
+
 ## CI 打包
 
 私钥以 base64 放进 Actions Secrets，由 `.github/workflows/android.yml` 还原成文件。
