@@ -462,8 +462,10 @@ export function battleScreen(app) {
   const logCol = h('div', { class: 'log-col' }, h('div', { class: 'side-title', style: { marginBottom: '6px' } }, '战斗记录'), log);
 
   // ---- 手牌 ----
-  const hand = h('div', { class: `hand ${b.piles.hand.length <= 4 ? 'few' : ''} ${isTiga ? 'tiga-hand' : ''}` });
-  hand.addEventListener('scroll', () => { app.handScroll = hand.scrollLeft; }, { passive: true });
+  const hand = h('div', {
+    class: `hand ${b.piles.hand.length <= 4 ? 'few' : ''} ${isTiga ? 'tiga-hand' : ''}`,
+    onscroll: () => { app.handScroll = hand.scrollLeft; },
+  });
   requestAnimationFrame(() => { hand.scrollLeft = app.handScroll || 0; });
   b.piles.hand.forEach((inst, i) => {
     const view = b.viewCard(inst);
@@ -474,8 +476,8 @@ export function battleScreen(app) {
       disabled: blocked,
       energyBlocked: blocked,
       costOverride: cost,
+      onPointerDown: (e) => app.beginCardDrag(e, i),
     });
-    card.addEventListener('pointerdown', (e) => app.beginCardDrag(e, i));
     hand.appendChild(card);
   });
 

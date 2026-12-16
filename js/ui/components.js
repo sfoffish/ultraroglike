@@ -189,6 +189,7 @@ export function cardEl(app, inst, opts = {}) {
       style: view.mode === 'tiga' ? { '--c': FORM_COLOR[view.form] || '#9b6bd6' } : null,
       title: `${view.name}　${view.mode === 'tiga' ? FORM_NAME[view.form] || '光' : TYPE_NAME[view.type]}\n${view.text}${view.exhaust ? '\n消耗' : ''}`,
       onclick: opts.onClick || null,
+      onpointerdown: opts.onPointerDown || null,
     },
     h('div', { class: 'cost' }, shownCost),
     h('div', { class: view.name.length >= 6 ? 'cname long' : 'cname' }, view.name),

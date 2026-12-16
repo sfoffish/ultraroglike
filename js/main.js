@@ -26,7 +26,7 @@ import {
 } from './core/meta.js';
 import { initTooltip } from './ui/tooltip.js';
 import { openUpdateModal } from './ui/update.js';
-import { h, pct } from './ui/dom.js';
+import { h, pct, morph } from './ui/dom.js';
 import { topBar, toast, banner, showPopup, hitFlash, deckModal, helpModal, setModal, cardEl, bondModal, bondInfoModal } from './ui/components.js';
 import { menuScreen } from './ui/screens/menu.js';
 import { openMenuHeroPicker } from './ui/screens/menu-hero.js';
@@ -78,6 +78,9 @@ class App {
   this.handScroll = 0;
     this.version = null; // 本地 version.json 的内容
     this.update = null; // 最近一次远端检测结果
+    this._renderedScreen = null;
+    this._screenEl = null;
+    this._barEl = null;
   }
 
   // ---------- 渲染 ----------
@@ -85,10 +88,12 @@ class App {
   render() {
     const root = document.getElementById('app');
     if (!root) return;
-    while (root.firstChild) root.removeChild(root.firstChild);
+    const prevScreen = this._renderedScreen;
+    const prevEl = this._screenEl && this._screenEl.isConnected ? this._screenEl : null;
+    const prevBar = this._barEl && this._barEl.isConnected ? this._barEl : null;
+    let bar = null;
     if (this.run && this.screen !== 'menu' && this.screen !== 'end' && this.screen !== 'protagonist' && this.screen !== 'bond' && this.screen !== 'codex' && this.screen !== 'meta') {
-      const bar = topBar(this);
-      if (bar) root.appendChild(bar);
+      bar = topBar(this);
     }
     let el;
     switch (this.screen) {
@@ -111,8 +116,31 @@ class App {
       case 'meta': el = metaScreen(this); break;
       default: el = h('div', { class: 'screen' }, '未知界面');
     }
-    root.appendChild(el);
-    requestAnimationFrame(() => el.classList.add('in'));
+    // 战斗里出牌 / 结束回合后只是在同一屏刷新状态：复用已有 DOM（图片不重载、悬停和滚动不丢），
+    // 也不重播整屏入场动画——这两件事叠在一起就是玩家看到的「闪一下」。
+    if (this.screen === 'battle' && prevScreen === 'battle' && prevEl) {
+      if (prevEl.classList.contains('in')) el.classList.add('in');
+      this._screenEl = morph(prevEl, el);
+      if (bar && prevBar) this._barEl = morph(prevBar, bar);
+      else {
+        if (prevBar) prevBar.remove();
+        if (bar) root.insertBefore(bar, root.firstChild);
+        this._barEl = bar;
+      }
+    } else {
+      while (root.firstChild) root.removeChild(root.firstChild);
+      if (bar) root.appendChild(bar);
+      root.appendChild(el);
+      this._barEl = bar;
+      this._screenEl = el;
+      // 只有真的切到另一个界面才播入场动画；同屏重绘直接呈现新状态。
+      if (prevScreen !== this.screen) {
+        requestAnimationFrame(() => {
+          if (el.isConnected) el.classList.add('in');
+        });
+      }
+    }
+    this._renderedScreen = this.screen;
     this.renderModal();
   }
 

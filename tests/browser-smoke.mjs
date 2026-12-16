@@ -449,7 +449,8 @@ async function main() {
       window.__orderKey = key;
       rec('render', key);
     });
-    appObs.observe(document.getElementById('app'), { childList: true, subtree: true });
+    // 同屏战斗更新改为原地合并（只改文字/属性），所以三类变更都要观察才能抓到回合刷新时刻。
+    appObs.observe(document.getElementById('app'), { childList: true, characterData: true, attributes: true, subtree: true });
     const scale = a.fxScale;
     a.fxScale = 0.5;
     const turnBefore = b.turn;
