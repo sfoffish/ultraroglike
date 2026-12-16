@@ -1911,7 +1911,8 @@
       "evade",
       "laser",
       "laser",
-      "missile"
+      "missile",
+      "falcon_armament"
     ],
     "art": "assets/art/falcon.png"
   },
@@ -1941,9 +1942,12 @@
         "evade",
         "laser",
         "laser",
-        "missile"
+        "missile",
+        "falcon_armament"
       ],
-      "special": [],
+      "special": [
+        "falcon_armament"
+      ],
       "assist": {
         "id": "stega",
         "name": "斯特加摩托车",

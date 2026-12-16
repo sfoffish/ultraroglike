@@ -277,7 +277,7 @@ async function main() {
   if (bond.screen !== 'map') fail('选择羁绊后未进入地图');
   if (bond.bonds !== 1) fail('初始羁绊应为 1');
   if (bond.vehicleHp !== 140) fail(`飞燕一号初始耐久应为 140，实际 ${bond.vehicleHp}`);
-  if (bond.deck !== 10) fail(`初始战术卡应为 10，实际 ${bond.deck}`);
+  if (bond.deck !== 11) fail(`初始战术卡应为 11（含武装化改造），实际 ${bond.deck}`);
 
   // 1b. 羁绊一览：开局选好的羁绊要在列表里、排在最前并标出来
   const bondListTest = await evaluate(`(() => {

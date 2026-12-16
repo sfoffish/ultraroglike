@@ -271,6 +271,23 @@
       ]
     },
     {
+      "id": "falcon_armament",
+      "name": "武装化改造",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "武",
+      "text": "获得 6 层炮火。",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "firepower",
+          "amount": 6
+        }
+      ]
+    },
+    {
       "id": "delac_cannon",
       "name": "德拉克炮",
       "mode": "vehicle",

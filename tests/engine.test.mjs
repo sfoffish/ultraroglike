@@ -643,11 +643,24 @@ test('机体分线：不同机体有不同基础属性与特有卡', () => {
   assert.equal(yag.mech.energy, 4);
 
   const ids = (r) => r.deck.map((c) => c.id);
+  assert.equal(ids(falcon1).filter((id) => id === 'falcon_armament').length, 1, '飞燕一号牌组有 1 张武装化改造');
   assert.ok(!ids(falcon1).includes('delac_cannon'));
   assert.equal(ids(falcon2).filter((id) => id === 'delac_cannon').length, 1, '飞燕二号牌组只有 1 张德拉克炮');
   assert.equal(ids(falcon2).filter((id) => id === 'vulcan').length, 4, '飞燕二号牌组有 4 张火神炮');
   assert.ok(ids(exj).includes('exj_freeze') && ids(exj).includes('exj_heat'));
   assert.ok(ids(yag).includes('max_cannon') && ids(yag).includes('full_salvo'));
+});
+
+test('飞燕一号特有卡·武装化改造：2 费获得 6 层炮火', () => {
+  assert.equal(cardView(db, { id: 'falcon_armament' }).cost, 2);
+  const { b } = newBattle(2023, { mechId: 'falcon1', bonds: [], passives: [] });
+  b.v.energy = 99;
+  b.v.statuses = {};
+  b.piles.hand = [{ uid: 'arm_1', id: 'falcon_armament', mode: 'vehicle' }];
+  const res = b.playCard(0);
+  assert.ok(res.ok);
+  assert.equal(b.v.energy, 97, '消耗 2 点能量');
+  assert.equal(b.v.statuses.firepower, 6, '获得 6 层炮火');
 });
 
 test('机体存档：mechId 往返保留', () => {
@@ -4864,9 +4877,10 @@ test('刷新时炼金之星的额外一张不会越刷越多', () => {
 
 test('姬矢准·战地摄像：每回合 25% 获得 1 层战术分析', () => {
   const { b } = newBattle(1000, { passives: ['war_camera'] });
+  const before = b.v.statuses.power_draw || 0;
   b.rng.next = () => 0;
   b.beginPlayerTurn();
-  assert.equal(b.v.statuses.power_draw, 1);
+  assert.equal(b.v.statuses.power_draw, before + 1);
 });
 
 test('姬矢准·疗伤的石之翼：没有获得护盾的回合结束恢复 0.5% 最大耐久', () => {
