@@ -327,6 +327,54 @@
         { "label": "把推测说给他听（获得羁绊·神木正太郎）", "effects": [ { "type": "add_bond", "bond": "xio_kamiki" } ], "result": "队长点了点头：「不是所有问题都能靠粒子炮解决。记住这一点。」" },
         { "label": "先申请更多观测经费（经费 +50）", "effects": [ { "type": "budget", "amount": 50 } ], "result": "他批了经费，又在备注里写：别只看怪兽，也看看握枪的人。" }
       ]
+    },
+    {
+      "id": "kyoko_pe_class", "title": "京子的体育课", "act": 0, "protagonist": "yamato_takeshi", "bond": "aihara_kyoko",
+      "text": "相原京子把哨子挂在颈间，站在操场边等你：「那台探测船交给你了，体能先跟上。做完热身，再谈救人。」",
+      "options": [
+        { "label": "认真跑完她的训练（获得羁绊·相原京子）", "effects": [ { "type": "add_bond", "bond": "aihara_kyoko" } ], "result": "最后一圈跑完，她递来一瓶水：「别硬撑。有学生在看着你。」" },
+        { "label": "帮她整理体育器材（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "器材室的旧铁架擦得发亮，她也替你把出勤补贴领了出来。" }
+      ]
+    },
+    {
+      "id": "megumi_monster_song", "title": "惠美的怪兽录音", "act": 0, "protagonist": "yamato_takeshi", "bond": "jono_megumi",
+      "text": "城野惠美把录音机放在桌上，磁带里是怪兽低沉的鸣叫：「它们不是只会破坏。听，这一段像不像在告别？」",
+      "options": [
+        { "label": "陪她听完这卷磁带（获得羁绊·城野惠美）", "effects": [ { "type": "add_bond", "bond": "jono_megumi" } ], "result": "录音结束，她把耳机分给你一只：「以后每次击倒怪兽，都别忘了这一声。」" },
+        { "label": "把设备送去检修（经费 +45）", "effects": [ { "type": "budget", "amount": 45 } ], "result": "检修费省下来不少，惠美笑着在申请单上签了名。" }
+      ]
+    },
+    {
+      "id": "aruma_bento", "title": "阿露玛的便当", "act": 0, "protagonist": "yamato_takeshi", "bond": "aruma",
+      "text": "阿露玛把便当盒放到你面前，刻意板着脸：「别误会，我只是不想看到有人饿着肚子去战斗。」",
+      "options": [
+        { "label": "接过便当说声谢谢（获得羁绊·阿露玛）", "effects": [ { "type": "add_bond", "bond": "aruma" } ], "result": "她别过头去，语气却软了下来：「吃完再走。教室里的孩子也等着你回去。」" },
+        { "label": "帮她把厨房收拾好（耐久恢复 18）", "effects": [ { "type": "heal", "amount": 18 } ], "result": "油烟散去后，你终于能好好喘口气，绷紧的肩也松了下来。" }
+      ]
+    },
+    {
+      "id": "ryoko_starlight", "title": "凉子的星光", "act": 0, "protagonist": "yamato_takeshi", "bond": "hoshi_ryoko",
+      "text": "星凉子仰头望着夜空，指尖亮起一点微光：「在光之国的时候，我也常常这样看地球。现在，我想站起来为它做点什么。」",
+      "options": [
+        { "label": "告诉她这里也是她的家（获得羁绊·星凉子）", "effects": [ { "type": "add_bond", "bond": "hoshi_ryoko" } ], "result": "她收拢掌心的光，轻声说：「那我就不客气了，老师。」" },
+        { "label": "陪她观测一夜星空（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "天快亮时，观测记录装满了整整一盒，凉子把它们全交给了你。" }
+      ]
+    },
+    {
+      "id": "junkichi_teleport", "title": "顺吉的瞬间移动特训", "act": 0, "protagonist": "yamato_takeshi", "bond": "ito_junkichi",
+      "text": "伊藤顺吉打了个响指，人已经站到走廊另一头：「喂，别眨眼！怪兽可不会等你准备好才出手。」",
+      "options": [
+        { "label": "跟上他的节奏（获得羁绊·伊藤顺吉）", "effects": [ { "type": "add_bond", "bond": "ito_junkichi" } ], "result": "你在最后一秒接住了他抛来的球。顺吉点了点太阳穴：「记住这个感觉，泽子也会为你加油。」" },
+        { "label": "把训练记录整理成教材（经费 +45）", "effects": [ { "type": "budget", "amount": 45 } ], "result": "教材印出来后，班上那群孩子第一个跑来报名。" }
+      ]
+    },
+    {
+      "id": "kazuki_frontline", "title": "一树的防线", "act": 0, "protagonist": "yamato_takeshi", "bond": "oyama_kazuki",
+      "text": "大山一树队长在地图前按下红色标记：「地球该由地球人自己来守。你和那台机体，就是第一道防线。」",
+      "options": [
+        { "label": "接下队长的布置（获得羁绊·大山一树）", "effects": [ { "type": "add_bond", "bond": "oyama_kazuki" } ], "result": "他拍了拍你的肩：「记住，别急着变身。脚下这台机器还没输。」" },
+        { "label": "留在指挥室补完战术图（耐久恢复 15）", "effects": [ { "type": "heal", "amount": 15 } ], "result": "喝完队长递来的热茶，你重新找回了出击的节奏。" }
+      ]
     }
   ]
 }

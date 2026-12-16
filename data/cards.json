@@ -3887,6 +3887,325 @@
         {"type": "damage_all", "amount": 22},
         {"type": "un105x_poison"}
       ]
+    },
+    {
+      "id": "ugm_spark_ray",
+      "name": "电光棒射线",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "棒",
+      "damageType": "light",
+      "text": "造成 9 点光线伤害。自身耐久低于 65% 时，额外获得 1 层能源。",
+      "effects": [
+        {"type": "damage", "amount": 9},
+        {"type": "status_self_if_hp_below", "status": "energy", "amount": 1, "pct": 65}
+      ]
+    },
+    {
+      "id": "ugm_r1_missile",
+      "name": "在途R-1导弹",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "弹",
+      "exhaust": true,
+      "text": "下一回合开始时，对敌方全体造成 16 点火力伤害。",
+      "effects": [
+        {"type": "delayed_strike", "kind": "r1_missile", "amount": 16, "damageType": "firepower"}
+      ]
+    },
+    {
+      "id": "ugm_laser_gun",
+      "name": "UGM光线枪·激光",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "激",
+      "damageType": "light",
+      "text": "攻击前额外削减目标 4 点护盾，随后造成 8 点光线伤害。",
+      "effects": [
+        {"type": "strip_block", "amount": 4},
+        {"type": "damage", "amount": 8}
+      ]
+    },
+    {
+      "id": "ugm_flame_gun",
+      "name": "UGM光线枪·火焰",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "焰",
+      "damageType": "firepower",
+      "text": "造成 6 点火力伤害，施加 2 层炙蚀，移除手牌中 1 张外溢阿米巴。",
+      "effects": [
+        {"type": "damage", "amount": 6},
+        {"type": "status_enemy", "status": "poison", "amount": 2},
+        {"type": "remove_hand_card", "card": "amoeba_overflow", "amount": 1}
+      ]
+    },
+    {
+      "id": "amoeba_overflow",
+      "name": "外溢阿米巴",
+      "mode": "vehicle",
+      "type": "curse",
+      "rarity": "curse",
+      "cost": 1,
+      "glyph": "阿",
+      "exhaust": true,
+      "text": "使用后消耗，无其他收益。回合结束时每张仍在手牌中的外溢阿米巴使自身失去 3 点耐久，随后正常进入弃牌堆。",
+      "effects": []
+    },
+    {
+      "id": "ugm_monster_analysis",
+      "name": "怪兽分析摄影",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "析",
+      "text": "对指定敌人施加 2 层装甲破损，自身获得 1 层战术分析。",
+      "effects": [
+        {"type": "status_enemy", "status": "vulnerable", "amount": 2},
+        {"type": "status_self", "status": "power_draw", "amount": 1}
+      ]
+    },
+    {
+      "id": "silver_eagle_joint",
+      "name": "银鹰联合射击",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "联",
+      "damageType": "firepower",
+      "text": "对单体造成 11 点火力伤害，共 2 次。",
+      "effects": [
+        {"type": "damage", "amount": 11, "times": 2}
+      ]
+    },
+    {
+      "id": "silver_eagle_tactic",
+      "name": "战术机动",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "术",
+      "text": "获得 12 点护盾。",
+      "effects": [
+        {"type": "block", "amount": 12}
+      ]
+    },
+    {
+      "id": "silver_eagle_split",
+      "name": "分离机动",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "离",
+      "text": "分离为α号与β号，切换协战及其余专属卡牌。",
+      "effects": [
+        {"type": "silver_eagle_switch", "form": "separated"}
+      ]
+    },
+    {
+      "id": "silver_eagle_lure",
+      "name": "β号诱敌机动",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "诱",
+      "text": "对指定敌人施加 1 层装甲破损，并将其标记为诱敌目标。",
+      "effects": [
+        {"type": "status_enemy", "status": "vulnerable", "amount": 1},
+        {"type": "silver_eagle_mark"}
+      ]
+    },
+    {
+      "id": "silver_eagle_dash",
+      "name": "α号折刀飞行",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "折",
+      "damageType": "firepower",
+      "text": "造成 18 点火力伤害。攻击诱敌目标时伤害提高至 24 点并无视护盾，随后移除诱敌标记。",
+      "effects": [
+        {"type": "silver_eagle_dash", "amount": 18, "markedAmount": 24}
+      ]
+    },
+    {
+      "id": "silver_eagle_merge",
+      "name": "合体机动",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "合",
+      "text": "恢复合体形态，切换协战及其余专属卡牌。",
+      "effects": [
+        {"type": "silver_eagle_switch", "form": "combined"}
+      ]
+    },
+    {
+      "id": "ugm_mothership_repair",
+      "name": "母舰修整",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "修",
+      "exhaust": true,
+      "text": "恢复自身 5% 最大耐久，获得 20 点护盾。不恢复燃油。",
+      "effects": [
+        {"type": "heal_pct", "amount": 5},
+        {"type": "block", "amount": 20}
+      ]
+    },
+    {
+      "id": "e_sakurium",
+      "name": "沙库修姆光线",
+      "mode": "tiga",
+      "form": "eighty",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "沙",
+      "damageType": "light",
+      "text": "造成 26 点光线伤害。",
+      "effects": [
+        {"type": "damage", "amount": 26}
+      ]
+    },
+    {
+      "id": "e_buckle_beam",
+      "name": "扣带光束",
+      "mode": "tiga",
+      "form": "eighty",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "扣",
+      "damageType": "light",
+      "text": "造成 11 点光线伤害，共 2 次。",
+      "effects": [
+        {"type": "damage", "amount": 11, "times": 2}
+      ]
+    },
+    {
+      "id": "e_light_arrow",
+      "name": "光之矢",
+      "mode": "tiga",
+      "form": "eighty",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "矢",
+      "damageType": "light",
+      "text": "造成 18 点光线伤害，并给予 1 层装甲破损。",
+      "effects": [
+        {"type": "damage", "amount": 18},
+        {"type": "status_enemy", "status": "vulnerable", "amount": 1}
+      ]
+    },
+    {
+      "id": "e_crescent",
+      "name": "月牙光刃",
+      "mode": "tiga",
+      "form": "eighty",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "月",
+      "damageType": "light",
+      "text": "造成 6 点光线伤害，共 2 次。",
+      "effects": [
+        {"type": "damage", "amount": 6, "times": 2}
+      ]
+    },
+    {
+      "id": "e_eye_beam",
+      "name": "奥特眼部射线",
+      "mode": "tiga",
+      "form": "eighty",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "眼",
+      "damageType": "light",
+      "text": "造成 8 点光线伤害，30% 几率使目标眩晕 1 回合。",
+      "effects": [
+        {"type": "damage", "amount": 8},
+        {"type": "status_enemy", "status": "stun", "amount": 1, "chance": 30}
+      ]
+    },
+    {
+      "id": "e_kick",
+      "name": "爱迪飞踢",
+      "mode": "tiga",
+      "form": "eighty",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "踢",
+      "damageType": "physical",
+      "text": "造成 12 点物理伤害。",
+      "effects": [
+        {"type": "damage", "amount": 12}
+      ]
+    },
+    {
+      "id": "e_punch",
+      "name": "爱迪拳",
+      "mode": "tiga",
+      "form": "eighty",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "拳",
+      "damageType": "physical",
+      "text": "造成 8 点物理伤害，获得 5 点护盾。",
+      "effects": [
+        {"type": "damage", "amount": 8},
+        {"type": "block", "amount": 5}
+      ]
+    },
+    {
+      "id": "e_guard",
+      "name": "爱迪屏障",
+      "mode": "tiga",
+      "form": "eighty",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "障",
+      "text": "获得 12 点护盾。",
+      "effects": [
+        {"type": "block", "amount": 12}
+      ]
+    },
+    {
+      "id": "e_courage",
+      "name": "人类的勇气",
+      "mode": "tiga",
+      "form": "eighty",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "勇",
+      "text": "获得 1 层力量与 1 层能源。",
+      "effects": [
+        {"type": "status_self", "status": "strength", "amount": 1},
+        {"type": "status_self", "status": "energy", "amount": 1}
+      ]
     }
   ]
 }

@@ -558,6 +558,20 @@ code, pre { font-family: "Cascadia Code", Consolas, monospace; }
   margin-bottom: 8px;
 }
 .enemy-card .ename { font-family: var(--kai); font-size: 17px; letter-spacing: 2px; display: flex; justify-content: space-between; align-items: center; }
+.enemy-card.lured {
+  border-color: rgba(155, 107, 214, 0.75);
+  box-shadow: 0 0 0 1px rgba(155, 107, 214, 0.28), 0 0 18px rgba(155, 107, 214, 0.18);
+}
+.enemy-card .lure-mark {
+  margin-left: 4px;
+  padding: 1px 5px;
+  border: 1px solid rgba(155, 107, 214, 0.7);
+  border-radius: 3px;
+  font-size: 9px;
+  letter-spacing: 1px;
+  color: #d9c2ff;
+  cursor: help;
+}
 .enemy-card .intent {
   margin: 8px 0 6px;
   font-size: 11.5px;
@@ -1164,6 +1178,15 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 .dmg-preview .dp-blocked { color: #7fb6dd; }
 .dmg-preview .dp-kill { margin-left: auto; color: #ff9a84; font-weight: 700; letter-spacing: 1px; }
 .dmg-preview .dp-kill.crit { color: #e3b46b; font-weight: 600; }
+.dmg-preview .dp-src {
+  margin-top: 2px;
+  font-size: 9px;
+  line-height: 1.2;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 @keyframes dmg-preview-in {
   from { opacity: 0; transform: translateY(-4px); }
   to { opacity: 1; transform: translateY(0); }

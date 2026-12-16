@@ -1,7 +1,7 @@
 // 图鉴：人间体 / 奥特曼 / 机体 / 怪兽。开局界面进入，纯查看，不改任何状态。
 import { h } from '../dom.js';
 import { cardEl } from '../components.js';
-import { FORM_NAME, FORM_COLOR, ultraByName, mechVariants } from '../../core/data.js';
+import { FORM_NAME, FORM_COLOR, ultraByName, mechVariants, SILVER_EAGLE_CARD_SWAP } from '../../core/data.js';
 import { unlockedPassives, protagonistUnlocked, mechList, ownedMechIds } from '../../core/meta.js';
 
 const TABS = [
@@ -394,6 +394,7 @@ function mechDetail(app, id) {
         'div',
         { class: 'codex-hero-info' },
         h('div', { class: 'codex-hero-name' }, m.name, h('span', { class: 'codex-badge' }, `T${m.tier}`)),
+        m.desc ? h('div', { class: 'codex-hero-desc' }, m.desc) : null,
         h('div', { class: 'codex-hero-sub' }, m.assist ? `协战${m.assistSeparated ? '（合体）' : ''} · ${m.assist.name}` : ''),
         h('div', { class: 'codex-hero-desc' }, m.assist?.desc || ''),
         m.assistSeparated
@@ -409,13 +410,20 @@ function mechDetail(app, id) {
       ['燃油', m.fuelBase],
     ]),
     special.length ? section('特有卡', h('div', { class: 'codex-tags' }, ...special.map((s) => h('span', { class: 'codex-tag' }, s)))) : null,
+    m.erosion
+      ? section(
+          `固有机制 · ${m.erosion.name || '阿米巴侵蚀'}`,
+          h('div', { class: 'hint' }, m.erosion.desc || '')
+        )
+      : null,
     m.assistSeparated
       ? section(
           '分离 / 合体',
           h(
             'div',
             { class: 'hint' },
-            '分离机动与合体机动互相替换；激光导弹连发与分离广域打击互相替换。切换时同步替换手牌、抽牌堆与弃牌堆，不恢复耐久、能量、燃油，不重置协战触发次数；战斗结束后保留当前形态，下场战斗以该形态进入。首次获得时默认为合体形态。'
+            m.splitNote ||
+              '分离机动与合体机动互相替换；激光导弹连发与分离广域打击互相替换。切换时同步替换手牌、抽牌堆与弃牌堆，不恢复耐久、能量、燃油，不重置协战触发次数；战斗结束后保留当前形态，下场战斗以该形态进入。首次获得时默认为合体形态。'
           )
         )
       : null,
@@ -455,6 +463,15 @@ function mechDetail(app, id) {
                 )
               )
             )
+          )
+        )
+      : null,
+    m.id === 'ugm_silver_eagle'
+      ? section(
+          '分离形态卡槽',
+          cardGrid(
+            app,
+            (m.deck || []).map((id) => SILVER_EAGLE_CARD_SWAP[id] || id)
           )
         )
       : null,

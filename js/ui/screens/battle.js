@@ -152,7 +152,117 @@ function assistExtraPanel(app, b) {
       )
     );
   }
+  if (id === 'ugm_space_support') {
+    const erosion = b.mech?.erosion;
+    const cardId = erosion?.card || 'amoeba_overflow';
+    const amebas = b.piles.hand.filter((c) => c.id === cardId).length;
+    const erosionLoss = erosion ? Math.max(1, Math.floor((b.v.maxHp * (erosion.hpPct ?? 4)) / 100)) : 0;
+    return h(
+      'div',
+      { class: 'assist-extra' },
+      h(
+        'div',
+        { class: 'assist-extra-head', title: erosion?.desc || '' },
+        h('span', {}, erosion?.name || '阿米巴侵蚀'),
+        h('b', {}, `手牌阿米巴 ${amebas}`)
+      ),
+      h(
+        'div',
+        { class: 'hint' },
+        `回合结束 -${erosionLoss} 耐久（无视护盾）、弃牌堆 +1 阿米巴；手牌每张阿米巴再 -${erosion?.handPenalty ?? 3} 耐久。`
+      ),
+      h(
+        'div',
+        { class: 'assist-extra-head', style: { marginTop: '4px' }, title: b.assist?.desc || '' },
+        h('span', {}, b.assist?.name || 'UGM的声援'),
+        h('b', {}, `65% ${b.ugmSpaceSupport65Used ? '已触发' : '待触发'} · 30% ${b.ugmSpaceSupport30Used ? '已触发' : '待触发'}`)
+      )
+    );
+  }
+  if (id === 'ugm_father_voice') {
+    return h(
+      'div',
+      { class: 'assist-extra' },
+      h(
+        'div',
+        { class: 'assist-extra-head', title: b.assist?.desc || '' },
+        h('span', {}, b.assist?.name || '响彻太空的奥特之父之声'),
+        h('b', {}, b.ugmFatherVoiceUsed ? '已触发' : '待触发')
+      ),
+      h('div', { class: 'hint' }, '首次受到眩晕 / 冰冻 / 麻痹时，力量 +1、能源 +1')
+    );
+  }
+  if (id === 'silver_eagle_formation' || id === 'silver_eagle_formation_split') {
+    const separated = id === 'silver_eagle_formation_split';
+    return h(
+      'div',
+      { class: 'assist-extra' },
+      h(
+        'div',
+        { class: 'assist-extra-head', title: b.assist?.desc || '' },
+        h('span', {}, b.assist?.name || '大和阵型编排'),
+        h('b', {}, separated ? '分离' : '合体')
+      ),
+      h('div', { class: 'hint' }, b.assist?.desc || '')
+    );
+  }
+  if (id === 'ugm_carrier') {
+    return h(
+      'div',
+      { class: 'assist-extra' },
+      h(
+        'div',
+        { class: 'assist-extra-head', title: b.assist?.desc || '' },
+        h('span', {}, b.assist?.name || '空中战机搭乘'),
+        h('b', {}, `手牌上限 ${b.handLimit?.() ?? b.cfg.vehicle.handLimit}`)
+      ),
+      h('div', { class: 'hint' }, '只提高手牌上限，不增加每回合抽牌数量。')
+    );
+  }
   return null;
+}
+
+// 左栏的下方提示：在途导弹等延迟效果在人类 / 奥特曼阶段都可见。
+function battleNotes(b) {
+  const missiles = (b.pendingTurnStart || []).filter((item) => item.kind === 'r1_missile');
+  const notes = [];
+  if (missiles.length) {
+    const total = missiles.reduce((sum, item) => sum + (item.amount || 0), 0);
+    notes.push(
+      h(
+        'div',
+        { class: 'assist-extra battle-note', title: '这些武器将在下一回合开始时结算' },
+        h(
+          'div',
+          { class: 'assist-extra-head' },
+          h('span', {}, '在途R-1导弹'),
+          h('b', {}, `× ${missiles.length}`)
+        ),
+        h('div', { class: 'hint' }, `下回合开始时：对敌方全体造成 ${total} 点火力伤害`)
+      )
+    );
+  }
+  return notes;
+}
+
+// 预览结果里已经计入的加成来源（暴击单独展示，不混在来源里）。
+function previewBonusSources(pv) {
+  const out = [];
+  for (const r of [pv.normal, pv.crit]) {
+    for (const hit of r?.hits || []) {
+      for (const s of hit.sources || []) {
+        if (s && s !== '暴击' && !out.includes(s)) out.push(s);
+      }
+    }
+  }
+  return out;
+}
+
+// 目标防御的减伤说明；光明 / 无视防御时这段减伤并没有生效，不再提示。
+function previewDefenseNote(pv, sources) {
+  if (!(pv.targetDefPct > 0)) return '';
+  if (sources.includes('光明') || sources.includes('无视防御')) return '';
+  return `${pv.targetName} 防御 ${pv.targetDef}：先计入加成，再 −${pv.targetDefPct}%（上限 60%）。`;
 }
 
 // 伤害预览面板的悬停说明：把普通 / 暴击两种结果、逐段命中率与未计入的随机项说清楚。
@@ -176,6 +286,10 @@ function previewTip(pv, view) {
     if (pv.crit) lines.push(line(pv.crit, `全部暴击（${Math.round(pv.critChance)}%）`));
   }
   if (pv.critChance > 0 && pv.critChance < 100) lines.push(`每段独立判定暴击，暴击伤害 ×${pv.critMultiplier}。`);
+  const bonusSources = previewBonusSources(pv);
+  if (bonusSources.length) lines.push(`已计入加成：${bonusSources.join('、')}`);
+  const defNote = previewDefenseNote(pv, bonusSources);
+  if (defNote) lines.push(defNote);
   if (pv.hitChances.some((c) => c < 0.999)) {
     lines.push(`逐段命中率：${pv.hitChances.map((c) => `${Math.round(c * 100)}%`).join(' / ')}（数值按全部命中显示）`);
   }
@@ -227,6 +341,11 @@ function damagePreviewEl(pv, view) {
   if (primary.lethal) hp.appendChild(h('span', { class: 'dp-kill' }, '击杀'));
   else if (pv.crit && pv.crit.lethal && chance > 0) hp.appendChild(h('span', { class: 'dp-kill crit' }, '暴击可击杀'));
   el.appendChild(hp);
+  const bonusSources = previewBonusSources(pv);
+  const meta = [];
+  if (bonusSources.length) meta.push(`含 ${bonusSources.join('、')}`);
+  if (previewDefenseNote(pv, bonusSources)) meta.push(`防御 −${pv.targetDefPct}%`);
+  if (meta.length) el.appendChild(h('div', { class: 'dp-src' }, meta.join(' · ')));
   return el;
 }
 
@@ -249,7 +368,18 @@ export function battleScreen(app) {
           ? 'MAC'
           : 'GUTS';
   const hasAssistExtra =
-    ['mat_sub_recon', 'tac_silver_shark', 'mac_shark', 'mac_heli', 'mac_cross'].includes(b.assistId?.()) ||
+    [
+      'mat_sub_recon',
+      'tac_silver_shark',
+      'mac_shark',
+      'mac_heli',
+      'mac_cross',
+      'ugm_space_support',
+      'ugm_father_voice',
+      'silver_eagle_formation',
+      'silver_eagle_formation_split',
+      'ugm_carrier',
+    ].includes(b.assistId?.()) ||
     (b.assistId?.() === 'zat_patrol' && (b.nextEnemyDodgeChances || []).length > 0);
   // 选敌状态：给每名存活敌人算一份当前选中卡牌的伤害预览
   const selectedView = targeting && b.piles.hand[app.selected] ? b.viewCard(b.piles.hand[app.selected]) : null;
@@ -379,6 +509,8 @@ export function battleScreen(app) {
     );
   }
 
+  for (const note of battleNotes(b)) leftCol.appendChild(note);
+
   // ---- 敌人 ----
   const enemyArea = h('div', { class: `enemy-area${drag && !drag.target ? ' drop-ready' : ''}` });
   for (const e of b.enemies) {
@@ -390,7 +522,13 @@ export function battleScreen(app) {
       h(
         'div',
         {
-          class: [`enemy-card`, enemyArt ? 'has-art' : '', !e.alive ? 'dead' : '', targeting && e.alive ? 'targetable' : ''].filter(Boolean).join(' '),
+          class: [
+            'enemy-card',
+            enemyArt ? 'has-art' : '',
+            !e.alive ? 'dead' : '',
+            targeting && e.alive ? 'targetable' : '',
+            b.silverEagleMark === e.uid ? 'lured' : '',
+          ].filter(Boolean).join(' '),
           'data-uid': e.uid,
           onclick: targeting && e.alive ? () => app.playSelected(e.uid) : null,
           title: b.db.enemies.get(e.tid)?.desc || '',
@@ -400,6 +538,13 @@ export function battleScreen(app) {
           'div',
           { class: 'ename' },
           h('span', {}, e.name),
+          b.silverEagleMark === e.uid
+            ? h(
+                'span',
+                { class: 'lure-mark', title: '诱敌目标：α号折刀飞行命中时伤害提高至 24 并无视护盾' },
+                '诱敌'
+              )
+            : null,
           e.block > 0 ? h('span', { class: 'block-badge', style: { position: 'static' }, title: '护盾' }, e.block) : null
         ),
         e.tags.length

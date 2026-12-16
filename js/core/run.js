@@ -1,7 +1,7 @@
 // 一局游戏的状态：飞燕一号、人间体强化、羁绊、经费、地图进度、存档。
 import { Rng, randomSeed, hashSeed } from './rng.js';
 import { generateActMap } from './mapgen.js';
-import { rollBudget, ultraFor, ultraByName } from './data.js';
+import { rollBudget, ultraFor, ultraByName, SILVER_EAGLE_CARD_SWAP } from './data.js';
 
 const SAVE_VERSION = 2;
 const MAC2_CARD_SWAP = {
@@ -35,6 +35,8 @@ export class Run {
       'falcon1';
     // 麦基二号：合体 / 分离形态跨战斗保留
     this.mac2Form = 'combined';
+    // 银色雄鹰：合体 / 分离形态跨战斗保留，首次获得默认合体
+    this.silverEagleForm = 'combined';
     this.bonds = opts.bonds ? [...opts.bonds] : [];
     this.passives = opts.passives
       ? [...opts.passives]
@@ -81,6 +83,8 @@ export class Run {
     }
     // 开局就带着的羁绊：结算「获得时」效果（升级 / 追加卡牌），再统一结算最大耐久被动。
     for (const id of this.bonds) this.applyBondEffects(id);
+    // 离开太空七号后不再保留阿米巴侵蚀的污染卡
+    if (!mech.erosion?.card) this.deck = this.deck.filter((c) => c.id !== 'amoeba_overflow');
     this.syncBondMaxHp();
     this.vehicleHp = this.vehicleMaxHp;
     this.actIndex = 0;
@@ -126,6 +130,24 @@ export class Run {
     this.deck = this.deck.map((c) => ({ ...c, id: MAC2_CARD_SWAP[c.id] || c.id }));
     this.mac2Form = next;
     return true;
+  }
+
+  setSilverEagleForm(form) {
+    const next = form === 'separated' ? 'separated' : 'combined';
+    if (this.mechId !== 'ugm_silver_eagle' || this.silverEagleForm === next) return false;
+    this.deck = this.deck.map((c) => ({ ...c, id: SILVER_EAGLE_CARD_SWAP[c.id] || c.id }));
+    this.silverEagleForm = next;
+    return true;
+  }
+
+  // 当前形态对应的协战（供整备等局外界面显示）
+  get currentAssist() {
+    const mech = this.mech;
+    if (!mech) return null;
+    if (mech.id === 'ugm_silver_eagle' && this.silverEagleForm === 'separated' && mech.assistSeparated) {
+      return mech.assistSeparated;
+    }
+    return mech.assist || null;
   }
 
   // 人间体对「机体」的称呼（雷蒙：怪兽 / 饵食 / 膂力）
@@ -523,10 +545,15 @@ export class Run {
     const formDeck =
       this.mech.id === 'mac_2' && this.mac2Form === 'separated'
         ? baseDeck.map((id) => MAC2_CARD_SWAP[id] || id)
+        : this.mech.id === 'ugm_silver_eagle' && this.silverEagleForm === 'separated'
+          ? baseDeck.map((id) => SILVER_EAGLE_CARD_SWAP[id] || id)
         : baseDeck;
     for (const id of formDeck) pool.push(id);
     for (const id of this.db.config.supplyPool || []) pool.push(id);
-    const ids = [...new Set(pool)].filter((id) => this.db.cards.has(id) && !banned.has(id) && !skip.has(id));
+    const ids = [...new Set(pool)].filter((id) => {
+      const card = this.db.cards.get(id);
+      return card && !banned.has(id) && !skip.has(id) && card.rarity !== 'curse' && card.type !== 'curse';
+    });
     // 炼金之星：补给 / 整备时选择列表多一张
     const extra = (this.passives || []).includes('alchemy_star') ? 1 : 0;
     return rng.shuffle(ids).slice(0, Math.min(count + extra, ids.length));
@@ -654,6 +681,7 @@ export class Run {
       device: this.device,
       mechId: this.mechId,
       mac2Form: this.mac2Form,
+      silverEagleForm: this.silverEagleForm,
       passives: this.passives,
       unlockedAllies: this.unlockedAllies,
       motherPhotoUsed: this.motherPhotoUsed,
@@ -712,6 +740,7 @@ export class Run {
       db.config.mechs?.[0]?.id ||
       'falcon1';
     run.mac2Form = data.mac2Form === 'separated' ? 'separated' : 'combined';
+    run.silverEagleForm = data.silverEagleForm === 'separated' ? 'separated' : 'combined';
     run.bonds = data.bonds || [];
     run.passives = Array.isArray(data.passives)
       ? data.passives
@@ -733,6 +762,7 @@ export class Run {
     run.bondMaxHpApplied = data.bondMaxHpApplied || 0;
     run.vehicleHp = data.vehicleHp != null ? data.vehicleHp : run.vehicleMaxHp;
     run.deck = data.deck || run.mech.deck.map((id) => ({ id }));
+    if (!run.mech.erosion?.card) run.deck = run.deck.filter((c) => c.id !== 'amoeba_overflow');
     run.actIndex = data.actIndex || 0;
     run.maps = (data.maps || []).map((m) => {
       const nodes = new Map();

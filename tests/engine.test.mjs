@@ -76,7 +76,7 @@ function newBattle(seed = 1, opts = {}) {
 test('模板可加载且无校验警告', () => {
   assert.equal(db.warnings.length, 0, db.warnings.join('\n'));
   assert.ok(db.cardList.length >= 20);
-  assert.equal(db.bondList.length, 51, '原 39 位羁绊 + 乡秀树 / 东光太郎各 6 位');
+  assert.equal(db.bondList.length, 57, '原 51 位羁绊 + 矢的猛 6 位');
   assert.equal(db.acts.length, 16, '四条剧本各四幕');
   assert.ok(db.encounters.find((e) => e.kind === 'final'));
 });
@@ -713,7 +713,7 @@ test('人间体：初始不再解锁大古，飞鸟 / 早田可用光粒子解�
   assert.equal(defs.find((p) => p.id === 'shin').locked, false);
   assert.equal(defs.find((p) => p.id === 'hayata').locked, false, '早田进已有四机与初代模板');
   // 新铺的人间体都是预留位，不能解锁（大古/飞鸟/早田/赛文二人/大空大地/自定义可用）
-  const playable = ['daigo', 'shin', 'hayata', 'dan_moroboshi', 'kazamori_masaki', 'daichi', 'custom'];
+  const playable = ['daigo', 'shin', 'hayata', 'dan_moroboshi', 'kazamori_masaki', 'daichi', 'yamato_takeshi', 'custom'];
   const reserved = defs.filter((p) => !playable.includes(p.id));
   assert.ok(reserved.every((p) => p.locked === true), '其余人间体都还是预留位');
   for (const id of ['dan_moroboshi', 'kazamori_masaki']) {
@@ -5400,6 +5400,35 @@ test('伤害预览：计入防御、易伤、护盾、克制词条与击杀判�
   assert.equal(foe.hp, 13, '预览不改变目标耐久');
 });
 
+test('伤害预览：标出已生效的被动加成与目标防御', () => {
+  const { b } = newBattle(1203, { passives: ['ancient_gene'] });
+  const foe = b.enemies[0];
+  b.piles.hand = [{ uid: 'pv3', id: 'vulcan', mode: 'vehicle' }];
+  b.v.energy = 3;
+  b.v.statuses = {};
+  b.critChanceOf = () => 0;
+  const pv = b.previewCard(0, foe.uid);
+  assert.equal(pv.targetDef, foe.def);
+  assert.equal(pv.targetDefPct, Math.round(foe.def * 6));
+  assert.ok(pv.normal.hits.every((h) => h.sources.includes('超古代基因')), '预演结果保留加成来源');
+  assert.equal(pv.normal.hits[0].amount, 6, '6 + 2 后被 24% 防御减伤到 6');
+});
+
+test('伤害提示：超古代基因的减伤记入来源', () => {
+  const { b } = newBattle(1204, { passives: ['ancient_gene'] });
+  const foe = b.enemies[0];
+  b.v.hp = b.v.maxHp;
+  b.rng.next = () => 0.99;
+  foe.move = { ...db.enemies.get(foe.tid).moves.find((m) => m.id === 'lava') };
+  b.fx = [];
+  b.takeFx();
+  b.enemyAct(foe);
+  const hit = b.fx.find((f) => f.kind === 'damage' && f.target === b.v.uid);
+  assert.ok(hit, '应产生一次伤害事件');
+  assert.equal(hit.amount, 6, '熔岩射线 8 - 2');
+  assert.ok(hit.sources.includes('超古代基因'), '减伤被动应显示在飘字来源里');
+});
+
 test('伤害预览与真实结算一致：多段攻击的护盾吸收与暴击', () => {
   const setup = () => {
     const { b } = newBattle(1202, { passives: [] });
@@ -7470,7 +7499,7 @@ test('北岛哲也：开局力量与炮火卡 / 北岛在旁边联动', () => {
 
 test('乡秀树与北斗星司：四阶机体路线、机体卡组与专属卡配置', () => {
   const mechs = new Map(db.config.mechs.map((m) => [m.id, m]));
-  assert.equal(db.config.mechs.length, 40, '原 24 台 + 四条新路线各 4 台');
+  assert.equal(db.config.mechs.length, 44, '原 40 台 + 矢的猛四阶机体');
   assert.deepEqual(
     db.config.protagonists.find((p) => p.id === 'go_hideki').mechs,
     ['mat_jiro', 'mat_airo1', 'mat_airo_space', 'mat_airo2']
@@ -8057,7 +8086,7 @@ test('鹰号：联排火箭弹转火、北斗溢出与银鲨炮充能', () => {
 
 test('东光太郎与凤源：四阶机体路线、机体卡组与专属卡配置', () => {
   const mechs = new Map(db.config.mechs.map((m) => [m.id, m]));
-  assert.equal(db.config.mechs.length, 40, '原 24 台 + 四条新路线各 4 台');
+  assert.equal(db.config.mechs.length, 44, '原 40 台 + 矢的猛四阶机体');
   assert.deepEqual(
     db.config.protagonists.find((p) => p.id === 'higashi_kotaro').mechs,
     ['zat_andromeda', 'zat_tsubame', 'zat_condor', 'zat_whale']
@@ -8559,4 +8588,505 @@ test('麦基一号：光子力引擎、铀燃料装填与鲨鱼号护盾', () =>
   assert.equal(ob.v.block, 15, '在奥特之王的奇迹前记录敌方 50 点护盾并转化为 15 点自身护盾');
   assert.equal(oe.hp, 950, '奥特之王的奇迹仍将敌方护盾化为 50 点伤害');
   assert.equal(oe.block, 0);
+});
+
+// ---------- 矢的猛：六位专属羁绊、四阶机体、爱迪模板 ----------
+
+test('矢的猛：四阶机体配置、专属卡组与爱迪耐久倍率', () => {
+  const yamato = db.config.protagonists.find((p) => p.id === 'yamato_takeshi');
+  assert.deepEqual(yamato.mechs, ['ugm_space7', 'ugm_sky', 'ugm_silver_eagle', 'ugm_mothership']);
+  assert.equal(yamato.locked, false, '矢的猛已可解锁 / 试用');
+  assert.equal(ultraByName(db, '爱迪奥特曼'), db.config.eighty, '爱迪模板已登记');
+  assert.equal(db.config.eighty.hpMultiplier, 1.5, '爱迪统一 1.5 倍机体最大耐久');
+
+  const mechs = new Map(db.config.mechs.map((m) => [m.id, m]));
+  const rows = [
+    ['ugm_space7', 1, 160, 3, 5, 3, 13],
+    ['ugm_sky', 2, 160, 3, 5, 3, 10],
+    ['ugm_silver_eagle', 3, 180, 3, 5, 4, 10],
+    ['ugm_mothership', 4, 260, 4, 5, 4, 10],
+  ];
+  for (const [id, tier, hp, energy, draw, fuel, deckSize] of rows) {
+    const m = mechs.get(id);
+    assert.ok(m, id);
+    assert.equal(m.tier, tier);
+    assert.equal(m.maxHp, hp);
+    assert.equal(m.energy, energy);
+    assert.equal(m.draw, draw);
+    assert.equal(m.fuelBase, fuel);
+    assert.equal(m.deck.length, deckSize, `${id} 初始卡组数量`);
+    for (const cardId of m.special || []) assert.ok(db.cards.has(cardId), `${id} 特有卡 ${cardId} 不存在`);
+  }
+  assert.deepEqual(mechs.get('ugm_space7').deck.filter((id) => ['vulcan', 'laser', 'missile'].includes(id)), [], '太空七号不放常规输出卡');
+  assert.equal(mechs.get('ugm_space7').deck.filter((id) => id === 'amoeba_overflow').length, 4);
+  assert.ok(mechs.get('ugm_space7').special.includes('amoeba_overflow'));
+  assert.ok(mechs.get('ugm_silver_eagle').special.includes('silver_eagle_merge'));
+  assert.equal(mechs.get('ugm_mothership').assist.handLimitBonus, 2);
+  assert.equal(db.config.eighty.decks.eighty.length, 12, '爱迪 12 张卡');
+
+  // 未强化时爱迪生命 = 机体最大耐久 × 1.5
+  for (const [mech, expected] of [
+    ['ugm_space7', 240],
+    ['ugm_sky', 240],
+    ['ugm_silver_eagle', 270],
+    ['ugm_mothership', 390],
+  ]) {
+    const run = new Run(db, 1, { protagonist: 'yamato_takeshi', mechId: mech, bonds: [], passives: [] });
+    assert.equal(run.tigaMaxHp, expected, `${mech} 的爱迪最大耐久`);
+  }
+  const mother = new Run(db, 1, { protagonist: 'yamato_takeshi', mechId: 'ugm_mothership', bonds: [], passives: [] });
+  assert.equal(mother.vehicleMaxHp, 260);
+  assert.equal(mother.tigaMaxHp, 390, '使用妈咪号时爱迪耐力为 390，不是 300');
+
+  // 额外的「大和战法」在初始 10 张卡组基础上加入
+  const extraRun = new Run(db, 1, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_sky',
+    bonds: [],
+    passives: ['yamato_art'],
+  });
+  assert.equal(extraRun.deck.length, 11);
+  assert.equal(extraRun.deck.filter((c) => c.id === 'yamato_tactics').length, 1);
+
+  // 解锁 / 机体路线可正常推进
+  const meta = emptyMeta();
+  meta.light = 10000;
+  assert.equal(unlockProtagonist(meta, db, 'yamato_takeshi').ok, true, '矢的猛可用 600 光粒子解锁');
+  assert.equal(currentMech(meta, db, 'yamato_takeshi').id, 'ugm_space7');
+  for (const next of ['ugm_sky', 'ugm_silver_eagle', 'ugm_mothership']) {
+    assert.equal(upgradeMech(meta, db, 'yamato_takeshi').mech.id, next);
+  }
+  assert.equal(currentMech(meta, db, 'yamato_takeshi').id, 'ugm_mothership');
+  assert.equal(startingBondLimit(currentMech(meta, db, 'yamato_takeshi')), 3);
+});
+
+test('矢的猛：六条专属羁绊与六个招募事件', () => {
+  const bonds = db.bondList.filter((b) => b.protagonist === 'yamato_takeshi');
+  assert.equal(bonds.length, 6);
+  assert.deepEqual(
+    bonds.map((b) => b.id).sort(),
+    ['aihara_kyoko', 'aruma', 'hoshi_ryoko', 'ito_junkichi', 'jono_megumi', 'oyama_kazuki']
+  );
+  for (const b of bonds) {
+    assert.ok(b.abilityName && b.abilityDesc, `${b.id} 应有进阶羁绊`);
+  }
+  const events = db.eventList.filter((e) => e.protagonist === 'yamato_takeshi' && e.bond);
+  assert.equal(events.length, 6);
+  assert.ok(events.every((e) => bonds.some((b) => b.id === e.bond)), '事件对应专属羁绊');
+});
+
+test('相原京子与星凉子：阶段触发 / 变身能力 / 光线卡计数', () => {
+  let { run, b } = newBattle(3001, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_sky',
+    bonds: ['aihara_kyoko'],
+    passives: ['live_like_human'],
+  });
+  assert.equal(b.v.statuses.haste, 2, '体育教师：开场 2 层加速');
+  run.bondAbilities.push('aihara_kyoko');
+  b.transform();
+  b.takeFx();
+  assert.equal(b.tiga.statuses.strength, 1);
+  assert.equal(b.tiga.statuses.energy, 1);
+  assert.equal(b.tiga.statuses.firepower, 2, '力量 / 能源触发像人类一样生活');
+
+  ({ run, b } = newBattle(3002, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_sky',
+    bonds: ['hoshi_ryoko'],
+    passives: [],
+  }));
+  run.bondAbilities.push('hoshi_ryoko');
+  b.v.statuses = {};
+  b.v.energy = 99;
+  b.piles.hand = Array.from({ length: 4 }, (_, i) => ({ uid: `r${i}`, id: 'ugm_spark_ray', mode: 'vehicle' }));
+  b.piles.draw = Array.from({ length: 10 }, (_, i) => ({ uid: `rd${i}`, id: 'evade', mode: 'vehicle' }));
+  const e = b.enemies[0];
+  e.def = 0;
+  e.hp = 999;
+  e.maxHp = 999;
+  b.rng.next = () => 0.99;
+  b.playCard(0, e.uid);
+  assert.equal(b.v.statuses.energy, 1, '每个阶段首次光线攻击卡获得 1 能源');
+  for (let i = 0; i < 3; i++) {
+    const idx = b.piles.hand.findIndex((c) => c.id === 'ugm_spark_ray');
+    assert.ok(b.playCard(idx, e.uid).ok);
+  }
+  assert.equal(b.v.statuses.strength, 1, '人类机体阶段每 4 张光线攻击卡获得 1 力量');
+  b.transform();
+  b.takeFx();
+  b.tiga.statuses = {};
+  b.tiga.energy = 99;
+  b.piles.hand = [{ uid: 'e1', id: 'e_sakurium', mode: 'tiga' }];
+  const beforeCount = b.ryokoLightCardCount;
+  b.playCard(0, b.enemies[0].uid);
+  assert.equal(b.ryokoLightCardCount, beforeCount, '变身后不再累计人类阶段光线卡');
+  assert.equal(b.tiga.statuses.energy, 1, '奥特曼阶段首次光线攻击卡仍可获得能源');
+  assert.equal(b.tiga.statuses.strength || 0, 0, '变身后不触发人类阶段的每 4 张力量');
+});
+
+test('城野惠美与阿露玛：首次击败 / 首次减益 / 首次低耐久', () => {
+  let { run, b } = newBattle(3003, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_sky',
+    bonds: ['jono_megumi'],
+    passives: [],
+  });
+  run.bondAbilities.push('jono_megumi');
+  let e = b.enemies[0];
+  Object.assign(e, { hp: 1, maxHp: 60, def: 0, block: 0, tags: [], statuses: {} });
+  b.v.hp = 50;
+  b.v.block = 0;
+  b.v.energy = 99;
+  b.v.statuses = {};
+  b.piles.hand = [{ uid: 'k1', id: 'vulcan', mode: 'vehicle' }];
+  b.rng.next = () => 0.99;
+  b.playCard(0, e.uid);
+  assert.equal(b.v.hp, 50 + Math.max(1, Math.floor((b.v.maxHp * 3) / 100)), '怪兽安魂曲恢复 3% 最大耐久');
+
+  // 每个阶段首次耐久降至 30% 以下：10 护盾 + 1 爆发
+  ({ run, b } = newBattle(3004, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_sky',
+    bonds: ['jono_megumi'],
+    passives: [],
+  }));
+  run.bondAbilities.push('jono_megumi');
+  b.v.hp = 60;
+  b.v.block = 0;
+  b.v.statuses = {};
+  b.dealDamage(b.v, 30, { attack: true, attacker: { tags: [], isPlayer: false, statuses: {} } });
+  assert.equal(b.v.block, 10, '猛，再见了：护盾 +10');
+  assert.equal(b.v.statuses.burst, 1, '猛，再见了：爆发 +1');
+  b.v.hp = 60;
+  b.v.block = 0;
+  b.dealDamage(b.v, 30, { attack: true, attacker: { tags: [], isPlayer: false, statuses: {} } });
+  assert.equal(b.v.block, 0, '同阶段第二次降至 30% 不再触发');
+  assert.equal(b.v.statuses.burst, 1);
+
+  // 阿露玛：首次受到减益抽 1；50% 以下获得力量 / 能源
+  ({ run, b } = newBattle(3005, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_sky',
+    bonds: ['aruma'],
+    passives: [],
+  }));
+  run.bondAbilities.push('aruma');
+  b.piles.hand = [];
+  b.piles.draw = Array.from({ length: 10 }, (_, i) => ({ uid: `ad${i}`, id: 'evade', mode: 'vehicle' }));
+  b.addStatus(b.v, 'weak', 1);
+  assert.equal(b.piles.hand.length, 1, '冒充的妻子：首次减益抽 1 张');
+  b.addStatus(b.v, 'weak', 1);
+  assert.equal(b.piles.hand.length, 1, '同阶段第二次不抽');
+  b.v.hp = Math.floor(b.v.maxHp * 0.6);
+  b.v.block = 0;
+  b.v.statuses = {};
+  b.dealDamage(b.v, Math.floor(b.v.maxHp * 0.2), {
+    attack: true,
+    attacker: { tags: [], isPlayer: false, statuses: {} },
+  });
+  assert.equal(b.v.statuses.strength, 1, '50% 以下获得力量');
+  assert.equal(b.v.statuses.energy, 1, '50% 以下获得能源');
+});
+
+test('伊藤顺吉：首次受击闪避 / 首次受眩晕下回合多抽', () => {
+  const { run, b } = newBattle(3006, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_sky',
+    bonds: ['ito_junkichi'],
+    passives: [],
+  });
+  run.bondAbilities.push('ito_junkichi');
+  b.v.hp = b.v.maxHp;
+  b.v.block = 0;
+  const e = b.enemies[0];
+  e.move = { ...db.enemies.get(e.tid).moves.find((m) => m.id === 'lava') };
+  b.rng.next = () => 0;
+  const hp0 = b.v.hp;
+  b.enemyAct(e);
+  assert.equal(b.v.hp, hp0, '瞬间移动达人：每阶段首次受击 50% 闪避成功');
+  e.move = { ...db.enemies.get(e.tid).moves.find((m) => m.id === 'claw') };
+  b.rng.next = () => 0.99;
+  b.enemyAct(e);
+  assert.ok(b.v.hp < hp0, '同阶段第二次不再闪避');
+  b.nextTurnDrawBonus = 0;
+  b.addStatus(b.v, 'stun', 1);
+  assert.equal(b.nextTurnDrawBonus, 1, '首次受眩晕，下回合额外抽 1');
+  b.addStatus(b.v, 'stun', 1);
+  assert.equal(b.nextTurnDrawBonus, 1, '同阶段第二次受到眩晕不再追加');
+});
+
+test('大山一树：首次装甲破损额外 +1 / 燃油耗尽不变身', () => {
+  let { run, b } = newBattle(3007, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_sky',
+    bonds: ['oyama_kazuki'],
+    passives: [],
+  });
+  run.bondAbilities.push('oyama_kazuki');
+  b.v.energy = 99;
+  b.v.statuses = {};
+  b.piles.hand = [
+    { uid: 'm1', id: 'ugm_monster_analysis', mode: 'vehicle' },
+    { uid: 'm2', id: 'ugm_monster_analysis', mode: 'vehicle' },
+  ];
+  const e = b.enemies[0];
+  e.hp = 999;
+  e.maxHp = 999;
+  e.def = 0;
+  e.statuses = {};
+  b.playCard(0, e.uid);
+  assert.equal(e.statuses.vulnerable, 3, '身经百战：首次施加装甲破损额外 +1');
+  b.playCard(0, e.uid);
+  assert.equal(e.statuses.vulnerable, 5, '同阶段第二次恢复为 2 层');
+
+  ({ run, b } = newBattle(3008, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_mothership',
+    bonds: ['oyama_kazuki'],
+    passives: [],
+    encounter: enc('e3_final'),
+  }));
+  run.bondAbilities.push('oyama_kazuki');
+  b.fuel = 0;
+  b.beginPlayerTurn();
+  assert.equal(b.phase, 'vehicle', '燃油耗尽不触发变身');
+  assert.equal(b.refueling, true, '仍进入补给回合（不豁免燃油耗尽后果）');
+});
+
+test('太空七号：阿米巴侵蚀、手牌惩罚、协战阈值与 R-1 导弹', () => {
+  let { run, b } = newBattle(3009, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_space7',
+    bonds: [],
+    passives: [],
+  });
+  b.enemyPhase = () => {};
+  b.v.hp = 160;
+  b.v.block = 0;
+  b.piles.hand = [{ uid: 'a1', id: 'amoeba_overflow', mode: 'vehicle' }];
+  b.piles.discard = [];
+  b.piles.draw = Array.from({ length: 30 }, (_, i) => ({ uid: `sd${i}`, id: 'evade', mode: 'vehicle' }));
+  b.endTurn();
+  assert.equal(b.v.hp, 160 - 3 - 6, '手牌阿米巴失去 3 点 + 侵蚀失去 4% 最大耐久');
+  assert.ok(b.piles.discard.some((c) => c.id === 'amoeba_overflow'), '侵蚀将 1 张阿米巴加入弃牌堆');
+  assert.ok(!b.piles.hand.some((c) => c.id === 'amoeba_overflow'), '手牌阿米巴随后正常进入弃牌堆');
+
+  // UGM 的声援：65% / 30% 阈值
+  ({ run, b } = newBattle(3010, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_space7',
+    bonds: [],
+    passives: [],
+  }));
+  b.v.hp = 160;
+  b.v.block = 0;
+  b.v.statuses = {};
+  b.piles.hand = [{ uid: 'ah', id: 'amoeba_overflow', mode: 'vehicle' }];
+  b.piles.draw = [{ uid: 'ad', id: 'amoeba_overflow', mode: 'vehicle' }, { uid: 'ax', id: 'evade', mode: 'vehicle' }];
+  b.rng.next = () => 0.5;
+  b.applyDirectLoss(b.v, 60, 'test');
+  assert.equal(b.ugmSpaceSupport65Used, true);
+  assert.equal(b.v.statuses.strength, 1, '65% 声援：力量 +1');
+  const amebasAfter65 = ['hand', 'draw', 'discard'].reduce(
+    (n, key) => n + b.piles[key].filter((c) => c.id === 'amoeba_overflow').length,
+    0
+  );
+  assert.equal(amebasAfter65, 1, '65% 声援随机移除 1 张阿米巴');
+  b.v.hp = 50; // 50 / 160 ≈ 31%，还没到 30%
+  b.v.block = 0;
+  b.applyDirectLoss(b.v, 5, 'test');
+  assert.equal(b.ugmSpaceSupport30Used, true);
+
+  // 火焰枪移除手牌中的阿米巴
+  ({ run, b } = newBattle(3011, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_space7',
+    bonds: [],
+    passives: [],
+  }));
+  b.v.energy = 99;
+  b.v.statuses = {};
+  const foe = b.enemies[0];
+  foe.hp = 500;
+  foe.maxHp = 500;
+  foe.def = 0;
+  foe.statuses = {};
+  b.piles.hand = [
+    { uid: 'fg', id: 'ugm_flame_gun', mode: 'vehicle' },
+    { uid: 'am', id: 'amoeba_overflow', mode: 'vehicle' },
+  ];
+  b.rng.next = () => 0.99;
+  assert.ok(b.playCard(0, foe.uid).ok);
+  assert.ok(!b.piles.hand.some((c) => c.id === 'amoeba_overflow'), 'UGM 光线枪·火焰移除 1 张手牌阿米巴');
+  assert.equal(foe.statuses.poison, 2);
+
+  // R-1 导弹：打出后消耗，下回合开始时对敌方全体造成 16 点火力伤害
+  ({ run, b } = newBattle(3012, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_space7',
+    bonds: [],
+    passives: [],
+  }));
+  b.enemyPhase = () => {};
+  b.v.energy = 99;
+  const target = b.enemies[0];
+  target.hp = 500;
+  target.maxHp = 500;
+  target.def = 0;
+  target.block = 0;
+  target.statuses = {};
+  b.piles.hand = [{ uid: 'r1', id: 'ugm_r1_missile', mode: 'vehicle' }];
+  b.rng.next = () => 0.99;
+  assert.ok(b.playCard(0).ok);
+  assert.equal(b.pendingTurnStart.length, 1);
+  assert.ok(b.piles.exhaust.some((c) => c.id === 'ugm_r1_missile'), 'R-1 导弹使用后消耗');
+  const hpBefore = target.hp;
+  b.endTurn();
+  assert.equal(b.pendingTurnStart.length, 0, '下回合开始已结算');
+  assert.equal(hpBefore - target.hp, 16, 'R-1 导弹造成 16 点火力伤害');
+});
+
+test('空中战车：奥特之父之声 / 怪兽分析摄影', () => {
+  const { run, b } = newBattle(3013, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_sky',
+    bonds: [],
+    passives: [],
+  });
+  b.v.statuses = {};
+  b.addStatus(b.v, 'stun', 1);
+  assert.equal(b.v.statuses.strength, 1, '响彻太空的奥特之父之声：力量 +1');
+  assert.equal(b.v.statuses.energy, 1, '响彻太空的奥特之父之声：能源 +1');
+  assert.equal(b.v.statuses.stun, 1, '不解除异常状态');
+  b.addStatus(b.v, 'freeze', 1);
+  assert.equal(b.v.statuses.strength, 1, '每场战斗只触发一次');
+
+  b.v.energy = 99;
+  b.v.statuses = {};
+  const foe = b.enemies[0];
+  foe.def = 0;
+  foe.statuses = {};
+  b.piles.hand = [{ uid: 'ma', id: 'ugm_monster_analysis', mode: 'vehicle' }];
+  assert.ok(b.playCard(0, foe.uid).ok);
+  assert.equal(foe.statuses.vulnerable, 2);
+  assert.equal(b.v.statuses.power_draw, 1);
+});
+
+test('银色雄鹰：分离合体换牌、诱敌标记、协战与跨战斗形态', () => {
+  const { run, b } = newBattle(3014, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_silver_eagle',
+    bonds: [],
+    passives: [],
+  });
+  b.enemyPhase = () => {};
+  assert.equal(b.silverEagleForm, 'combined');
+  assert.equal(b.assistId(), 'silver_eagle_formation');
+
+  // 合体协战：攻击命中 ≥2 层装甲破损的敌人，追加 3 点伤害（每回合一次）
+  const foe = b.enemies[0];
+  foe.hp = 999;
+  foe.maxHp = 999;
+  foe.def = 0;
+  foe.block = 0;
+  foe.statuses = { vulnerable: 2 };
+  b.v.statuses = {};
+  b.v.energy = 99;
+  b.piles.hand = [{ uid: 'v1', id: 'vulcan', mode: 'vehicle' }];
+  b.rng.next = () => 0.99;
+  const hpBefore = foe.hp;
+  b.playCard(0, foe.uid);
+  assert.equal(hpBefore - foe.hp, 9 + 3, '合体协战额外 3 点（只触发一次）');
+  assert.equal(b.silverFormationUsedThisTurn, true);
+
+  // 分离：同步替换手牌 / 牌堆并切换协战；两种形态共享每回合一次的协战次数
+  b.v.energy = 99;
+  b.silverFormationUsedThisTurn = true;
+  b.piles.hand = [
+    { uid: 's1', id: 'silver_eagle_split', mode: 'vehicle' },
+    { uid: 's2', id: 'silver_eagle_split', mode: 'vehicle' },
+    { uid: 't1', id: 'silver_eagle_tactic', mode: 'vehicle' },
+    { uid: 'j1', id: 'silver_eagle_joint', mode: 'vehicle' },
+  ];
+  assert.ok(b.playCard(0).ok);
+  assert.equal(b.silverEagleForm, 'separated');
+  assert.equal(b.assistId(), 'silver_eagle_formation_split');
+  assert.deepEqual(
+    b.piles.hand.map((c) => c.id).sort(),
+    ['silver_eagle_dash', 'silver_eagle_lure', 'silver_eagle_merge'].sort()
+  );
+  assert.ok(b.piles.discard.some((c) => c.id === 'silver_eagle_merge'), '打出的分离卡替换为合体卡');
+  assert.equal(run.silverEagleForm, 'separated');
+
+  // 分离协战：首次技能卡施加装甲破损额外 +1；共享次数已用掉，所以这里只加 1
+  foe.statuses = {};
+  const lureIdx = b.piles.hand.findIndex((c) => c.id === 'silver_eagle_lure');
+  b.playCard(lureIdx, foe.uid);
+  assert.equal(foe.statuses.vulnerable, 1, '共享本回合已使用的协战次数，不再额外施加');
+  assert.equal(b.silverEagleMark, foe.uid, 'β号诱敌机动标记目标');
+
+  // α号折刀飞行：诱敌目标 24 点并无视护盾，消耗标记
+  b.v.energy = 99;
+  const dashIdx = b.piles.hand.findIndex((c) => c.id === 'silver_eagle_dash');
+  foe.statuses = {};
+  foe.block = 10;
+  const beforeDash = foe.hp;
+  b.playCard(dashIdx, foe.uid);
+  assert.equal(beforeDash - foe.hp, 24);
+  assert.equal(foe.block, 10, '无视护盾');
+  assert.equal(b.silverEagleMark, null, '标记被消耗');
+
+  // 合体：清除标记并保留形态
+  b.v.energy = 99;
+  const mergeIdx = b.piles.hand.findIndex((c) => c.id === 'silver_eagle_merge');
+  assert.ok(mergeIdx >= 0);
+  assert.ok(b.playCard(mergeIdx).ok);
+  assert.equal(b.silverEagleForm, 'combined');
+  assert.equal(b.assistId(), 'silver_eagle_formation');
+  assert.equal(b.silverEagleMark, null);
+
+  const restored = Run.fromJSON(db, JSON.parse(JSON.stringify(run.toJSON())));
+  assert.equal(restored.silverEagleForm, 'combined', '跨战斗保存当前形态');
+  run.setSilverEagleForm('separated');
+  const restored2 = Run.fromJSON(db, JSON.parse(JSON.stringify(run.toJSON())));
+  assert.equal(restored2.silverEagleForm, 'separated');
+  const nextBattle = new Battle({ run: restored2, encounter: enc('e1_gorzan'), db, rng: new Rng(1) });
+  assert.equal(nextBattle.silverEagleForm, 'separated', '下场战斗以保留形态进入');
+});
+
+test('宇宙妈咪号：手牌上限 +2 但不增加每回合抽牌；爱迪变身数值', () => {
+  const { b } = newBattle(3015, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_mothership',
+    bonds: [],
+    passives: [],
+  });
+  assert.equal(b.handLimit(), 10, '人类机体阶段手牌上限 +2');
+  assert.equal(b.piles.hand.length, 5, '每回合仍只抽 5 张');
+  b.piles.draw = Array.from({ length: 20 }, (_, i) => ({ uid: `md${i}`, id: 'evade', mode: 'vehicle' }));
+  b.drawCards(20);
+  assert.equal(b.piles.hand.length, 10, '可保留到 10 张');
+
+  b.transform();
+  b.takeFx();
+  assert.equal(b.tiga.name, '爱迪奥特曼');
+  assert.equal(b.tiga.form, 'eighty');
+  assert.equal(b.tiga.maxHp, 390);
+  assert.equal(b.tiga.energyMax, 3);
+  assert.equal(b.tiga.turnsLeft, 4);
+  assert.equal(b.handLimit(), 8, '变身后妈咪号协战不再生效');
+  b.tiga.statuses = {};
+  b.tiga.energy = 99;
+  const foe = b.enemies[0];
+  foe.hp = 999;
+  foe.maxHp = 999;
+  foe.def = 0;
+  foe.block = 0;
+  foe.statuses = {};
+  b.piles.hand = [{ uid: 'es', id: 'e_sakurium', mode: 'tiga' }];
+  b.rng.next = () => 0.99;
+  const hpBefore = foe.hp;
+  b.playCard(0, foe.uid);
+  assert.equal(hpBefore - foe.hp, 26, '沙库修姆光线 26 点');
 });

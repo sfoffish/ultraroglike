@@ -141,7 +141,7 @@ export function upgradeScreen(app) {
             : h('div', { class: 'upgrade-art mech-glyph' }, run.mech?.glyph || '机'),
           h('div', { class: 'upgrade-head' },
             h('h3', {}, run.mechName),
-            h('span', { class: 'sub' }, run.mech?.assist ? `协战 · ${run.mech.assist.name}` : fuelBond ? `${L.fuel} +${fuelBond}（羁绊）` : 'GUTS 主力机')
+            h('span', { class: 'sub' }, run.currentAssist ? `协战 · ${run.currentAssist.name}` : fuelBond ? `${L.fuel} +${fuelBond}（羁绊）` : 'GUTS 主力机')
           ),
           ...vehicleRows
         ),

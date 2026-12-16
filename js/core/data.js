@@ -16,6 +16,8 @@ const KNOWN_EFFECTS = new Set([
   'lose_turn', 'add_turns', 'damage_bonus', 'damage_firepower', 'damage_speed', 'damage_salvo', 'damage_energy_ray', 'damage_energy_spend', 'separate', 'recombine', 'clear_block_self', 'cost_down', 'heal_pct', 'detonator', 'cleanse', 'cleanse_all', 'poison_double', 'gold_bonus', 'shop_discount', 'lethal_save', 'rest_bonus', 'first_turn_energy', 'strip_defense',
   'duo_switch', 'duo_v2', 'final_meteor', 'warhead_effect', 'next_multi_hit_no_decay',
   'status_self_if_firepower_used', 'next_attack_dodge', 'poison_grow', 'mac2_switch', 'uranium_load', 'un105x_poison',
+  'status_self_if_hp_below', 'delayed_strike', 'strip_block', 'remove_hand_card',
+  'silver_eagle_switch', 'silver_eagle_mark', 'silver_eagle_dash',
 ]);
 
 export async function loadDatabase(baseUrl = 'data') {
@@ -147,9 +149,9 @@ function validate(db) {
   if (db.warnings.length) console.warn('[迪迦] 模板校验警告：\n' + db.warnings.join('\n'));
 }
 
-// 已实装的奥特曼（迪迦 / 戴拿 / 盖亚&阿古茹 / 初代 / 赛文 / 银河 / 艾克斯）。人间体用 ultra 字段指向这里的 config key。
+// 已实装的奥特曼（迪迦 / 戴拿 / 盖亚&阿古茹 / 初代 / 赛文 / 银河 / 艾克斯 / 爱迪）。人间体用 ultra 字段指向这里的 config key。
 export function ultraList(db) {
-  return [db.config.tiga, db.config.dyna, db.config.gaia, db.config.ultraman, db.config.seven, db.config.ginga, db.config.x].filter(Boolean);
+  return [db.config.tiga, db.config.dyna, db.config.gaia, db.config.ultraman, db.config.seven, db.config.ginga, db.config.x, db.config.eighty].filter(Boolean);
 }
 
 // 开局界面右侧立绘：迪迦默认排第一，其余奥特曼按 menuHeroes.order / ultraArts 的顺序。
@@ -318,6 +320,31 @@ export function describeEffects(db, effects = []) {
       case 'bond_damage_all':
         parts.push(`对所有敌人造成 ${n} 点羁绊伤害`);
         break;
+      case 'status_self_if_hp_below': {
+        const name = db ? statusName(db, e.status) : e.status;
+        parts.push(`耐久低于 ${e.pct ?? 50}% 时获得 ${n} 层${name}`);
+        break;
+      }
+      case 'delayed_strike':
+        parts.push(`下一回合开始时对敌方全体造成 ${n} 点火力伤害`);
+        break;
+      case 'strip_block':
+        parts.push(`攻击前削减目标 ${n} 点护盾`);
+        break;
+      case 'remove_hand_card':
+        parts.push(`移除手牌中 ${n} 张指定卡牌`);
+        break;
+      case 'silver_eagle_switch':
+        parts.push(e.form === 'separated' ? '分离为α号与β号' : '恢复合体形态');
+        break;
+      case 'silver_eagle_mark':
+        parts.push('将目标标记为诱敌目标');
+        break;
+      case 'silver_eagle_dash':
+        parts.push(
+          `造成 ${e.amount} 点火力伤害；目标是诱敌目标时伤害提高至 ${e.markedAmount ?? e.amount} 并无视护盾`
+        );
+        break;
       default:
         parts.push('');
     }
@@ -327,12 +354,22 @@ export function describeEffects(db, effects = []) {
 
 export function needsTarget(effects = []) {
   return effects.some((e) =>
-    ['damage', 'damage_pierce', 'damage_speed_diff', 'damage_speed', 'damage_speed_gap', 'damage_bonus_if', 'damage_turns', 'damage_bond', 'damage_chain', 'damage_physique', 'damage_salvo', 'damage_energy_ray', 'damage_energy_spend', 'status_enemy', 'status_enemy_if_extra', 'poison_double'].includes(e.type)
+    ['damage', 'damage_pierce', 'damage_speed_diff', 'damage_speed', 'damage_speed_gap', 'damage_bonus_if', 'damage_turns', 'damage_bond', 'damage_chain', 'damage_physique', 'damage_salvo', 'damage_energy_ray', 'damage_energy_spend', 'status_enemy', 'status_enemy_if_extra', 'poison_double', 'strip_block', 'silver_eagle_mark', 'silver_eagle_dash'].includes(e.type)
   );
 }
 
-export const FORM_NAME = { multi: '复合型', sky: '空中型', power: '力量型', flash: '闪亮型', strong: '强壮型', miracle: '奇迹型', seven: '赛文' };
-export const FORM_COLOR = { multi: '#b06fd0', sky: '#4fa3d8', power: '#d0604a', flash: '#5aa9dc', strong: '#d0604a', miracle: '#9b6bd6', seven: '#c8443c' };
+export const FORM_NAME = { multi: '复合型', sky: '空中型', power: '力量型', flash: '闪亮型', strong: '强壮型', miracle: '奇迹型', seven: '赛文', eighty: '爱迪' };
+export const FORM_COLOR = { multi: '#b06fd0', sky: '#4fa3d8', power: '#d0604a', flash: '#5aa9dc', strong: '#d0604a', miracle: '#9b6bd6', seven: '#c8443c', eighty: '#c8443c' };
+
+// 银色雄鹰：分离 / 合体时成对替换的卡牌（引擎、存档与图鉴共用同一张表）
+export const SILVER_EAGLE_CARD_SWAP = {
+  silver_eagle_joint: 'silver_eagle_dash',
+  silver_eagle_dash: 'silver_eagle_joint',
+  silver_eagle_tactic: 'silver_eagle_lure',
+  silver_eagle_lure: 'silver_eagle_tactic',
+  silver_eagle_split: 'silver_eagle_merge',
+  silver_eagle_merge: 'silver_eagle_split',
+};
 
 export function cardView(db, inst) {
   const c = db.cards.get(inst.id);

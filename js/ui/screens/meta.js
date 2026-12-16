@@ -77,6 +77,15 @@ function mechRow(app, mech, { owned, current }) {
       h('span', { class: 'lp-state' }, current ? '当前' : owned ? '已拥有' : canBuy ? '可升级' : '未解锁')
     ),
     h('div', { class: 'lp-mech-sub' }, `耐久 ${mech.maxHp} · 能量 ${mech.energy} · 抽 ${mech.draw} · 燃油 ${mech.fuelBase}`),
+    mech.desc ? h('div', { class: 'lp-mech-assist' }, mech.desc) : null,
+    mech.erosion
+      ? h(
+          'div',
+          { class: 'lp-mech-assist' },
+          h('b', {}, `固有机制 · ${mech.erosion.name || '阿米巴侵蚀'}`),
+          h('span', {}, mech.erosion.desc || '')
+        )
+      : null,
     mech.assist
       ? h('div', { class: 'lp-mech-assist' }, h('b', {}, `协战 · ${mech.assist.name}`), h('span', {}, mech.assist.desc))
       : null,

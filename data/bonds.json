@@ -788,6 +788,84 @@
       "abilityName": "地球是真理的故乡",
       "abilityDesc": "每回合第一张炮火攻击卡后，获得 1 层「炮火」；若该卡触发「北岛在旁边」的额外使用，再抽 1 张牌。",
       "protagonist": "higashi_kotaro"
+    },
+    {
+      "id": "aihara_kyoko",
+      "name": "相原京子·体育教师",
+      "glyph": "相",
+      "role": "UGM 教师",
+      "desc": "每场战斗开始时获得 2 层「加速」。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "haste",
+          "amount": 2
+        }
+      ],
+      "abilityName": "恋人是爱迪奥特曼",
+      "abilityDesc": "变身时获得 1 层力量与 1 层能源。",
+      "protagonist": "yamato_takeshi"
+    },
+    {
+      "id": "jono_megumi",
+      "name": "城野惠美·怪兽安魂曲",
+      "glyph": "城",
+      "role": "UGM 队员",
+      "desc": "每个阶段首次击败敌人时，恢复自身 3% 最大耐久。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "猛，再见了",
+      "abilityDesc": "每个阶段首次耐久降至 30% 以下时，获得 10 点护盾与 1 层爆发。",
+      "protagonist": "yamato_takeshi"
+    },
+    {
+      "id": "aruma",
+      "name": "阿露玛·冒充的妻子",
+      "glyph": "阿",
+      "role": "UGM 队员",
+      "desc": "每个阶段首次受到减益状态时，抽 1 张牌。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "有你在地球就不会有问题",
+      "abilityDesc": "每个阶段首次耐久降至 50% 以下时，获得 1 层力量与 1 层能源。",
+      "protagonist": "yamato_takeshi"
+    },
+    {
+      "id": "hoshi_ryoko",
+      "name": "星凉子·光之国的公主",
+      "glyph": "星",
+      "role": "UGM 队员",
+      "desc": "每个阶段首次使用光线攻击卡时，获得 1 层能源。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "我好希望我是个地球人",
+      "abilityDesc": "人类机体阶段每使用 4 张光线攻击卡，获得 1 层力量。",
+      "protagonist": "yamato_takeshi"
+    },
+    {
+      "id": "ito_junkichi",
+      "name": "伊藤顺吉·瞬间移动达人",
+      "glyph": "伊",
+      "role": "UGM 队员",
+      "desc": "每个阶段首次受到攻击时，有 50% 概率闪避。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "泽子永远活在我的心里",
+      "abilityDesc": "每个阶段首次受到眩晕时，下一回合额外抽 1 张牌。",
+      "protagonist": "yamato_takeshi"
+    },
+    {
+      "id": "oyama_kazuki",
+      "name": "大山一树·身经百战",
+      "glyph": "大",
+      "role": "UGM 队长",
+      "desc": "每个阶段首次对敌人施加装甲破损时，额外施加 1 层。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "地球应该靠地球人亲自来守护",
+      "abilityDesc": "战机坠毁前无法变身；燃油耗尽也不会触发变身，只有机体耐久归零时才能变身。",
+      "protagonist": "yamato_takeshi"
     }
   ]
 }

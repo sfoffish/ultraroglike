@@ -1,6 +1,6 @@
 # 项目知识库（归档版）
 
-最后更新：2026-12-12，对应 commit `9f385f8` / build 60。
+最后更新：2026-12-16（矢的猛 / 爱迪、阿米巴侵蚀、银色雄鹰、在途 R-1 导弹）。
 
 ## 1. 战斗流程
 
@@ -44,7 +44,7 @@
 - 敌人卡片的「攻 / 防 / 速」都带 `data-tip`：`js/ui/screens/battle.js` 的 `enemyStatTips(b, e)` 按当前 Battle 现算——攻→暴击率与算式、防→减伤百分比与基础+词条拆分（光明无视、装甲破损 +50%、机械 dr）、速→速度评级 / 有效速度（含失衡/减速/迅捷）、负评级的连击 miss 率与「最快目标」用途。
 - 玩家面板新增「暴击」一行，同一套算式拆成 基础 + 瞄准 + 羁绊 + 被动 + 锐视 + 蓄力。
 - 提示气泡走 `js/ui/tooltip.js`：`data-tip` 第一行是标题，`\n` 换行其余是正文（CSS `white-space: pre-line`）。
-- **卡牌拖动与选敌伤害预览**：手牌靠拖动打出——无需目标的牌丢到中间敌人区域（`.enemy-area`）松手，需要目标的牌丢到目标怪兽卡上松手；`App.beginCardDrag / moveCardDrag / endCardDrag` 用 Pointer Events 实现，拖动中在 `window` 上继续监听（渲染替换原手牌后仍能收尾），触屏横向滑动仍留给手牌滚动。拖动一张需要目标的牌时，`Battle.previewCard(index, targetUid)` 在深拷贝的影子战斗（`_previewClone`，只读共享 db / 模板）里按当前状态试打这张牌：每段必中、不触发概率事件，普通与全暴击各试算一次。返回 `normal / crit`（`total / hpLoss / blocked / lethal / hits`）、`critChance`、`hitChances`。`battleScreen` 把 `.dmg-preview` 绝对定位在敌人立绘上（桌面 `top:44px` 避开顶栏，手机 `top:6px`）：显示预计伤害、暴击线、护盾吸收 / 耐久 / 击杀；悬停看逐段命中率与「随机追加 / 持续伤害不计入」说明。必定触发的追击、协战追加、破盾追伤、引爆器等由真实 `playCard` 自然计入，随机追加不计。选敌提示已移到结束回合按钮下方（`.hint.targeting-hint`），不再盖住预览。相关用例在 `tests/browser-smoke.mjs` 的 2b 段（拖动预览）与 3 段（真实拖动出牌）。
+- **卡牌拖动与选敌伤害预览**：手牌靠拖动打出——无需目标的牌丢到中间敌人区域（`.enemy-area`）松手，需要目标的牌丢到目标怪兽卡上松手；`App.beginCardDrag / moveCardDrag / endCardDrag` 用 Pointer Events 实现，拖动中在 `window` 上继续监听（渲染替换原手牌后仍能收尾），触屏横向滑动仍留给手牌滚动。拖动一张需要目标的牌时，`Battle.previewCard(index, targetUid)` 在深拷贝的影子战斗（`_previewClone`，只读共享 db / 模板）里按当前状态试打这张牌：每段必中、不触发概率事件，普通与全暴击各试算一次。返回 `normal / crit`（`total / hpLoss / blocked / lethal / hits`）、`critChance`、`hitChances`、`targetDef / targetDefPct`。`battleScreen` 把 `.dmg-preview` 绝对定位在敌人立绘上（桌面 `top:44px` 避开顶栏，手机 `top:6px`）：显示预计伤害、暴击线、护盾吸收 / 耐久 / 击杀；`.dp-src` 一行列出已计入的加成来源（如「含 超古代基因」）与目标防御减伤（如「防御 −24%」），悬停说明含完整来源、逐段命中率与「随机追加 / 持续伤害不计入」说明。普通加伤先计入再按目标防御的百分比减伤，所以小加成可能被防御/取整吃掉（例如大古的超古代基因 +2 打哥尔赞：6+2=8 → ×0.76=6.08 → 6），这不是没生效；减伤被动命中时也会写入伤害来源并在飘字中显示。必定触发的追击、协战追加、破盾追伤、引爆器等由真实 `playCard` 自然计入，随机追加不计。选敌提示已移到结束回合按钮下方（`.hint.targeting-hint`），不再盖住预览。相关用例在 `tests/browser-smoke.mjs` 的 2b 段（拖动预览）与 3 段（真实拖动出牌）。
 
 ### 敌方行动意图
 - `rollIntent(e)` 按 `actions` 把这一回合的行动排成 `e.plans`（多动敌人 2 条，如加坦杰厄 / 迪莫杰厄 / 强博王 / 古兰特王）。
@@ -282,7 +282,7 @@
 - 被动解锁费：大古 [0,120,200,320,480]；飞鸟同理。
 - 人间体解锁：大古 / 飞鸟 / 早田 / 诸星团 / 风森正辉各 600 光粒子（`unlockCost`），在「选择人间体」卡片上直接点解锁（`app.buyProtagonist`）。
 - **奥特之光**（2026-12-14 加）：新存档不再默认解锁大古，改由主菜单上独立的「奥特之光」入口换一位。规则在 `js/core/meta.js` 的 `claimUltraLight`：每个存档一次，玩家写下名字 → 名字做 FNV-1a 取模到「已开放人间体」池（`ultraLightCandidates`：非 custom、`locked !== true`）→ 解锁首机 + 第一条被动，记录写进 `meta.ultraLight = { used, name, host, at }`。同一个名字永远对应同一位人间体；池子全解锁时不给、也不消耗这次机会。UI 在 `js/ui/screens/ultra-light.js`（主菜单徽记 + 取名弹窗 + 结果）；新存档若一位能用的都没有，选人页顶部会给「去奥特之光」的入口。
-- **本篇免费试用**（2026-12-14 加）：`data/scenarios.json` 每个剧本用 `freeHosts` 声明本篇可以免费借用的人间体；`meta.js` 的 `canTrialHost` 判定（名单内 + `locked !== true` + 有机体与 `ultra` 模板 + 玩家还没解锁），`trialLoadout` 给出「只有第一条被动 + 初始（T1）机体」。链路：选人页 `pendingTrial`（绿色角标「本篇试用 · 仅初始机体」+「试用出击」）→ 羁绊页提示 → `Run.trial`，羁绊上限按 T1 算，顶栏挂「试用」，本局结束不写回 meta。注意：乡秀树 / 北斗星司 / 东光太郎 / 凤源 / 矢的猛目前仍没有奥特曼模板，`ultra` 为空；乡秀树 / 北斗星司 / 东光太郎 / 凤源已补 T1–T4 机体但角色未开放，矢的猛 `mechs` 为空，所以名单里声明了但试用不了（选人页显示「本篇可试用 · 内容制作中」）；机体与模板补齐后自动放行。
+- **本篇免费试用**（2026-12-14 加）：`data/scenarios.json` 每个剧本用 `freeHosts` 声明本篇可以免费借用的人间体；`meta.js` 的 `canTrialHost` 判定（名单内 + `locked !== true` + 有机体与 `ultra` 模板 + 玩家还没解锁），`trialLoadout` 给出「只有第一条被动 + 初始（T1）机体」。链路：选人页 `pendingTrial`（绿色角标「本篇试用 · 仅初始机体」+「试用出击」）→ 羁绊页提示 → `Run.trial`，羁绊上限按 T1 算，顶栏挂「试用」，本局结束不写回 meta。注意：乡秀树 / 北斗星司 / 东光太郎 / 凤源目前仍没有奥特曼模板，`ultra` 为空，所以名单里声明了但试用不了（选人页显示「本篇可试用 · 内容制作中」）；机体与模板补齐后自动放行。矢的猛已补四阶机体、六条羁绊与爱迪模板（`ultra: "eighty"`、`locked: false`），试用与解锁可正常使用。
 - 羁绊进阶：200 经费，`bondAbilityCost`。
 - 开局携带羁绊数：由当前机体 tier 决定，`startingBondLimit` → T1=1 / T2=2 / T3=2 / T4=3；自定义主角按玩家选的那台机体算。选择界面 `js/ui/screens/bond.js` 会同时展示每条羁绊的进阶能力。
 - **每日登录**（2026-12-15 加）：`js/core/daily.js`，`meta.daily = { last: 'YYYY-MM-DD', count, mech, passive, host }`。按设备本地日历日，同一天不重复领；`count` 是累计签到次数，`count % 7` 决定第几天，漏登不重置，跨轮保留三张券。七天光粒子为 30/40/50/60/70/80/100，第 3/5/7 天分别给 `mech/passive/host` 券。`redeem` 调 `upgradeMech` / `unlockPassive` / `unlockProtagonist` 的 `{ free: true }` 不扣光粒子；未解锁的开放人间体也可选第 3/5 天券，记录先写入 meta 并在正式解锁时合并保留（`grantedHostRecord`）。第 7 天只列尚未解锁的非 custom 开放人间体。UI 在 `js/ui/screens/daily.js`，启动与菜单页回到前台时由 `checkLogin` 自动领取。
@@ -290,9 +290,11 @@
 
 ## 5. 数据与扩展
 
-- `data/config.json`：statuses、tags、mechs、protagonists、tiga、dyna、vehicle、budget、lightParticle、bondAbilityCost、menuHeroes。
+- `data/config.json`：statuses、tags、mechs、protagonists、tiga、dyna、gaia、ultraman、seven、ginga、x、eighty、vehicle、budget、lightParticle、bondAbilityCost、menuHeroes。
 - 开局立绘：候选 = `menuHeroes.order` + `ultraArts`（迪迦 / 戴拿额外写在 `menuHeroes.arts`），英文标题在 `menuHeroes.english`，列表短名在 `labels`，两位奥特曼同框的立绘列在 `duo`（列表里带 ×2 角标）；玩家选择存在 `meta.menuHero`（预设存 id，自定义图存 data URL + 两行英文），UI 在 `js/ui/screens/menu-hero.js`。
-- 奥特曼模板：`config.tiga` / `config.dyna` / `config.gaia` / `config.ultraman` / `config.seven`；`protagonists[].ultra` 指向它，`run.ultra` 解析（自定义主角按选中的奥特曼名字认）。`forms[form]` 可带 `crit` / `blockPerTurn` / `handBonus` / `note` / `color`。
+- 奥特曼模板：`config.tiga` / `config.dyna` / `config.gaia` / `config.ultraman` / `config.seven` / `config.ginga` / `config.x` / `config.eighty`；`protagonists[].ultra` 指向它，`run.ultra` 解析（自定义主角按选中的奥特曼名字认）。`forms[form]` 可带 `crit` / `blockPerTurn` / `handBonus` / `note` / `color`。爱迪（`eighty`）是单形态模板，`hpMultiplier: 1.5`，未强化时宇宙妈咪号最大耐久 260 → 爱迪 390；所有机体共用这套倍率，不再对妈咪号特判。
+- 机体专属字段：`mechs[].erosion`（太空七号阿米巴侵蚀：`hpPct` / `handPenalty` / `card`）、`mechs[].splitNote`（图鉴的分离/合体说明）、`assist.handLimitBonus`（妈咪号手牌上限 +2）、`assistSeparated`（麦基二号 / 银色雄鹰分离协战）。分离/合体成对换牌表统一放在 `js/core/data.js` 的 `SILVER_EAGLE_CARD_SWAP`，`run.js` / `battle.js` / 图鉴共用。
+- 矢的猛（2026-12-16）引擎钩子：`phaseFirst`（人类机体 / 奥特曼阶段各自的「每阶段首次」，形态切换不重置）、`tryYamatoLowHpBonds`、`applyDirectLoss`（侵蚀 / 阿米巴手牌损失：无视护盾、不视为敌方攻击，但触发低耐久被动与羁绊，并走复活 / 击毁结算）、`applyAmoebaEndTurn`、`resolvePendingTurnStart`（在途 R-1 导弹）、`switchSilverEagleForm`、`trySilverEagleFormationAssist`、`handLimit()`。新增效果类型：`status_self_if_hp_below`、`delayed_strike`、`strip_block`、`remove_hand_card`、`silver_eagle_switch`、`silver_eagle_mark`、`silver_eagle_dash`。
 - `mechs[].variants`：开战不在牌组、满足条件后才替换进来的形态卡（胜利神鹰号三体战术 → 三机齐射）；图鉴「形态卡」与强化页「特有卡」都会读取。
 - `data/cards.json`：卡牌；`effects[].type` 必须加入 `js/core/data.js` 的 `KNOWN_EFFECTS`，否则测试报警。
 - `data/bonds.json`：`protagonist` 决定归属；`effects` 为基础效果；`abilityName/abilityDesc` 为进阶。

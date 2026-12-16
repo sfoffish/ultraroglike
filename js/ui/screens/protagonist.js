@@ -56,6 +56,12 @@ function profileCard(app, p, ctx) {
       mech
         ? h('div', { class: 'pm-stats' }, `${L.mech} · ${mech.name}　耐久 ${mech.maxHp} · 能量 ${mech.energy} · 抽 ${mech.draw} · ${L.fuel} ${mech.fuelBase}`)
         : h('div', { class: 'pm-stats' }, p.custom ? `${L.mech} · 出击时自由选择` : `${L.mech} · 尚未配置`),
+      mech && mech.desc
+        ? h('div', { class: 'pm-assist' }, h('b', {}, '机体说明'), h('span', {}, `　${mech.desc}`))
+        : null,
+      mech && mech.erosion
+        ? h('div', { class: 'pm-assist' }, h('b', {}, `固有机制 · ${mech.erosion.name || '阿米巴侵蚀'}`), h('span', {}, `　${mech.erosion.desc || ''}`))
+        : null,
       mech && mech.assist
         ? h('div', { class: 'pm-assist' }, h('b', {}, `协战 · ${mech.assist.name}`), h('span', {}, `　${mech.assist.desc}`))
         : null,
