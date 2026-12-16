@@ -59,6 +59,13 @@ const HAWK_SPLIT_CARDS = ['hawk_alpha_beam', 'hawk_beta_cannon', 'hawk_gamma_roc
 const HAWK_COMBINE_CARD = 'hawk_air_combine';
 const HAWK_HIGH_LASER = 'hawk_high_laser';
 
+const MAC2_CARD_SWAP = {
+  mac2_separate: 'mac2_combine',
+  mac2_combine: 'mac2_separate',
+  mac2_laser_missile: 'mac2_wide_strike',
+  mac2_wide_strike: 'mac2_laser_missile',
+};
+
 export class Battle {
   constructor({ run, encounter, db, rng }) {
     this.run = run;
@@ -67,6 +74,8 @@ export class Battle {
     this.encounter = encounter;
     this.cfg = db.config;
     this.mech = run.mech;
+    // 麦基二号：读取跨战斗保留的形态
+    this.mac2Form = this.mech?.id === 'mac_2' && run.mac2Form === 'separated' ? 'separated' : 'combined';
     // 人间体的显示名词（雷蒙：机体→怪兽、燃油→饵食、火力→膂力）
     this.labels = run.labels || { mech: '机体', fuel: '燃油', firepower: '火力' };
     this.isFinal = encounter.kind === 'final';
@@ -194,6 +203,20 @@ export class Battle {
     this.tacEagleFiredThisTurn = false;
     this.cardHitsThisCard = 0;
     this.cardMissesThisCard = 0;
+    this.cardHitTargetsThisCard = new Set();
+    this.playingCard = null;
+    // 东光太郎 / 凤源新机体协战状态
+    this.usedFirepowerAttackThisTurn = false;
+    this.nextEnemyDodgeChances = [];
+    this.zatTsubameMissUsedThisTurn = false;
+    this.condorPoisonUsedThisTurn = false;
+    this.enemyPhaseRunning = false;
+    this.zatChemUsedThisTurn = false;
+    this.macMoleUsedThisTurn = false;
+    this.mac2HeliUsedThisTurn = false;
+    this.mac2CrossUsedThisTurn = false;
+    this.macUraniumLoaded = false;
+    this.macSortieUsed = false;
     // 屏障制造器：一场战斗只挡第一下
     this.barrierUsed = false;
     // 本张卡累计造成的伤害（宇宙威托·鱼雷支援）
@@ -774,6 +797,14 @@ export class Battle {
     this.tacPantherUsedThisTurn = false;
     this.tacSpaceAllHitsThisTurn = 0;
     this.tacEagleFiredThisTurn = false;
+    this.usedFirepowerAttackThisTurn = false;
+    this.nextEnemyDodgeChances = [];
+    this.zatTsubameMissUsedThisTurn = false;
+    this.condorPoisonUsedThisTurn = false;
+    this.zatChemUsedThisTurn = false;
+    this.macMoleUsedThisTurn = false;
+    this.mac2HeliUsedThisTurn = false;
+    this.mac2CrossUsedThisTurn = false;
     const akikoWatchArmed =
       this.turn === 5 &&
       !this.akikoWatchUsed &&
@@ -787,6 +818,8 @@ export class Battle {
       this.hasAbility('shirahata_kenichi');
     // 上野一平·爆破预备：第 2 回合开始时引爆
     if (this.applyUenoBomb()) return;
+    // F-106战斗机·多机出动：第 2 回合开始时轰炸
+    if (this.tryMacSortie()) return;
     // 异次元：战斗开始的前 2 回合，每回合开始给持有者护盾
     if (this.playerTurns <= 2) {
       for (const e of this.aliveEnemies()) {
@@ -1090,12 +1123,18 @@ export class Battle {
     if (this.phase === 'vehicle' && this.v.energy === 0 && this.refueling) {
       // 补给回合：直接结束
     }
+    const keptHand = [];
     for (const c of this.piles.hand) {
+      // 飞龙直升机回收的牌：若下回合是补给回合，保留到补给结束后再使用
+      if (this.refueling && c.keepThroughRefuelTurn === this.turn) {
+        keptHand.push(c);
+        continue;
+      }
       if (c.temp) continue;
       if (c.mode === 'tiga') this.piles.tigaDiscard.push(c);
       else this.piles.discard.push(c);
     }
-    this.piles.hand = [];
+    this.piles.hand = keptHand;
     const target = this.actor;
     this.decayStatuses(target);
     // 飞世优马·亚刻，释放你的想象力吧：回合结束时，每点未使用能量换 1 回合随机增益
@@ -1110,6 +1149,7 @@ export class Battle {
     this.applyEndTurnBonds();
     this.stoneWingHeal(target);
     this.risingSunHeal(target);
+    this.tryMacSharkShield();
     this.kingMiracle();
     this.tryMatRocket();
     if (this.checkEnd()) return this.fx;
@@ -1304,6 +1344,8 @@ export class Battle {
     const view = cardView(this.db, inst);
     const base = view.cost;
     let cost = Math.max(0, base - (this.costDown || 0));
+    // 天鲸号·内置化学分析室：本回合抽到的那张技能卡费用 -1
+    if (inst.discountTurn === this.turn) cost = Math.max(0, cost - (inst.discount || 0));
     // 我的吉巴斯：上一张带护盾效果的牌给出的下一张减费
     if (this.nextCardDiscount) cost = Math.max(0, cost - this.nextCardDiscount);
     // 跑起来，优马！：本回合第 4 张牌费用 -1
@@ -1329,11 +1371,17 @@ export class Battle {
     const view = cardView(this.db, inst);
     if (view.unplayable) return { ok: false, reason: '这张牌无法使用', view };
     const cost = this.costOf(inst);
+    const actor = this.actor;
+    if (view.minHp != null && actor.hp < view.minHp) {
+      return { ok: false, reason: `耐久不足 ${view.minHp} 点`, view, cost };
+    }
+    if (view.minFuel != null && this.phase === 'vehicle' && this.fuel < view.minFuel) {
+      return { ok: false, reason: `剩余${this.labels.fuel}不足 ${view.minFuel} 点`, view, cost };
+    }
     const switchEffect = (view.effects || []).find((e) => e.type === 'switch_form');
     if (switchEffect && this.phase === 'tiga' && !this.canSwitchTo(switchEffect.form)) {
       return { ok: false, reason: '本场已锁定另一种形态', view, cost };
     }
-    const actor = this.actor;
     if (cost > actor.energy) return { ok: false, reason: '能量不足', view, cost };
     return { ok: true, view, cost };
   }
@@ -1343,10 +1391,12 @@ export class Battle {
     const check = this.canPlay(index);
     if (!check.ok) return check;
     const inst = this.piles.hand[index];
+    this.playingCard = inst;
     let view = check.view;
     const actor = this.actor;
     const category = this.cardCategory(view);
     const previousCategory = this.lastCardCategory;
+    if (category === 'attack' && this.cardHasFirepowerDamage(view)) this.usedFirepowerAttackThisTurn = true;
     // 机体协战：下一张多段攻击卡的命中衰减修正
     const multiHitAttackCard =
       this.phase === 'vehicle' && view.type === 'attack' && this.attackSegments(view) >= 2;
@@ -1389,6 +1439,7 @@ export class Battle {
     this.cardDamage = 0;
     this.cardHitsThisCard = 0;
     this.cardMissesThisCard = 0;
+    this.cardHitTargetsThisCard = new Set();
     // 计算攻击 / 防御卡相关被动；防御卡按非攻击的护盾卡计算（攻击卡即使带护盾也只算攻击卡）。
     if (category === 'attack') this.usedAttackCardThisTurn = true;
     if (category === 'defense') this.usedDefenseCardThisTurn = true;
@@ -1538,6 +1589,9 @@ export class Battle {
     }
     // 森山泉·燕子号炮火打击：本回合第一张炮火攻击卡追加 2 点火伤
     if (izumiSwallowNow) this.applyIzumiSwallow(target);
+    // MAC直升机道具运输 / α号与β号交叉掩护
+    this.tryMac2HeliAssist(view);
+    this.tryMac2CrossAssist(view);
     // 凑家兄弟·奥特曼的打分表：首次防御卡后的下一张攻击卡追加一次 5 点追击。
     if (scorecardFollowup) {
       const follow = this.resolveTarget(target);
@@ -1695,6 +1749,7 @@ export class Battle {
     this.cardDamageBonusSources = [];
     this.airo1MultiDecayActive = false;
     this.ignoreAccuracyDecayActive = false;
+    this.playingCard = null;
     this.checkEnd();
     return { ok: true, view };
   }
@@ -1829,6 +1884,7 @@ export class Battle {
               if (this.rng.next() > chance) {
                 this.cardMissesThisCard = (this.cardMissesThisCard || 0) + 1;
                 this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
+                this.tryZatPatrolMiss(t);
                 continue;
               }
               let amount = e.amount + bonus;
@@ -1978,6 +2034,7 @@ export class Battle {
                 if (this.rng.next() > chance) {
                   this.cardMissesThisCard = (this.cardMissesThisCard || 0) + 1;
                   this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
+                  this.tryZatPatrolMiss(t);
                   continue;
                 }
                 this.vehicleStrike(t, e.amount, view, { damageType });
@@ -1991,12 +2048,23 @@ export class Battle {
           break;
         }
         case 'damage_random': {
+          const damageType = e.damageType || view.damageType;
           for (let i = 0; i < (e.times || 1); i++) {
             const alive = this.aliveEnemies();
             if (!alive.length) break;
             const t = this.rng.pick(alive);
-            if (this.phase === 'vehicle') this.vehicleStrike(t, e.amount, view);
-            else this.tigaAttack(t, e.amount, view.damageType);
+            if (this.phase === 'vehicle') {
+              const chance = this.hitChance(i);
+              if (this.rng.next() > chance) {
+                this.cardMissesThisCard = (this.cardMissesThisCard || 0) + 1;
+                this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
+                this.tryZatPatrolMiss(t);
+                continue;
+              }
+              this.vehicleStrike(t, e.amount, view, { damageType });
+            } else {
+              this.tigaAttack(t, e.amount, damageType);
+            }
             if (this.checkEnd()) return;
           }
           break;
@@ -2170,12 +2238,24 @@ export class Battle {
           if (n > 0) this.healFromCard(n);
           break;
         }
-        case 'lose_hp':
-          this.dealDamage(this.actor, e.amount, {});
+        case 'lose_hp': {
+          // 主动损失耐久：不经过伤害/受击结算（不触发凤源「闪光的雄狮之瞳」等受伤被动）
+          const who = this.actor;
+          if (!who || !(e.amount > 0)) break;
+          const before = who.hp;
+          who.hp = Math.max(0, who.hp - e.amount);
+          const lost = before - who.hp;
+          if (lost > 0) {
+            this.fx.push({ kind: 'damage', target: who.uid, amount: lost, blocked: 0 });
+            this.logMsg(`${who.name} 主动失去 ${lost} 点耐久`);
+          }
+          break;
+        }
           break;
         case 'fuel': {
           const before = this.fuel;
-          this.fuel = Math.min(this.fuelMax, this.fuel + e.amount);
+          this.fuel = Math.max(0, Math.min(this.fuelMax, this.fuel + e.amount));
+          if (this.phase === 'vehicle' && before > 0 && this.fuel === 0) this.onFuelExhausted();
           this.fx.push({ kind: 'fuel', amount: this.fuel - before });
           break;
         }
@@ -2199,8 +2279,9 @@ export class Battle {
           break;
         }
         case 'status_enemy': {
-          const t = this.resolveTarget(target);
+          const t = e.ifTargetStatus ? (target && target.alive ? target : null) : this.resolveTarget(target);
           if (!t) break;
+          if (e.ifTargetStatus && !(t.statuses?.[e.ifTargetStatus] > 0)) break;
           // 机械：中麻痹的几率翻倍
           let chance = e.chance;
           if (chance != null && e.status === 'paralyze') {
@@ -2280,6 +2361,54 @@ export class Battle {
           this.addStatus(who, 'poison', poison);
           this.fx.push({ kind: 'assist', name: '最终流星技术', text: `爆发 ${turns} · 弹药 ${turns} · 炙蚀 ${poison}` });
           this.logMsg(`「最终流星技术」：爆发 / 弹药充足 ${turns} 回合，自身炙蚀 ${poison} 层`);
+          break;
+        }
+        case 'status_self_if_firepower_used': {
+          if (!this.usedFirepowerAttackThisTurn) break;
+          const who = this.actor;
+          if (!who) break;
+          this.addStatus(who, e.status, e.amount || 1);
+          this.logMsg(`「${view.name}」：本回合使用过火力攻击卡，${this.cfg.statuses?.[e.status]?.name || e.status} +${e.amount || 1}`);
+          break;
+        }
+        case 'next_attack_dodge': {
+          const chance = e.chance ?? 40;
+          this.nextEnemyDodgeChances.push(chance);
+          this.logMsg(`「${view.name}」：下一次受到敌方攻击时，${chance}% 概率闪避`);
+          break;
+        }
+        case 'poison_grow': {
+          const t = target && target.alive ? target : null;
+          if (!t) break;
+          const stacks = t.statuses.poison || 0;
+          if (stacks <= 0) {
+            this.logMsg(`${t.name} 没有炙蚀，${view.name} 无法增加炙蚀`);
+            break;
+          }
+          const extra = Math.min(e.max ?? 5, Math.max(e.min ?? 1, Math.floor((stacks * (e.pct ?? 50)) / 100)));
+          this.addStatus(t, 'poison', extra);
+          this.logMsg(`${t.name} 已有 ${stacks} 层炙蚀，增加 ${extra} 层`);
+          break;
+        }
+        case 'mac2_switch':
+          this.switchMac2Form(e.form);
+          break;
+        case 'uranium_load': {
+          const already = this.macUraniumLoaded;
+          this.macUraniumLoaded = true;
+          this.logMsg(
+            already
+              ? '「MAC铀燃料装填」：装填效果不可叠加，保持已装填'
+              : '「MAC铀燃料装填」：本次战斗的下一次 UN-105X 炸弹已强化'
+          );
+          break;
+        }
+        case 'un105x_poison': {
+          const loaded = this.macUraniumLoaded;
+          const amount = loaded ? 6 : 3;
+          for (const t of this.aliveEnemies()) this.addStatus(t, 'poison', amount);
+          this.macUraniumLoaded = false;
+          this.logMsg(`UN-105X炸弹：${loaded ? '铀燃料装填生效，' : ''}炙蚀 +${amount}`);
           break;
         }
         case 'speed_temp':
@@ -2378,6 +2507,9 @@ export class Battle {
   // ---------- 机体协战 ----------
 
   get assist() {
+    if (this.mech?.id === 'mac_2' && this.mac2Form === 'separated' && this.mech.assistSeparated) {
+      return this.mech.assistSeparated;
+    }
     return this.mech.assist || null;
   }
 
@@ -2676,6 +2808,200 @@ export class Battle {
     this.fx.push({ kind: 'assist', id: 'tac_silver_shark', name: this.assist.name, text: `银鲨炮 · 余 ${this.tacEagleCharge}` });
     this.logMsg(`「银鲨炮架设」：累计命中 6 次，对 ${shotTarget.name} 追加 12 点光线伤害（余 ${this.tacEagleCharge}）`);
     this.dealDamage(shotTarget, 12, { attack: true, type: 'light', sources: ['银鲨炮'], tacEagleShot: true });
+  }
+
+  // 判断卡牌是否包含火力攻击伤害（含双类型卡）。
+  cardHasFirepowerDamage(view) {
+    if (!view || view.type !== 'attack') return false;
+    if (view.damageType === 'firepower') return true;
+    return (view.effects || []).some(
+      (e) =>
+        ['damage', 'damage_all', 'damage_random', 'damage_pierce', 'damage_salvo'].includes(e.type) &&
+        e.damageType === 'firepower'
+    );
+  }
+
+  isAoeAttackCard(view) {
+    return view?.type === 'attack' && (view.effects || []).some((e) => e.type === 'damage_all' || e.type === 'status_all');
+  }
+
+  takeRandomCardFromPile(pileKey, predicate) {
+    const pile = this.piles[pileKey];
+    if (!pile?.length) return null;
+    const candidates = pile.filter(predicate);
+    if (!candidates.length) return null;
+    const card = this.rng.pick(candidates);
+    const index = pile.indexOf(card);
+    if (index >= 0) pile.splice(index, 1);
+    return card;
+  }
+
+  recoverFromDiscard(predicate, opts = {}) {
+    if (this.piles.hand.length >= this.cfg.vehicle.handLimit) return null;
+    const card = this.takeRandomCardFromPile('discard', predicate);
+    if (!card) return null;
+    if (opts.keepThroughRefuel) card.keepThroughRefuelTurn = this.turn + 1;
+    this.piles.hand.push(card);
+    this.fx.push({ kind: 'draw', card: card.id });
+    return card;
+  }
+
+  drawRandomSkillFromDraw() {
+    if (this.piles.hand.length >= this.cfg.vehicle.handLimit) return null;
+    const card = this.takeRandomCardFromPile('draw', (c) => this.db.cards.get(c.id)?.type === 'skill');
+    if (!card) return null;
+    card.discount = (card.discount || 0) + 1;
+    card.discountTurn = this.turn;
+    this.piles.hand.push(card);
+    this.fx.push({ kind: 'draw', card: card.id });
+    return card;
+  }
+
+  // 安德罗米达·飞龙直升机武器运输：燃油耗尽时回收弃牌堆的火力攻击卡。
+  tryZatDragonFuelRecover() {
+    if (this.phase !== 'vehicle' || this.assistId() !== 'zat_dragon') return;
+    const card = this.recoverFromDiscard(
+      (c) => this.cardHasFirepowerDamage(this.db.cards.get(c.id)),
+      { keepThroughRefuel: true }
+    );
+    if (!card) return;
+    const name = this.db.cards.get(card.id)?.name || card.id;
+    this.fx.push({ kind: 'assist', id: 'zat_dragon', name: this.assist.name, text: `回收 · ${name}` });
+    this.logMsg(`「飞龙直升机武器运输」：燃油耗尽，回收「${name}」至手牌`);
+  }
+
+  // 燕子号·兔熊巡逻车突击：每回合首次攻击未命中时追伤。
+  tryZatPatrolMiss(target) {
+    if (this.phase !== 'vehicle' || this.assistId() !== 'zat_patrol') return;
+    if (this.zatTsubameMissUsedThisTurn) return;
+    if (!target || target.alive === false) return;
+    this.zatTsubameMissUsedThisTurn = true;
+    this.fx.push({ kind: 'assist', id: 'zat_patrol', name: this.assist.name, text: `未命中反击 · ${target.name}` });
+    this.logMsg(`「兔熊巡逻车突击」：攻击未命中，对 ${target.name} 追加 8 点物理伤害`);
+    this.dealDamage(target, 8, { attack: true, type: 'physical', sources: ['兔熊巡逻车突击'] });
+  }
+
+  // 神鹰号·野狼777放电牵制：每回合首次对敌施加炙蚀时追加。
+  tryZatCondorPoison(target) {
+    if (this.phase !== 'vehicle' || this.assistId() !== 'zat_wolf777') return;
+    if (this.condorPoisonUsedThisTurn) return;
+    if (!target || target === this.v || target === this.tiga) return;
+    this.condorPoisonUsedThisTurn = true;
+    this.addStatus(target, 'poison', 1);
+    const proc = this.rng.next() * 100 < 25;
+    if (proc) this.addStatus(target, 'paralyze', 1);
+    this.fx.push({ kind: 'assist', id: 'zat_wolf777', name: this.assist.name, text: proc ? '额外炙蚀 + 麻痹' : '额外炙蚀' });
+    this.logMsg(`「野狼777放电牵制」：首次施加炙蚀，额外 +1${proc ? '，并使目标麻痹 1 回合' : ''}`);
+  }
+
+  // 天鲸号·内置化学分析室：每回合首次攻击多减益敌人后抽技能卡并减费。
+  tryZatChemLab(target) {
+    if (this.phase !== 'vehicle' || this.assistId() !== 'zat_chem_lab') return;
+    if (this.zatChemUsedThisTurn) return;
+    if (!target || target.alive === false || target.hp <= 0) return;
+    const debuffs = Object.entries(target.statuses || {}).filter(
+      ([key, value]) => value > 0 && this.cfg.statuses?.[key]?.type === 'debuff'
+    ).length;
+    if (debuffs < 2) return;
+    this.zatChemUsedThisTurn = true;
+    const card = this.drawRandomSkillFromDraw();
+    const name = card ? this.db.cards.get(card.id)?.name || card.id : '';
+    this.fx.push({
+      kind: 'assist',
+      id: 'zat_chem_lab',
+      name: this.assist.name,
+      text: card ? `抽取 · ${name}` : '抽牌堆无技能卡',
+    });
+    this.logMsg(
+      card
+        ? `「内置化学分析室」：分析 ${target.name} 的 ${debuffs} 种减益，抽取「${name}」（本回合费用 -1）`
+        : `「内置化学分析室」：${target.name} 拥有 ${debuffs} 种减益，但抽牌堆没有技能卡`
+    );
+  }
+
+  // F-106战斗机·多机出动：第 2 回合开始全体羁绊伤害。
+  tryMacSortie() {
+    if (this.phase !== 'vehicle' || this.assistId() !== 'mac_sortie' || this.turn !== 2 || this.macSortieUsed) return false;
+    this.macSortieUsed = true;
+    const bonds = this.run.bonds?.length || 0;
+    const extra = Math.min(3, Math.floor(bonds / 2));
+    const amount = 4 + extra;
+    const alive = this.aliveEnemies();
+    if (!alive.length) return false;
+    this.fx.push({ kind: 'assist', id: 'mac_sortie', name: this.assist.name, text: `全体 ${amount}` });
+    this.logMsg(`「多机出动」：第 2 回合开始，对敌方全体造成 ${amount} 点羁绊伤害（${bonds} 位羁绊，额外 +${extra}）`);
+    for (const e of alive) this.dealDamage(e, amount, { bond: true, sources: ['多机出动'] });
+    return this.checkEnd();
+  }
+
+  // 麦基三号·MAC鼹鼠号奔赴地下：单次受击损失 10+ 后，下回合发一张临时防御机动。
+  tryMacMoleQueue(target, loss) {
+    if (this.phase !== 'vehicle' || this.assistId() !== 'mac_mole') return;
+    if (this.macMoleUsedThisTurn || loss < 10) return;
+    if (!target || target !== this.v) return;
+    this.macMoleUsedThisTurn = true;
+    this.addCardToHand('evade');
+    this.fx.push({ kind: 'assist', id: 'mac_mole', name: this.assist.name, text: '下回合临时防御机动' });
+    this.logMsg(`「MAC鼹鼠号奔赴地下」：单次损失 ${loss} 点耐久，下回合开始获得临时「防御机动」`);
+  }
+
+  // 麦基二号合体形态·MAC直升机道具运输。
+  tryMac2HeliAssist(view) {
+    if (this.phase !== 'vehicle' || this.mac2Form !== 'combined' || this.assistId() !== 'mac_heli') return;
+    if (this.mac2HeliUsedThisTurn || view?.type !== 'attack' || (view.cost || 0) < 2) return;
+    this.mac2HeliUsedThisTurn = true;
+    const card = this.recoverFromDiscard((c) => this.db.cards.get(c.id)?.type === 'skill');
+    const name = card ? this.db.cards.get(card.id)?.name || card.id : '';
+    this.fx.push({ kind: 'assist', id: 'mac_heli', name: this.assist.name, text: card ? `回收 · ${name}` : '弃牌堆无技能卡' });
+    this.logMsg(
+      card
+        ? `「MAC直升机道具运输」：回收「${name}」至手牌`
+        : '「MAC直升机道具运输」：弃牌堆没有技能卡'
+    );
+  }
+
+  // 麦基二号分离形态·α号与β号交叉掩护。
+  tryMac2CrossAssist(view) {
+    if (this.phase !== 'vehicle' || this.mac2Form !== 'separated' || this.assistId() !== 'mac_cross') return;
+    if (this.mac2CrossUsedThisTurn || !this.isAoeAttackCard(view)) return;
+    this.mac2CrossUsedThisTurn = true;
+    const count = this.cardHitTargetsThisCard?.size || 0;
+    const amount = Math.min(12, count * 4);
+    if (amount <= 0) return;
+    this.gainBlock(this.v, amount);
+    this.fx.push({ kind: 'assist', id: 'mac_cross', name: this.assist.name, text: `命中 ${count} 名 · 护盾 +${amount}` });
+    this.logMsg(`「α号与β号交叉掩护」：群体攻击命中 ${count} 名敌人，获得 ${amount} 点护盾`);
+  }
+
+  // 麦基二号：合体 ⇄ 分离，保留资源、触发次数与跨战斗形态。
+  switchMac2Form(form) {
+    if (this.mech?.id !== 'mac_2' || !['combined', 'separated'].includes(form)) return false;
+    if (this.mac2Form === form) return false;
+    this.run.setMac2Form?.(form);
+    this.mac2Form = form;
+    const swapId = (c) => {
+      if (c && MAC2_CARD_SWAP[c.id]) c.id = MAC2_CARD_SWAP[c.id];
+    };
+    // 当前正在打出的牌还未进入弃牌堆，单独替换。
+    if (this.playingCard) swapId(this.playingCard);
+    for (const key of ['hand', 'draw', 'discard']) {
+      for (const c of this.piles[key] || []) swapId(c);
+    }
+    this.fx.push({ kind: 'form', form });
+    this.logMsg(`${this.mech.name}：${form === 'separated' ? '分离为α号与β号' : 'α号与β号重新合体'}`);
+    this.logMsg(`协战切换为「${this.assist?.name || ''}」`);
+    return true;
+  }
+
+  // 麦基一号·MAC鲨鱼号潜入海底：回合结束前记录敌方护盾总量并转为自身护盾。
+  tryMacSharkShield() {
+    if (this.phase !== 'vehicle' || this.assistId() !== 'mac_shark') return;
+    const total = this.aliveEnemies().reduce((sum, e) => sum + Math.max(0, e.block || 0), 0);
+    const amount = Math.min(15, Math.floor(total * 0.3));
+    if (amount <= 0) return;
+    this.gainBlock(this.v, amount);
+    this.fx.push({ kind: 'assist', id: 'mac_shark', name: this.assist.name, text: `护盾 +${amount}` });
+    this.logMsg(`「MAC鲨鱼号潜入海底」：敌方护盾合计 ${total}，获得 ${amount} 点护盾`);
   }
 
   // 皮帕坦克：仅对当前带护盾的目标增伤。
@@ -3113,7 +3439,9 @@ export class Battle {
 
   // 明日见奏大·被委托的救赎：燃料耗尽时为机体恢复最大耐久的 2%。
   onFuelExhausted() {
-    if (!this.passives.entrustedRedemption || this.phase !== 'vehicle' || !this.v) return;
+    if (this.phase !== 'vehicle' || !this.v) return;
+    this.tryZatDragonFuelRecover();
+    if (!this.passives.entrustedRedemption) return;
     const heal = Math.max(1, Math.floor((this.v.maxHp || 0) * 0.02));
     const before = this.v.hp;
     this.heal(this.v, heal);
@@ -4034,9 +4362,11 @@ export class Battle {
     if (opts.attack && !isPlayerTarget && attacker && (attacker === this.v || attacker === this.tiga)) {
       this.tryMatJeepSupport(target, opts.type);
       this.tryTacPanther(target);
+      this.tryZatChemLab(target);
     }
     if (opts.attack && isPlayerTarget && target === this.v && attacker && attacker.isPlayer === false) {
       this.tryTacOilTruck(target, beforeHp);
+      this.tryMacMoleQueue(target, loss);
     }
     this.tryNambaraBomb(target, beforeHp);
     this.tryUenoSupport(target, beforeHp);
@@ -4348,6 +4678,7 @@ export class Battle {
       !opts.counter &&
       !opts.tacEagleShot
     ) {
+      this.cardHitTargetsThisCard?.add(target.uid);
       this.cardHitsThisCard = (this.cardHitsThisCard || 0) + 1;
       this.tryTacEagleShot(target);
     }
@@ -4758,6 +5089,18 @@ export class Battle {
       this.cleanseOne(target);
       this.fx.push({ kind: 'assist', name: '我去救他出来' });
       this.logMsg('「我去救他出来」：解除 1 个不良状态');
+    }
+    // 神鹰号·野狼777放电牵制：每回合首次由玩家对敌人施加炙蚀时追加。
+    if (
+      key === 'poison' &&
+      amount > 0 &&
+      target !== this.v &&
+      target !== this.tiga &&
+      target.alive !== false &&
+      this.phase === 'vehicle' &&
+      !this.enemyPhaseRunning
+    ) {
+      this.tryZatCondorPoison(target);
     }
   }
 
@@ -5278,6 +5621,7 @@ export class Battle {
   }
 
   enemyPhase() {
+    this.enemyPhaseRunning = true;
     for (const e of this.aliveEnemies()) {
       if (this.phase !== 'vehicle' && this.phase !== 'tiga') break;
       if (this.pendingTransform) break;
@@ -5343,6 +5687,7 @@ export class Battle {
       this.decayStatuses(e);
       this.rollIntent(e);
     }
+    this.enemyPhaseRunning = false;
   }
 
   enemyAct(e) {
@@ -5361,6 +5706,19 @@ export class Battle {
         const others = this.aliveEnemies().filter((x) => x !== e);
         if (others.length) target = this.rng.pick(others);
       }
+      // 燕子号·空中翻筋斗：下一次敌方攻击整次判定闪避（多段攻击也只判定一次）。
+      let dodgedAttack = false;
+      if (target === this.v && this.nextEnemyDodgeChances.length) {
+        const chance = this.nextEnemyDodgeChances.shift();
+        if (this.rng.next() * 100 < chance) {
+          dodgedAttack = true;
+          this.fx.push({ kind: 'assist', id: 'zat_patrol', name: '空中翻筋斗', text: '闪避' });
+          this.logMsg(`${this.v.name} 闪避了「${m.name}」`);
+        } else {
+          this.logMsg(`${this.v.name} 未能闪避「${m.name}」`);
+        }
+      }
+      if (!dodgedAttack) {
       // 伊初光弘·只会说些冠冕堂皇的话（进阶）：整次多段攻击判定一次，40% 得 5 护盾
       if (
         (m.times || 1) > 1 &&
@@ -5401,6 +5759,7 @@ export class Battle {
           singleHit: (m.times || 1) === 1,
           multiHit: (m.times || 1) > 1,
         });
+      }
       }
     }
     if (m.block) this.gainBlock(e, m.block);

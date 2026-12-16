@@ -232,6 +232,18 @@
 - 联排火箭弹用 `damage.retargetLowest` 与原 `hitChance(i)` 连续计数，确保转火不重置命中衰减，也只让实际击杀段的溢出伤害进入北斗的 `grudge`。
 - 新机体和新卡暂无专属美术，`battle` / `upgrade` / `codex` 对无图机体用 `glyph` 占位，卡面用 `glyph` 回退。
 
+### 东光太郎 / 凤源：四阶机体路线（2026-12-16）
+
+两条路线各有 4 台机体，均保留 `locked: true`，没有新增奥特曼模板和招募事件。机体配置在 `data/config.json` 的 `mechs`，新专属卡在 `data/cards.json`，初始卡组按设计表写入；两名角色原有五条被动未改。
+
+- 东光太郎：`zat_andromeda` 安德罗米达 → `zat_tsubame` 燕子号 → `zat_condor` 神鹰号 → `zat_whale` 天鲸号。新卡 `photon_beam` / `aerial_flip` / `heat_ray` / `box_missile` / `grapple`；神鹰号与天鲸号初始卡组复用了已有的 `napalm`。
+- 凤源：`mac_f106` F-106战斗机 → `mac_3` 麦基三号 → `mac_2` 麦基二号 → `mac_1` 麦基一号。新卡 `missile_cluster` / `self_destruct` / `mac2_separate` / `mac2_combine` / `mac2_laser_missile` / `mac2_wide_strike` / `photon_engine` / `uranium_load` / `un105x_bomb`。
+- 东光太郎钩子：`tryZatDragonFuelRecover` 由 `onFuelExhausted` 调用，回收牌带 `keepThroughRefuelTurn`，在补给回合的弃牌阶段保留；`tryZatPatrolMiss` 插在 `damage` / `damage_all` / `damage_random` 的未命中分支；`tryZatCondorPoison` 在 `addStatus` 成功施加炙蚀后触发并用 `enemyPhaseRunning` 排除敌方阶段；`tryZatChemLab` 在 `dealDamage` 玩家攻击命中后检查敌人减益种类，随机抽 `type === 'skill'` 的牌并写入该实例的 `discount / discountTurn`，由 `costOf` 消费。`next_attack_dodge` 把闪避次数压入 `nextEnemyDodgeChances`，`enemyAct` 对整次敌方攻击判定一次；`aerial_flip` 的回合结束失效由 `beginPlayerTurn` 清空。
+- 凤源钩子：`tryMacSortie` 在 `beginPlayerTurn` 第 2 回合开始时按 `run.bonds.length` 计算羁绊伤害；`tryMacMoleQueue` 在 `dealDamage` 玩家被敌方攻击单次损失 ≥10 时排队一张临时 `evade`；`tryMacSharkShield` 位于 `endTurn` 的 `kingMiracle` 之前；`photon_engine` 与 `self_destruct` 通过卡片字段 `minFuel` / `minHp` 在 `canPlay` 判定（`self_destruct` 的 `lose_hp` 直接扣耐久，避免触发受伤被动）。
+- 麦基二号：`mac2_switch` 走 `Battle.switchMac2Form`，同时给 `run.deck`、手牌、抽牌堆、弃牌堆与当前正在打出的牌做双向替换（当前牌由 `playingCard` 单列）；`Run.mac2Form` 进入存档，`Battle` 构造时读取，`Run.supplyOptions` 按形态调整本机牌池。`mac2_heli` / `mac2_cross` 映射在 `mac2HeliUsedThisTurn` / `mac2CrossUsedThisTurn` 中每回合各限一次；分离协战按 `cardHitTargetsThisCard` 统计本张卡实际命中的不同敌人。`assistSeparated` 只在运行时由 `get assist` 返回，图鉴与选人页展示两种协战。
+- 麦基一号：`macUraniumLoaded` 在战斗内保存，战斗左栏 `assistExtraPanel` 显示已装填 / 未装填；`un105x_poison` 在 3 层与 6 层之间切换并消耗装填。`photon_engine` 的 `fuel -1` 仍走现有 `fuel` 效果，不会补回能量或跳过补给规则。
+- 新机体和新卡仍没有专属美术，UI 以 `glyph` 回退。
+
 ### 仅实装被动的十三位（角色仍锁定）
 红凯 `hong_kai` / 朝仓陆 `asakura_riku` / 伊栗贺令人 `izuka_reito` / 凑活海 & 凑勇海 `minato_katsumi_ishami` / 工藤优幸 `kudo_yuki` / 夏川遥辉 `natsukawa_haruki` / 真中剑悟 `manaka_kengo` / 明日见奏大 `asumi_kanata` / 飞世优马 `hiyoshi_yuma` / 比留间弦人 `biruma_gento` / 朝日胜人 `asahi_katsuto` / 神乐元气 `kagura_genki` / 光石息吹 `mitsuishi_ibuki`：六十五个被动已写入 `passiveInfo` 并接上引擎，但十三人仍是 `locked: true`、`mechs: []`，没有机体、奥特曼模板、卡组、羁绊或事件。
 
@@ -269,7 +281,7 @@
 - 被动解锁费：大古 [0,120,200,320,480]；飞鸟同理。
 - 人间体解锁：大古 / 飞鸟 / 早田 / 诸星团 / 风森正辉各 600 光粒子（`unlockCost`），在「选择人间体」卡片上直接点解锁（`app.buyProtagonist`）。
 - **奥特之光**（2026-12-14 加）：新存档不再默认解锁大古，改由主菜单上独立的「奥特之光」入口换一位。规则在 `js/core/meta.js` 的 `claimUltraLight`：每个存档一次，玩家写下名字 → 名字做 FNV-1a 取模到「已开放人间体」池（`ultraLightCandidates`：非 custom、`locked !== true`）→ 解锁首机 + 第一条被动，记录写进 `meta.ultraLight = { used, name, host, at }`。同一个名字永远对应同一位人间体；池子全解锁时不给、也不消耗这次机会。UI 在 `js/ui/screens/ultra-light.js`（主菜单徽记 + 取名弹窗 + 结果）；新存档若一位能用的都没有，选人页顶部会给「去奥特之光」的入口。
-- **本篇免费试用**（2026-12-14 加）：`data/scenarios.json` 每个剧本用 `freeHosts` 声明本篇可以免费借用的人间体；`meta.js` 的 `canTrialHost` 判定（名单内 + `locked !== true` + 有机体与 `ultra` 模板 + 玩家还没解锁），`trialLoadout` 给出「只有第一条被动 + 初始（T1）机体」。链路：选人页 `pendingTrial`（绿色角标「本篇试用 · 仅初始机体」+「试用出击」）→ 羁绊页提示 → `Run.trial`，羁绊上限按 T1 算，顶栏挂「试用」，本局结束不写回 meta。注意：乡秀树 / 北斗星司 / 东光太郎 / 凤源 / 矢的猛目前仍没有奥特曼模板，`ultra` 为空；乡秀树 / 北斗星司已补 T1–T4 机体但角色未开放，东光太郎 / 凤源 / 矢的猛 `mechs` 为空，所以名单里声明了但试用不了（选人页显示「本篇可试用 · 内容制作中」）；机体与模板补齐后自动放行。
+- **本篇免费试用**（2026-12-14 加）：`data/scenarios.json` 每个剧本用 `freeHosts` 声明本篇可以免费借用的人间体；`meta.js` 的 `canTrialHost` 判定（名单内 + `locked !== true` + 有机体与 `ultra` 模板 + 玩家还没解锁），`trialLoadout` 给出「只有第一条被动 + 初始（T1）机体」。链路：选人页 `pendingTrial`（绿色角标「本篇试用 · 仅初始机体」+「试用出击」）→ 羁绊页提示 → `Run.trial`，羁绊上限按 T1 算，顶栏挂「试用」，本局结束不写回 meta。注意：乡秀树 / 北斗星司 / 东光太郎 / 凤源 / 矢的猛目前仍没有奥特曼模板，`ultra` 为空；乡秀树 / 北斗星司 / 东光太郎 / 凤源已补 T1–T4 机体但角色未开放，矢的猛 `mechs` 为空，所以名单里声明了但试用不了（选人页显示「本篇可试用 · 内容制作中」）；机体与模板补齐后自动放行。
 - 羁绊进阶：200 经费，`bondAbilityCost`。
 - 开局携带羁绊数：由当前机体 tier 决定，`startingBondLimit` → T1=1 / T2=2 / T3=2 / T4=3；自定义主角按玩家选的那台机体算。选择界面 `js/ui/screens/bond.js` 会同时展示每条羁绊的进阶能力。
 - **每日登录**（2026-12-15 加）：`js/core/daily.js`，`meta.daily = { last: 'YYYY-MM-DD', count, mech, passive, host }`。按设备本地日历日，同一天不重复领；`count` 是累计签到次数，`count % 7` 决定第几天，漏登不重置，跨轮保留三张券。七天光粒子为 30/40/50/60/70/80/100，第 3/5/7 天分别给 `mech/passive/host` 券。`redeem` 调 `upgradeMech` / `unlockPassive` / `unlockProtagonist` 的 `{ free: true }` 不扣光粒子；未解锁的开放人间体也可选第 3/5 天券，记录先写入 meta 并在正式解锁时合并保留（`grantedHostRecord`）。第 7 天只列尚未解锁的非 custom 开放人间体。UI 在 `js/ui/screens/daily.js`，启动与菜单页回到前台时由 `checkLogin` 自动领取。

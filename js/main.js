@@ -1017,7 +1017,7 @@ class App {
           t += 95 * scale;
           break;
         case 'fuel':
-          at(t, () => showPopup('vehicle', `${this.run?.labels?.fuel || '燃油'} +${e.amount}`, 'block'));
+          at(t, () => showPopup('vehicle', `${this.run?.labels?.fuel || '燃油'} ${e.amount >= 0 ? '+' : ''}${e.amount}`, 'block'));
           t += 90 * scale;
           break;
         case 'drain':
@@ -1126,7 +1126,7 @@ class App {
           t += 700 * scale;
           break;
         case 'form':
-          at(t, () => banner({ multi: '复合型', sky: '空中型', power: '力量型' }[e.form] || '形态切换', '', 700));
+          at(t, () => banner({ multi: '复合型', sky: '空中型', power: '力量型', separated: '分离形态', combined: '合体形态' }[e.form] || '形态切换', '', 700));
           t += 240 * scale;
           break;
         case 'victory':

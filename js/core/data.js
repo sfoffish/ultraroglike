@@ -15,6 +15,7 @@ const KNOWN_EFFECTS = new Set([
   'add_card_random', 'add_curse', 'add_bond', 'add_bond_random', 'choose_upgrade', 'choose_remove',
   'lose_turn', 'add_turns', 'damage_bonus', 'damage_firepower', 'damage_speed', 'damage_salvo', 'damage_energy_ray', 'damage_energy_spend', 'separate', 'recombine', 'clear_block_self', 'cost_down', 'heal_pct', 'detonator', 'cleanse', 'cleanse_all', 'poison_double', 'gold_bonus', 'shop_discount', 'lethal_save', 'rest_bonus', 'first_turn_energy', 'strip_defense',
   'duo_switch', 'duo_v2', 'final_meteor', 'warhead_effect', 'next_multi_hit_no_decay',
+  'status_self_if_firepower_used', 'next_attack_dodge', 'poison_grow', 'mac2_switch', 'uranium_load', 'un105x_poison',
 ]);
 
 export async function loadDatabase(baseUrl = 'data') {
@@ -355,6 +356,8 @@ export function cardView(db, inst) {
     innate: !!c.innate,
     unplayable: !!c.unplayable,
     hidden: !!c.hidden,
+    minHp: c.minHp ?? null,
+    minFuel: c.minFuel ?? null,
     followup: c.followup || null,
     target: needsTarget(effects),
   };

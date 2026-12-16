@@ -106,6 +106,52 @@ function assistExtraPanel(app, b) {
       pips
     );
   }
+  if (id === 'mac_shark') {
+    return h(
+      'div',
+      { class: 'assist-extra' },
+      h(
+        'div',
+        {
+          class: 'assist-extra-head',
+          title: 'MAC铀燃料装填：下一次 UN-105X 炸弹炙蚀由 3 层提高至 6 层，并消耗装填效果',
+        },
+        h('span', {}, 'MAC铀燃料装填'),
+        h('b', {}, b.macUraniumLoaded ? '已装填' : '未装填')
+      )
+    );
+  }
+  if (id === 'mac_heli' || id === 'mac_cross') {
+    const separated = id === 'mac_cross';
+    return h(
+      'div',
+      { class: 'assist-extra' },
+      h(
+        'div',
+        { class: 'assist-extra-head', title: b.assist?.desc || '' },
+        h('span', {}, '麦基二号形态'),
+        h('b', {}, separated ? '分离' : '合体')
+      ),
+      h('div', { class: 'hint' }, b.assist?.name || '')
+    );
+  }
+  if (id === 'zat_patrol') {
+    const options = (b.nextEnemyDodgeChances || []).length;
+    if (!options) return null;
+    return h(
+      'div',
+      { class: 'assist-extra' },
+      h(
+        'div',
+        {
+          class: 'assist-extra-head',
+          title: '下一次受到敌方攻击时按 40% 概率闪避，本回合结束后失效',
+        },
+        h('span', {}, '闪避准备'),
+        h('b', {}, `${options} 次`)
+      )
+    );
+  }
   return null;
 }
 
@@ -193,8 +239,18 @@ export function battleScreen(app) {
   const isTiga = b.phase === 'tiga';
   const actor = isTiga ? b.tiga : b.v;
   const L = run.labels || { mech: '机体', fuel: '燃油', firepower: '火力' };
-  const corps = b.mech?.id?.startsWith('mat_') ? 'MAT' : b.mech?.id?.startsWith('tac_') ? 'TAC' : 'GUTS';
-  const hasAssistExtra = ['mat_sub_recon', 'tac_silver_shark'].includes(b.assistId?.());
+  const corps = b.mech?.id?.startsWith('mat_')
+    ? 'MAT'
+    : b.mech?.id?.startsWith('tac_')
+      ? 'TAC'
+      : b.mech?.id?.startsWith('zat_')
+        ? 'ZAT'
+        : b.mech?.id?.startsWith('mac_')
+          ? 'MAC'
+          : 'GUTS';
+  const hasAssistExtra =
+    ['mat_sub_recon', 'tac_silver_shark', 'mac_shark', 'mac_heli', 'mac_cross'].includes(b.assistId?.()) ||
+    (b.assistId?.() === 'zat_patrol' && (b.nextEnemyDodgeChances || []).length > 0);
   // 选敌状态：给每名存活敌人算一份当前选中卡牌的伤害预览
   const selectedView = targeting && b.piles.hand[app.selected] ? b.viewCard(b.piles.hand[app.selected]) : null;
   const previews = new Map();
@@ -412,9 +468,7 @@ export function battleScreen(app) {
   b.piles.hand.forEach((inst, i) => {
     const view = b.viewCard(inst);
     const cost = typeof b.costOf === 'function' ? b.costOf(inst) : view.cost;
-    const switchEffect = (view.effects || []).find((e) => e.type === 'switch_form');
-    const formLocked = !!switchEffect && b.phase === 'tiga' && !b.canSwitchTo(switchEffect.form);
-    const blocked = view.unplayable || formLocked || cost > actor.energy || (b.phase === 'vehicle' && b.refueling) || (b.phase !== 'vehicle' && b.phase !== 'tiga');
+    const blocked = !b.canPlay(i).ok;
     const card = cardEl(app, inst, {
       selected: app.selected === i,
       disabled: blocked,

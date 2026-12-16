@@ -785,6 +785,102 @@ async function main() {
     fail(`鹰号银鲨炮充能进度显示不正确：${JSON.stringify(eagleUi)}`);
   }
 
+  const mac2Ui = await evaluate(`(async () => {
+    const { Run } = await import('/js/core/run.js');
+    const { Battle } = await import('/js/core/battle.js');
+    const { Rng } = await import('/js/core/rng.js');
+    const a = window.__app;
+    a.busy = false;
+    a.selected = -1;
+    a.drag = null;
+    a.modal = null;
+    a.fxScale = 0.05;
+    const normal = a.db.encounters.find((e) => e.kind === 'normal');
+    a.run = new Run(a.db, 903, { protagonist: 'ohtori_gen', mechId: 'mac_2', passives: [], bonds: [] });
+    a.battle = new Battle({ run: a.run, encounter: normal, db: a.db, rng: new Rng(903) });
+    a.battle.start();
+    a.battle.takeFx();
+    a.battle.piles.hand = [{ uid: 'mac2-ui-lm', id: 'mac2_laser_missile', mode: 'vehicle' }];
+    a.screen = 'battle';
+    a.render();
+    const before = {
+      panel: document.querySelector('.assist-extra')?.textContent || '',
+      hand: [...document.querySelectorAll('.hand .card .cname')].map((el) => el.textContent),
+      frole: document.querySelector('.frole')?.textContent || '',
+    };
+    a.battle.switchMac2Form('separated');
+    a.render();
+    const after = {
+      panel: document.querySelector('.assist-extra')?.textContent || '',
+      hand: [...document.querySelectorAll('.hand .card .cname')].map((el) => el.textContent),
+    };
+    return { before, after };
+  })()`);
+
+  const mac1Ui = await evaluate(`(async () => {
+    const { Run } = await import('/js/core/run.js');
+    const { Battle } = await import('/js/core/battle.js');
+    const { Rng } = await import('/js/core/rng.js');
+    const a = window.__app;
+    a.busy = false;
+    a.selected = -1;
+    a.drag = null;
+    a.modal = null;
+    const normal = a.db.encounters.find((e) => e.kind === 'normal');
+    a.run = new Run(a.db, 904, { protagonist: 'ohtori_gen', mechId: 'mac_1', passives: [], bonds: [] });
+    a.battle = new Battle({ run: a.run, encounter: normal, db: a.db, rng: new Rng(904) });
+    a.battle.start();
+    a.battle.takeFx();
+    a.screen = 'battle';
+    a.battle.fuel = 1;
+    a.battle.v.energy = 99;
+    a.battle.piles.hand = [{ uid: 'mac1-ui-engine', id: 'photon_engine', mode: 'vehicle' }];
+    a.render();
+    const minFuelBlocked = document.querySelector('.hand .card')?.classList.contains('disabled') || false;
+    a.battle.fuel = 4;
+    a.battle.macUraniumLoaded = true;
+    a.battle.piles.hand = [{ uid: 'mac1-ui-load', id: 'uranium_load', mode: 'vehicle' }];
+    a.render();
+    const panel = document.querySelector('.assist-extra')?.textContent || '';
+    return { minFuelBlocked, panel };
+  })()`);
+
+  if (!mac2Ui.before.panel.includes('合体') || !mac2Ui.before.panel.includes('MAC直升机道具运输')) {
+    fail(`麦基二号合体形态面板不正确：${JSON.stringify(mac2Ui)}`);
+  }
+  if (!mac2Ui.before.frole.includes('MAC')) fail(`麦基二号机体标签应显示 MAC：${JSON.stringify(mac2Ui)}`);
+  if (!mac2Ui.before.hand.includes('激光导弹连发')) {
+    fail(`麦基二号合体形态卡牌名称不正确：${JSON.stringify(mac2Ui)}`);
+  }
+  if (!mac2Ui.after.panel.includes('分离') || !mac2Ui.after.panel.includes('α号与β号交叉掩护')) {
+    fail(`麦基二号分离形态协战未刷新：${JSON.stringify(mac2Ui)}`);
+  }
+  if (!mac2Ui.after.hand.includes('分离广域打击')) {
+    fail(`麦基二号分离后手牌未同步替换：${JSON.stringify(mac2Ui)}`);
+  }
+  if (!mac1Ui.panel.includes('已装填')) {
+    fail(`麦基一号铀燃料装填状态未显示：${JSON.stringify(mac1Ui)}`);
+  }
+  if (!mac1Ui.minFuelBlocked) fail('光子力引擎燃油不足时卡牌应显示为不可用');
+
+  const codexUi = await evaluate(`(() => {
+    const a = window.__app;
+    a.openCodex();
+    a.codexTab = 'mech';
+    a.codexSel = 'mac_2';
+    a.render();
+    const text = document.querySelector('.codex-detail-inner')?.textContent || '';
+    a.closeCodex();
+    return { text };
+  })()`);
+  if (
+    !codexUi.text.includes('MAC直升机道具运输') ||
+    !codexUi.text.includes('α号与β号交叉掩护') ||
+    !codexUi.text.includes('分离机动与合体机动互相替换')
+  ) {
+    fail(`麦基二号图鉴未展示双形态协战与切换规则：${JSON.stringify(codexUi)}`);
+  }
+
   // 8. 帮助
   await evaluate(`(() => { window.__app.showHelp(); return true; })()`);
   await wait(300);

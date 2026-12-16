@@ -272,7 +272,12 @@
         320,
         480
       ],
-      "mechs": [],
+      "mechs": [
+        "zat_andromeda",
+        "zat_tsubame",
+        "zat_condor",
+        "zat_whale"
+      ],
       "art": "assets/art/higashi_kotaro.png",
       "banner": ""
     },
@@ -302,7 +307,12 @@
         320,
         480
       ],
-      "mechs": [],
+      "mechs": [
+        "mac_f106",
+        "mac_3",
+        "mac_2",
+        "mac_1"
+      ],
       "art": "assets/art/ohtori_gen.png",
       "banner": ""
     },
@@ -2994,6 +3004,257 @@
         "id": "tac_silver_shark",
         "name": "银鲨炮架设",
         "desc": "每累计命中 6 次，追加 12 点光线伤害；计数可跨回合保留，每回合最多发射一次，发射后扣除 6 次计数，协战自身不计入充能。"
+      }
+    },
+    {
+      "id": "zat_andromeda",
+      "name": "安德罗米达",
+      "tier": 1,
+      "maxHp": 140,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "安",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "photon_beam"
+      ],
+      "special": [
+        "photon_beam"
+      ],
+      "assist": {
+        "id": "zat_dragon",
+        "name": "飞龙直升机武器运输",
+        "desc": "每次燃油耗尽时，从弃牌堆随机回收 1 张火力攻击卡至手牌。"
+      }
+    },
+    {
+      "id": "zat_tsubame",
+      "name": "燕子号",
+      "tier": 2,
+      "maxHp": 165,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "燕",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "aerial_flip",
+        "aerial_flip"
+      ],
+      "special": [
+        "aerial_flip"
+      ],
+      "assist": {
+        "id": "zat_patrol",
+        "name": "兔熊巡逻车突击",
+        "desc": "每回合首次攻击未命中时，对该目标追加 8 点物理伤害。"
+      }
+    },
+    {
+      "id": "zat_condor",
+      "name": "神鹰号",
+      "tier": 3,
+      "maxHp": 185,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "鹰",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "napalm",
+        "heat_ray"
+      ],
+      "special": [
+        "heat_ray"
+      ],
+      "assist": {
+        "id": "zat_wolf777",
+        "name": "野狼777放电牵制",
+        "desc": "每回合首次对敌人施加炙蚀时，额外施加 1 层炙蚀，并有 25% 概率使目标麻痹 1 回合。"
+      }
+    },
+    {
+      "id": "zat_whale",
+      "name": "天鲸号",
+      "tier": 4,
+      "maxHp": 215,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "鲸",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "napalm",
+        "box_missile",
+        "grapple"
+      ],
+      "special": [
+        "box_missile",
+        "grapple"
+      ],
+      "assist": {
+        "id": "zat_chem_lab",
+        "name": "内置化学分析室",
+        "desc": "每回合首次攻击拥有至少两种减益状态的敌人后，从抽牌堆随机抽取 1 张技能卡，并使该卡本回合费用降低 1 点。"
+      }
+    },
+    {
+      "id": "mac_f106",
+      "name": "F-106战斗机",
+      "tier": 1,
+      "maxHp": 105,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "F",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile_cluster"
+      ],
+      "special": [
+        "missile_cluster"
+      ],
+      "assist": {
+        "id": "mac_sortie",
+        "name": "多机出动",
+        "desc": "每场战斗第 2 回合开始时，对敌方全体造成 4 点羁绊伤害，每招募两位羁绊额外增加 1 点伤害，最多额外增加 3 点。"
+      }
+    },
+    {
+      "id": "mac_3",
+      "name": "麦基三号",
+      "tier": 2,
+      "maxHp": 130,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "三",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "self_destruct"
+      ],
+      "special": [
+        "self_destruct"
+      ],
+      "assist": {
+        "id": "mac_mole",
+        "name": "MAC鼹鼠号奔赴地下",
+        "desc": "每回合首次因敌方攻击单次损失至少 10 点耐久时，下回合开始获得 1 张临时防御机动，该卡使用后消耗。"
+      }
+    },
+    {
+      "id": "mac_2",
+      "name": "麦基二号",
+      "tier": 3,
+      "maxHp": 155,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "二",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "mac2_separate",
+        "mac2_laser_missile"
+      ],
+      "special": [
+        "mac2_separate",
+        "mac2_combine",
+        "mac2_laser_missile",
+        "mac2_wide_strike"
+      ],
+      "assist": {
+        "id": "mac_heli",
+        "name": "MAC直升机道具运输",
+        "desc": "每回合首次使用 2 费及以上攻击卡后，从弃牌堆随机回收 1 张技能卡至手牌。"
+      },
+      "assistSeparated": {
+        "id": "mac_cross",
+        "name": "α号与β号交叉掩护",
+        "desc": "每回合首次使用群体攻击卡时，每命中一名不同敌人获得 4 点护盾，最多获得 12 点。"
+      }
+    },
+    {
+      "id": "mac_1",
+      "name": "麦基一号",
+      "tier": 4,
+      "maxHp": 185,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "一",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "photon_engine",
+        "uranium_load",
+        "un105x_bomb"
+      ],
+      "special": [
+        "photon_engine",
+        "uranium_load",
+        "un105x_bomb"
+      ],
+      "assist": {
+        "id": "mac_shark",
+        "name": "MAC鲨鱼号潜入海底",
+        "desc": "每回合结束时，获得相当于敌方剩余护盾总量 30% 的护盾，最多获得 15 点。在凤源「奥特之王的奇迹」结算前记录敌方护盾数值。"
       }
     }
   ],

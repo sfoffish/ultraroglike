@@ -4,6 +4,12 @@ import { generateActMap } from './mapgen.js';
 import { rollBudget, ultraFor, ultraByName } from './data.js';
 
 const SAVE_VERSION = 2;
+const MAC2_CARD_SWAP = {
+  mac2_separate: 'mac2_combine',
+  mac2_combine: 'mac2_separate',
+  mac2_laser_missile: 'mac2_wide_strike',
+  mac2_wide_strike: 'mac2_laser_missile',
+};
 
 export class Run {
   constructor(db, seed = randomSeed(), opts = {}) {
@@ -27,6 +33,8 @@ export class Run {
       protagonistDef?.mechs?.[0] ||
       db.config.mechs?.[0]?.id ||
       'falcon1';
+    // 麦基二号：合体 / 分离形态跨战斗保留
+    this.mac2Form = 'combined';
     this.bonds = opts.bonds ? [...opts.bonds] : [];
     this.passives = opts.passives
       ? [...opts.passives]
@@ -110,6 +118,14 @@ export class Run {
     };
     if (this.mechAlias) fallback.name = this.mechAlias;
     return fallback;
+  }
+
+  setMac2Form(form) {
+    const next = form === 'separated' ? 'separated' : 'combined';
+    if (this.mechId !== 'mac_2' || this.mac2Form === next) return false;
+    this.deck = this.deck.map((c) => ({ ...c, id: MAC2_CARD_SWAP[c.id] || c.id }));
+    this.mac2Form = next;
+    return true;
   }
 
   // 人间体对「机体」的称呼（雷蒙：怪兽 / 饵食 / 膂力）
@@ -503,7 +519,12 @@ export class Run {
     }
     const skip = new Set(exclude || []);
     const pool = [];
-    for (const id of this.mech.deck || []) pool.push(id);
+    const baseDeck = this.mech.deck || [];
+    const formDeck =
+      this.mech.id === 'mac_2' && this.mac2Form === 'separated'
+        ? baseDeck.map((id) => MAC2_CARD_SWAP[id] || id)
+        : baseDeck;
+    for (const id of formDeck) pool.push(id);
     for (const id of this.db.config.supplyPool || []) pool.push(id);
     const ids = [...new Set(pool)].filter((id) => this.db.cards.has(id) && !banned.has(id) && !skip.has(id));
     // 炼金之星：补给 / 整备时选择列表多一张
@@ -632,6 +653,7 @@ export class Run {
       ultraman: this.ultraman,
       device: this.device,
       mechId: this.mechId,
+      mac2Form: this.mac2Form,
       passives: this.passives,
       unlockedAllies: this.unlockedAllies,
       motherPhotoUsed: this.motherPhotoUsed,
@@ -689,6 +711,7 @@ export class Run {
       db.config.protagonists?.find((p) => p.id === run.protagonist)?.mechs?.[0] ||
       db.config.mechs?.[0]?.id ||
       'falcon1';
+    run.mac2Form = data.mac2Form === 'separated' ? 'separated' : 'combined';
     run.bonds = data.bonds || [];
     run.passives = Array.isArray(data.passives)
       ? data.passives

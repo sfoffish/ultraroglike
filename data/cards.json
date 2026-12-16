@@ -3662,6 +3662,214 @@
       "effects": [
         {"type": "damage", "amount": 8, "times": 4, "retargetLowest": true}
       ]
+    },
+    {
+      "id": "photon_beam",
+      "name": "光子能量束",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "束",
+      "damageType": "light",
+      "text": "造成 10 点光线伤害；若本回合使用过火力攻击卡，则获得 2 层能源。",
+      "effects": [
+        {"type": "damage", "amount": 10},
+        {"type": "status_self_if_firepower_used", "status": "energy", "amount": 2}
+      ]
+    },
+    {
+      "id": "aerial_flip",
+      "name": "空中翻筋斗",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "翻",
+      "text": "获得 10 点护盾；下一次受到敌方攻击时有 40% 概率闪避，本回合结束后失效。",
+      "effects": [
+        {"type": "block", "amount": 10},
+        {"type": "next_attack_dodge", "chance": 40}
+      ]
+    },
+    {
+      "id": "heat_ray",
+      "name": "热能光束发射器",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "热",
+      "damageType": "light",
+      "text": "造成 18 点光线伤害；使目标已有炙蚀层数增加 50%，向下取整，最低 1 层、最高 5 层；目标没有炙蚀时不施加。",
+      "effects": [
+        {"type": "damage", "amount": 18},
+        {"type": "poison_grow", "pct": 50, "min": 1, "max": 5}
+      ]
+    },
+    {
+      "id": "box_missile",
+      "name": "箱型导弹",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "箱",
+      "damageType": "firepower",
+      "text": "对单体造成 9 点火力伤害，共 2 次；若目标处于失衡状态，额外施加 3 层炙蚀。",
+      "effects": [
+        {"type": "damage", "amount": 9, "times": 2},
+        {"type": "status_enemy", "status": "poison", "amount": 3, "ifTargetStatus": "imbalance"}
+      ]
+    },
+    {
+      "id": "grapple",
+      "name": "钩锁",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "钩",
+      "damageType": "physical",
+      "text": "造成 8 点物理伤害，使目标失衡 2 回合，自身获得 6 点护盾。",
+      "effects": [
+        {"type": "damage", "amount": 8},
+        {"type": "status_enemy", "status": "imbalance", "amount": 2},
+        {"type": "block", "amount": 6}
+      ]
+    },
+    {
+      "id": "missile_cluster",
+      "name": "导弹集群打击",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "群",
+      "damageType": "firepower",
+      "text": "随机攻击敌人 5 次，每次造成 5 点火力伤害；每段独立选择存活目标，遵循正常连射命中衰减。",
+      "effects": [
+        {"type": "damage_random", "amount": 5, "times": 5}
+      ]
+    },
+    {
+      "id": "self_destruct",
+      "name": "自爆突击",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "爆",
+      "damageType": "physical",
+      "exhaust": true,
+      "minHp": 11,
+      "text": "自身失去 10 点耐久，对目标造成 24 点物理伤害；自身耐久不足 11 点时无法使用。",
+      "effects": [
+        {"type": "lose_hp", "amount": 10},
+        {"type": "damage", "amount": 24}
+      ]
+    },
+    {
+      "id": "mac2_separate",
+      "name": "分离机动",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "离",
+      "text": "分离为α号与β号，切换协战效果及专属卡牌。",
+      "effects": [
+        {"type": "mac2_switch", "form": "separated"}
+      ]
+    },
+    {
+      "id": "mac2_combine",
+      "name": "合体机动",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "合",
+      "text": "α号与β号重新合体，恢复原有协战及专属卡牌。",
+      "effects": [
+        {"type": "mac2_switch", "form": "combined"}
+      ]
+    },
+    {
+      "id": "mac2_laser_missile",
+      "name": "激光导弹连发",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "激",
+      "damageType": "light",
+      "text": "对单体造成 12 点光线伤害，共 2 次。",
+      "effects": [
+        {"type": "damage", "amount": 12, "times": 2}
+      ]
+    },
+    {
+      "id": "mac2_wide_strike",
+      "name": "分离广域打击",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "广",
+      "damageType": "light",
+      "text": "对敌方全体造成 14 点光线伤害，单段攻击。",
+      "effects": [
+        {"type": "damage_all", "amount": 14}
+      ]
+    },
+    {
+      "id": "photon_engine",
+      "name": "光子力引擎全开",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "epic",
+      "cost": 1,
+      "glyph": "引",
+      "exhaust": true,
+      "minFuel": 2,
+      "text": "消耗 1 点剩余燃油；本回合速度 +4，抽 3 张牌。剩余燃油不足 2 点时无法使用。",
+      "effects": [
+        {"type": "fuel", "amount": -1},
+        {"type": "speed_temp", "amount": 4},
+        {"type": "draw", "amount": 3}
+      ]
+    },
+    {
+      "id": "uranium_load",
+      "name": "MAC铀燃料装填",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "铀",
+      "exhaust": true,
+      "text": "获得 3 层炮火，强化本场战斗下一次使用的 UN-105X 炸弹；装填效果不可叠加。",
+      "effects": [
+        {"type": "status_self", "status": "firepower", "amount": 3},
+        {"type": "uranium_load"}
+      ]
+    },
+    {
+      "id": "un105x_bomb",
+      "name": "UN-105X炸弹",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "X",
+      "damageType": "firepower",
+      "exhaust": true,
+      "text": "对敌方全体造成 22 点火力伤害，施加 3 层炙蚀；完成 MAC 铀燃料装填后，炙蚀提高至 6 层并消耗装填效果。",
+      "effects": [
+        {"type": "damage_all", "amount": 22},
+        {"type": "un105x_poison"}
+      ]
     }
   ]
 }

@@ -7456,7 +7456,7 @@ test('北岛哲也：开局力量与炮火卡 / 北岛在旁边联动', () => {
 
 test('乡秀树与北斗星司：四阶机体路线、机体卡组与专属卡配置', () => {
   const mechs = new Map(db.config.mechs.map((m) => [m.id, m]));
-  assert.equal(db.config.mechs.length, 32, '原 24 台 + 两条新路线各 4 台');
+  assert.equal(db.config.mechs.length, 40, '原 24 台 + 四条新路线各 4 台');
   assert.deepEqual(
     db.config.protagonists.find((p) => p.id === 'go_hideki').mechs,
     ['mat_jiro', 'mat_airo1', 'mat_airo_space', 'mat_airo2']
@@ -8039,4 +8039,510 @@ test('鹰号：联排火箭弹转火、北斗溢出与银鲨炮充能', () => {
   assert.equal(s.tacEagleFiredThisTurn, true, '充能跨回合保留并再次发射');
   assert.equal(s.tacEagleCharge, 0);
   assert.equal(sf.hp, 904);
+});
+
+test('东光太郎与凤源：四阶机体路线、机体卡组与专属卡配置', () => {
+  const mechs = new Map(db.config.mechs.map((m) => [m.id, m]));
+  assert.equal(db.config.mechs.length, 40, '原 24 台 + 四条新路线各 4 台');
+  assert.deepEqual(
+    db.config.protagonists.find((p) => p.id === 'higashi_kotaro').mechs,
+    ['zat_andromeda', 'zat_tsubame', 'zat_condor', 'zat_whale']
+  );
+  assert.deepEqual(
+    db.config.protagonists.find((p) => p.id === 'ohtori_gen').mechs,
+    ['mac_f106', 'mac_3', 'mac_2', 'mac_1']
+  );
+  const expected = [
+    ['zat_andromeda', '安德罗米达', 1, 140, 3, 5, 3, 'zat_dragon', '飞龙直升机武器运输', ['photon_beam']],
+    ['zat_tsubame', '燕子号', 2, 165, 3, 5, 3, 'zat_patrol', '兔熊巡逻车突击', ['aerial_flip']],
+    ['zat_condor', '神鹰号', 3, 185, 3, 5, 4, 'zat_wolf777', '野狼777放电牵制', ['heat_ray']],
+    ['zat_whale', '天鲸号', 4, 215, 4, 5, 4, 'zat_chem_lab', '内置化学分析室', ['box_missile', 'grapple']],
+    ['mac_f106', 'F-106战斗机', 1, 105, 3, 5, 3, 'mac_sortie', '多机出动', ['missile_cluster']],
+    ['mac_3', '麦基三号', 2, 130, 3, 5, 3, 'mac_mole', 'MAC鼹鼠号奔赴地下', ['self_destruct']],
+    ['mac_2', '麦基二号', 3, 155, 3, 5, 4, 'mac_heli', 'MAC直升机道具运输', ['mac2_separate', 'mac2_combine', 'mac2_laser_missile', 'mac2_wide_strike']],
+    ['mac_1', '麦基一号', 4, 185, 4, 5, 4, 'mac_shark', 'MAC鲨鱼号潜入海底', ['photon_engine', 'uranium_load', 'un105x_bomb']],
+  ];
+  for (const [id, name, tier, maxHp, energy, draw, fuelBase, assistId, assistName, special] of expected) {
+    const m = mechs.get(id);
+    assert.ok(m, `缺少机体 ${id}`);
+    assert.equal(m.name, name);
+    assert.equal(m.tier, tier);
+    assert.equal(m.maxHp, maxHp);
+    assert.equal(m.energy, energy);
+    assert.equal(m.draw, draw);
+    assert.equal(m.fuelBase, fuelBase);
+    assert.equal(m.assist.id, assistId);
+    assert.equal(m.assist.name, assistName);
+    assert.deepEqual(m.special, special);
+  }
+  assert.deepEqual(mechs.get('zat_andromeda').deck, [
+    'vulcan', 'vulcan', 'vulcan', 'evade', 'evade', 'evade', 'laser', 'laser', 'missile', 'photon_beam',
+  ]);
+  assert.deepEqual(mechs.get('zat_tsubame').deck, [
+    'vulcan', 'vulcan', 'vulcan', 'evade', 'evade', 'laser', 'laser', 'missile', 'aerial_flip', 'aerial_flip',
+  ]);
+  assert.deepEqual(mechs.get('zat_condor').deck, [
+    'vulcan', 'vulcan', 'evade', 'evade', 'evade', 'laser', 'laser', 'missile', 'napalm', 'heat_ray',
+  ]);
+  assert.deepEqual(mechs.get('zat_whale').deck, [
+    'vulcan', 'vulcan', 'evade', 'evade', 'laser', 'laser', 'missile', 'napalm', 'box_missile', 'grapple',
+  ]);
+  assert.deepEqual(mechs.get('mac_f106').deck, [
+    'vulcan', 'vulcan', 'vulcan', 'evade', 'evade', 'evade', 'laser', 'laser', 'missile', 'missile_cluster',
+  ]);
+  assert.deepEqual(mechs.get('mac_3').deck, [
+    'vulcan', 'vulcan', 'vulcan', 'evade', 'evade', 'evade', 'laser', 'laser', 'missile', 'self_destruct',
+  ]);
+  assert.deepEqual(mechs.get('mac_2').deck, [
+    'vulcan', 'vulcan', 'evade', 'evade', 'laser', 'laser', 'missile', 'missile', 'mac2_separate', 'mac2_laser_missile',
+  ]);
+  assert.deepEqual(mechs.get('mac_1').deck, [
+    'vulcan', 'vulcan', 'evade', 'evade', 'laser', 'laser', 'missile', 'photon_engine', 'uranium_load', 'un105x_bomb',
+  ]);
+  assert.equal(mechs.get('mac_2').assistSeparated.id, 'mac_cross');
+  assert.equal(mechs.get('mac_2').assistSeparated.name, 'α号与β号交叉掩护');
+
+  const card = (id) => db.cards.get(id);
+  assert.equal(card('photon_beam').damageType, 'light');
+  assert.equal(card('photon_beam').cost, 1);
+  assert.equal(card('aerial_flip').type, 'skill');
+  assert.equal(card('heat_ray').cost, 2);
+  assert.equal(card('box_missile').effects[1].ifTargetStatus, 'imbalance');
+  assert.equal(card('grapple').cost, 1);
+  assert.equal(card('missile_cluster').effects[0].type, 'damage_random');
+  assert.equal(card('self_destruct').minHp, 11);
+  assert.equal(card('self_destruct').exhaust, true);
+  for (const id of ['mac2_separate', 'mac2_combine']) {
+    assert.equal(card(id).type, 'skill');
+    assert.equal(card(id).cost, 1);
+    assert.ok(!card(id).exhaust, `${id} 不应具有消耗属性`);
+  }
+  assert.equal(card('mac2_laser_missile').cost, 2);
+  assert.equal(card('mac2_wide_strike').cost, 2);
+  assert.equal(card('photon_engine').minFuel, 2);
+  assert.equal(card('photon_engine').exhaust, true);
+  assert.equal(card('uranium_load').exhaust, true);
+  assert.equal(card('un105x_bomb').cost, 3);
+  assert.equal(card('un105x_bomb').exhaust, true);
+});
+
+test('安德罗米达：光子能量束与飞龙直升机武器运输', () => {
+  const { b } = newBattle(2000, { protagonist: 'higashi_kotaro', mechId: 'zat_andromeda', passives: [] });
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  b.v.energy = 99;
+  b.rng.next = () => 0;
+  b.piles.hand = [{ uid: 'pb_first', id: 'photon_beam', mode: 'vehicle' }];
+  b.playCard(0, e.uid);
+  assert.equal(b.v.statuses.energy, undefined, '本回合没使用火力攻击卡时不给能源');
+
+  b.piles.hand = [
+    { uid: 'fire_first', id: 'vulcan', mode: 'vehicle' },
+    { uid: 'pb_second', id: 'photon_beam', mode: 'vehicle' },
+  ];
+  b.playCard(0, e.uid);
+  assert.equal(b.usedFirepowerAttackThisTurn, true, '火神炮属于火力攻击卡');
+  b.playCard(0, e.uid);
+  assert.equal(b.v.statuses.energy, 2, '造成伤害后获得 2 层能源');
+
+  const fired = newBattle(2001, { protagonist: 'higashi_kotaro', mechId: 'zat_andromeda', passives: [] });
+  const f = fired.b;
+  f.fuel = 1;
+  f.v.energy = 0;
+  f.enemyPhase = () => {};
+  f.rng.next = () => 0;
+  f.piles.hand = [];
+  f.piles.discard = [
+    { uid: 'fuel_rec', id: 'vulcan', mode: 'vehicle' },
+    { uid: 'fuel_laser', id: 'laser', mode: 'vehicle' },
+  ];
+  f.endTurn();
+  assert.equal(f.refueling, true, '燃油耗尽进入补给回合');
+  assert.equal(f.piles.hand[0]?.uid, 'fuel_rec', '随机回收弃牌堆中的火力攻击卡');
+  assert.equal(f.piles.discard.some((c) => c.uid === 'fuel_rec'), false, '回收的牌离开弃牌堆');
+  const marker = f.piles.hand[0].keepThroughRefuelTurn;
+  assert.equal(marker, f.turn, '标记用于当前补给回合');
+  f.endTurn();
+  assert.equal(f.refueling, false, '补给完成');
+  assert.ok(f.piles.hand.some((c) => c.uid === 'fuel_rec'), '回收的牌撑过补给回合，留给下一个可行动回合');
+});
+
+test('燕子号：兔熊巡逻车突击与空中翻筋斗', () => {
+  const { b } = newBattle(2002, { protagonist: 'higashi_kotaro', mechId: 'zat_tsubame', passives: [] });
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  b.v.energy = 99;
+  b.hitChance = () => 0.2;
+  b.rng.next = () => 0.9;
+  b.piles.hand = [
+    { uid: 'miss_1', id: 'vulcan', mode: 'vehicle' },
+    { uid: 'miss_2', id: 'vulcan', mode: 'vehicle' },
+  ];
+  b.playCard(0, e.uid);
+  b.playCard(0, e.uid);
+  assert.equal(e.hp, 992, '每回合首次未命中追加 8 点物理伤害，且只追一次');
+  assert.equal(b.zatTsubameMissUsedThisTurn, true);
+
+  const hit = newBattle(2003, { protagonist: 'higashi_kotaro', mechId: 'zat_tsubame', passives: [] }).b;
+  const target = hit.enemies[0];
+  Object.assign(target, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  hit.v.hp = 100;
+  hit.v.block = 0;
+  hit.nextEnemyDodgeChances = [40];
+  hit.rng.next = () => 0;
+  target.move = { id: 'dodge_test', name: '测试攻击', intent: 'attack', damage: 10, times: 2 };
+  target.plans = [target.move];
+  hit.enemyAct(target);
+  assert.equal(hit.v.hp, 100, '多段攻击作为一次攻击整体闪避');
+  assert.equal(hit.nextEnemyDodgeChances.length, 0, '闪避判定消耗一次机会');
+
+  const fail = newBattle(2004, { protagonist: 'higashi_kotaro', mechId: 'zat_tsubame', passives: [] }).b;
+  const failTarget = fail.enemies[0];
+  Object.assign(failTarget, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  fail.v.hp = 100;
+  fail.v.block = 0;
+  fail.nextEnemyDodgeChances = [40];
+  fail.rng.next = () => 0.99;
+  failTarget.move = { id: 'dodge_fail', name: '测试攻击', intent: 'attack', damage: 10, times: 2 };
+  failTarget.plans = [failTarget.move];
+  fail.enemyAct(failTarget);
+  assert.equal(fail.v.hp, 80, '没闪避时正常承受全部伤害');
+  assert.equal(fail.nextEnemyDodgeChances.length, 0);
+});
+
+test('神鹰号：野狼777放电牵制与热能光束发射器', () => {
+  const { b } = newBattle(2005, { protagonist: 'higashi_kotaro', mechId: 'zat_condor', passives: [] });
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  b.v.energy = 99;
+  b.rng.next = () => 0;
+  b.piles.hand = [{ uid: 'nap_condor', id: 'napalm', mode: 'vehicle' }];
+  b.playCard(0, e.uid);
+  assert.equal(e.statuses.poison, 4, '凝固汽油弹 3 层 + 首次施加额外 1 层');
+  assert.equal(e.statuses.paralyze, 1, '25% 麻痹（固定随机数下触发）');
+  assert.equal(b.condorPoisonUsedThisTurn, true);
+
+  const grow = newBattle(2006, { protagonist: 'higashi_kotaro', mechId: 'zat_condor', passives: [] });
+  const g = grow.b;
+  const ge = g.enemies[0];
+  Object.assign(ge, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  g.v.energy = 99;
+  g.rng.next = () => 0;
+  g.condorPoisonUsedThisTurn = true;
+  ge.statuses.poison = 3;
+  g.piles.hand = [{ uid: 'heat_grow', id: 'heat_ray', mode: 'vehicle' }];
+  g.playCard(0, ge.uid);
+  assert.equal(ge.hp, 982, '热能光束发射器造成 18 点光线伤害');
+  assert.equal(ge.statuses.poison, 4, '已有 3 层炙蚀增加 50%（向下取整）为 1 层');
+
+  const none = newBattle(2007, { protagonist: 'higashi_kotaro', mechId: 'zat_condor', passives: [] });
+  const na = none.b;
+  const ne = na.enemies[0];
+  Object.assign(ne, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  na.v.energy = 99;
+  na.rng.next = () => 0;
+  na.piles.hand = [{ uid: 'heat_none', id: 'heat_ray', mode: 'vehicle' }];
+  na.playCard(0, ne.uid);
+  assert.equal(ne.statuses.poison, undefined, '目标没有炙蚀时不施加');
+  assert.equal(na.condorPoisonUsedThisTurn, false, '没有施加炙蚀就不触发野狼777');
+});
+
+test('天鲸号：内置化学分析室与箱型导弹 / 钩锁', () => {
+  const { b } = newBattle(2008, { protagonist: 'higashi_kotaro', mechId: 'zat_whale', passives: [] });
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  e.statuses.poison = 1;
+  e.statuses.imbalance = 2;
+  b.v.energy = 99;
+  b.rng.next = () => 0;
+  b.piles.hand = [{ uid: 'chem_vulcan', id: 'vulcan', mode: 'vehicle' }];
+  b.piles.draw = [
+    { uid: 'chem_laser', id: 'laser', mode: 'vehicle' },
+    { uid: 'chem_skill', id: 'evade', mode: 'vehicle' },
+  ];
+  b.playCard(0, e.uid);
+  const drawn = b.piles.hand.find((c) => c.uid === 'chem_skill');
+  assert.ok(drawn, '从抽牌堆随机抽到技能卡');
+  assert.equal(drawn.discountTurn, b.turn, '费用降低只在本回合生效');
+  assert.equal(b.costOf(drawn), 0, '防御机动 1 费本回合降为 0 费');
+  assert.equal(b.piles.hand.some((c) => c.id === 'laser'), false, '不会抽到非技能卡');
+  assert.equal(b.zatChemUsedThisTurn, true);
+
+  const box = newBattle(2009, { protagonist: 'higashi_kotaro', mechId: 'zat_whale', passives: [] });
+  const be = box.b.enemies[0];
+  Object.assign(be, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: { imbalance: 2 } });
+  box.b.v.energy = 99;
+  box.b.rng.next = () => 0;
+  box.b.piles.hand = [{ uid: 'box_test', id: 'box_missile', mode: 'vehicle' }];
+  box.b.playCard(0, be.uid);
+  assert.equal(be.hp, 982, '箱型导弹 9×2');
+  assert.equal(be.statuses.poison, 3, '失衡目标额外施加 3 层炙蚀');
+
+  const grapple = newBattle(2010, { protagonist: 'higashi_kotaro', mechId: 'zat_whale', passives: [] });
+  const g = grapple.b;
+  const ge = g.enemies[0];
+  Object.assign(ge, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  g.v.energy = 99;
+  g.rng.next = () => 0;
+  g.piles.hand = [{ uid: 'grapple_test', id: 'grapple', mode: 'vehicle' }];
+  g.playCard(0, ge.uid);
+  assert.equal(ge.hp, 992);
+  assert.equal(ge.statuses.imbalance, 2);
+  assert.equal(g.v.block, 6);
+});
+
+test('F-106战斗机：多机出动与导弹集群打击', () => {
+  const { b } = newBattle(2011, {
+    protagonist: 'ohtori_gen',
+    mechId: 'mac_f106',
+    passives: [],
+    bonds: ['bond_a', 'bond_b', 'bond_c', 'bond_d'],
+  });
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  b.rng.next = () => 0;
+  b.beginPlayerTurn();
+  assert.equal(b.turn, 2);
+  assert.equal(e.hp, 994, '4 + 4 位羁绊带来的 2 点额外伤害');
+  assert.equal(b.macSortieUsed, true);
+  b.beginPlayerTurn();
+  assert.equal(e.hp, 994, '每场战斗只在第 2 回合开始时触发一次');
+
+  const split = newBattle(2012, {
+    protagonist: 'ohtori_gen',
+    mechId: 'mac_f106',
+    passives: [],
+    encounter: enc('e1_gorzan_melba'),
+  });
+  const s = split.b;
+  const [s1, s2] = s.enemies;
+  for (const t of [s1, s2]) Object.assign(t, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  s.v.energy = 99;
+  s.rng.next = () => 0;
+  s.hitChance = () => 1;
+  const origPick = s.rng.pick.bind(s.rng);
+  let cycle = 0;
+  s.rng.pick = (list) => {
+    if (list.length === 2 && list.includes(s1) && list.includes(s2)) return list[(cycle++ % 2)];
+    return origPick(list);
+  };
+  s.piles.hand = [{ uid: 'cluster_split', id: 'missile_cluster', mode: 'vehicle' }];
+  s.playCard(0);
+  assert.equal(s1.hp, 985, '第 1 / 3 / 5 段独立选中敌人 1');
+  assert.equal(s2.hp, 990, '第 2 / 4 段独立选中敌人 2');
+
+  const decay = newBattle(2013, { protagonist: 'ohtori_gen', mechId: 'mac_f106', passives: [] }).b;
+  const d = decay.enemies[0];
+  Object.assign(d, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  decay.v.energy = 99;
+  decay.rng.next = () => 0.5;
+  decay.hitChance = (i) => (i === 0 ? 1 : 0);
+  decay.piles.hand = [{ uid: 'cluster_decay', id: 'missile_cluster', mode: 'vehicle' }];
+  decay.playCard(0);
+  assert.equal(d.hp, 995, '第一段命中，后续段按正常连射命中率全部落空');
+  assert.equal(decay.cardMissesThisCard, 4);
+});
+
+test('麦基三号：自爆突击与MAC鼹鼠号奔赴地下', () => {
+  const { b } = newBattle(2014, {
+    protagonist: 'ohtori_gen',
+    mechId: 'mac_3',
+    passives: ['lion_eye'],
+  });
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  b.v.energy = 99;
+  b.v.hp = 11;
+  b.rng.next = () => 0;
+  b.piles.hand = [{ uid: 'boom', id: 'self_destruct', mode: 'vehicle' }];
+  b.playCard(0, e.uid);
+  assert.equal(b.v.hp, 1, '自身失去 10 点耐久');
+  assert.equal(e.hp, 976, '对目标造成 24 点物理伤害');
+  assert.equal(b.v.statuses.keen_sight, undefined, '主动损失不触发闪光的雄狮之瞳');
+  assert.ok(b.piles.exhaust.some((c) => c.uid === 'boom'));
+
+  b.v.hp = 10;
+  b.piles.hand = [{ uid: 'boom_low', id: 'self_destruct', mode: 'vehicle' }];
+  const low = b.canPlay(0);
+  assert.equal(low.ok, false);
+  assert.match(low.reason, /耐久不足 11 点/);
+
+  const mole = newBattle(2015, { protagonist: 'ohtori_gen', mechId: 'mac_3', passives: [] }).b;
+  const enemy = mole.enemies[0];
+  Object.assign(enemy, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  mole.v.hp = 100;
+  mole.v.block = 0;
+  mole.rng.next = () => 0;
+  mole.dealDamage(mole.v, 5, { attack: true, attacker: enemy, type: 'physical' });
+  assert.deepEqual(mole.bonusHand, [], '单次损失不足 10 点不触发');
+  mole.dealDamage(mole.v, 10, { attack: true, attacker: enemy, type: 'physical' });
+  assert.deepEqual(mole.bonusHand, ['evade']);
+  mole.dealDamage(mole.v, 10, { attack: true, attacker: enemy, type: 'physical' });
+  assert.deepEqual(mole.bonusHand, ['evade'], '每回合首次触发');
+  mole.beginPlayerTurn();
+  assert.ok(mole.piles.hand.some((c) => c.temp && c.id === 'evade'), '下回合开始加入临时防御机动');
+});
+
+test('麦基二号：形态切换、卡牌替换与跨战斗保留', () => {
+  const { run, b } = newBattle(2016, {
+    protagonist: 'ohtori_gen',
+    mechId: 'mac_2',
+    passives: [],
+  });
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  assert.equal(b.mac2Form, 'combined');
+  assert.equal(b.assistId(), 'mac_heli');
+  b.v.energy = 9;
+  b.v.hp = 123;
+  b.fuel = 2;
+  b.rng.next = () => 0;
+  b.mac2HeliUsedThisTurn = true;
+  b.piles.hand = [
+    { uid: 'sep_play', id: 'mac2_separate', mode: 'vehicle' },
+    { uid: 'lm_hand', id: 'mac2_laser_missile', mode: 'vehicle' },
+  ];
+  b.piles.draw = [{ uid: 'ws_draw', id: 'mac2_wide_strike', mode: 'vehicle' }];
+  b.piles.discard = [{ uid: 'cmb_discard', id: 'mac2_combine', mode: 'vehicle' }];
+  b.playCard(0);
+  assert.equal(b.mac2Form, 'separated');
+  assert.equal(b.assistId(), 'mac_cross');
+  assert.equal(run.mac2Form, 'separated');
+  assert.equal(b.piles.hand[0].id, 'mac2_wide_strike');
+  assert.equal(b.piles.draw[0].id, 'mac2_laser_missile');
+  assert.ok(b.piles.discard.some((c) => c.uid === 'sep_play' && c.id === 'mac2_combine'));
+  assert.equal(b.v.hp, 123, '不恢复耐久');
+  assert.equal(b.piles.hand.length, 1);
+  assert.equal(b.v.energy, 8, '只支付卡牌本身的 1 点费用');
+  assert.equal(b.fuel, 2, '不恢复燃油');
+  assert.equal(b.mac2HeliUsedThisTurn, true, '不重置协战触发次数');
+  assert.deepEqual(
+    run.deck.filter((c) => c.id.startsWith('mac2_')).map((c) => c.id).sort(),
+    ['mac2_combine', 'mac2_wide_strike']
+  );
+
+  const next = new Battle({ run, encounter: enc('e1_gorzan'), db, rng: new Rng(42) });
+  next.start();
+  next.critChanceOf = () => 0;
+  assert.equal(next.mac2Form, 'separated');
+  assert.equal(next.assistId(), 'mac_cross');
+  const nextCards = next.piles.draw.concat(next.piles.hand, next.piles.discard)
+    .map((c) => c.id)
+    .filter((id) => id.startsWith('mac2_'))
+    .sort();
+  assert.deepEqual(nextCards, ['mac2_combine', 'mac2_wide_strike']);
+  const saved = Run.fromJSON(db, JSON.parse(JSON.stringify(run.toJSON())));
+  assert.equal(saved.mac2Form, 'separated');
+  assert.ok(saved.deck.some((c) => c.id === 'mac2_combine'));
+});
+
+test('麦基二号：合体与分离形态协战', () => {
+  const { b } = newBattle(2017, {
+    protagonist: 'ohtori_gen',
+    mechId: 'mac_2',
+    passives: [],
+  });
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  b.v.energy = 99;
+  b.rng.next = () => 0;
+  b.piles.hand = [{ uid: 'heli_lm', id: 'mac2_laser_missile', mode: 'vehicle' }];
+  b.piles.discard = [{ uid: 'heli_evade', id: 'evade', mode: 'vehicle' }];
+  b.playCard(0, e.uid);
+  assert.ok(b.piles.hand.some((c) => c.uid === 'heli_evade'), '首次使用 2 费攻击卡回收技能卡');
+  assert.equal(b.mac2HeliUsedThisTurn, true);
+
+  b.piles.hand = [{ uid: 'heli_lm2', id: 'mac2_laser_missile', mode: 'vehicle' }];
+  b.piles.discard.push({ uid: 'heli_evade2', id: 'evade', mode: 'vehicle' });
+  b.playCard(0, e.uid);
+  assert.ok(b.piles.discard.some((c) => c.uid === 'heli_evade2'), '同一回合只回收一次');
+
+  const cross = newBattle(2018, {
+    protagonist: 'ohtori_gen',
+    mechId: 'mac_2',
+    passives: [],
+    encounter: enc('e1_gorzan_melba'),
+  });
+  const c = cross.b;
+  const [c1, c2] = c.enemies;
+  for (const t of [c1, c2]) Object.assign(t, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  c.switchMac2Form('separated');
+  c.v.energy = 99;
+  c.rng.next = () => 0;
+  c.v.block = 0;
+  c.piles.hand = [{ uid: 'cross_wide', id: 'mac2_wide_strike', mode: 'vehicle' }];
+  c.playCard(0);
+  assert.equal(c.v.block, 8, '群体攻击命中 2 名不同敌人，获得 8 点护盾');
+  assert.equal(c.mac2CrossUsedThisTurn, true);
+});
+
+test('麦基一号：光子力引擎、铀燃料装填与鲨鱼号护盾', () => {
+  const { b } = newBattle(2019, {
+    protagonist: 'ohtori_gen',
+    mechId: 'mac_1',
+    passives: [],
+  });
+  b.v.energy = 99;
+  b.fuel = 1;
+  b.piles.hand = [{ uid: 'engine_low', id: 'photon_engine', mode: 'vehicle' }];
+  const low = b.canPlay(0);
+  assert.equal(low.ok, false);
+  assert.match(low.reason, /燃油不足 2 点/);
+
+  b.fuel = 4;
+  b.rng.next = () => 0;
+  b.piles.hand = [{ uid: 'engine_play', id: 'photon_engine', mode: 'vehicle' }];
+  b.piles.draw = [
+    { uid: 'engine_d1', id: 'evade', mode: 'vehicle' },
+    { uid: 'engine_d2', id: 'evade', mode: 'vehicle' },
+    { uid: 'engine_d3', id: 'evade', mode: 'vehicle' },
+  ];
+  b.playCard(0);
+  assert.equal(b.fuel, 3, '额外消耗 1 点剩余燃油');
+  assert.equal(b.speedTemp, 4);
+  assert.equal(b.piles.hand.length, 3, '抽 3 张牌');
+  assert.ok(b.piles.exhaust.some((c) => c.uid === 'engine_play'));
+
+  const u = newBattle(2020, { protagonist: 'ohtori_gen', mechId: 'mac_1', passives: [] });
+  const ub = u.b;
+  const ue = ub.enemies[0];
+  Object.assign(ue, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  ub.v.energy = 99;
+  ub.rng.next = () => 0;
+  ub.piles.hand = [
+    { uid: 'uranium_1', id: 'uranium_load', mode: 'vehicle' },
+    { uid: 'bomb_1', id: 'un105x_bomb', mode: 'vehicle' },
+  ];
+  ub.playCard(0);
+  assert.equal(ub.macUraniumLoaded, true);
+  assert.equal(ub.v.statuses.firepower, 3);
+  ub.playCard(0);
+  assert.equal(ue.statuses.poison, 6, '装填后 UN-105X 炸弹的炙蚀提高至 6 层');
+  assert.equal(ub.macUraniumLoaded, false, '使用后消耗装填效果');
+
+  const noLoad = newBattle(2021, { protagonist: 'ohtori_gen', mechId: 'mac_1', passives: [] });
+  const nb = noLoad.b;
+  const ne = nb.enemies[0];
+  Object.assign(ne, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  nb.v.energy = 99;
+  nb.rng.next = () => 0;
+  nb.piles.hand = [{ uid: 'bomb_plain', id: 'un105x_bomb', mode: 'vehicle' }];
+  nb.playCard(0);
+  assert.equal(ne.statuses.poison, 3, '未装填时只施加 3 层炙蚀');
+
+  const order = newBattle(2022, {
+    protagonist: 'ohtori_gen',
+    mechId: 'mac_1',
+    passives: ['king_miracle'],
+  });
+  const ob = order.b;
+  const oe = ob.enemies[0];
+  Object.assign(oe, { hp: 1000, maxHp: 1000, def: 0, block: 50, tags: [], statuses: {} });
+  ob.v.block = 0;
+  ob.beginPlayerTurn = () => {};
+  ob.enemyPhase = () => {};
+  ob.endTurn();
+  assert.equal(ob.v.block, 15, '在奥特之王的奇迹前记录敌方 50 点护盾并转化为 15 点自身护盾');
+  assert.equal(oe.hp, 950, '奥特之王的奇迹仍将敌方护盾化为 50 点伤害');
+  assert.equal(oe.block, 0);
 });

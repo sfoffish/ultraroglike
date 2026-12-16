@@ -394,8 +394,12 @@ function mechDetail(app, id) {
         'div',
         { class: 'codex-hero-info' },
         h('div', { class: 'codex-hero-name' }, m.name, h('span', { class: 'codex-badge' }, `T${m.tier}`)),
-        h('div', { class: 'codex-hero-sub' }, m.assist ? `协战 · ${m.assist.name}` : ''),
-        h('div', { class: 'codex-hero-desc' }, m.assist?.desc || '')
+        h('div', { class: 'codex-hero-sub' }, m.assist ? `协战${m.assistSeparated ? '（合体）' : ''} · ${m.assist.name}` : ''),
+        h('div', { class: 'codex-hero-desc' }, m.assist?.desc || ''),
+        m.assistSeparated
+          ? h('div', { class: 'codex-hero-sub' }, `协战（分离） · ${m.assistSeparated.name}`)
+          : null,
+        m.assistSeparated ? h('div', { class: 'codex-hero-desc' }, m.assistSeparated.desc) : null
       )
     ),
     statRow([
@@ -405,6 +409,16 @@ function mechDetail(app, id) {
       ['燃油', m.fuelBase],
     ]),
     special.length ? section('特有卡', h('div', { class: 'codex-tags' }, ...special.map((s) => h('span', { class: 'codex-tag' }, s)))) : null,
+    m.assistSeparated
+      ? section(
+          '分离 / 合体',
+          h(
+            'div',
+            { class: 'hint' },
+            '分离机动与合体机动互相替换；激光导弹连发与分离广域打击互相替换。切换时同步替换手牌、抽牌堆与弃牌堆，不恢复耐久、能量、燃油，不重置协战触发次数；战斗结束后保留当前形态，下场战斗以该形态进入。首次获得时默认为合体形态。'
+          )
+        )
+      : null,
     m.assist?.warheadModes?.length
       ? section(
           '弹头加装',

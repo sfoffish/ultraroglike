@@ -58,6 +58,14 @@ function profileCard(app, p, ctx) {
         : h('div', { class: 'pm-stats' }, p.custom ? `${L.mech} · 出击时自由选择` : `${L.mech} · 尚未配置`),
       mech && mech.assist
         ? h('div', { class: 'pm-assist' }, h('b', {}, `协战 · ${mech.assist.name}`), h('span', {}, `　${mech.assist.desc}`))
+        : null,
+      mech && mech.assistSeparated
+        ? h(
+            'div',
+            { class: 'pm-assist' },
+            h('b', {}, `分离协战 · ${mech.assistSeparated.name}`),
+            h('span', {}, `　${mech.assistSeparated.desc}`)
+          )
         : null
     ),
     (p.passives || []).length
