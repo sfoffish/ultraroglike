@@ -567,6 +567,45 @@ async function main() {
     fail(`存档/读档异常：${JSON.stringify(saveTest)}`);
   }
 
+  // 6b. 在地图打开卡组再取消，地图不能先跳回顶部再平滑拉回当前节点
+  const mapScrollTest = await evaluate(`(async () => {
+    const a = window.__app;
+    if (a.screen !== 'map') return { ok: false, reason: 'not-map' };
+    const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const sc = document.querySelector('.map-scroll');
+    if (!sc) return { ok: false, reason: 'no-map-scroller' };
+    const curEl = document.querySelector('.node.current') || document.querySelector('.node.reachable');
+    const curY = curEl ? Number.parseFloat(curEl.style.top) || 0 : 0;
+    const max = Math.max(0, sc.scrollHeight - sc.clientHeight);
+    if (max <= 1) return { ok: true, skipped: 'map-not-scrollable' };
+    const auto = Math.min(max, Math.max(0, curY - sc.clientHeight * 0.62));
+    const desired = Math.max(0, Math.min(max, auto > 80 ? auto - 120 : auto + 120));
+    const oldBehavior = sc.style.scrollBehavior;
+    sc.style.scrollBehavior = 'auto';
+    sc.scrollTop = desired;
+    sc.style.scrollBehavior = oldBehavior;
+    await frame();
+    const before = sc.scrollTop;
+    a.showDeck();
+    await frame();
+    const modalOpen = !!a.modal;
+    const during = document.querySelector('.map-scroll')?.scrollTop;
+    document.querySelector('.modal-close')?.click();
+    await frame();
+    const after = document.querySelector('.map-scroll')?.scrollTop;
+    return {
+      ok:
+        modalOpen &&
+        Math.abs(desired - auto) > 1 &&
+        Math.abs(before - desired) < 1 &&
+        Math.abs(during - before) < 1 &&
+        Math.abs(after - before) < 1,
+      desired, before, during, after, auto,
+    };
+  })()`);
+  console.log('地图滚动:', JSON.stringify(mapScrollTest));
+  if (!mapScrollTest.ok) fail(`打开/取消卡组后地图滚动位置发生变化：${JSON.stringify(mapScrollTest)}`);
+
   // 7. 道中机体被击毁：变身胜利 → 挥手回队（每局一次）补到 50% 耐久
   const forcedTest = await evaluate(`(async () => {
     const a = window.__app;

@@ -8,7 +8,7 @@ function statPips(level, max = 5) {
   return wrap;
 }
 
-export function mapScreen(app) {
+export function mapScreen(app, { preserveScrollTop = null } = {}) {
   const run = app.run;
   const map = run.map;
   const lanes = app.db.config.map?.lanes || 7;
@@ -107,6 +107,15 @@ export function mapScreen(app) {
 
   const scroller = h('div', { class: 'map-scroll' }, canvas);
   requestAnimationFrame(() => {
+    if (preserveScrollTop != null) {
+      // 同屏重绘：恢复用户原来的位置，不做平滑滚动，避免弹窗关闭时先跳回顶部。
+      scroller.style.scrollBehavior = 'auto';
+      scroller.scrollTop = preserveScrollTop;
+      requestAnimationFrame(() => {
+        if (scroller.isConnected) scroller.style.scrollBehavior = '';
+      });
+      return;
+    }
     const curEl = canvas.querySelector('.node.current') || canvas.querySelector('.node.reachable');
     if (!curEl) return;
     const y = Number.parseFloat(curEl.style.top) || 0;

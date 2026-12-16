@@ -91,6 +91,12 @@ class App {
     const prevScreen = this._renderedScreen;
     const prevEl = this._screenEl && this._screenEl.isConnected ? this._screenEl : null;
     const prevBar = this._barEl && this._barEl.isConnected ? this._barEl : null;
+    // 同屏刷新（例如打开 / 关闭卡组弹窗）时保留地图滚动位置；否则地图会在重建后
+    // 先回顶部，再由 mapScreen 的平滑滚动拉回当前节点。
+    const prevMapScroll = this.screen === 'map' && prevScreen === 'map' && prevEl
+      ? prevEl.querySelector('.map-scroll')
+      : null;
+    const mapScrollTop = prevMapScroll ? prevMapScroll.scrollTop : null;
     let bar = null;
     if (this.run && this.screen !== 'menu' && this.screen !== 'end' && this.screen !== 'protagonist' && this.screen !== 'bond' && this.screen !== 'codex' && this.screen !== 'meta') {
       bar = topBar(this);
@@ -103,7 +109,7 @@ class App {
       case 'protagonist': el = protagonistScreen(this); break;
       case 'customHost': el = customHostScreen(this); break;
       case 'bond': el = bondScreen(this); break;
-      case 'map': el = mapScreen(this); break;
+      case 'map': el = mapScreen(this, { preserveScrollTop: mapScrollTop }); break;
       case 'battle': el = battleScreen(this); break;
       case 'reward': el = rewardScreen(this); break;
       case 'supply': el = supplyScreen(this); break;
