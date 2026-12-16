@@ -175,7 +175,7 @@ GET github.com/**/releases/latest/download/version.json CORS blocked
 
 1. 先跑 `node tools\check-deploy.mjs <站点地址>`：`异常: 0 个` 说明文件都在，问题在运行时而非部署。
 2. 浏览器打开 `<站点地址>/js/main.js`：404 → 文件没传；返回 HTML → SPA 回退；返回 JS 源码 → 看控制台。
-3. 控制台里 **网络类红字（404/CORS）不等于游戏坏了**：先看有没有 `正在连接 GUTS 基地…` 之外的白屏，以及 `window.__booted` 是否为 `true`。
+3. 控制台里 **网络类红字（404/CORS）不等于游戏坏了**：先看有没有 `正在与光之国建立通讯…` 之外的白屏，以及 `window.__booted` 是否为 `true`。
 
 > 旧包（`index.html` 里还是 1.2 秒兜底、没有 `version.json`）会稳定复现这个症状，重新 `node tools\build-web.mjs` 再上传即可。
 

@@ -3,6 +3,8 @@ import { currentMech, resolveMenuHero } from '../../core/meta.js';
 import { updateBadge, manualCheck } from '../update.js';
 import { openMenuHeroPicker } from './menu-hero.js';
 import { ultraLightSeal } from './ultra-light.js';
+import { openDaily } from './daily.js';
+import { openBackup } from './backup.js';
 
 export function menuScreen(app) {
   const save = app.loadSaveMeta();
@@ -23,8 +25,13 @@ export function menuScreen(app) {
     );
   }
   actions.appendChild(h('button', { class: 'btn gold', onclick: () => app.openMeta() }, '强化'));
-  actions.appendChild(h('button', { class: 'btn ghost', onclick: () => app.openCodex() }, '图鉴'));
-  actions.appendChild(h('button', { class: 'btn ghost', onclick: () => app.showHelp() }, '作战手册'));
+  const daily = meta.daily;
+  const tickets = daily ? daily.mech + daily.passive + daily.host : 0;
+  actions.appendChild(h('div', { class: 'menu-tools' },
+    h('button', { class: 'btn gold', onclick: () => openDaily(app) }, '每日登录', tickets ? ` · ${tickets}券` : ''),
+    h('button', { class: 'btn ghost', onclick: () => openBackup(app) }, '存档管理'),
+    h('button', { class: 'btn ghost', onclick: () => app.openCodex() }, '图鉴'),
+    h('button', { class: 'btn ghost', onclick: () => app.showHelp() }, '作战手册')));
 
   const seedInput = h('input', {
     type: 'text',

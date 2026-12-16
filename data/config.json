@@ -976,12 +976,25 @@
       "glyph": "弦",
       "device": "布莱泽手镯",
       "ultraman": "布莱泽奥特曼",
-      "desc": "队长兼变身者，还得给那只不会说话的野兽当翻译。",
+      "desc": "因为救人与布莱泽缔结了缘分，为了应对宇宙人的攻势而在战场上活跃着。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
+      "passives": [
+        "quick_escape",
+        "ore_ga_iku",
+        "firdran",
+        "together_with_blazar",
+        "i_go_too"
+      ],
       "mechs": [],
       "art": "assets/art/biruma_gento.png",
       "banner": ""
@@ -998,7 +1011,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
+      "passives": [
+        "believe_first",
+        "luna_solis",
+        "release_imagination",
+        "my_givas",
+        "run_yuma"
+      ],
       "mechs": [],
       "art": "assets/art/hiyoshi_yuma.png",
       "banner": ""
@@ -1032,7 +1058,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
+      "passives": [
+        "wander_lost_home",
+        "earth_common_sense",
+        "battle_awakening",
+        "connected_to_you",
+        "even_light_years"
+      ],
       "mechs": [],
       "art": "assets/art/mitsuishi_ibuki.png",
       "banner": ""
@@ -1049,7 +1088,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
+      "passives": [
+        "friends_power",
+        "new_century_hero",
+        "neos_courage",
+        "transcend_miracle",
+        "for_universe_future"
+      ],
       "mechs": [],
       "art": "assets/art/kagura_genki.png",
       "banner": ""
@@ -1066,7 +1118,20 @@
       "locked": true,
       "lockNote": "内容制作中",
       "unlockCost": 600,
-      "passives": [],
+      "passiveCosts": [
+        0,
+        120,
+        200,
+        320,
+        480
+      ],
+      "passives": [
+        "love_clean",
+        "how_could_i_lose",
+        "power_of_heart",
+        "i_have_courage_too",
+        "believe_own_strength"
+      ],
       "mechs": [],
       "art": "assets/art/asahi_katsuto.png",
       "banner": ""
@@ -1135,7 +1200,7 @@
     },
     "beginning": {
       "name": "一切的开始",
-      "desc": "战斗第 1 回合额外抽 2 张牌。"
+      "desc": "战斗第 1 回合额外抽 3 张牌。"
     },
     "too_strong": {
       "name": "奥特曼太强了",
@@ -1692,6 +1757,106 @@
     "shine_shine": {
       "name": "闪耀吧，闪耀吧",
       "desc": "你的道中变身次数额外加一。"
+    },
+    "believe_first": {
+      "name": "首先，要去相信",
+      "desc": "每回合第一次打出费用为 0 的牌后，抽 1 张牌。"
+    },
+    "luna_solis": {
+      "name": "皓月与灼日",
+      "desc": "回合开始时，随机获得 1 层力量、能源或炮火。"
+    },
+    "release_imagination": {
+      "name": "亚刻，释放你的想象力吧",
+      "desc": "回合结束时，每有 1 点未使用的能量，随机获得 1 回合弹药充足、爆发或光剑。"
+    },
+    "my_givas": {
+      "name": "我的吉巴斯",
+      "desc": "每回合首次打出带护盾效果的牌后，本回合下一张牌费用 -1。"
+    },
+    "run_yuma": {
+      "name": "跑起来，优马！",
+      "desc": "每回合打出的第 4 张牌费用 -1。"
+    },
+    "quick_escape": {
+      "name": "快往这边逃！",
+      "desc": "自身没有护盾时，攻击卡每段伤害 +1。"
+    },
+    "ore_ga_iku": {
+      "name": "我去解决",
+      "desc": "每场战斗第一张攻击卡必定暴击。"
+    },
+    "firdran": {
+      "name": "法多兰",
+      "desc": "每场战斗第一次有敌方伤害被护盾完全吸收时，判定 10 次，每次 50% 几率赋予攻击者 1 层炙蚀。"
+    },
+    "together_with_blazar": {
+      "name": "上吧，布莱泽！",
+      "desc": "战斗开始时，每有 1 位羁绊，获得 3 点护盾。"
+    },
+    "i_go_too": {
+      "name": "我也一起去",
+      "desc": "每场战斗第一次耐久降至 50% 以下时，获得 1 回合「反击」与 2 层力量。"
+    },
+    "love_clean": {
+      "name": "爱好干净",
+      "desc": "回合开始时，若自身没有减益状态，获得 4 点护盾。"
+    },
+    "how_could_i_lose": {
+      "name": "怎么会认输",
+      "desc": "每场战斗开始或者变身后首次被施加减益状态时，令该次减益无效。"
+    },
+    "power_of_heart": {
+      "name": "心的力量",
+      "desc": "每场战斗第 7 回合，额外获得 2 点能量。"
+    },
+    "i_have_courage_too": {
+      "name": "我也是有勇气的",
+      "desc": "自身没有减益状态时，攻击卡每段伤害 +2。"
+    },
+    "believe_own_strength": {
+      "name": "你已经可以相信自己的力量了",
+      "desc": "变身时解除自身所有减益状态；每因此解除 1 种，获得 1 回合「光明」。"
+    },
+    "friends_power": {
+      "name": "朋友的力量",
+      "desc": "每回合第一张攻击卡造成伤害后，额外追加（我方速度 - 目标速度）×2 点伤害。"
+    },
+    "new_century_hero": {
+      "name": "新世纪的英雄",
+      "desc": "进入战斗或变身时，获得 2 层加速。"
+    },
+    "neos_courage": {
+      "name": "体谅同伴的心与勇气",
+      "desc": "开始战斗或者变身后首次受到伤害后，获得 3 层力量、3 层能源。"
+    },
+    "transcend_miracle": {
+      "name": "超越奇迹",
+      "desc": "每回合首次连续打出两张攻击卡时，获得 1 层「加速」。"
+    },
+    "for_universe_future": {
+      "name": "为了宇宙的未来",
+      "desc": "每场战斗第一次耐久降至 25% 以下时，获得 1 回合「爆发」与 1 层力量。"
+    },
+    "wander_lost_home": {
+      "name": "失去故乡流浪",
+      "desc": "战斗开始时，获得 2 层加速。"
+    },
+    "earth_common_sense": {
+      "name": "地球常识便利贴",
+      "desc": "每回合首次使用恢复耐久的卡牌时，解除自身 1 种减益状态。"
+    },
+    "battle_awakening": {
+      "name": "战斗的觉悟",
+      "desc": "在战斗中击败敌人时，抽 2 张牌。"
+    },
+    "connected_to_you": {
+      "name": "与你相连",
+      "desc": "使用卡牌恢复耐久时，有 35% 几率获得 1 回合「链接」。"
+    },
+    "even_light_years": {
+      "name": "即便数万光年",
+      "desc": "使用卡牌恢复耐久时，超出最大耐久的溢出部分改为获得等量护盾。"
     }
   },
   "vehicle": {
@@ -1778,12 +1943,12 @@
         "vulcan",
         "vulcan",
         "vulcan",
+        "vulcan",
         "evade",
         "evade",
         "laser",
         "laser",
         "missile",
-        "delac_cannon",
         "delac_cannon"
       ],
       "special": [
@@ -1792,7 +1957,7 @@
       "assist": {
         "id": "convoy",
         "name": "装甲车协战",
-        "desc": "奇数回合：夏洛克车屏障提供 4 点护盾；偶数回合：德拉姆车光束炮使伤害 +3；羁绊数量大于 3 时两个效果一并启用。"
+        "desc": "奇数回合：夏洛克车屏障提供 2 点护盾；偶数回合：德拉姆车光束炮使炮火伤害 +1；羁绊数量大于 3 时两个效果一并启用。"
       },
       "art": "assets/art/falcon2.png"
     },
@@ -1823,7 +1988,7 @@
       "assist": {
         "id": "pipa",
         "name": "皮帕坦克协战",
-        "desc": "敌方有角色带护盾时，本回合伤害 +4；击破护盾时对该敌人追加 10 点伤害。"
+        "desc": "对带护盾的敌人伤害 +7；击破护盾时对该敌人追加 10 点伤害。"
       },
       "art": "assets/art/exj.png"
     },
@@ -1854,7 +2019,7 @@
       "assist": {
         "id": "dolphin",
         "name": "海豚号协战",
-        "desc": "受到伤害时 20% 降低 5 点并获得 1 回合「弹药充足」，每回合最多触发一次。"
+        "desc": "受到伤害时有 55% 概率降低 5 点伤害并获得 1 回合「弹药充足」，每回合最多触发一次。"
       },
       "art": "assets/art/yagdrasil.png"
     },
@@ -2395,7 +2560,7 @@
     },
     {
       "id": "xio_alpha",
-      "name": "XIO 战机 Alpha",
+      "name": "XIO火枪手",
       "tier": 1,
       "maxHp": 130,
       "energy": 3,
@@ -2428,11 +2593,11 @@
           }
         ]
       },
-      "art": "assets/art/xio_vehicle.svg"
+      "art": "assets/art/xio_musketty.png"
     },
     {
       "id": "xio_beta",
-      "name": "XIO 战机 Beta",
+      "name": "空战马斯凯迪",
       "tier": 2,
       "maxHp": 155,
       "energy": 3,
@@ -2470,11 +2635,11 @@
           }
         ]
       },
-      "art": "assets/art/xio_vehicle.svg"
+      "art": "assets/art/sky_musketty.png"
     },
     {
       "id": "xio_gamma",
-      "name": "XIO 战机 Gamma",
+      "name": "宇宙玛斯凯迪号",
       "tier": 3,
       "maxHp": 180,
       "energy": 4,
@@ -2515,11 +2680,11 @@
           }
         ]
       },
-      "art": "assets/art/xio_vehicle.svg"
+      "art": "assets/art/space_musketty.png"
     },
     {
       "id": "xio_ultimate",
-      "name": "XIO 终极战机",
+      "name": "陆上玛斯凯迪号",
       "tier": 4,
       "maxHp": 205,
       "energy": 4,
@@ -2561,7 +2726,7 @@
           }
         ]
       },
-      "art": "assets/art/xio_vehicle.svg"
+      "art": "assets/art/land_musketty.png"
     }
   ],
   "mechCosts": [
@@ -3310,6 +3475,14 @@
       "type": "buff",
       "decay": true,
       "desc": "速度 +N，每回合结束减少 1 层。"
+    },
+    "link": {
+      "name": "链接",
+      "glyph": "链",
+      "color": "#7fc8a8",
+      "type": "buff",
+      "decay": true,
+      "desc": "每次使用卡牌时恢复最大耐久 0.5%，每回合结束减少 1 层。"
     },
     "energy": {
       "name": "能源",

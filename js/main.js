@@ -47,7 +47,8 @@ import { endScreen } from './ui/screens/end.js';
 import { codexScreen } from './ui/screens/codex.js';
 import { metaScreen } from './ui/screens/meta.js';
 
-const SAVE_KEY = 'ultraman_tiga.run.v2';
+import { SAVE_KEY } from './core/backup.js';
+import { checkLogin } from './ui/screens/daily.js';
 
 class App {
   constructor() {
@@ -57,6 +58,7 @@ class App {
     this.screen = 'menu';
     this.payload = null;
     this.selected = -1;
+    this.drag = null;
     this.busy = false;
     this.modal = null;
     this.seedInput = '';
@@ -776,7 +778,7 @@ class App {
   // ---------- 战斗 ----------
 
   clickCard(index) {
-    if (this.busy || !this.battle) return;
+    if (this.busy || !this.battle || this.drag) return;
     const check = this.battle.canPlay(index);
     if (!check.ok) {
       toast(check.reason);
@@ -793,6 +795,138 @@ class App {
   playSelected(uid) {
     if (this.selected < 0) return;
     this.playCard(this.selected, uid);
+  }
+
+  beginCardDrag(e, index) {
+    if (this.busy || !this.battle || this.drag) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const check = this.battle.canPlay(index);
+    if (!check.ok) {
+      toast(check.reason);
+      return;
+    }
+    const state = {
+      index,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      target: !!check.view.target,
+      started: false,
+      ghost: null,
+      hover: null,
+      onMove: null,
+      onUp: null,
+      onCancel: null,
+    };
+    state.onMove = (ev) => this.moveCardDrag(state, ev);
+    state.onUp = (ev) => this.endCardDrag(state, ev);
+    state.onCancel = () => this.cancelCardDrag();
+    this.drag = state;
+    window.addEventListener('pointermove', state.onMove, { passive: false });
+    window.addEventListener('pointerup', state.onUp);
+    window.addEventListener('pointercancel', state.onCancel);
+  }
+
+  moveCardDrag(state, e) {
+    if (this.drag !== state || e.pointerId !== state.pointerId) return;
+    if (!state.started) {
+      if (Math.hypot(e.clientX - state.startX, e.clientY - state.startY) < 6) return;
+      state.started = true;
+      this.selected = state.target ? state.index : -1;
+      // 重新渲染后由 window 上的指针监听继续接管；触屏横向滑动仍留给手牌滚动。
+      this.render();
+      const source = document.querySelectorAll('.hand .card')[state.index];
+      if (source) {
+        const ghost = source.cloneNode(true);
+        ghost.classList.remove('selected', 'disabled');
+        ghost.classList.add('card-ghost');
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.style.position = 'fixed';
+        ghost.style.left = `${e.clientX}px`;
+        ghost.style.top = `${e.clientY}px`;
+        ghost.style.transform = 'translate(-50%, -50%) scale(0.9) rotate(2deg)';
+        ghost.style.pointerEvents = 'none';
+        ghost.style.zIndex = '80';
+        ghost.style.opacity = '0.95';
+        ghost.style.transition = 'none';
+        document.body.appendChild(ghost);
+        state.ghost = ghost;
+      }
+      document.body.classList.add('card-dragging');
+    }
+    if (e.cancelable) e.preventDefault();
+    if (state.ghost) {
+      state.ghost.style.left = `${e.clientX}px`;
+      state.ghost.style.top = `${e.clientY}px`;
+    }
+    this.updateCardDragHover(state, e);
+  }
+
+  updateCardDragHover(state, e) {
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    let hover = null;
+    if (el) {
+      if (state.target) {
+        const enemy = el.closest?.('.enemy-card');
+        if (enemy && !enemy.classList.contains('dead')) hover = enemy;
+      } else {
+        hover = el.closest?.('.enemy-area') || null;
+      }
+    }
+    if (hover === state.hover) return;
+    state.hover?.classList.remove('drop-hover');
+    state.hover = hover || null;
+    state.hover?.classList.add('drop-hover');
+  }
+
+  cleanupCardDrag(state) {
+    if (!state) return;
+    window.removeEventListener('pointermove', state.onMove);
+    window.removeEventListener('pointerup', state.onUp);
+    window.removeEventListener('pointercancel', state.onCancel);
+    state.ghost?.remove();
+    document.body.classList.remove('card-dragging');
+    state.hover?.classList.remove('drop-hover');
+    document.querySelectorAll('.drop-ready, .drop-hover').forEach((el) => el.classList.remove('drop-ready', 'drop-hover'));
+    if (this.drag === state) this.drag = null;
+  }
+
+  cancelCardDrag() {
+    const state = this.drag;
+    if (!state) return;
+    const started = state.started;
+    this.cleanupCardDrag(state);
+    if (started) {
+      this.selected = -1;
+      this.render();
+    }
+  }
+
+  endCardDrag(state, e) {
+    if (this.drag !== state || e.pointerId !== state.pointerId) return;
+    if (!state.started) {
+      this.cleanupCardDrag(state);
+      return;
+    }
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    let uid = null;
+    let valid = false;
+    if (state.target) {
+      const enemy = el?.closest?.('.enemy-card');
+      if (enemy && !enemy.classList.contains('dead') && enemy.dataset.uid) {
+        uid = enemy.dataset.uid;
+        valid = true;
+      }
+    } else {
+      valid = !!el?.closest?.('.enemy-area');
+    }
+    this.cleanupCardDrag(state);
+    if (valid) {
+      this.playCard(state.index, uid);
+    } else {
+      this.selected = -1;
+      this.render();
+    }
   }
 
   playCard(index, uid) {
@@ -1335,7 +1469,7 @@ window.__app = app;
 
 async function boot() {
   const root = document.getElementById('app');
-  root.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:#5c6675;letter-spacing:6px;font-family:serif">正在连接 GUTS 基地……</div>';
+  root.innerHTML = '<div style="display:grid;place-items:center;height:100%;color:#5c6675;letter-spacing:6px;font-family:serif">正在与光之国建立通讯……</div>';
   try {
     app.db = await loadDatabase('data');
   } catch (err) {
@@ -1363,6 +1497,16 @@ async function boot() {
   const params = new URLSearchParams(location.search);
   if (params.has('still')) document.body.classList.add('no-anim');
 
+  if (!params.has('demo')) {
+    checkLogin(app);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && app.screen === 'menu' && !app.modal) {
+        const before = app.meta;
+        checkLogin(app);
+        if (app.meta !== before) app.render();
+      }
+    });
+  }
   app.render();
 
   // 版本检测放后台：离线、被墙、请求失败都只当没这回事，绝不影响开局。
@@ -1404,24 +1548,37 @@ async function boot() {
       return;
     }
     if (app.screen === 'battle' && app.battle) {
+      if (e.key === 'Escape') {
+        if (app.drag) {
+          app.cancelCardDrag();
+          return;
+        }
+        if (app.selected >= 0) {
+          app.selected = -1;
+          app.render();
+          return;
+        }
+      }
+      if (app.drag) return;
       if (/^[1-9]$/.test(e.key)) {
         const i = Number(e.key) - 1;
         if (i < app.battle.piles.hand.length) app.clickCard(i);
       } else if (e.key === ' ') {
         e.preventDefault();
         app.endTurn();
-      } else if (e.key === 'Escape' && app.selected >= 0) {
-        app.selected = -1;
-        app.render();
       }
     }
   });
 
   window.addEventListener('contextmenu', (e) => {
-    if (app.screen === 'battle' && app.selected >= 0) {
+    if (app.screen === 'battle' && (app.drag || app.selected >= 0)) {
       e.preventDefault();
-      app.selected = -1;
-      app.render();
+      if (app.drag) {
+        app.cancelCardDrag();
+      } else {
+        app.selected = -1;
+        app.render();
+      }
     }
   });
 }

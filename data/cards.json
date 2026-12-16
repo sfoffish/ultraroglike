@@ -8,6 +8,7 @@
       "rarity": "common",
       "cost": 2,
       "glyph": "炮",
+      "art": "assets/art/cards/vulcan.png",
       "damageType": "firepower",
       "text": "造成 6 点伤害，共 3 次。连射逐次判定命中。",
       "effects": [
@@ -26,6 +27,7 @@
       "rarity": "common",
       "cost": 2,
       "glyph": "弹",
+      "art": "assets/art/cards/missile.png",
       "damageType": "firepower",
       "text": "对所有敌人造成 6 点伤害，共 2 次。",
       "effects": [
@@ -44,6 +46,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "光",
+      "art": "assets/art/cards/laser.png",
       "damageType": "light",
       "text": "造成 7 点光线伤害。",
       "effects": [
@@ -61,6 +64,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "避",
+      "art": "assets/art/cards/evade.png",
       "text": "获得 8 点护盾。",
       "effects": [
         {
@@ -77,6 +81,7 @@
       "rarity": "common",
       "cost": 0,
       "glyph": "速",
+      "art": "assets/art/cards/boost.png",
       "text": "本回合速度 +2，抽 1 张牌。",
       "effects": [
         {
@@ -97,6 +102,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "扫",
+      "art": "assets/art/cards/strafe.png",
       "damageType": "firepower",
       "text": "造成 5 点伤害，共 4 次。",
       "effects": [
@@ -115,6 +121,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "诱",
+      "art": "assets/art/cards/decoy.png",
       "text": "获得 16 点护盾，抽 1 张牌。",
       "effects": [
         {
@@ -135,6 +142,7 @@
       "rarity": "common",
       "cost": 2,
       "glyph": "甲",
+      "art": "assets/art/cards/armor.png",
       "text": "获得 20 点护盾。",
       "effects": [
         {
@@ -151,6 +159,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "穿",
+      "art": "assets/art/cards/ap_round.png",
       "damageType": "physical",
       "text": "造成 14 点伤害，无视护盾。",
       "effects": [
@@ -168,6 +177,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "补",
+      "art": "assets/art/cards/resupply.png",
       "text": "立即补充 2 点燃油。消耗。",
       "effects": [
         {
@@ -185,6 +195,7 @@
       "rarity": "common",
       "cost": 0,
       "glyph": "令",
+      "art": "assets/art/cards/captain.png",
       "text": "抽 2 张牌。消耗。",
       "effects": [
         {
@@ -202,6 +213,7 @@
       "rarity": "epic",
       "cost": 3,
       "glyph": "全",
+      "art": "assets/art/cards/full_salvo.png",
       "damageType": "firepower",
       "text": "消耗 3 能量，造成 10 点伤害×3；获得 5 层自动护盾。打出后消耗。",
       "effects": [
@@ -226,6 +238,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "修",
+      "art": "assets/art/cards/repair.png",
       "text": "回复 12 点耐久。",
       "effects": [
         {
@@ -242,6 +255,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "照",
+      "art": "assets/art/cards/flare.png",
       "damageType": "light",
       "text": "造成 4 点光线伤害，给予 2 层装甲破损。",
       "effects": [
@@ -264,6 +278,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "德",
+      "art": "assets/art/cards/delac_cannon.png",
       "damageType": "light",
       "text": "消耗 1 能量，造成 16 点光线伤害。",
       "effects": [
@@ -798,6 +813,7 @@
       "rarity": "epic",
       "cost": 2,
       "glyph": "龙",
+      "art": "assets/art/cards/tornado.png",
       "damageType": "light",
       "text": "造成 18 点光线伤害，35% 几率使目标麻痹。",
       "effects": [
@@ -844,6 +860,7 @@
       "rarity": "epic",
       "cost": 3,
       "glyph": "三",
+      "art": "assets/art/cards/tornado_three.png",
       "damageType": "light",
       "text": "造成 10 + 6×机体火力等级的伤害，并获得 1 回合弹药充足。",
       "effects": [
@@ -927,6 +944,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "火",
+      "art": "assets/art/cards/fire_tune.png",
       "text": "获得 4 层火力（火力伤害 +1/层，回合结束衰减）。",
       "effects": [
         {
@@ -944,6 +962,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "力",
+      "art": "assets/art/cards/phys_train.png",
       "text": "获得 4 层力量（物理伤害 +1/层，回合结束衰减）。",
       "effects": [
         {
@@ -961,6 +980,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "参",
+      "art": "assets/art/cards/param_tune.png",
       "text": "获得 4 层能源（光线伤害 +1/层，回合结束衰减）。",
       "effects": [
         {
@@ -978,6 +998,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "油",
+      "art": "assets/art/cards/fuel_save.png",
       "text": "立即补充 1 点燃油。",
       "exhaust": true,
       "effects": [
@@ -995,6 +1016,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "束",
+      "art": "assets/art/cards/strong_beam.png",
       "damageType": "light",
       "text": "造成 13 点光线伤害。",
       "effects": [
@@ -1012,6 +1034,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "麻",
+      "art": "assets/art/cards/anesthetic.png",
       "damageType": "physical",
       "text": "造成 6 点伤害，20% 几率眩晕敌方 1 回合。",
       "effects": [
@@ -1035,6 +1058,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "补",
+      "art": "assets/art/cards/armor_patch.png",
       "text": "获得 5 点护盾，并恢复 3% 耐久。",
       "effects": [
         {
@@ -1055,6 +1079,7 @@
       "rarity": "common",
       "cost": 0,
       "glyph": "判",
+      "art": "assets/art/cards/tactical_read.png",
       "text": "抽 1 张战术卡。",
       "effects": [
         {
@@ -1071,6 +1096,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "空",
+      "art": "assets/art/cards/empty_magazine.png",
       "text": "本回合所有卡的消耗 -1。",
       "effects": [
         {
@@ -1087,6 +1113,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "联",
+      "art": "assets/art/cards/twin_cannon.png",
       "damageType": "firepower",
       "text": "造成 7 点伤害，共 2 次。",
       "effects": [
@@ -1105,6 +1132,7 @@
       "rarity": "common",
       "cost": 2,
       "glyph": "燃",
+      "art": "assets/art/cards/incendiary.png",
       "damageType": "firepower",
       "text": "造成 9 点伤害，给予 3 层炙蚀。",
       "effects": [
@@ -1127,6 +1155,7 @@
       "rarity": "common",
       "cost": 2,
       "glyph": "急",
+      "art": "assets/art/cards/emergency_armor.png",
       "text": "获得 12 点护盾，并解除自身 1 个负面状态。",
       "effects": [
         {
@@ -1147,6 +1176,7 @@
       "rarity": "uncommon",
       "cost": 1,
       "glyph": "辈",
+      "art": "assets/art/cards/cherished_junior.png",
       "text": "解除自身所有的不良状态。",
       "effects": [
         {
@@ -1162,6 +1192,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "装",
+      "art": "assets/art/cards/tactical_reload.png",
       "text": "抽 3 张战术卡。",
       "effects": [
         {
@@ -1178,6 +1209,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "预",
+      "art": "assets/art/cards/preburn.png",
       "text": "补充 1 点燃油，获得 3 层火力。",
       "effects": [
         {
@@ -1199,6 +1231,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "引",
+      "art": "assets/art/cards/detonator.png",
       "text": "本回合内，每次攻击额外造成目标身上「炙蚀」层数的伤害。",
       "effects": [
         {
@@ -1214,6 +1247,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "追",
+      "art": "assets/art/cards/speed_chase.png",
       "damageType": "physical",
       "text": "造成 5 点伤害；每级伤害加成根据速度强化递增：1 级 +1、2 级 +3、3 级 +6。",
       "effects": [
@@ -1232,6 +1266,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "扇",
+      "art": "assets/art/cards/hurricane_fan.png",
       "damageType": "physical",
       "text": "对所有敌人造成 8 点伤害；对目标造成 6 点物理伤害，并给予 3 回合「风化」。",
       "effects": [
@@ -1258,6 +1293,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "酸",
+      "art": "assets/art/cards/acid_bomb.png",
       "damageType": "firepower",
       "text": "造成 5 点火力伤害，赋予 1 层「炙蚀」，并令目标身上的炙蚀层数翻倍。",
       "effects": [
@@ -1283,6 +1319,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "坦",
+      "art": "assets/art/cards/tank_call.png",
       "damageType": "firepower",
       "text": "对所有敌人造成 7 点火力伤害。",
       "effects": [
@@ -1300,6 +1337,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "侦",
+      "art": "assets/art/cards/weakness_scout.png",
       "text": "获得 3 层「锐视」：每层 +5% 暴击率，每回合结束减少 1 层。",
       "effects": [
         {
@@ -1317,6 +1355,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "频",
+      "art": "assets/art/cards/all_channel.png",
       "text": "对所有敌人施加 1 层「装甲破损」（受到的伤害 +50%，持续 1 回合）。",
       "effects": [
         {
@@ -1731,6 +1770,7 @@
       "rarity": "common",
       "cost": 0,
       "glyph": "和",
+      "art": "assets/art/cards/yamato_tactics.png",
       "text": "给予一名敌人 1 层「装甲破损」（受到的伤害 +50%，持续 1 回合）。",
       "effects": [
         {
@@ -2034,6 +2074,7 @@
       "rarity": "common",
       "cost": 0,
       "glyph": "能",
+      "art": "assets/art/cards/future_energy.png",
       "text": "获得 2 点能量。",
       "effects": [
         {
@@ -2342,6 +2383,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "保",
+      "art": "assets/art/cards/hawk_maintenance.png",
       "text": "将自身燃料回复满。",
       "effects": [
         {
@@ -2462,6 +2504,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "乌",
+      "art": "assets/art/cards/hawk_windom.png",
       "damageType": "firepower",
       "text": "对单体造成 12 点火力伤害，25% 几率使目标麻痹 1 回合。",
       "effects": [
@@ -2485,6 +2528,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "米",
+      "art": "assets/art/cards/hawk_miclas.png",
       "damageType": "physical",
       "text": "对单体造成 15 点物理伤害，50% 几率使目标眩晕 1 回合。",
       "effects": [
@@ -2523,6 +2567,7 @@
       "rarity": "epic",
       "cost": 0,
       "glyph": "合",
+      "art": "assets/art/cards/hawk_air_combine.png",
       "exhaust": true,
       "text": "α / β / γ 机空中合体，恢复为一体形态：收回三机的特有卡，重新获得「高能激光」。",
       "effects": [
@@ -2539,6 +2584,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "电",
+      "art": "assets/art/cards/discharge_device.png",
       "damageType": "light",
       "text": "造成 5 点伤害，25% 几率造成麻痹。",
       "effects": [
@@ -2554,6 +2600,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "报",
+      "art": "assets/art/cards/intel_share.png",
       "text": "使敌方单体获得情报透明（2 回合）：受到减益效果的几率翻倍。",
       "effects": [
         {"type": "status_enemy", "status": "intel", "amount": 2}
@@ -2567,6 +2614,7 @@
       "rarity": "rare",
       "cost": 3,
       "glyph": "雷",
+      "art": "assets/art/cards/thunder_satellite.png",
       "damageType": "light",
       "text": "造成 20 点伤害，35% 几率造成麻痹。",
       "effects": [
@@ -2582,6 +2630,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "毒",
+      "art": "assets/art/cards/toxic_injector.png",
       "damageType": "physical",
       "text": "造成 6 点物理伤害，并赋予 2 层炙蚀。",
       "effects": [
@@ -2597,6 +2646,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "黏",
+      "art": "assets/art/cards/sticky_bomb.png",
       "damageType": "firepower",
       "text": "造成 6 点火力伤害，为对方施加 1 层「凝滞」；若对方已在减速状态，额外施加 1 层。",
       "effects": [
@@ -2612,6 +2662,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "速",
+      "art": "assets/art/cards/high_speed_strike.png",
       "damageType": "physical",
       "text": "造成 9 点物理伤害；我方速度每高于对方 1 点，伤害 +5。",
       "effects": [
@@ -2626,6 +2677,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "实",
+      "art": "assets/art/cards/solid_shot.png",
       "damageType": "physical",
       "text": "造成 8 点物理伤害。",
       "effects": [
@@ -2640,6 +2692,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "球",
+      "art": "assets/art/cards/iron_ball.png",
       "damageType": "physical",
       "text": "造成 13 点物理伤害；若对方处于「冰冻」，伤害翻倍。",
       "effects": [
@@ -2654,6 +2707,7 @@
       "rarity": "common",
       "cost": 1,
       "glyph": "冻",
+      "art": "assets/art/cards/freeze_shot.png",
       "damageType": "firepower",
       "text": "造成 3 点火力伤害，20% 几率赋予「冰冻」。",
       "effects": [
@@ -2669,6 +2723,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "速",
+      "art": "assets/art/cards/flash_freeze_missile.png",
       "damageType": "firepower",
       "text": "造成 4 点火力伤害，共 3 次；35% 几率赋予「冰冻」。",
       "effects": [
@@ -2870,6 +2925,7 @@
       "rarity": "epic",
       "cost": 3,
       "glyph": "银",
+      "art": "assets/art/cards/max_galaxy_charge.png",
       "text": "获得 5 回合光明、3 回合弹药充足。",
       "effects": [
         {"type": "status_self", "status": "light", "amount": 5},
@@ -2884,6 +2940,7 @@
       "rarity": "epic",
       "cost": 3,
       "glyph": "流",
+      "art": "assets/art/cards/final_meteor.png",
       "text": "获得 2 回合爆发、2 回合弹药充足，自身获得 10 层炙蚀；第三、四幕关底战时改为 3 回合爆发、3 回合弹药充足、110 层炙蚀。",
       "effects": [
         {"type": "final_meteor"}
@@ -2913,6 +2970,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "球",
+      "art": "assets/art/cards/rescue_red_ball.png",
       "text": "本回合所有卡消耗的能量 -1。",
       "effects": [
         {"type": "cost_down", "amount": 1}

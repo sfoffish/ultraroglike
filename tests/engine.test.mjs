@@ -644,7 +644,8 @@ test('机体分线：不同机体有不同基础属性与特有卡', () => {
 
   const ids = (r) => r.deck.map((c) => c.id);
   assert.ok(!ids(falcon1).includes('delac_cannon'));
-  assert.ok(ids(falcon2).includes('delac_cannon'));
+  assert.equal(ids(falcon2).filter((id) => id === 'delac_cannon').length, 1, '飞燕二号牌组只有 1 张德拉克炮');
+  assert.equal(ids(falcon2).filter((id) => id === 'vulcan').length, 4, '飞燕二号牌组有 4 张火神炮');
   assert.ok(ids(exj).includes('exj_freeze') && ids(exj).includes('exj_heat'));
   assert.ok(ids(yag).includes('max_cannon') && ids(yag).includes('full_salvo'));
 });
@@ -858,33 +859,43 @@ test('协战 · 斯特加摩托车：羁绊只有 1 位时不触发', () => {
 test('协战 · 装甲车：奇数回合给盾、偶数回合增伤、羁绊 > 3 时同时生效', () => {
   const odd = newBattle(4, { bonds: ['rena'], mechId: 'falcon2' });
   assert.equal(odd.b.turn, 1);
-  assert.ok(odd.b.v.block >= 4, '奇数回合应有夏洛克车屏障');
+  assert.equal(odd.b.v.block, 2, '奇数回合应有夏洛克车屏障');
   assert.equal(odd.b.turnDamageBonus, 0);
 
   odd.b.endTurn();
   assert.equal(odd.b.turn, 2);
-  assert.equal(odd.b.turnDamageBonus, 3, '偶数回合应有德拉姆车光束炮');
+  assert.equal(odd.b.turnDamageBonus, 1, '偶数回合应有德拉姆车光束炮');
+  const enemy = odd.b.aliveEnemies()[0];
+  enemy.def = 0;
+  for (const type of ['firepower', 'physical', 'light']) {
+    odd.b.turnDamageBonus = 0;
+    const base = odd.b.vehicleDamage(10, enemy, type);
+    odd.b.turnDamageBonus = 1;
+    assert.equal(odd.b.vehicleDamage(10, enemy, type) - base, type === 'firepower' ? 1 : 0);
+  }
 
   const both = newBattle(4, { bonds: ['rena', 'shinjoh', 'iruma', 'munakata'], mechId: 'falcon2' });
   assert.equal(both.run.bondCount(), 4);
-  assert.ok(both.b.v.block >= 4, '羁绊 > 3 时奇数回合仍有屏障');
-  assert.equal(both.b.turnDamageBonus, 3, '羁绊 > 3 时奇数回合也有光束炮加成');
+  assert.equal(both.b.v.block, 4, '四羁绊阵容的 2 点起始护盾叠加屏障 2 点');
+  assert.equal(both.b.turnDamageBonus, 1, '羁绊 > 3 时奇数回合也有光束炮加成');
 });
 
-test('协战 · 皮帕坦克：敌人带护盾时伤害 +4', () => {
+test('协战 · 皮帕坦克：仅对带护盾的目标伤害 +7', () => {
   const { b } = newBattle(6, { mechId: 'falcon_exj' });
   const enemy = b.aliveEnemies()[0];
   enemy.def = 0; // 去掉防御减伤，比较原始加成
   const before = b.vehicleDamage(10, enemy);
   b.gainBlock(enemy, 20);
   const after = b.vehicleDamage(10, enemy);
-  assert.equal(after - before, 4);
+  assert.equal(after - before, 7);
   assert.ok(b._sources.includes('皮帕坦克'));
+  enemy.block = 0;
+  assert.equal(b.vehicleDamage(10, enemy), before, '目标没有护盾时不增伤');
 });
 
 test('协战 · 海豚号：致命伤害被压低 5 点并给出弹药充足', () => {
   const { b } = newBattle(7, { mechId: 'yagdrasil' });
-  b.rng.next = () => 0; // 20% 必定触发
+  b.rng.next = () => 0.549; // 55% 触发
   b.passives.ancientGene = false; // 排除超古代基因的 -1，单独验证协战
   const enemy = b.aliveEnemies()[0];
   b.v.hp = 10;
@@ -899,7 +910,7 @@ test('协战 · 海豚号：致命伤害被压低 5 点并给出弹药充足', (
 
 test('协战 · 海豚号：没触发时照常致命', () => {
   const { b } = newBattle(8, { mechId: 'yagdrasil' });
-  b.rng.next = () => 0.9; // 20% 判定失败
+  b.rng.next = () => 0.55; // 55% 边界不触发
   const enemy = b.aliveEnemies()[0];
   b.v.hp = 10;
   b.dealDamage(b.v, 12, { attack: true, attacker: enemy, type: 'physical' });
@@ -1524,7 +1535,7 @@ test('协战强化：皮帕破盾追加 10，海豚每回合只触发一次', ()
   const dummy = { isPlayer: false, tags: [], statuses: {} };
   const hp0 = dolphin.v.hp;
   dolphin.dealDamage(dolphin.v, 10, { attack: true, pierce: true, attacker: dummy });
-  assert.equal(hp0 - dolphin.v.hp, 5, '20% 触发时降低 5 点');
+  assert.equal(hp0 - dolphin.v.hp, 5, '55% 触发时降低 5 点');
   assert.equal(dolphin.v.statuses.ammo, 1);
   const hp1 = dolphin.v.hp;
   dolphin.dealDamage(dolphin.v, 10, { attack: true, pierce: true, attacker: dummy });
@@ -2419,10 +2430,10 @@ test('meta：自定义主角的头像能存活于 normalize', () => {
   assert.equal(normalizeMeta({ ...emptyMeta(), customArt: 'data:image/png;base64,' + 'A'.repeat(400000) }).customArt, undefined);
 });
 test('早田进的五条被动', () => {
-  // 一切的开始：第一回合多抽两张
+  // 一切的开始：第一回合多抽三张
   const base = newBattle(310, { passives: [] });
   const start = newBattle(310, { passives: ['beginning'] });
-  assert.equal(start.b.piles.hand.length, base.b.piles.hand.length + 2, '开局多两张');
+  assert.equal(start.b.piles.hand.length, base.b.piles.hand.length + 3, '开局多三张');
 
   // 奥特曼太强了：物理伤害卡给 1 力量 1 能源
   const { b } = newBattle(311, { passives: ['too_strong'] });
@@ -5464,6 +5475,11 @@ test('大空大地：已开放四机、XIO 形态、卡牌与羁绊', () => {
   const p = db.config.protagonists.find((x) => x.id === 'daichi');
   assert.equal(p.locked, false);
   assert.deepEqual(p.mechs, ['xio_alpha', 'xio_beta', 'xio_gamma', 'xio_ultimate']);
+  assert.deepEqual(
+    p.mechs.map((id) => db.config.mechs.find((m) => m.id === id)?.name),
+    ['XIO火枪手', '空战马斯凯迪', '宇宙玛斯凯迪号', '陆上玛斯凯迪号'],
+    'XIO 四机名称'
+  );
   assert.equal(p.ultra, 'x');
   assert.equal(p.passiveCosts.length, 5);
   assert.equal(p.unlockCost, 600);
@@ -5587,7 +5603,7 @@ test('大空大地·XIO 专属卡与切换牌可以正常使用', () => {
     protagonist: 'daichi',
     passives: [],
   });
-  assert.ok(run.deck.some((c) => c.id === 'xio_scan'), 'XIO 战机卡组包含大空的专属卡');
+  assert.ok(run.deck.some((c) => c.id === 'xio_scan'), 'XIO 机体卡组包含大空的专属卡');
   b.transform();
   b.tiga.energy = 9;
   b.piles.hand = [{ uid: 'xsw', id: 'x_switch_beta', mode: 'tiga' }];
@@ -6531,4 +6547,513 @@ test('明日见奏大·闪耀吧，闪耀吧：道中回队次数额外 +1', () 
   assert.equal(plain.rescueLimit, 1);
   assert.equal(plain.returnToTeam(), true);
   assert.equal(plain.returnToTeam(), false);
+});
+
+// ---------- 飞世优马 ----------
+
+test('飞世优马：五条被动文案与解锁配置已入库', () => {
+  const p = db.config.protagonists.find((x) => x.id === 'hiyoshi_yuma');
+  assert.equal(p.desc, '调查员，擅长用想象力把不可能变成手边的东西。');
+  assert.deepEqual(p.passives, ['believe_first', 'luna_solis', 'release_imagination', 'my_givas', 'run_yuma']);
+  assert.deepEqual(p.passiveCosts, [0, 120, 200, 320, 480]);
+  for (const key of p.passives) {
+    assert.ok(db.config.passiveInfo[key]?.name, `缺少被动名称：${key}`);
+    assert.ok(db.config.passiveInfo[key]?.desc, `缺少被动文案：${key}`);
+  }
+  assert.equal(db.config.passiveInfo.believe_first.name, '首先，要去相信');
+  assert.equal(db.config.passiveInfo.luna_solis.name, '皓月与灼日');
+  assert.equal(db.config.passiveInfo.release_imagination.name, '亚刻，释放你的想象力吧');
+  assert.equal(db.config.passiveInfo.my_givas.name, '我的吉巴斯');
+  assert.equal(db.config.passiveInfo.run_yuma.name, '跑起来，优马！');
+});
+
+test('飞世优马·首先，要去相信：每回合首次打出 0 费牌后抽 1 张', () => {
+  const { b } = newBattle(1300, {
+    protagonist: 'hiyoshi_yuma',
+    mechId: 'falcon1',
+    passives: ['believe_first'],
+  });
+  b.v.energy = 0;
+  b.piles.hand = [
+    { uid: 'bf1', id: 'future_energy', mode: 'vehicle' },
+    { uid: 'bf2', id: 'future_energy', mode: 'vehicle' },
+  ];
+  b.piles.draw = [
+    { uid: 'bfd1', id: 'laser', mode: 'vehicle' },
+    { uid: 'bfd2', id: 'laser', mode: 'vehicle' },
+  ];
+  assert.equal(b.playCard(0, null).ok, true);
+  assert.equal(b.believeFirstUsedThisTurn, true);
+  assert.equal(b.piles.hand.length, 2, '剩余手牌 1 张 + 被动抽 1 张');
+
+  assert.equal(b.playCard(0, null).ok, true);
+  assert.equal(b.piles.hand.length, 1, '同一回合第二次 0 费牌不再抽');
+  b.beginPlayerTurn();
+  assert.equal(b.believeFirstUsedThisTurn, false, '下一回合重置');
+});
+
+test('飞世优马·皓月与灼日：回合开始随机获得 1 层力量 / 能源 / 炮火', () => {
+  const { b } = newBattle(1301, {
+    protagonist: 'hiyoshi_yuma',
+    mechId: 'falcon1',
+    passives: ['luna_solis'],
+  });
+  b.v.statuses = {};
+  b.rng.next = () => 0.4;
+  b.beginPlayerTurn();
+  assert.equal(b.v.statuses.energy, 1);
+  assert.equal(b.v.statuses.strength, undefined);
+  assert.equal(b.v.statuses.firepower, undefined);
+});
+
+test('飞世优马·亚刻，释放你的想象力吧：回合结束按未使用能量随机给一回合增益', () => {
+  const { b } = newBattle(1302, {
+    protagonist: 'hiyoshi_yuma',
+    mechId: 'falcon1',
+    passives: ['release_imagination'],
+  });
+  b.v.energy = 2;
+  b.rng.next = () => 0;
+  b.applyReleaseImaginationEndTurn(b.v);
+  assert.equal(b.v.statuses.ammo, 2, '2 点未用能量各给 1 层弹药充足');
+  assert.equal(b.v.statuses.burst, undefined);
+  assert.equal(b.v.statuses.light_sword, undefined);
+
+  const burst = newBattle(1303, {
+    protagonist: 'hiyoshi_yuma',
+    mechId: 'falcon1',
+    passives: ['release_imagination'],
+  }).b;
+  burst.v.energy = 1;
+  burst.rng.next = () => 0.4;
+  burst.applyReleaseImaginationEndTurn(burst.v);
+  assert.equal(burst.v.statuses.burst, 1);
+
+  const sword = newBattle(1304, {
+    protagonist: 'hiyoshi_yuma',
+    mechId: 'falcon1',
+    passives: ['release_imagination'],
+  }).b;
+  sword.v.energy = 1;
+  sword.rng.next = () => 0.8;
+  sword.applyReleaseImaginationEndTurn(sword.v);
+  assert.equal(sword.v.statuses.light_sword, 1);
+
+  let called = false;
+  const hooked = newBattle(1305, {
+    protagonist: 'hiyoshi_yuma',
+    mechId: 'falcon1',
+    passives: ['release_imagination'],
+  }).b;
+  hooked.enemyPhase = () => {};
+  hooked.applyReleaseImaginationEndTurn = () => { called = true; };
+  hooked.endTurn();
+  assert.equal(called, true, 'endTurn 会调用回能被动');
+});
+
+test('飞世优马·我的吉巴斯：每回合首次打出带护盾效果的牌后，下一张牌费用 -1', () => {
+  const { b } = newBattle(1306, {
+    protagonist: 'hiyoshi_yuma',
+    mechId: 'falcon1',
+    passives: ['my_givas'],
+  });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.energy = 9;
+  const shield = { uid: 'mg1', id: 'evade', mode: 'vehicle' };
+  const attack = { uid: 'mg2', id: 'laser', mode: 'vehicle' };
+  const shield2 = { uid: 'mg3', id: 'evade', mode: 'vehicle' };
+  b.piles.hand = [shield, attack, shield2];
+  const base = cardView(db, attack).cost;
+  assert.equal(b.costOf(attack), base);
+  assert.equal(b.playCard(0, null).ok, true);
+  assert.equal(b.myGivasUsedThisTurn, true);
+  assert.equal(b.costOf(b.piles.hand[0]), Math.max(0, base - 1));
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(b.nextCardDiscount, 0, '减费只作用一张牌');
+  b.playCard(0, null);
+  assert.equal(b.nextCardDiscount, 0, '同一回合第二张护盾牌不重复触发');
+});
+
+test('飞世优马·跑起来，优马！：每回合第 4 张牌费用 -1', () => {
+  const { b } = newBattle(1307, {
+    protagonist: 'hiyoshi_yuma',
+    mechId: 'falcon1',
+    passives: ['run_yuma'],
+  });
+  b.v.energy = 10;
+  b.piles.hand = Array.from({ length: 5 }, (_, i) => ({ uid: 'ry' + i, id: 'evade', mode: 'vehicle' }));
+  const base = cardView(db, { id: 'evade' }).cost;
+  for (let i = 0; i < 3; i++) assert.equal(b.playCard(0, null).ok, true);
+  assert.equal(b.cardsPlayedThisTurn, 3);
+  assert.equal(b.costOf(b.piles.hand[0]), Math.max(0, base - 1));
+  assert.equal(b.playCard(0, null).ok, true);
+  assert.equal(b.cardsPlayedThisTurn, 4);
+  assert.equal(b.costOf(b.piles.hand[0]), base, '第 5 张恢复原价');
+});
+
+test('比留间弦人的描述已更新', () => {
+  const p = db.config.protagonists.find((x) => x.id === 'biruma_gento');
+  assert.equal(p.desc, '因为救人与布莱泽缔结了缘分，为了应对宇宙人的攻势而在战场上活跃着。');
+});
+
+test('比留间弦人：五条被动文案与解锁配置已入库', () => {
+  const p = db.config.protagonists.find((x) => x.id === 'biruma_gento');
+  assert.deepEqual(p.passives, ['quick_escape', 'ore_ga_iku', 'firdran', 'together_with_blazar', 'i_go_too']);
+  assert.deepEqual(p.passiveCosts, [0, 120, 200, 320, 480]);
+  for (const key of p.passives) {
+    assert.ok(db.config.passiveInfo[key]?.name, `缺少被动名称：${key}`);
+    assert.ok(db.config.passiveInfo[key]?.desc, `缺少被动文案：${key}`);
+  }
+  assert.equal(db.config.passiveInfo.quick_escape.name, '快往这边逃！');
+  assert.equal(db.config.passiveInfo.ore_ga_iku.name, '我去解决');
+  assert.equal(db.config.passiveInfo.firdran.name, '法多兰');
+  assert.equal(db.config.passiveInfo.together_with_blazar.name, '上吧，布莱泽！');
+  assert.equal(db.config.passiveInfo.i_go_too.name, '我也一起去');
+});
+
+test('比留间弦人·快往这边逃！：自身没有护盾时攻击卡每段伤害 +1', () => {
+  const make = (seed, block) => {
+    const { b } = newBattle(seed, { protagonist: 'biruma_gento', mechId: 'falcon1', passives: ['quick_escape'] });
+    const foe = b.enemies[0];
+    Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+    b.v.energy = 9;
+    b.v.block = block;
+    b.piles.hand = [{ uid: 'qe' + seed, id: 'laser', mode: 'vehicle' }];
+    b.playCard(0, foe.uid);
+    return foe.hp;
+  };
+  assert.equal(make(1310, 0), 92, '7 + 1');
+  assert.equal(make(1311, 20), 93, '有护盾时不加');
+});
+
+test('比留间弦人·我去解决：每场战斗第一张攻击卡必定暴击', () => {
+  const { b } = newBattle(1312, { protagonist: 'biruma_gento', mechId: 'falcon1', passives: ['ore_ga_iku'], crit: true });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.energy = 9;
+  b.v.block = 0;
+  b.rng.next = () => 0.99;
+  b.piles.hand = [
+    { uid: 'oc1', id: 'laser', mode: 'vehicle' },
+    { uid: 'oc2', id: 'laser', mode: 'vehicle' },
+  ];
+  b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 86, '第一张 7 点光线必定暴击，×2 = 14');
+  b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 79, '第二张攻击卡正常判定，不暴击');
+  assert.equal(b.blazarFirstAttackUsed, true);
+});
+
+test('比留间弦人·法多兰：首次完全格挡时判定 10 次，每次 50% 给攻击者 1 层炙蚀', () => {
+  const { b } = newBattle(1313, { protagonist: 'biruma_gento', mechId: 'falcon1', passives: ['firdran'] });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.block = 100;
+  b.rng.next = () => 0.49;
+  b.dealDamage(b.v, 10, { attack: true, type: 'physical', attacker: foe });
+  assert.equal(b.v.hp, b.v.maxHp, '伤害被完全吸收');
+  assert.equal(foe.statuses.poison, 10, '10 次判定全中');
+  assert.equal(b.blazarFullyBlockedUsed, true);
+  b.dealDamage(b.v, 10, { attack: true, type: 'physical', attacker: foe });
+  assert.equal(foe.statuses.poison, 10, '每场战斗只触发一次');
+
+  const none = newBattle(1316, { protagonist: 'biruma_gento', mechId: 'falcon1', passives: ['firdran'] }).b;
+  const foe2 = none.enemies[0];
+  Object.assign(foe2, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  none.v.block = 100;
+  none.rng.next = () => 0.5;
+  none.dealDamage(none.v, 10, { attack: true, type: 'physical', attacker: foe2 });
+  assert.equal(foe2.statuses.poison, undefined, '50% 边界不命中');
+});
+
+test('比留间弦人·上吧，布莱泽！：开场每有 1 位羁绊获得 3 点护盾', () => {
+  const { b } = newBattle(1314, {
+    protagonist: 'biruma_gento',
+    mechId: 'falcon1',
+    passives: ['together_with_blazar'],
+    bonds: ['rena', 'shinjoh'],
+  });
+  assert.equal(b.v.block, 6);
+});
+
+test('比留间弦人·我也一起去：首次降到 50% 以下时获得反击与力量', () => {
+  const { b } = newBattle(1315, { protagonist: 'biruma_gento', mechId: 'falcon1', passives: ['i_go_too'] });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.block = 0;
+  b.v.hp = Math.floor(b.v.maxHp * 0.6);
+  b.rng.next = () => 0.99;
+  b.dealDamage(b.v, 20, { attack: true, type: 'physical', attacker: foe });
+  assert.equal(b.v.statuses.thorns, 1);
+  assert.equal(b.v.statuses.strength, 2);
+  assert.equal(b.blazarLowHpUsed, true);
+  b.v.hp = Math.floor(b.v.maxHp * 0.3);
+  b.dealDamage(b.v, 1, { attack: true, type: 'physical', attacker: foe });
+  assert.equal(b.v.statuses.strength, 2, '每场战斗只触发一次');
+});
+
+test('朝日胜人：五条被动文案与解锁配置已入库', () => {
+  const p = db.config.protagonists.find((x) => x.id === 'asahi_katsuto');
+  assert.deepEqual(p.passives, ['love_clean', 'how_could_i_lose', 'power_of_heart', 'i_have_courage_too', 'believe_own_strength']);
+  assert.deepEqual(p.passiveCosts, [0, 120, 200, 320, 480]);
+  for (const key of p.passives) {
+    assert.ok(db.config.passiveInfo[key]?.name, `缺少被动名称：${key}`);
+    assert.ok(db.config.passiveInfo[key]?.desc, `缺少被动文案：${key}`);
+  }
+  assert.equal(db.config.passiveInfo.love_clean.name, '爱好干净');
+  assert.equal(db.config.passiveInfo.how_could_i_lose.name, '怎么会认输');
+  assert.equal(db.config.passiveInfo.power_of_heart.name, '心的力量');
+  assert.equal(db.config.passiveInfo.i_have_courage_too.name, '我也是有勇气的');
+  assert.equal(db.config.passiveInfo.believe_own_strength.name, '你已经可以相信自己的力量了');
+});
+
+test('朝日胜人·爱好干净：回合开始时没有减益状态获得 4 点护盾', () => {
+  const { b } = newBattle(1320, { protagonist: 'asahi_katsuto', mechId: 'falcon1', passives: ['love_clean'] });
+  assert.equal(b.v.block, 4, '首回合开始获得护盾');
+  b.v.block = 0;
+  b.beginPlayerTurn();
+  assert.equal(b.v.block, 4);
+  b.v.statuses.weak = 1;
+  b.v.block = 0;
+  b.beginPlayerTurn();
+  assert.equal(b.v.block, 0, '有减益状态时不获得护盾');
+});
+
+test('朝日胜人·怎么会认输：战斗开始和变身后各免疫一次减益', () => {
+  const { b } = newBattle(1321, { protagonist: 'asahi_katsuto', mechId: 'falcon1', passives: ['how_could_i_lose'] });
+  b.addStatus(b.v, 'weak', 1);
+  assert.equal(b.v.statuses.weak, undefined, '战斗开始后的首次减益无效');
+  assert.equal(b.zearthDebuffWardUsed, true);
+  b.addStatus(b.v, 'poison', 1);
+  assert.equal(b.v.statuses.poison, 1, '第二次减益正常生效');
+  b.transform();
+  b.addStatus(b.tiga, 'weak', 1);
+  assert.equal(b.tiga.statuses.weak, undefined, '变身后的首次减益无效');
+  b.addStatus(b.tiga, 'intel', 1);
+  assert.equal(b.tiga.statuses.intel, 1, '变身后的第二次减益正常生效');
+});
+
+test('朝日胜人·心的力量：每场战斗第 7 回合额外获得 2 点能量', () => {
+  const six = newBattle(1322, { protagonist: 'asahi_katsuto', mechId: 'falcon1', passives: ['power_of_heart'] }).b;
+  six.turn = 5;
+  six.v.energy = 0;
+  six.beginPlayerTurn();
+  assert.equal(six.v.energy, six.v.energyMax, '第 6 回合没有额外能量');
+  six.turn = 6;
+  six.v.energy = 0;
+  six.beginPlayerTurn();
+  assert.equal(six.v.energy, six.v.energyMax + 2);
+});
+
+test('朝日胜人·我也是有勇气的：没有减益状态时攻击卡每段伤害 +2', () => {
+  const make = (seed, debuffed) => {
+    const { b } = newBattle(seed, { protagonist: 'asahi_katsuto', mechId: 'falcon1', passives: ['i_have_courage_too'] });
+    const foe = b.enemies[0];
+    Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+    b.v.energy = 9;
+    if (debuffed) b.v.statuses.intel = 1;
+    b.piles.hand = [{ uid: 'courage' + seed, id: 'laser', mode: 'vehicle' }];
+    b.playCard(0, foe.uid);
+    return foe.hp;
+  };
+  assert.equal(make(1323, false), 91, '7 + 2');
+  assert.equal(make(1324, true), 93, '有减益状态时不加');
+});
+
+test('朝日胜人·你已经可以相信自己的力量了：变身解除减益并按种类给光明', () => {
+  const { b } = newBattle(1325, {
+    protagonist: 'asahi_katsuto',
+    mechId: 'falcon1',
+    passives: ['believe_own_strength'],
+  });
+  b.v.statuses = { weak: 1, poison: 2, stun: 1, strength: 1 };
+  b.transform();
+  assert.equal(b.tiga.statuses.weak, undefined);
+  assert.equal(b.tiga.statuses.poison, undefined);
+  assert.equal(b.tiga.statuses.stun, undefined);
+  assert.equal(b.tiga.statuses.strength, 1, '增益状态保留');
+  assert.equal(b.tiga.statuses.light, 3, '解除 3 种减益 → 3 回合光明');
+});
+
+test('神乐元气：五条被动文案与解锁配置已入库', () => {
+  const p = db.config.protagonists.find((x) => x.id === 'kagura_genki');
+  assert.deepEqual(p.passives, ['friends_power', 'new_century_hero', 'neos_courage', 'transcend_miracle', 'for_universe_future']);
+  assert.deepEqual(p.passiveCosts, [0, 120, 200, 320, 480]);
+  for (const key of p.passives) {
+    assert.ok(db.config.passiveInfo[key]?.name, `缺少被动名称：${key}`);
+    assert.ok(db.config.passiveInfo[key]?.desc, `缺少被动文案：${key}`);
+  }
+  assert.equal(db.config.passiveInfo.friends_power.name, '朋友的力量');
+  assert.equal(db.config.passiveInfo.new_century_hero.name, '新世纪的英雄');
+  assert.equal(db.config.passiveInfo.neos_courage.name, '体谅同伴的心与勇气');
+  assert.equal(db.config.passiveInfo.transcend_miracle.name, '超越奇迹');
+  assert.equal(db.config.passiveInfo.for_universe_future.name, '为了宇宙的未来');
+});
+
+test('神乐元气·朋友的力量：每回合第一张攻击卡后追加速度差 ×2', () => {
+  const { b } = newBattle(1330, { protagonist: 'kagura_genki', mechId: 'falcon1', passives: ['friends_power'] });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], spd: 0 });
+  b.v.energy = 9;
+  b.v.statuses = {};
+  b.speedTemp = 3;
+  const gap = Math.max(0, b.playerSpeed() - b.speedOf(foe));
+  assert.ok(gap > 0);
+  b.piles.hand = [
+    { uid: 'fp1', id: 'laser', mode: 'vehicle' },
+    { uid: 'fp2', id: 'laser', mode: 'vehicle' },
+  ];
+  b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 100 - 7 - gap * 2);
+  b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 100 - 7 - gap * 2 - 7, '第二张攻击卡不再追加');
+});
+
+test('神乐元气·新世纪的英雄：进入战斗或变身时获得 2 层加速', () => {
+  const { b } = newBattle(1331, { protagonist: 'kagura_genki', mechId: 'falcon1', passives: ['new_century_hero'] });
+  assert.equal(b.v.statuses.haste, 2);
+  b.v.statuses = {};
+  b.transform();
+  assert.equal(b.tiga.statuses.haste, 2);
+});
+
+test('神乐元气·体谅同伴的心与勇气：开始战斗 / 变身后首次受伤给力量与能源', () => {
+  const { b } = newBattle(1332, { protagonist: 'kagura_genki', mechId: 'falcon1', passives: ['neos_courage'] });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.statuses = {};
+  b.v.hp = b.v.maxHp;
+  b.v.block = 0;
+  b.dealDamage(b.v, 5, { attack: true, type: 'physical', attacker: foe });
+  assert.equal(b.v.statuses.strength, 3);
+  assert.equal(b.v.statuses.energy, 3);
+  b.dealDamage(b.v, 5, { attack: true, type: 'physical', attacker: foe });
+  assert.equal(b.v.statuses.strength, 3, '同一阶段只触发一次');
+  b.v.statuses = {};
+  b.transform();
+  b.tiga.statuses = {};
+  b.tiga.hp = b.tiga.maxHp;
+  b.tiga.block = 0;
+  b.dealDamage(b.tiga, 5, { attack: true, type: 'physical', attacker: foe });
+  assert.equal(b.tiga.statuses.strength, 3);
+  assert.equal(b.tiga.statuses.energy, 3);
+});
+
+test('神乐元气·超越奇迹：每回合首次连续两张攻击卡获得 1 层加速', () => {
+  const { b } = newBattle(1333, { protagonist: 'kagura_genki', mechId: 'falcon1', passives: ['transcend_miracle'] });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.energy = 9;
+  b.piles.hand = Array.from({ length: 3 }, (_, i) => ({ uid: 'tm' + i, id: 'laser', mode: 'vehicle' }));
+  b.playCard(0, foe.uid);
+  assert.equal(b.v.statuses.haste, undefined);
+  b.playCard(0, foe.uid);
+  assert.equal(b.v.statuses.haste, 1);
+  b.playCard(0, foe.uid);
+  assert.equal(b.v.statuses.haste, 1, '每回合只触发一次');
+});
+
+test('神乐元气·为了宇宙的未来：首次降到 25% 以下获得爆发与力量', () => {
+  const { b } = newBattle(1334, { protagonist: 'kagura_genki', mechId: 'falcon1', passives: ['for_universe_future'] });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.block = 0;
+  b.v.hp = Math.floor(b.v.maxHp * 0.5);
+  b.dealDamage(b.v, 36, { attack: true, type: 'physical', attacker: foe });
+  assert.equal(b.v.statuses.burst, 1);
+  assert.equal(b.v.statuses.strength, 1);
+  assert.equal(b.neosFutureUsed, true);
+  b.dealDamage(b.v, 1, { attack: true, type: 'physical', attacker: foe });
+  assert.equal(b.v.statuses.strength, 1, '每场战斗只触发一次');
+});
+
+test('光石息吹：五条被动文案与解锁配置已入库', () => {
+  const p = db.config.protagonists.find((x) => x.id === 'mitsuishi_ibuki');
+  assert.deepEqual(p.passives, ['wander_lost_home', 'earth_common_sense', 'battle_awakening', 'connected_to_you', 'even_light_years']);
+  assert.deepEqual(p.passiveCosts, [0, 120, 200, 320, 480]);
+  for (const key of p.passives) {
+    assert.ok(db.config.passiveInfo[key]?.name, `缺少被动名称：${key}`);
+    assert.ok(db.config.passiveInfo[key]?.desc, `缺少被动文案：${key}`);
+  }
+  assert.equal(db.config.passiveInfo.wander_lost_home.name, '失去故乡流浪');
+  assert.equal(db.config.passiveInfo.earth_common_sense.name, '地球常识便利贴');
+  assert.equal(db.config.passiveInfo.battle_awakening.name, '战斗的觉悟');
+  assert.equal(db.config.passiveInfo.connected_to_you.name, '与你相连');
+  assert.equal(db.config.passiveInfo.even_light_years.name, '即便数万光年');
+  assert.equal(db.config.statuses.link.name, '链接');
+});
+
+test('光石息吹·失去故乡流浪：战斗开始获得 2 层加速，变身后不重复触发', () => {
+  const { b } = newBattle(1340, { protagonist: 'mitsuishi_ibuki', mechId: 'falcon1', passives: ['wander_lost_home'] });
+  assert.equal(b.v.statuses.haste, 2);
+  b.v.statuses = {};
+  b.transform();
+  assert.equal(b.tiga.statuses.haste, undefined);
+});
+
+test('光石息吹·地球常识便利贴：每回合首次卡牌恢复时解除 1 种减益', () => {
+  const { b } = newBattle(1341, { protagonist: 'mitsuishi_ibuki', mechId: 'falcon1', passives: ['earth_common_sense'] });
+  b.v.energy = 9;
+  b.v.hp = b.v.maxHp - 20;
+  b.v.statuses = { weak: 1, poison: 1 };
+  b.piles.hand = [
+    { uid: 'r1', id: 'repair', mode: 'vehicle' },
+    { uid: 'r2', id: 'repair', mode: 'vehicle' },
+  ];
+  b.playCard(0);
+  assert.equal(b.v.statuses.weak, undefined);
+  assert.equal(b.v.statuses.poison, 1);
+  b.playCard(0);
+  assert.equal(b.v.statuses.poison, 1, '每回合只解除一次');
+});
+
+test('光石息吹·战斗的觉悟：击败敌人时抽 2 张牌', () => {
+  const { b } = newBattle(1342, { protagonist: 'mitsuishi_ibuki', mechId: 'falcon1', passives: ['battle_awakening'] });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 5, maxHp: 100, def: 0, block: 0, tags: [], alive: true });
+  b.piles.hand = [];
+  b.piles.draw = [
+    { uid: 'd1', id: 'laser', mode: 'vehicle' },
+    { uid: 'd2', id: 'laser', mode: 'vehicle' },
+  ];
+  b.piles.discard = [];
+  b.dealDamage(foe, 10, { attack: true, type: 'physical', attacker: b.v });
+  assert.equal(foe.alive, false);
+  assert.equal(b.piles.hand.length, 2);
+});
+
+test('光石息吹·与你相连：卡牌恢复 35% 获得链接，链接每次出牌回复 0.5%', () => {
+  const { b } = newBattle(1343, { protagonist: 'mitsuishi_ibuki', mechId: 'falcon1', passives: ['connected_to_you'] });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.energy = 9;
+  b.v.hp = b.v.maxHp - 40;
+  b.v.statuses = {};
+  b.rng.next = () => 0;
+  b.piles.hand = [
+    { uid: 'r1', id: 'repair', mode: 'vehicle' },
+    { uid: 'l1', id: 'laser', mode: 'vehicle' },
+  ];
+  b.playCard(0);
+  assert.equal(b.v.statuses.link, 1);
+  const heal = Math.max(1, Math.round(b.v.maxHp * 0.005));
+  const before = b.v.hp;
+  b.playCard(0, foe.uid);
+  assert.equal(b.v.hp, before + heal);
+  assert.equal(b.v.statuses.link, 1, '链接自回不触发与你相连');
+  b.decayStatuses(b.v);
+  assert.equal(b.v.statuses.link, undefined, '链接每回合结束衰减 1 层');
+});
+
+test('光石息吹·即便数万光年：卡牌恢复溢出转为护盾', () => {
+  const { b } = newBattle(1344, { protagonist: 'mitsuishi_ibuki', mechId: 'falcon1', passives: ['even_light_years'] });
+  b.v.energy = 9;
+  b.v.hp = b.v.maxHp - 5;
+  b.v.block = 0;
+  b.v.statuses = {};
+  b.piles.hand = [{ uid: 'r1', id: 'repair', mode: 'vehicle' }];
+  b.playCard(0);
+  assert.equal(b.v.hp, b.v.maxHp);
+  assert.equal(b.v.block, 7);
 });

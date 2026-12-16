@@ -121,6 +121,46 @@ async function main() {
 
   await evaluate(`window.__t = {
     wait: (ms) => new Promise((r) => setTimeout(r, ms)),
+    pointerEvent(type, pid, x, y) {
+      return new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        pointerId: pid,
+        pointerType: 'mouse',
+        button: 0,
+        buttons: type === 'pointerup' ? 0 : 1,
+        clientX: x,
+        clientY: y,
+      });
+    },
+    beginCardDrag(index) {
+      const card = document.querySelectorAll('.hand .card')[index];
+      if (!card) throw new Error('没有这张手牌');
+      const r = card.getBoundingClientRect();
+      const pid = 700 + index;
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      card.dispatchEvent(this.pointerEvent('pointerdown', pid, x, y));
+      window.dispatchEvent(this.pointerEvent('pointermove', pid, x, y - 30));
+      return pid;
+    },
+    dragCard(index, targetSelector) {
+      const card = document.querySelectorAll('.hand .card')[index];
+      if (!card) throw new Error('没有这张手牌');
+      const r = card.getBoundingClientRect();
+      const pid = 800 + index;
+      const x = r.left + r.width / 2;
+      const y = r.top + r.height / 2;
+      card.dispatchEvent(this.pointerEvent('pointerdown', pid, x, y));
+      const target = document.querySelector(targetSelector) || document.querySelector('.enemy-area');
+      if (!target) throw new Error('没有可放置的区域');
+      const tr = target.getBoundingClientRect();
+      const ex = tr.left + tr.width / 2;
+      const ey = tr.top + tr.height / 2;
+      window.dispatchEvent(this.pointerEvent('pointermove', pid, ex, ey));
+      window.dispatchEvent(this.pointerEvent('pointerup', pid, ex, ey));
+      return { pid, ex, ey };
+    },
     async playBattle() {
       const a = window.__app;
       a.fxScale = 0.06;
@@ -275,7 +315,7 @@ async function main() {
   if (battleStart.fuel !== 3) fail(`初始燃油应为 3，实际 ${battleStart.fuel}`);
   if (battleStart.hand !== 5) fail(`起手应为 5 张，实际 ${battleStart.hand}`);
 
-  // 2b. 选敌伤害预览：点一张需要选目标的攻击牌，每张敌人卡出现预计伤害；取消后状态不变
+  // 2b. 选敌伤害预览：拖动一张需要选目标的攻击牌，每张敌人卡出现预计伤害；取消后状态不变
   const previewTest = await evaluate(`(async () => {
     const a = window.__app;
     const b = a.battle;
@@ -298,7 +338,7 @@ async function main() {
     }
     const actor = b.phase === 'tiga' ? b.tiga : b.v;
     window.__pvBefore = { energy: actor.energy, hand: b.piles.hand.length, hp: b.enemies.map((e) => e.hp) };
-    document.querySelectorAll('.hand .card')[idx].click();
+    window.__t.beginCardDrag(idx);
     await wait(60);
     const target = b.enemies.find((e) => e.alive);
     const pv = target && a.selected >= 0 ? b.previewCard(a.selected, target.uid) : null;
@@ -319,7 +359,7 @@ async function main() {
       targetPanelTip: targetPanel?.getAttribute('data-tip') || '',
     };
   })()`);
-  if (previewTest.selected < 0) fail('点击需要选目标的卡牌后没有进入选敌状态');
+  if (previewTest.selected < 0) fail('拖动需要选目标的卡牌后没有进入选敌状态');
   else {
     if (!previewTest.panels.length) fail('选敌界面没有显示伤害预览');
     if (previewTest.expected && previewTest.targetMain !== previewTest.expected) {
@@ -336,19 +376,20 @@ async function main() {
   const previewCancel = await evaluate(`(() => {
     const a = window.__app;
     const b = a.battle;
-    a.selected = -1;
-    a.render();
+    a.cancelCardDrag();
     const actor = b.phase === 'tiga' ? b.tiga : b.v;
     const before = window.__pvBefore;
     return {
       stateSame: actor.energy === before.energy && b.piles.hand.length === before.hand && b.enemies.every((e, i) => e.hp === before.hp[i]),
       panels: document.querySelectorAll('.dmg-preview').length,
+      ghost: document.querySelectorAll('.card-ghost').length,
     };
   })()`);
   if (!previewCancel.stateSame) fail('取消选敌后手牌 / 能量 / 敌人耐久发生了变化');
   if (previewCancel.panels !== 0) fail('取消选敌后伤害预览仍然显示');
+  if (previewCancel.ghost !== 0) fail('取消选敌后拖动残影仍然显示');
 
-  // 3. 真实 DOM：点卡牌、结束回合
+  // 3. 真实 DOM：拖动卡牌、结束回合
   const domTest = await evaluate(`(async () => {
     const a = window.__app;
     const until = async (fn, ms = 4000) => {
@@ -364,12 +405,7 @@ async function main() {
     let played = false;
     if (idx >= 0) {
       const v = a.battle.canPlay(idx).view;
-      document.querySelectorAll('.hand .card')[idx].click();
-      await new Promise((r) => setTimeout(r, 150));
-      if (v.target && a.selected >= 0) {
-        const enemy = document.querySelector('.enemy-card.targetable');
-        if (enemy) enemy.click();
-      }
+      await window.__t.dragCard(idx, v.target ? '.enemy-card:not(.dead)' : '.enemy-area');
       await until(() => !a.busy, 3000);
       const actor2 = a.battle && a.battle.phase === 'tiga' ? a.battle.tiga : a.battle ? a.battle.v : null;
       played = !actor2 || actor2.energy < energyBefore || a.battle.piles.hand.length < handBefore;

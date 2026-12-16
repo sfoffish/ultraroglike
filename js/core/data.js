@@ -346,6 +346,7 @@ export function cardView(db, inst) {
     type: c.type,
     rarity: c.rarity,
     glyph: c.glyph || '？',
+    art: c.art || null,
     cost: c.cost,
     damageType: c.damageType || null,
     text,

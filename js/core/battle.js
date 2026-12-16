@@ -114,6 +114,25 @@ export class Battle {
     this.geedFirstCritUsed = false;
     this.geedVehicleSaveUsed = false;
     this.geedTigaSaveUsed = false;
+    // 飞世优马：每回合 / 每场状态
+    this.believeFirstUsedThisTurn = false;
+    this.myGivasUsedThisTurn = false;
+    this.nextCardDiscount = 0;
+    this.cardsPlayedThisTurn = 0;
+    // 比留间弦人 / 通用的卡牌伤害上下文
+    this.attackCardDamageContext = false;
+    this.blazarFirstAttackUsed = false;
+    this.blazarGuaranteedCrit = false;
+    this.blazarFullyBlockedUsed = false;
+    this.blazarLowHpUsed = false;
+    // 朝日胜人：每场战斗开始 / 变身后各有一次减益免疫
+    this.zearthDebuffWardUsed = false;
+    // 神乐元气：每场 / 每阶段、每回合状态
+    this.neosCourageUsed = false;
+    this.neosFutureUsed = false;
+    this.transcendMiracleUsedThisTurn = false;
+    // 光石息吹：每回合首次恢复牌
+    this.earthCommonSenseUsedThisTurn = false;
     // 凑家兄弟的每回合 / 每战状态
     this.scorecardFirstDefenseUsed = false;
     this.scorecardPending = false;
@@ -280,6 +299,36 @@ export class Battle {
       yourNameAndMine: plist.includes('your_name_and_mine'),
       bestFusion: plist.includes('best_fusion'),
       lightConnectingSkyAndEarth: plist.includes('light_connecting_sky_and_earth'),
+      // 飞世优马
+      believeFirst: plist.includes('believe_first'),
+      lunaSolis: plist.includes('luna_solis'),
+      releaseImagination: plist.includes('release_imagination'),
+      myGivas: plist.includes('my_givas'),
+      runYuma: plist.includes('run_yuma'),
+      // 比留间弦人
+      quickEscape: plist.includes('quick_escape'),
+      oreGaIKu: plist.includes('ore_ga_iku'),
+      firdran: plist.includes('firdran'),
+      togetherWithBlazar: plist.includes('together_with_blazar'),
+      iGoToo: plist.includes('i_go_too'),
+      // 朝日胜人
+      loveClean: plist.includes('love_clean'),
+      howCouldILose: plist.includes('how_could_i_lose'),
+      powerOfHeart: plist.includes('power_of_heart'),
+      iHaveCourageToo: plist.includes('i_have_courage_too'),
+      believeOwnStrength: plist.includes('believe_own_strength'),
+      // 神乐元气
+      friendsPower: plist.includes('friends_power'),
+      newCenturyHero: plist.includes('new_century_hero'),
+      neosCourage: plist.includes('neos_courage'),
+      transcendMiracle: plist.includes('transcend_miracle'),
+      forUniverseFuture: plist.includes('for_universe_future'),
+      // 光石息吹
+      wanderLostHome: plist.includes('wander_lost_home'),
+      earthCommonSense: plist.includes('earth_common_sense'),
+      battleAwakening: plist.includes('battle_awakening'),
+      connectedToYou: plist.includes('connected_to_you'),
+      evenLightYears: plist.includes('even_light_years'),
       // 红凯
       secondRateJustice: plist.includes('second_rate_justice'),
       holdingYourHand: plist.includes('holding_your_hand'),
@@ -590,6 +639,16 @@ export class Battle {
       }
     }
     this.beginPlayerTurn(true);
+    // 比留间弦人·上吧，布莱泽！：战斗开始时，每有 1 位羁绊获得 3 点护盾
+    // 放在 beginPlayerTurn 之后，避免被回合开始时的 v.block = 0 清掉。
+    if (this.passives.togetherWithBlazar) {
+      const n = this.run.bonds?.length || 0;
+      if (n > 0) {
+        this.gainBlock(this.v, n * 3);
+        this.fx.push({ kind: 'passive', name: '上吧，布莱泽！' });
+        this.logMsg(`「上吧，布莱泽！」：${n} 位羁绊，护盾 +${n * 3}`);
+      }
+    }
     this.applyStartAssist();
     return this.fx;
   }
@@ -633,6 +692,14 @@ export class Battle {
     this.formSwitchBenefitUsedThisTurn = false;
     this.hasteGrantedThisTurn = false;
     this.needleCritStrengthCount = 0;
+    this.believeFirstUsedThisTurn = false;
+    this.myGivasUsedThisTurn = false;
+    this.nextCardDiscount = 0;
+    this.cardsPlayedThisTurn = 0;
+    this.attackCardDamageContext = false;
+    this.blazarGuaranteedCrit = false;
+    this.transcendMiracleUsedThisTurn = false;
+    this.earthCommonSenseUsedThisTurn = false;
     // 连招类追击只看「本回合」的上一张卡
     this.lastCardId = null;
     this.prevCardId = null;
@@ -789,6 +856,12 @@ export class Battle {
         this.v.energy = Math.max(this.v.energy, 2);
         this.logMsg('「无悔的大罪」：本回合仍保留 2 点能量');
       }
+      // 朝日胜人·心的力量：第 7 回合额外获得 2 点能量
+      if (this.passives.powerOfHeart && this.turn === 7) {
+        this.v.energy += 2;
+        this.fx.push({ kind: 'passive', name: '心的力量' });
+        this.logMsg('「心的力量」：第 7 回合，额外获得 2 点能量');
+      }
       this.logMsg(`—— 第 ${this.turn} 回合 · 剩余${this.labels.fuel} ${this.fuel} ——`);
       this.tickPoison(this.v);
       if (this.checkEnd()) return;
@@ -798,11 +871,11 @@ export class Battle {
       const drawCount =
         this.mech.draw +
         (this.v.statuses.power_draw || 0) +
-        (first && this.passives.beginning ? 2 : 0) +
+        (first && this.passives.beginning ? 3 : 0) +
         (this.passives.morningStar && this.v.hp / this.v.maxHp < 0.5 ? 2 : 0) +
         (this.passives.proudOfLife && this.v.hp / this.v.maxHp > 0.75 ? 1 : 0) +
         ((this.run.bondAbilities || []).includes('kashiwa') ? 2 : 0);
-      if (first && this.passives.beginning) this.logMsg('「一切的开始」：第一回合多抽 2 张卡');
+      if (first && this.passives.beginning) this.logMsg('「一切的开始」：第一回合多抽 3 张卡');
       this.applyTurnBonds();
       this.drawCards(drawCount);
       this.flushBonusHand();
@@ -872,6 +945,12 @@ export class Battle {
       this.tiga.energy = Math.max(this.tiga.energy, 2);
       this.logMsg('「无悔的大罪」：本回合仍保留 2 点能量');
     }
+    // 朝日胜人·心的力量：第 7 回合额外获得 2 点能量
+    if (this.passives.powerOfHeart && this.turn === 7) {
+      this.tiga.energy += 2;
+      this.fx.push({ kind: 'passive', name: '心的力量' });
+      this.logMsg('「心的力量」：第 7 回合，额外获得 2 点能量');
+    }
     this.tickPoison(this.tiga);
     if (this.checkEnd()) return;
     // 装甲板吸能会把回合数抬到上限以上，这里用 turnsMax 保证回合编号从 1 开始
@@ -908,6 +987,8 @@ export class Battle {
     this.piles.hand = [];
     const target = this.actor;
     this.decayStatuses(target);
+    // 飞世优马·亚刻，释放你的想象力吧：回合结束时，每点未使用能量换 1 回合随机增益
+    this.applyReleaseImaginationEndTurn(target);
     // 凑家兄弟·妹妹与美魔女：本回合用过攻击卡与防御卡，回合结束获得力量 / 能源。
     if (this.passives.sisterAndWitch && this.usedAttackCardThisTurn && this.usedDefenseCardThisTurn) {
       this.addStatus(target, 'strength', 1);
@@ -1109,6 +1190,10 @@ export class Battle {
     const view = cardView(this.db, inst);
     const base = view.cost;
     let cost = Math.max(0, base - (this.costDown || 0));
+    // 我的吉巴斯：上一张带护盾效果的牌给出的下一张减费
+    if (this.nextCardDiscount) cost = Math.max(0, cost - this.nextCardDiscount);
+    // 跑起来，优马！：本回合第 4 张牌费用 -1
+    if (this.passives.runYuma && this.cardsPlayedThisTurn === 3) cost = Math.max(0, cost - 1);
     // 向勇敢的 MAT 战士致敬：燃油将尽、或奥特曼最后一个回合，所有卡只花 1 点
     if (this.passives.matSalute) {
       const fuelLow = this.phase === 'vehicle' && this.fuel <= 1;
@@ -1153,9 +1238,13 @@ export class Battle {
     this.lastCardId = view.id;
     this.cardCrit = false;
     actor.energy -= check.cost != null ? check.cost : view.cost;
+    // 我的吉巴斯给的下一张减费只作用一张牌，打出去后清空
+    if (this.nextCardDiscount) this.nextCardDiscount = 0;
     this.piles.hand.splice(index, 1);
     this.fx.push({ kind: 'card', card: view.name });
     this.logMsg(`使用「${view.name}」`);
+    // 光石息吹·链接：每次使用卡牌时恢复最大耐久 0.5%
+    this.applyLinkHeal();
 
     let target = null;
     if (view.target) {
@@ -1224,12 +1313,23 @@ export class Battle {
     }
     // 岚大助·不要射击，岚（进阶）：单段攻击卡伤害 +1
     this.cardSingleHit = this.isSingleHitAttack(view);
+    // 比留间弦人 / 通用：当前正在结算的是不是攻击卡伤害
+    const prevCardDamageContext = this.attackCardDamageContext;
+    this.attackCardDamageContext = view.type === 'attack';
+    if (this.passives.oreGaIKu && view.type === 'attack' && !this.blazarFirstAttackUsed) {
+      this.blazarFirstAttackUsed = true;
+      this.blazarGuaranteedCrit = true;
+      this.fx.push({ kind: 'passive', name: '我去解决' });
+      this.logMsg('「我去解决」：本场战斗第一张攻击卡必定暴击');
+    }
     // 明日见奏大·勇敢的战士啊：只统计当前这张攻击卡自身施加的不良状态。
     const prevDebuffContext = this.attackCardDebuffContext;
     this.attackCardDebuffContext = view.type === 'attack';
     this.attackCardDebuffRewarded = false;
     this.applyEffects(view, target);
     this.attackCardDebuffContext = prevDebuffContext;
+    // 神乐元气·朋友的力量：本回合第一张攻击卡造成伤害后追加速度差 ×2
+    this.applyFriendsPower(view, target, this.cardDamage > 0);
     // 凑家兄弟·奥特曼的打分表：首次防御卡后的下一张攻击卡追加一次 5 点追击。
     if (scorecardFollowup) {
       const follow = this.resolveTarget(target);
@@ -1297,7 +1397,10 @@ export class Battle {
         this.logMsg(`「火焰的图案」：${t.name} 炙蚀 +1`);
       }
     }
+    // 必定暴击只作用于本张攻击卡本体，不带给追击卡
+    this.blazarGuaranteedCrit = false;
     if (this.phase === 'tiga' || this.phase === 'vehicle') this.resolveFollowup(view, target);
+    this.attackCardDamageContext = prevCardDamageContext;
     // 凑家兄弟·三兄妹同心协力：本回合首次连续打出不同类别的攻击卡与防御卡。
     if (siblingPair) {
       this.siblingsTogetherUsedThisTurn = true;
@@ -1310,6 +1413,40 @@ export class Battle {
         this.logMsg('「三兄妹同心协力」：恢复 1 点能量，力量 +2、能源 +2');
       }
     }
+    // 神乐元气·超越奇迹：每回合首次连续打出两张攻击卡时获得 1 层加速
+    if (
+      this.passives.transcendMiracle &&
+      !this.transcendMiracleUsedThisTurn &&
+      category === 'attack' &&
+      previousCategory === 'attack'
+    ) {
+      this.transcendMiracleUsedThisTurn = true;
+      const cur = this.actor;
+      if (cur) {
+        this.addStatus(cur, 'haste', 1);
+        this.fx.push({ kind: 'passive', name: '超越奇迹' });
+        this.logMsg('「超越奇迹」：连续打出两张攻击卡，加速 +1');
+      }
+    }
+    // 飞世优马·我的吉巴斯：每回合首次打出带护盾效果的牌后，下一张牌费用 -1
+    if (
+      this.passives.myGivas &&
+      !this.myGivasUsedThisTurn &&
+      (view.effects || []).some((e) => e.type === 'block')
+    ) {
+      this.myGivasUsedThisTurn = true;
+      this.nextCardDiscount = (this.nextCardDiscount || 0) + 1;
+      this.fx.push({ kind: 'passive', name: '我的吉巴斯' });
+      this.logMsg('「我的吉巴斯」：本回合下一张牌费用 -1');
+    }
+    // 飞世优马·首先，要去相信：每回合首次打出 0 费牌后抽 1 张牌
+    if (this.passives.believeFirst && !this.believeFirstUsedThisTurn && check.cost === 0) {
+      this.believeFirstUsedThisTurn = true;
+      this.fx.push({ kind: 'passive', name: '首先，要去相信' });
+      this.logMsg('「首先，要去相信」：抽 1 张牌');
+      this.drawCards(1);
+    }
+    this.cardsPlayedThisTurn += 1;
     if (inst.temp) {
       // 每回合临时生成的切换卡不进牌堆（切换时牌堆整体重置）
     } else if (inst.mode === 'tiga') {
@@ -1390,7 +1527,10 @@ export class Battle {
     this.logMsg(`追击「${fv.name}」`);
     const savedSingle = this.cardSingleHit;
     this.cardSingleHit = this.isSingleHitAttack(fv);
+    const prevAttackContext = this.attackCardDamageContext;
+    this.attackCardDamageContext = fv.type === 'attack';
     this.applyEffects(fv, this.resolveTarget(target));
+    this.attackCardDamageContext = prevAttackContext;
     this.cardSingleHit = savedSingle;
   }
 
@@ -1763,11 +1903,11 @@ export class Battle {
           break;
         }
         case 'heal':
-          this.heal(this.actor, this.cardHeal(e.amount));
+          this.healFromCard(e.amount);
           break;
         case 'heal_pct': {
           const n = Math.floor((this.actor.maxHp * (e.amount || 0)) / 100);
-          if (n > 0) this.heal(this.actor, this.cardHeal(n));
+          if (n > 0) this.healFromCard(n);
           break;
         }
         case 'lose_hp':
@@ -1943,7 +2083,7 @@ export class Battle {
     return this.assist?.id || null;
   }
 
-  // 装甲车协战：奇数回合夏洛克车屏障 +4 护盾；偶数回合德拉姆车光束炮 +3 伤害；羁绊 > 3 时两者同时生效。
+  // 装甲车协战：奇数回合夏洛克车屏障 +2 护盾；偶数回合德拉姆车光束炮使炮火伤害 +1；羁绊 > 3 时两者同时生效。
   // 分离战术：胜利神鹰号 / 奥特飞鹰都用这里，把「未分离」的协战切成「分离后」的形态。
   enterSeparated() {
     if (this.separated) return;
@@ -2056,11 +2196,11 @@ export class Battle {
     if (id !== 'convoy') return;
     const both = this.run.bondCount() > 3;
     if (odd || both) {
-      this.gainBlock(this.v, 4);
+      this.gainBlock(this.v, 2);
       this.fx.push({ kind: 'assist', id: 'convoy', name: this.assist.name, text: '夏洛克车屏障' });
     }
     if (!odd || both) {
-      this.turnDamageBonus += 3;
+      this.turnDamageBonus += 1;
       this.fx.push({ kind: 'assist', id: 'convoy', name: this.assist.name, text: '德拉姆车光束炮' });
     }
   }
@@ -2114,19 +2254,17 @@ export class Battle {
     this.dealDamage(t, speed, { attack: true, type: 'physical', sources: ['飞鹰解体攻击'] });
   }
 
-  // 皮帕坦克：敌方有角色带护盾时，本回合伤害 +4。
-  pipaBonus() {
-    if (this.assistId() !== 'pipa') return 0;
-    if (!this.aliveEnemies().some((e) => (e.block || 0) > 0)) return 0;
-    return 4;
+  // 皮帕坦克：仅对当前带护盾的目标增伤。
+  pipaBonus(enemy) {
+    return this.assistId() === 'pipa' && enemy?.block > 0 ? 7 : 0;
   }
 
-  // 海豚号：受到伤害时 20% 降低 5 点并获得 1 回合弹药充足；每回合最多触发一次。
+  // 海豚号：受到伤害时 55% 降低 5 点并获得 1 回合弹药充足；每回合最多触发一次。
   tryDolphinSave(target, loss) {
     if (this.assistId() !== 'dolphin') return 0;
     if (!target || !target.isVehicle || target.hp <= 0) return 0;
     if (this.assistUsed.dolphin) return 0;
-    if (this.rng.next() * 100 >= 20) return 0;
+    if (this.rng.next() >= 0.55) return 0;
     this.assistUsed.dolphin = true;
     this.addStatus(target, 'ammo', 1);
     this.fx.push({ kind: 'assist', id: 'dolphin', name: this.assist.name });
@@ -2158,8 +2296,8 @@ export class Battle {
         src.push({ strength: '虚弱', energy: '空能', firepower: '弹尽' }[typeKey]);
       }
     }
-    if (this.turnDamageBonus) { d += this.turnDamageBonus; src.push('德拉姆车'); }
-    const pipa = this.pipaBonus();
+    if (this.turnDamageBonus && damageType === 'firepower') { d += this.turnDamageBonus; src.push('德拉姆车'); }
+    const pipa = this.pipaBonus(enemy);
     if (pipa) { d += pipa; src.push('皮帕坦克'); }
     if (this.assistId() === 'connery' && damageType === 'firepower') { d += 2; src.push('康纳利07'); }
     // 猎犬号巡逻：火力伤害 +2
@@ -2372,6 +2510,28 @@ export class Battle {
     if (this.passives.lightWarrior) {
       out.flat += 2;
       out.sources.push('光之战士');
+    }
+    // 比留间弦人·快往这边逃！：自身没有护盾时，攻击卡每段伤害 +1
+    if (
+      this.passives.quickEscape &&
+      this.attackCardDamageContext &&
+      actor &&
+      (actor === this.v || actor === this.tiga) &&
+      (actor.block || 0) <= 0
+    ) {
+      out.flat += 1;
+      out.sources.push('快往这边逃！');
+    }
+    // 朝日胜人·我也是有勇气的：自身没有减益状态时，攻击卡每段伤害 +2
+    if (
+      this.passives.iHaveCourageToo &&
+      this.attackCardDamageContext &&
+      actor &&
+      (actor === this.v || actor === this.tiga) &&
+      !this.isDebuffed(actor)
+    ) {
+      out.flat += 2;
+      out.sources.push('我也是有勇气的');
     }
     // 现在正是拯救地球之时：早田 / 诸星 / 乡 / 北斗每解锁一位，伤害 +1
     const allies = this.run.unlockedAllies || 0;
@@ -2607,6 +2767,48 @@ export class Battle {
       this.fx.push({ kind: 'passive', name: '连接天地的光' });
       this.logMsg('「连接天地的光」：光明 1 回合、能源 +1');
     }
+    // 飞世优马·皓月与灼日：回合开始时，随机获得 1 层力量、能源或炮火
+    if (this.passives.lunaSolis) {
+      const key = this.rng.pick(['strength', 'energy', 'firepower']);
+      this.addStatus(actor, key, 1);
+      this.fx.push({ kind: 'passive', name: '皓月与灼日' });
+      this.logMsg(`「皓月与灼日」：${this.cfg.statuses?.[key]?.name || key} +1`);
+    }
+    // 朝日胜人·爱好干净：回合开始时若自身没有减益状态，获得 4 点护盾
+    if (this.passives.loveClean && !this.isDebuffed(actor)) {
+      this.gainBlock(actor, 4);
+      this.fx.push({ kind: 'passive', name: '爱好干净' });
+      this.logMsg('「爱好干净」：自身没有减益状态，护盾 +4');
+    }
+    // 神乐元气·新世纪的英雄：进入战斗或变身时获得 2 层加速
+    if (this.passives.newCenturyHero && first) {
+      this.addStatus(actor, 'haste', 2);
+      this.fx.push({ kind: 'passive', name: '新世纪的英雄' });
+      this.logMsg('「新世纪的英雄」：加速 +2');
+    }
+    // 光石息吹·失去故乡流浪：只在战斗开始时获得 2 层加速，变身后不重复触发
+    if (this.passives.wanderLostHome && first && this.phase === 'vehicle') {
+      this.addStatus(actor, 'haste', 2);
+      this.fx.push({ kind: 'passive', name: '失去故乡流浪' });
+      this.logMsg('「失去故乡流浪」：加速 +2');
+    }
+  }
+
+  // 飞世优马·亚刻，释放你的想象力吧：回合结束时，每有 1 点未使用能量，
+  // 随机获得 1 回合弹药充足 / 爆发 / 光剑。
+  applyReleaseImaginationEndTurn(actor = this.actor) {
+    if (!this.passives.releaseImagination || !actor) return;
+    const unused = Math.max(0, Math.floor(actor.energy || 0));
+    if (unused <= 0) return;
+    const pool = ['ammo', 'burst', 'light_sword'];
+    const gained = [];
+    for (let i = 0; i < unused; i++) {
+      const key = this.rng.pick(pool);
+      this.addStatus(actor, key, 1);
+      gained.push(this.cfg.statuses?.[key]?.name || key);
+    }
+    this.fx.push({ kind: 'passive', name: '亚刻，释放你的想象力吧' });
+    this.logMsg(`「亚刻，释放你的想象力吧」：${unused} 点未使用能量 → ${gained.join('、')}`);
   }
 
   // 疗伤的石之翼：本回合没有获得护盾时，回合结束恢复 0.5% 最大耐久（至少 1 点）
@@ -2662,6 +2864,14 @@ export class Battle {
     this.logMsg(`「它自由了」：剩下的 ${rest.length} 名敌人眩晕 1 回合`);
   }
 
+  // 光石息吹·战斗的觉悟：击败敌人时抽 2 张牌。
+  onEnemyDefeated() {
+    if (!this.passives.battleAwakening) return;
+    this.fx.push({ kind: 'passive', name: '战斗的觉悟' });
+    this.logMsg('「战斗的觉悟」：击败敌人，抽 2 张牌');
+    this.drawCards(2);
+  }
+
   // 动态把一张卡加进手牌（不进牌堆，回合结束自动消失）。
   // 续命类被动通常在敌方阶段触发，此时手牌已经弃掉，先排队、等下一回合抽完牌再补进来。
   addCardToHand(id) {
@@ -2685,6 +2895,8 @@ export class Battle {
 
   // 暴击率：基础值 + 每层「锐视」5%（机体阶段拿到的锐视会带进迪迦形态）+ 蓄力 + 形态加成
   critChanceOf(actor = this.actor) {
+    // 比留间弦人·我去解决：本场第一张攻击卡必定暴击
+    if (this.blazarGuaranteedCrit && actor && (actor === this.v || actor === this.tiga)) return 100;
     let sight = actor?.statuses?.keen_sight || 0;
     if (actor && actor !== this.v) sight += this.v?.statuses?.keen_sight || 0;
     // 蓄力对机体与奥特曼都生效（机体侧的来源见鹰号「高能激光」）；形态暴击只属于奥特曼形态
@@ -2863,6 +3075,7 @@ export class Battle {
       e.alive = false;
       this.fx.push({ kind: 'death', target: e.uid });
       this.logMsg(`「只要肯去相信」：${e.name} 退场，视为击败`);
+      this.onEnemyDefeated();
     }
     this.checkEnd();
   }
@@ -2964,6 +3177,64 @@ export class Battle {
     this.gainBlock(target, 15);
     this.fx.push({ kind: 'passive', name: '我在握着你的手' });
     this.logMsg('「我在握着你的手」：耐久降至 30% 以下，获得 15 点护盾');
+    return true;
+  }
+
+  // 比留间弦人·我也一起去：每场战斗首次耐久降至 50% 以下时，获得 1 回合反击与 2 层力量。
+  tryBlazarRage(target, beforeHp) {
+    if (!this.passives.iGoToo || this.blazarLowHpUsed) return false;
+    if (!target || (target !== this.v && target !== this.tiga)) return false;
+    if (target.hp <= 0 || target.maxHp <= 0 || beforeHp == null) return false;
+    if (!(beforeHp * 2 > target.maxHp && target.hp * 2 <= target.maxHp)) return false;
+    this.blazarLowHpUsed = true;
+    this.addStatus(target, 'thorns', 1);
+    this.addStatus(target, 'strength', 2);
+    this.fx.push({ kind: 'passive', name: '我也一起去' });
+    this.logMsg(`「我也一起去」：${target.name} 耐久降至 50% 以下，获得 1 回合反击与 2 层力量`);
+    return true;
+  }
+
+  // 神乐元气·朋友的力量：每回合第一张攻击卡造成伤害后，额外追加速度差 ×2 的伤害。
+  applyFriendsPower(view, target, landed) {
+    if (!this.passives.friendsPower || view.type !== 'attack' || this.attackCardsThisTurn !== 1 || !landed) return;
+    const t = this.resolveTarget(target);
+    if (!t) return;
+    const gap = Math.max(0, this.playerSpeed() - this.speedOf(t));
+    if (gap <= 0) return;
+    const amount = gap * 2;
+    this.fx.push({ kind: 'passive', name: '朋友的力量' });
+    this.logMsg(`「朋友的力量」：速度差 ${gap}，追加 ${amount} 点伤害`);
+    this.dealDamage(t, amount, {
+      attack: true,
+      type: view.damageType || 'physical',
+      sources: ['朋友的力量'],
+    });
+  }
+
+  // 神乐元气·体谅同伴的心与勇气：战斗开始 / 变身后首次受到伤害后，力量与能源各 +3。
+  tryNeosCourage(target) {
+    if (!this.passives.neosCourage || this.neosCourageUsed) return false;
+    if (!target || (target !== this.v && target !== this.tiga)) return false;
+    if ((target.hp || 0) <= 0) return false;
+    this.neosCourageUsed = true;
+    this.addStatus(target, 'strength', 3);
+    this.addStatus(target, 'energy', 3);
+    this.fx.push({ kind: 'passive', name: '体谅同伴的心与勇气' });
+    this.logMsg('「体谅同伴的心与勇气」：受到伤害后，力量 +3、能源 +3');
+    return true;
+  }
+
+  // 神乐元气·为了宇宙的未来：每场战斗首次降至 25% 以下时，获得 1 回合爆发与 1 层力量。
+  tryNeosFuture(target, beforeHp) {
+    if (!this.passives.forUniverseFuture || this.neosFutureUsed) return false;
+    if (!target || (target !== this.v && target !== this.tiga)) return false;
+    if (target.hp <= 0 || target.maxHp <= 0 || beforeHp == null) return false;
+    if (!(beforeHp * 4 > target.maxHp && target.hp * 4 <= target.maxHp)) return false;
+    this.neosFutureUsed = true;
+    this.addStatus(target, 'burst', 1);
+    this.addStatus(target, 'strength', 1);
+    this.fx.push({ kind: 'passive', name: '为了宇宙的未来' });
+    this.logMsg(`「为了宇宙的未来」：${target.name} 耐久降至 25% 以下，获得 1 回合爆发与 1 层力量`);
     return true;
   }
 
@@ -3180,6 +3451,34 @@ export class Battle {
     target.hp -= loss;
     // 红凯·我在握着你的手：首次因伤害跌破 30% 时获得 15 护盾
     this.tryHoldingHand(target, beforeHp);
+    // 比留间弦人·我也一起去：首次降至 50% 以下时获得反击与力量
+    this.tryBlazarRage(target, beforeHp);
+    // 神乐元气·体谅同伴的心与勇气：首次受到伤害后获得力量与能源
+    if (loss > 0) this.tryNeosCourage(target);
+    // 神乐元气·为了宇宙的未来：首次降至 25% 以下时获得爆发与力量
+    this.tryNeosFuture(target, beforeHp);
+    // 比留间弦人·法多兰：首次有敌方伤害被护盾完全吸收时，判定 10 次，每次 50% 给攻击者 1 层炙蚀
+    if (
+      this.passives.firdran &&
+      !this.blazarFullyBlockedUsed &&
+      opts.attack &&
+      isPlayerTarget &&
+      blocked > 0 &&
+      loss === 0 &&
+      attacker &&
+      attacker.isPlayer === false
+    ) {
+      this.blazarFullyBlockedUsed = true;
+      this.fx.push({ kind: 'passive', name: '法多兰' });
+      let stacks = 0;
+      for (let i = 0; i < 10; i++) if (this.rng.next() < 0.5) stacks += 1;
+      if (stacks > 0) {
+        this.addStatus(attacker, 'poison', stacks);
+        this.logMsg(`「法多兰」：攻击被护盾完全吸收，判定 10 次命中 ${stacks} 次，${attacker.name} 炙蚀 +${stacks}`);
+      } else {
+        this.logMsg('「法多兰」：攻击被护盾完全吸收，判定 10 次没有命中炙蚀');
+      }
+    }
     // 真中剑悟·真的特利迦奥特曼：被敌人击破护盾时获得 1 回合光明
     if (
       this.passives.trueUltraman &&
@@ -3388,6 +3687,7 @@ export class Battle {
         target.alive = false;
         this.fx.push({ kind: 'death', target: target.uid });
         this.itsFreeStun();
+        this.onEnemyDefeated();
         // 背负败者的怨念：溢出的伤害翻倍砸向剩下的敌人
         if (this.passives.grudge && overkill > 0 && !opts.grudgeChain) {
           const rest = this.aliveEnemies();
@@ -3514,6 +3814,57 @@ export class Battle {
     if (gained > 0) this.fx.push({ kind: 'heal', target: target.uid, amount: gained });
   }
 
+  // 光石息吹：使用恢复耐久的卡牌时触发「地球常识便利贴 / 与你相连 / 即便数万光年」。
+  healFromCard(n) {
+    const actor = this.actor;
+    if (!actor || !(n > 0)) return;
+    const amount = this.cardHeal(n);
+    if (amount <= 0) return;
+    const before = actor.hp;
+    this.heal(actor, amount);
+    const gained = actor.hp - before;
+
+    // 地球常识便利贴：每回合首次使用恢复牌时，解除 1 种减益
+    if (this.passives.earthCommonSense && !this.earthCommonSenseUsedThisTurn) {
+      this.earthCommonSenseUsedThisTurn = true;
+      const removed = this.cleanseOne(actor, true);
+      this.fx.push({ kind: 'passive', name: '地球常识便利贴' });
+      this.logMsg(
+        removed
+          ? `「地球常识便利贴」：使用恢复牌，解除${this.cfg.statuses?.[removed]?.name || removed}`
+          : '「地球常识便利贴」：使用恢复牌，但没有可解除的减益状态'
+      );
+    }
+
+    // 与你相连：使用卡牌恢复耐久时，35% 获得 1 回合链接
+    if (this.passives.connectedToYou && gained > 0 && this.rng.next() * 100 < 35) {
+      this.addStatus(actor, 'link', 1);
+      this.fx.push({ kind: 'passive', name: '与你相连' });
+      this.logMsg('「与你相连」：恢复耐久，获得 1 回合链接');
+    }
+
+    // 即便数万光年：卡牌恢复的溢出部分改为等量护盾
+    if (this.passives.evenLightYears && amount > gained) {
+      const overflow = amount - gained;
+      this.gainBlock(actor, overflow);
+      this.fx.push({ kind: 'passive', name: '即便数万光年', text: `溢出 ${overflow} → 护盾` });
+      this.logMsg(`「即便数万光年」：溢出 ${overflow} 点恢复量转为护盾`);
+    }
+  }
+
+  // 链接：每次使用卡牌时恢复最大耐久 0.5%（至少 1 点）。
+  applyLinkHeal() {
+    const actor = this.actor;
+    if (!actor || !(actor.statuses?.link > 0)) return;
+    const before = actor.hp;
+    this.heal(actor, Math.max(1, Math.round(actor.maxHp * 0.005)));
+    const gained = actor.hp - before;
+    if (gained > 0) {
+      this.fx.push({ kind: 'passive', name: '链接' });
+      this.logMsg(`「链接」：恢复 ${gained} 点耐久`);
+    }
+  }
+
   gainBlock(target, amount, opts = {}) {
     if (!target || amount <= 0) return;
     let add = amount + (target.statuses.dexterity || 0);
@@ -3535,13 +3886,16 @@ export class Battle {
     this.fx.push({ kind: 'block', target: target.uid, amount: add });
   }
 
-  cleanseOne(target) {
-    const keys = ['poison', 'weak', 'vulnerable', 'imbalance', 'freeze', 'paralyze', 'petrify'];
+  cleanseOne(target, anyDebuff = false) {
+    const keys = anyDebuff
+      ? Object.keys(this.cfg.statuses || {}).filter((k) => this.cfg.statuses[k]?.type === 'debuff')
+      : ['poison', 'weak', 'vulnerable', 'imbalance', 'freeze', 'paralyze', 'petrify'];
     const key = keys.find((k) => target.statuses[k]);
-    if (!key) return;
+    if (!key) return null;
     delete target.statuses[key];
     this.fx.push({ kind: 'cleanse', target: target.uid, status: key });
     this.logMsg(`解除 ${this.cfg.statuses[key]?.name || key}`);
+    return key;
   }
 
   addStatus(target, key, amount, opts = {}) {
@@ -3618,6 +3972,19 @@ export class Battle {
     ) {
       this.fx.push({ kind: 'status_block', target: target.uid, status: key });
       this.logMsg('「我的心绝无虚假」：干扰无效');
+      return;
+    }
+    // 朝日胜人·怎么会认输：每场战斗开始或变身后，首次被施加减益状态时无效
+    if (
+      isPlayerTarget &&
+      amount > 0 &&
+      this.passives.howCouldILose &&
+      !this.zearthDebuffWardUsed &&
+      this.cfg.statuses?.[key]?.type === 'debuff'
+    ) {
+      this.zearthDebuffWardUsed = true;
+      this.fx.push({ kind: 'status_block', target: target.uid, status: key });
+      this.logMsg(`「怎么会认输」：${this.cfg.statuses?.[key]?.name || key}无效`);
       return;
     }
     // 北斗星司 & 南夕子的羁绊会在玩家侧被上状态时回应
@@ -3798,7 +4165,7 @@ export class Battle {
     const isPlayerTarget = target === this.v || target === this.tiga;
     // 迫水真吾·衷心的话语：能源大于 4 时，力量与炮火每回合不再衰减
     const holdPower = this.passives.heartfeltWords && isPlayerTarget && (target.statuses.energy || 0) > 4;
-    for (const key of ['strength', 'energy', 'firepower', 'weakness', 'out_of_ammo', 'power_drain', 'stall', 'vulnerable', 'weak', 'imbalance', 'light', 'radiance', 'ammo', 'lifesteal', 'weathering', 'keen_sight', 'haste', 'crit_up', 'thorns', 'burst', 'light_sword', 'ally']) {
+    for (const key of ['strength', 'energy', 'firepower', 'weakness', 'out_of_ammo', 'power_drain', 'stall', 'vulnerable', 'weak', 'imbalance', 'light', 'radiance', 'ammo', 'lifesteal', 'weathering', 'keen_sight', 'haste', 'link', 'crit_up', 'thorns', 'burst', 'light_sword', 'ally']) {
       // 玩家这边的反击要撑过敌方阶段，交给 endTurn 里的 decayCounter 结算
       if (key === 'thorns' && (target === this.v || target === this.tiga)) continue;
       if (target.freshStatuses && target.freshStatuses.has(key)) continue;
@@ -3854,6 +4221,9 @@ export class Battle {
       const beforeHp = target.hp;
       target.hp -= dmg;
       this.tryHoldingHand(target, beforeHp);
+      this.tryBlazarRage(target, beforeHp);
+      this.tryNeosCourage(target);
+      this.tryNeosFuture(target, beforeHp);
       this.fx.push({ kind: 'damage', target: target.uid, amount: dmg, blocked: 0 });
     }
     target.statuses.poison = p - 1 - this.tagValue(target, 'poison_extra');
@@ -3879,6 +4249,7 @@ export class Battle {
         target.alive = false;
         this.fx.push({ kind: 'death', target: target.uid });
         this.itsFreeStun();
+        this.onEnemyDefeated();
         this.checkEnd();
       }
     }
@@ -3939,6 +4310,16 @@ export class Battle {
         this.logMsg(`「不要忘了你就是你」：把 ${moved.length} 个不良状态甩给了敌方`);
       }
     }
+    // 朝日胜人·你已经可以相信自己的力量了：变身时解除所有减益，每种换 1 回合光明
+    let believeCleansed = 0;
+    if (this.passives.believeOwnStrength) {
+      for (const k of Object.keys(carried)) {
+        if ((carried[k] || 0) > 0 && this.cfg.statuses?.[k]?.type === 'debuff') {
+          delete carried[k];
+          believeCleansed += 1;
+        }
+      }
+    }
     for (const k of ['stun', 'freeze', 'petrify', 'paralyze']) {
       if (carried[k]) {
         delete carried[k];
@@ -3959,6 +4340,15 @@ export class Battle {
       this.v.statuses = {};
       this.v.freshStatuses = null;
     }
+    if (believeCleansed > 0) {
+      this.addStatus(this.tiga, 'light', believeCleansed);
+      this.fx.push({ kind: 'passive', name: '你已经可以相信自己的力量了' });
+      this.logMsg(`「你已经可以相信自己的力量了」：解除 ${believeCleansed} 种减益状态，光明 ${believeCleansed} 回合`);
+    }
+    // 变身后重新获得一次「怎么会认输」的首次减益免疫
+    this.zearthDebuffWardUsed = false;
+    // 变身后重新获得一次「体谅同伴的心与勇气」的首次受伤奖励
+    this.neosCourageUsed = false;
     this.turn = 0;
     this.switchCount = 0;
     this.formBranch = null;

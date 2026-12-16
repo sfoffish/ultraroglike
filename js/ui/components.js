@@ -192,7 +192,24 @@ export function cardEl(app, inst, opts = {}) {
     },
     h('div', { class: 'cost' }, shownCost),
     h('div', { class: view.name.length >= 6 ? 'cname long' : 'cname' }, view.name),
-    h('div', { class: 'cart' }, view.glyph),
+    h(
+      'div',
+      { class: view.art ? 'cart art' : 'cart' },
+      view.art
+        ? h('img', {
+            class: 'cart-art',
+            src: view.art,
+            alt: '',
+            draggable: false,
+            decoding: 'async',
+            onerror: (e) => {
+              const wrap = e.currentTarget.parentNode;
+              wrap.classList.remove('art');
+              wrap.textContent = view.glyph;
+            },
+          })
+        : view.glyph
+    ),
     h('div', { class: 'ctext' }, view.text),
     h(
       'div',

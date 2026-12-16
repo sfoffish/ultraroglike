@@ -50,6 +50,15 @@ export function normalizeMeta(raw) {
   const meta = emptyMeta();
   if (!raw || typeof raw !== 'object') return meta;
   meta.light = Math.max(0, Math.floor(Number(raw.light) || 0));
+  const daily = raw.daily;
+  if (daily && Number.isSafeInteger(daily.count) && daily.count > 0 &&
+      typeof daily.last === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(daily.last) &&
+      Number.isFinite(Date.parse(daily.last)) && new Date(daily.last).toISOString().startsWith(daily.last)) {
+    meta.daily = { last: daily.last, count: daily.count };
+    for (const key of ['mech', 'passive', 'host']) {
+      meta.daily[key] = Number.isSafeInteger(daily[key]) && daily[key] > 0 ? daily[key] : 0;
+    }
+  }
   const src = raw.protagonists && typeof raw.protagonists === 'object' ? raw.protagonists : {};
   for (const [id, val] of Object.entries(src)) {
     if (!val || typeof val !== 'object') continue;
@@ -211,17 +220,22 @@ export function orderedProtagonists(meta, db, scenarioId = '') {
   return [...unlocked, ...trial, ...locked];
 }
 
-export function unlockProtagonist(meta, db, id) {
+// 获得人间体时保留此前用晋升券投入的进度；初始机体与第一条被动照旧无条件发放。
+function grantedHostRecord(def, prior = {}) {
+  const mechs = def.mechs || [];
+  const passives = def.passives || [];
+  const owned = [...new Set([...(prior.owned || []), ...mechs.slice(0, 1)])].filter((id) => mechs.includes(id));
+  const learned = [...new Set([...(prior.passives || []), ...passives.slice(0, 1)])].filter((id) => passives.includes(id));
+  return { ...prior, unlocked: true, owned, passives: learned };
+}
+
+export function unlockProtagonist(meta, db, id, { free = false } = {}) {
   const def = protagonistDef(db, id);
   if (!def || def.locked || protagonistUnlocked(meta, db, id)) return { ok: false, reason: '不可解锁' };
-  const cost = def.unlockCost || 0;
+  const cost = free ? 0 : def.unlockCost || 0;
   if (meta.light < cost) return { ok: false, reason: '光粒子不足' };
   meta.light -= cost;
-  meta.protagonists[id] = {
-    unlocked: true,
-    owned: (def.mechs || []).slice(0, 1),
-    passives: (def.passives || []).slice(0, 1),
-  };
+  meta.protagonists[id] = grantedHostRecord(def, meta.protagonists[id]);
   return { ok: true, cost };
 }
 
@@ -274,11 +288,7 @@ export function claimUltraLight(meta, db, rawName) {
   const pool = ultraLightCandidates(db).filter((p) => !protagonistUnlocked(meta, db, p.id));
   if (!pool.length) return { ok: false, reason: '已经开放的人间体都已解锁' };
   const host = pool[nameIndex(name, pool.length)];
-  meta.protagonists[host.id] = {
-    unlocked: true,
-    owned: (host.mechs || []).slice(0, 1),
-    passives: (host.passives || []).slice(0, 1),
-  };
+  meta.protagonists[host.id] = grantedHostRecord(host, meta.protagonists[host.id]);
   meta.ultraLight = { used: true, name, host: host.id, at: Date.now() };
   return { ok: true, name, host };
 }
@@ -358,19 +368,19 @@ export function mechCost(db, mech) {
   return table[mech.tier - 1] ?? 0;
 }
 
-export function canUpgradeMech(meta, db, protagonistId) {
+export function canUpgradeMech(meta, db, protagonistId, { free = false } = {}) {
   const next = nextMech(meta, db, protagonistId);
   if (!next) return { ok: false, reason: '已是最高级机体' };
-  const cost = mechCost(db, next);
+  const cost = free ? 0 : mechCost(db, next);
   if (meta.light < cost) return { ok: false, reason: `光粒子不足（需要 ${cost}）`, cost, mech: next };
   return { ok: true, cost, mech: next };
 }
 
-export function upgradeMech(meta, db, protagonistId) {
-  const check = canUpgradeMech(meta, db, protagonistId);
+export function upgradeMech(meta, db, protagonistId, options) {
+  const check = canUpgradeMech(meta, db, protagonistId, options);
   if (!check.ok) return check;
   meta.light -= check.cost;
-  const rec = meta.protagonists[protagonistId] || { unlocked: true, owned: [] };
+  const rec = meta.protagonists[protagonistId] || { unlocked: false, owned: [] };
   const owned = new Set(rec.owned || []);
   for (const id of ownedMechIds(meta, db, protagonistId)) owned.add(id);
   owned.add(check.mech.id);
@@ -407,19 +417,19 @@ export function passiveCost(db, protagonistId, key) {
   return table[i] ?? 0;
 }
 
-export function canUnlockPassive(meta, db, protagonistId) {
+export function canUnlockPassive(meta, db, protagonistId, { free = false } = {}) {
   const key = nextPassive(meta, db, protagonistId);
   if (!key) return { ok: false, reason: '被动已全部解锁' };
-  const cost = passiveCost(db, protagonistId, key);
+  const cost = free ? 0 : passiveCost(db, protagonistId, key);
   if (meta.light < cost) return { ok: false, reason: `光粒子不足（需要 ${cost}）`, cost, key };
   return { ok: true, cost, key };
 }
 
-export function unlockPassive(meta, db, protagonistId) {
-  const check = canUnlockPassive(meta, db, protagonistId);
+export function unlockPassive(meta, db, protagonistId, options) {
+  const check = canUnlockPassive(meta, db, protagonistId, options);
   if (!check.ok) return check;
   meta.light -= check.cost;
-  const rec = meta.protagonists[protagonistId] || { unlocked: true, owned: [], passives: [] };
+  const rec = meta.protagonists[protagonistId] || { unlocked: false, owned: [], passives: [] };
   const owned = new Set(unlockedPassives(meta, db, protagonistId));
   owned.add(check.key);
   meta.protagonists[protagonistId] = { ...rec, passives: [...owned] };

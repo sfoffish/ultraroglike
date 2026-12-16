@@ -44,7 +44,7 @@
 - 敌人卡片的「攻 / 防 / 速」都带 `data-tip`：`js/ui/screens/battle.js` 的 `enemyStatTips(b, e)` 按当前 Battle 现算——攻→暴击率与算式、防→减伤百分比与基础+词条拆分（光明无视、装甲破损 +50%、机械 dr）、速→速度评级 / 有效速度（含失衡/减速/迅捷）、负评级的连击 miss 率与「最快目标」用途。
 - 玩家面板新增「暴击」一行，同一套算式拆成 基础 + 瞄准 + 羁绊 + 被动 + 锐视 + 蓄力。
 - 提示气泡走 `js/ui/tooltip.js`：`data-tip` 第一行是标题，`\n` 换行其余是正文（CSS `white-space: pre-line`）。
-- **选敌伤害预览**：点击需要目标的牌后，`Battle.previewCard(index, targetUid)` 在深拷贝的影子战斗（`_previewClone`，只读共享 db / 模板）里按当前状态试打这张牌：每段必中、不触发概率事件，普通与全暴击各试算一次。返回 `normal / crit`（`total / hpLoss / blocked / lethal / hits`）、`critChance`、`hitChances`。`battleScreen` 把 `.dmg-preview` 绝对定位在敌人立绘上（桌面 `top:44px` 避开顶栏，手机 `top:6px`）：显示预计伤害、暴击线、护盾吸收 / 耐久 / 击杀；悬停看逐段命中率与「随机追加 / 持续伤害不计入」说明。必定触发的追击、协战追加、破盾追伤、引爆器等由真实 `playCard` 自然计入，随机追加不计。选敌提示已移到结束回合按钮下方（`.hint.targeting-hint`），不再盖住预览。相关用例在 `tests/engine.test.mjs` 末尾（伤害预览分组）与 `tests/browser-smoke.mjs` 的 2b 段。
+- **卡牌拖动与选敌伤害预览**：手牌靠拖动打出——无需目标的牌丢到中间敌人区域（`.enemy-area`）松手，需要目标的牌丢到目标怪兽卡上松手；`App.beginCardDrag / moveCardDrag / endCardDrag` 用 Pointer Events 实现，拖动中在 `window` 上继续监听（渲染替换原手牌后仍能收尾），触屏横向滑动仍留给手牌滚动。拖动一张需要目标的牌时，`Battle.previewCard(index, targetUid)` 在深拷贝的影子战斗（`_previewClone`，只读共享 db / 模板）里按当前状态试打这张牌：每段必中、不触发概率事件，普通与全暴击各试算一次。返回 `normal / crit`（`total / hpLoss / blocked / lethal / hits`）、`critChance`、`hitChances`。`battleScreen` 把 `.dmg-preview` 绝对定位在敌人立绘上（桌面 `top:44px` 避开顶栏，手机 `top:6px`）：显示预计伤害、暴击线、护盾吸收 / 耐久 / 击杀；悬停看逐段命中率与「随机追加 / 持续伤害不计入」说明。必定触发的追击、协战追加、破盾追伤、引爆器等由真实 `playCard` 自然计入，随机追加不计。选敌提示已移到结束回合按钮下方（`.hint.targeting-hint`），不再盖住预览。相关用例在 `tests/browser-smoke.mjs` 的 2b 段（拖动预览）与 3 段（真实拖动出牌）。
 
 ### 敌方行动意图
 - `rollIntent(e)` 按 `actions` 把这一回合的行动排成 `e.plans`（多动敌人 2 条，如加坦杰厄 / 迪莫杰厄 / 强博王 / 古兰特王）。
@@ -102,8 +102,8 @@
 - 五被动：超古代基因、既是光、也是人、根本赢不了、变成光。
 - 六羁绊：丽娜、新城、居间、宗方、崛井、野瑞。
 - 宗方冷热光束：开局 5 伤，30% 破甲、15% 冻结；进阶给攻击者光明。
-- 飞燕EX-J 皮帕：敌人有盾时 +4；破盾追加 10。
-- 雅格迪斯 海豚：受伤 20% 减 5 并给弹药，每回合一次。
+- 飞燕EX-J 皮帕：仅对有盾目标伤害 +7；破盾追加 10。
+- 雅格迪斯 海豚：受伤 55% 减 5 并给弹药，每回合一次。
 - 根本赢不了：自身耐久 < 所有敌人当前耐久之和时，攻击 +已招募羁绊数；迪迦受伤减 floor(有效羁绊/2)，进阶羁绊算 2 人。
 - 变成光：概率给敌我所有角色光明/光芒。
 
@@ -203,15 +203,15 @@
 - 斯特利姆借用奥特兄弟的光线：`g_specium`（银河版斯派修姆，2 费 25，**不带**千兆追击）、`s_emerium`（赛文）、`a_metallium`（艾斯，2 费 18 + 破甲，新卡）。初代自己的 `u_specium` 仍保留「能源 >3 追 `u_giga_specium`」，两张同名卡是刻意分开的。卡的 `form` 字段只是归类，不限制谁能用——盖亚的屏障卡也跨形态共用。
 
 ### 大空大地（艾克斯 / XIO）
-`daichi` 已开放（`locked: false`，600 光粒子解锁），`ultra = "x"`，四机 `xio_alpha → xio_beta → xio_gamma → xio_ultimate`，XIO 线 3 位羁绊和 3 个招募事件。
+`daichi` 已开放（`locked: false`，600 光粒子解锁），`ultra = "x"`，四机 `xio_alpha → xio_beta → xio_gamma → xio_ultimate`（XIO火枪手 → 空战马斯凯迪 → 宇宙玛斯凯迪号 → 陆上玛斯凯迪号），XIO 线 3 位羁绊和 3 个招募事件。
 
 - 形态不走 `duo`，而是 `config.x.switchGraph` 单向循环：`x → x_beta → x_zero → x`，分别由 `x_switch_beta / x_switch_zero / x_switch_base` 触发 `switch_form`；每个形态独立 `decks`。
 - `battle.js` 的五个被动钩子：`gomoraCompanion`（开局与变身各 +1 护盾强化，物理 +2）、`earthNotOnlyHumans`（`isDebuffed` 判断 `statuses` 表 `type=debuff`，每次攻击伤害 +3）、`yourNameAndMine`（`addStatus` 成功施加敌方 debuff 时，用 `daichiDebuffPlayerTurn` 对 `playerTurns` 去重，每玩家回合获得 1 层 `power_draw`）、`bestFusion`（`switchForm` 成功时 +8 护盾 +1 层能源）、`lightConnectingSkyAndEarth`（`applyTurnStartPassives` 检查 3 层 `power_draw`）。
 - 机体协战用通用 `assist.startStatuses` 字段，在 `start()` 首次抽牌前生效；XIO 四机逐级叠加 `power_draw / dexterity / energy`。
-- 机体专属卡：`xio_scan / xio_particle_shot / xio_tactical_strike / xio_ultimate_particle`；奥特曼卡池见 `data/cards.json` 的 `x_*`。当前机体图用 `assets/art/xio_vehicle.svg` 占位，三形态共用 `ultra_x.png`，正式立绘待补。
+- 机体专属卡：`xio_scan / xio_particle_shot / xio_tactical_strike / xio_ultimate_particle`；奥特曼卡池见 `data/cards.json` 的 `x_*`。四机机体图已补齐为 `assets/art/xio_musketty.png` / `sky_musketty.png` / `space_musketty.png` / `land_musketty.png`（官方机体图抠图 + 深色场景背景），三形态共用 `ultra_x.png`。
 
-### 仅实装被动的八位（角色仍锁定）
-红凯 `hong_kai` / 朝仓陆 `asakura_riku` / 伊栗贺令人 `izuka_reito` / 凑活海 & 凑勇海 `minato_katsumi_ishami` / 工藤优幸 `kudo_yuki` / 夏川遥辉 `natsukawa_haruki` / 真中剑悟 `manaka_kengo` / 明日见奏大 `asumi_kanata`：四十个被动已写入 `passiveInfo` 并接上引擎，但八人仍是 `locked: true`、`mechs: []`，没有机体、奥特曼模板、卡组、羁绊或事件。
+### 仅实装被动的十三位（角色仍锁定）
+红凯 `hong_kai` / 朝仓陆 `asakura_riku` / 伊栗贺令人 `izuka_reito` / 凑活海 & 凑勇海 `minato_katsumi_ishami` / 工藤优幸 `kudo_yuki` / 夏川遥辉 `natsukawa_haruki` / 真中剑悟 `manaka_kengo` / 明日见奏大 `asumi_kanata` / 飞世优马 `hiyoshi_yuma` / 比留间弦人 `biruma_gento` / 朝日胜人 `asahi_katsuto` / 神乐元气 `kagura_genki` / 光石息吹 `mitsuishi_ibuki`：六十五个被动已写入 `passiveInfo` 并接上引擎，但十三人仍是 `locked: true`、`mechs: []`，没有机体、奥特曼模板、卡组、羁绊或事件。
 
 - 红凯：`secondRateJustice / holdingYourHand / exorcismHarmonica / lendMeYourPower` 在 `battle.js`；`only_eternal_is_love` 在 `Run.syncBondMaxHp()`（招募、进阶、装甲升级、事件改最大耐久时同步）。`lend_me_your_power` 按已解锁进阶能力的羁绊人数计，切换形态后缓存到下一张攻击卡。
 - 朝仓陆：`test_tube_hero` 在 `Run` 构造器（最大耐久 ×1.1）和 `critBonusShared`（+5%）；`cantJustStandBy`、`dongShine`、`fateIsMine`、`dontUseMyFather` 在 `battle.js`。首次暴击、每战首次归零（机体 / 奥特曼分开）均记录在战斗实例上。
@@ -222,6 +222,11 @@
 - 夏川遥辉：`secret_karate` 在 `playerDamageBonus`（物理每段 +3）；`captain_training` 在 `Run.upgradeCost`（人间体费用 ×0.8，机体不受影响）；`warriors_fighting_style` 在 `dealDamage`（每场首次光线攻击命中存活敌人后给 2 层装甲破损）；`needle_of_universe` 在 `start()` 给 4 层锐视、`triggerNeedleOnCrit` 在每回合最多 3 次暴击时给力量；`last_hero` 在 `applyLastHeroTransformBonus`（`transform()` 的回合初始化之后，按三项人间体强化总和每满 3 级给 1 力量 1 能源 5 护盾）。
 - 真中剑悟：`smile_smile` 在 `Run.afterBattleRepair()`（战末机体耐久 <40% 时额外 +3% 最大耐久）；`you_are_light` 在 `playerDamageBonus`（光线每段 +3）；`still_human` 在 `applyStillHumanEnergy`（回合开始有 debuff 时 +1 点额外能量，在花解减益之前判定）；`true_ultraman` 在 `dealDamage`（被敌方攻击击破护盾时给 1 回合光明）；`smiling_flower` 在 `applySmilingFlower`（增益 + 减益同存时解一种减益并给 1 回合爆发，`smilingFlowerCount` 每战最多 2 次，回合初始化后调用）。
 - 明日见奏大：`pancake_hard` 在 `Run.rewardFor(node, repaired)`（`main.js` 传入 `!rescued`，只有实际发生战地维修时 +50 经费）；`brave_warrior` 在 `playCard` 设置攻击卡上下文、`addStatus` 统计成功施加的 debuff，每张攻击卡返还 1 点能量；`entrusted_redemption` 在 `onFuelExhausted`，由回合燃料扣减与敌方 `drain` 把燃料降到 0 时调用；`cross_tragedy` 在 `onFuelRefilled`，在补给回合完成与 `race_not_over` 免费补给时调用；`shine_shine` 在 `Run.rescueLimit`（`rescueCount` 默认上限 1，额外 +1，存档已持久化）。
+- 飞世优马：`believe_first` 在 `playCard`（每回合首次 0 费牌抽 1）；`luna_solis` 在 `applyTurnStartPassives`（回合开始随机力量 / 能源 / 炮火 +1）；`release_imagination` 在 `endTurn` 的 `applyReleaseImaginationEndTurn`（未用能量每点随机换 1 回合弹药充足 / 爆发 / 光剑）；`my_givas` 在 `playCard`（每回合首次打出带 `block` 效果的牌后，下一张牌费用 -1，`costOf` 读取 `nextCardDiscount`）；`run_yuma` 在 `costOf`（本回合第 4 张牌 -1 费）；`believeFirstUsedThisTurn` / `myGivasUsedThisTurn` / `nextCardDiscount` / `cardsPlayedThisTurn` 在 `beginPlayerTurn` 重置。
+- 比留间弦人：`quick_escape`（快往这边逃！）在 `playerDamageBonus`（`attackCardDamageContext` 且无护盾时每段 +1）；`ore_ga_iku` 在 `playCard` / `critChanceOf`（每场第一张攻击卡必定暴击，`blazarGuaranteedCrit` 只在本张卡本体生效）；`firdran` 在 `dealDamage`（每场首次被护盾完全吸收时判定 10 次，每次 50% 给攻击者 1 层炙蚀）；`together_with_blazar` 在 `start()` 的 `beginPlayerTurn(true)` 之后（开场每羁绊 3 护盾，不能放在 `beginPlayerTurn` 前，否则会被 `v.block = 0` 清掉）；`i_go_too` 在 `tryBlazarRage`（首次跌破 50% 获得 1 回合反击 + 2 力量，由 `dealDamage` / `tickPoison` 调用）。
+- 朝日胜人：`love_clean` 在 `applyTurnStartPassives`（回合开始无减益时 +4 护盾）；`how_could_i_lose` 在 `addStatus`（每场开始与每次 `transform()` 后复位 `zearthDebuffWardUsed`，首次玩家减益无效）；`power_of_heart` 在 `beginPlayerTurn` 的机体 / 奥特曼两条能量初始化分支（`turn === 7` 时 +2 能量）；`i_have_courage_too` 在 `playerDamageBonus`（攻击卡且自身无减益时每段 +2）；`believe_own_strength` 在 `transform()` 的状态继承阶段（清除所有 debuff 类型，每清除一种给 1 层 `light`，硬控也算解除种类）。
+- 神乐元气：`friends_power` 在 `playCard` 的 `applyFriendsPower`（每回合第一张攻击卡实际造成伤害后，按 `playerSpeed() - speedOf(target)` 的正差值 ×2 追打一次，目标按卡牌主目标 / 存活首敌解析）；`new_century_hero` 在 `applyTurnStartPassives(first)`（进入战斗 / 变身时 2 层 `haste`）；`neos_courage` 在 `dealDamage` / `tickPoison` 调 `tryNeosCourage`（每阶段首次受伤，`neosCourageUsed` 在 `transform()` 复位）；`transcend_miracle` 在 `playCard` 用 `lastCardCategory` 识别连续两张攻击卡（每回合一次，`transcendMiracleUsedThisTurn` 在 `beginPlayerTurn` 复位）；`for_universe_future` 在 `dealDamage` / `tickPoison` 调 `tryNeosFuture`（每场首次破 25% 血线给 1 层爆发 + 1 力量）。
+- 光石息吹：`wander_lost_home` 在 `applyTurnStartPassives(first && phase === 'vehicle')`（只在战斗开始给 2 层 `haste`）；`earth_common_sense` 在 `healFromCard`（每回合首次卡牌恢复时调 `cleanseOne(actor, true)`）；`battle_awakening` 在 `onEnemyDefeated`（`dealDamage` / `tickPoison` / `retreatWeak` 的敌人死亡路径都会调用，抽 2 张）；`connected_to_you` 在 `healFromCard`（仅卡牌恢复且实际回血时 35% 加 `link`；链接自身的 0.5% 回血不反触发）；`even_light_years` 在 `healFromCard`（卡牌治疗量超过缺失耐久的部分用 `gainBlock` 转成等量护盾）。新增状态 `link`：在 `playCard` 开头由 `applyLinkHeal` 触发每次出牌回最大耐久 0.5%，并已加入 `decayStatuses` 的衰减列表。
 - 防御卡定义：`type === 'attack'` 优先算攻击卡（即使带护盾）；其余 `type === 'defense'` 或带 `block` 效果的卡算防御卡。
 - 「驱邪的口琴」「但我还是要去」中的“敌方”按**所有存活敌人**处理；伤害类条件（二流的正义、命运、还早两万年）按每段独立结算。
 
@@ -245,6 +250,8 @@
 - **本篇免费试用**（2026-12-14 加）：`data/scenarios.json` 每个剧本用 `freeHosts` 声明本篇可以免费借用的人间体；`meta.js` 的 `canTrialHost` 判定（名单内 + `locked !== true` + 有机体与 `ultra` 模板 + 玩家还没解锁），`trialLoadout` 给出「只有第一条被动 + 初始（T1）机体」。链路：选人页 `pendingTrial`（绿色角标「本篇试用 · 仅初始机体」+「试用出击」）→ 羁绊页提示 → `Run.trial`，羁绊上限按 T1 算，顶栏挂「试用」，本局结束不写回 meta。注意：乡秀树 / 北斗星司 / 东光太郎 / 凤源 / 矢的猛目前只有立绘与被动，`mechs` 为空、`ultra` 为空，所以名单里声明了但试用不了（选人页显示「本篇可试用 · 内容制作中」）；补上机体线与奥特曼模板后自动放行。
 - 羁绊进阶：200 经费，`bondAbilityCost`。
 - 开局携带羁绊数：由当前机体 tier 决定，`startingBondLimit` → T1=1 / T2=2 / T3=2 / T4=3；自定义主角按玩家选的那台机体算。选择界面 `js/ui/screens/bond.js` 会同时展示每条羁绊的进阶能力。
+- **每日登录**（2026-12-15 加）：`js/core/daily.js`，`meta.daily = { last: 'YYYY-MM-DD', count, mech, passive, host }`。按设备本地日历日，同一天不重复领；`count` 是累计签到次数，`count % 7` 决定第几天，漏登不重置，跨轮保留三张券。七天光粒子为 30/40/50/60/70/80/100，第 3/5/7 天分别给 `mech/passive/host` 券。`redeem` 调 `upgradeMech` / `unlockPassive` / `unlockProtagonist` 的 `{ free: true }` 不扣光粒子；未解锁的开放人间体也可选第 3/5 天券，记录先写入 meta 并在正式解锁时合并保留（`grantedHostRecord`）。第 7 天只列尚未解锁的非 custom 开放人间体。UI 在 `js/ui/screens/daily.js`，启动与菜单页回到前台时由 `checkLogin` 自动领取。
+- **存档导出 / 导入**（2026-12-15 加）：核心 `js/core/backup.js`（`SAVE_KEY` 由这里导出，`main.js` 不再重复定义），UI 在 `js/ui/screens/backup.js`，主菜单「存档管理」。格式 `ultraroglike-backup` v1，包含归一化 meta + 当前 `save`（run + pending）；导出前用 `parseBackup` 校验，坏本局会降级为只导出 meta。导入必须严格校验 meta/daily、run 引用与地图、pending，确认界面并排显示当前 / 导入摘要；`applyBackup` 先快照，再写两份 key，失败回滚。安卓不可用文件下载时提供文本复制 / 粘贴。
 
 ## 5. 数据与扩展
 
@@ -277,6 +284,8 @@
 - 奥特飞鹰三机（2026-12-13 补）：参考图为万代 メカコレ `No.08 ウルトラホーク2号`（JAN 4549660121985）与 `No.10 ウルトラホーク3号`（JAN 4549660144991）商品图、1/48 ウルトラホーク1号 模型图；机库背景用同一套提示词换出，成品 `assets/art/hawk1.png`（一号 / 一号改）、`hawk2.png`（二号）、`hawk3.png`（三号 / 三号改）。
 - 三机分离立绘（同日晚补）：α / β / γ 由用户提供的三机俯视截图分别裁出、提亮、做 16:9 画布（背景用原图强模糊铺满，避免出现边框），再走同一套机库提示词；成品 `hawk1_alpha.png`（中心机体）、`hawk1_beta.png`（双三角前翼）、`hawk1_gamma.png`（主翼部）。注意俯视图很暗、分辨率只有 655×631，细节是模型按剪影补的。
 - 2026-12-14 风森正辉立绘重做：旧图（`assets/art/kazamori_masaki.png`）是从百度百科缩略图上裁的，左下角压着「Baidu 百科」水印，`assets/art_hd/` 的高清源上同样有，所以重跑 pixelize 也去不掉。改用同剧照的 640×480 干净原图 `assets/ref/host_kazamori_masaki_2.jpg`：`tools/finalize-kazamori.py` 把水印那块空墙面按行插值补平（外套左侧，纯墙）、补回颗粒并羽化，裁 640×451 → `art_hd`，再按 200px / 40 色出 `art`（284×200）。**别再用带水印的百科缩略图当源图**；高清源沿用多数人间体立绘的 640×451。
+- 2026-12-15 XIO 四机：`xio_musketty.png`（XIO 火枪手，雷云）、`sky_musketty.png`（空战马斯凯迪，高空云海）、`space_musketty.png`（宇宙玛斯凯迪号，星云）、`land_musketty.png`（陆上玛斯凯迪号，黄昏废土）。主体使用 Fandom 的官方透明背景机体图（`XiO_Musketeee.png` / `SkyMuskety.png` / `SpaceMuskety.png` / `LandMuskety.png`），背景由 `fx_zimage_api.json` 生成，再以 Pillow 合成到 375×200；未重绘机体造型。
+- 卡牌图像（2026-12-15）：`cards.json` 可选 `art`，图片在 `assets/art/cards/<id>.png`（375×200 / 40 色）；`cardView` 透传，`cardEl` 在 `.card .cart` 显示，缺图/加载失败回退 `glyph`。3 张特有卡（飞燕二号 / 雅格迪斯号 / 胜利神鹰号）用对应机体/武装官方参考；55 张非特有、非奥特曼的机体常规卡按用户要求只画武器/装备/效果，不画机体/角色。对照：`card_art_samples/regular_contact_1.png`、`regular_contact_2.png`。
 - 官方图优先，禁止自由设计造型；亚种按官方形态取图。
 
 ## 7. UI 与移动端

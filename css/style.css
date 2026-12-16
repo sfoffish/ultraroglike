@@ -479,6 +479,7 @@ code, pre { font-family: "Cascadia Code", Consolas, monospace; }
 .chip b { font-weight: 600; }
 
 .enemy-area {
+  position: relative;
   flex: 1 1 auto;
   display: flex;
   align-items: center;
@@ -487,6 +488,20 @@ code, pre { font-family: "Cascadia Code", Consolas, monospace; }
   padding: 6px 8px;
   overflow-x: auto;
   min-width: 0;
+}
+.enemy-area.drop-ready {
+  outline: 1px dashed rgba(201, 162, 39, 0.45);
+  outline-offset: -4px;
+  border-radius: 12px;
+  background: rgba(201, 162, 39, 0.04);
+}
+.enemy-area.drop-hover {
+  outline-color: rgba(201, 162, 39, 0.9);
+  background: rgba(201, 162, 39, 0.08);
+}
+.enemy-card.drop-hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.35), 0 0 30px rgba(201, 162, 39, 0.22);
 }
 
 .enemy-card {
@@ -626,6 +641,12 @@ code, pre { font-family: "Cascadia Code", Consolas, monospace; }
 @keyframes card-play {
   to { transform: translateY(-90px) scale(0.86); opacity: 0; }
 }
+.card-ghost {
+  border-color: #fff6df;
+  box-shadow: 0 0 0 2px rgba(232, 224, 207, 0.35), 0 30px 60px rgba(0, 0, 0, 0.65);
+  transform-origin: center;
+}
+body.card-dragging { cursor: grabbing; }
 
 .card .cost {
   position: absolute;
@@ -662,6 +683,20 @@ code, pre { font-family: "Cascadia Code", Consolas, monospace; }
   font-family: var(--kai);
   font-size: 34px;
   line-height: 1;
+}
+.card .cart.art {
+  display: block;
+  overflow: hidden;
+  background: #0b0d12;
+}
+.card .cart.art .cart-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
 }
 .card .ctext { flex: 1 1 auto; font-size: 11.5px; line-height: 1.55; color: var(--ink-2); letter-spacing: 0.2px; }
 .card .cfoot {
@@ -1489,6 +1524,32 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 
 /* 奥特之光：主菜单上的独立入口，浮在按钮列右边，不占按钮的位置 */
 .menu-main { position: relative; }
+.menu-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.menu-actions .menu-tools .btn { padding: 12px 2px; font-size: 14px; letter-spacing: 1px; white-space: normal; }
+.daily-panel { display: grid; gap: 16px; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
+.daily-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+.daily-panel b, .daily-day strong { color: var(--gold-soft); }
+.daily-grid, .daily-tickets { display: grid; gap: 8px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.daily-day { display: grid; align-content: space-between; gap: 5px; text-align: center; padding: 12px 2px; font-size: 12px; border-radius: 9px; border: 1px solid var(--line-2); background: #10141d; }
+.daily-day strong { font-size: 20px; }
+.daily-day small { font-size: 12px; }
+.daily-day > span:first-child { white-space: nowrap; }
+.daily-day.done { opacity: .65; }
+.daily-day.current { border-color: var(--gold); color: var(--gold-soft); background: linear-gradient(155deg,#483719,#201b15); }
+.daily-tickets { grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); }
+.daily-panel .btn { white-space: normal; letter-spacing: 1px; padding: 12px 6px; }
+.daily-panel .daily-choice { text-align: left; padding-left: 16px; }
+@media (max-width: 810px) {
+  .daily-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .daily-day { padding: 6px 1px; gap: 2px; }
+  .daily-day:last-child { grid-column: span 2; }
+  .daily-day strong { font-size: 16px; }
+}
+@media (max-width: 560px) {
+  .daily-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .daily-day { padding: 10px 4px; gap: 4px; }
+  .daily-day:last-child { grid-column: auto; }
+}
 .ultra-light-row { position: absolute; left: calc(280px + 26px); bottom: 0; }
 .ultra-light-seal {
   display: flex; flex-direction: column; align-items: center; gap: 3px;
@@ -2774,5 +2835,3 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   .dmg-preview .dp-crit { font-size: 10px; }
   .dmg-preview .dp-hp { gap: 1px 5px; font-size: 9.5px; }
 }
-
-

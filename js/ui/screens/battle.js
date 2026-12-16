@@ -128,6 +128,7 @@ export function battleScreen(app) {
   const run = app.run;
   if (!b) return h('div', { class: 'screen' }, '战斗数据丢失');
   const targeting = app.selected >= 0;
+  const drag = app.drag?.started ? app.drag : null;
   const isTiga = b.phase === 'tiga';
   const actor = isTiga ? b.tiga : b.v;
   const L = run.labels || { mech: '机体', fuel: '燃油', firepower: '火力' };
@@ -259,7 +260,7 @@ export function battleScreen(app) {
   }
 
   // ---- 敌人 ----
-  const enemyArea = h('div', { class: 'enemy-area' });
+  const enemyArea = h('div', { class: `enemy-area${drag && !drag.target ? ' drop-ready' : ''}` });
   for (const e of b.enemies) {
     const dotClass = e.move?.intent?.startsWith('attack') ? '' : e.move?.intent === 'defend' ? 'def' : 'buf';
     const enemyArt = b.db.enemies.get(e.tid)?.art;
@@ -350,7 +351,14 @@ export function battleScreen(app) {
     const switchEffect = (view.effects || []).find((e) => e.type === 'switch_form');
     const formLocked = !!switchEffect && b.phase === 'tiga' && !b.canSwitchTo(switchEffect.form);
     const blocked = view.unplayable || formLocked || cost > actor.energy || (b.phase === 'vehicle' && b.refueling) || (b.phase !== 'vehicle' && b.phase !== 'tiga');
-    hand.appendChild(cardEl(app, inst, { selected: app.selected === i, disabled: blocked, energyBlocked: blocked, costOverride: cost, onClick: () => app.clickCard(i) }));
+    const card = cardEl(app, inst, {
+      selected: app.selected === i,
+      disabled: blocked,
+      energyBlocked: blocked,
+      costOverride: cost,
+    });
+    card.addEventListener('pointerdown', (e) => app.beginCardDrag(e, i));
+    hand.appendChild(card);
   });
 
   const energy = h(
@@ -383,7 +391,13 @@ export function battleScreen(app) {
     h(
       'div',
       { class: `hint${targeting ? ' targeting-hint' : ''}`, style: { textAlign: 'center' } },
-      targeting ? '点击敌人 · Esc 取消' : isTiga ? `剩余 ${actor.turnsLeft} 回合` : `牌堆 ${b.piles.draw.length} · 弃 ${b.piles.discard.length}`
+      drag
+        ? (drag.target ? '拖到目标怪兽上松手 · Esc 取消' : '拖到中间区域松手 · Esc 取消')
+        : targeting
+          ? '点击敌人 · Esc 取消'
+          : isTiga
+            ? `拖牌出牌 · 剩余 ${actor.turnsLeft} 回合`
+            : `拖牌出牌 · 牌堆 ${b.piles.draw.length} · 弃 ${b.piles.discard.length}`
     )
   );
 
