@@ -4206,6 +4206,78 @@
         {"type": "status_self", "status": "strength", "amount": 1},
         {"type": "status_self", "status": "energy", "amount": 1}
       ]
+    },
+    {
+      "id": "marin_burst",
+      "name": "马林爆裂炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "马",
+      "damageType": "firepower",
+      "text": "对指定敌人造成 16 点火力伤害，施加 2 层炙蚀。",
+      "effects": [
+        {"type": "damage", "amount": 16},
+        {"type": "status_enemy", "status": "poison", "amount": 2}
+      ]
+    },
+    {
+      "id": "xig_space_laser",
+      "name": "对空间激光系统",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "空",
+      "damageType": "light",
+      "text": "对指定敌人造成 18 点光线伤害，无视目标的闪避判定。",
+      "effects": [
+        {"type": "damage", "amount": 18, "ignoreDodge": true}
+      ]
+    },
+    {
+      "id": "xig_light",
+      "name": "光！",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "光",
+      "exhaust": true,
+      "text": "获得 2 回合光明，抽 1 张牌。",
+      "effects": [
+        {"type": "status_self", "status": "light", "amount": 2},
+        {"type": "draw", "amount": 1}
+      ]
+    },
+    {
+      "id": "entasia_cannon",
+      "name": "恩塔西亚炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "恩",
+      "damageType": "light",
+      "text": "对指定敌人造成 8 点光线伤害，共 3 次。",
+      "effects": [
+        {"type": "damage", "amount": 8, "times": 3}
+      ]
+    },
+    {
+      "id": "auto_pilot",
+      "name": "智能驾驶模式",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "驾",
+      "text": "获得 10 点护盾，抽 1 张牌。",
+      "effects": [
+        {"type": "block", "amount": 10},
+        {"type": "draw", "amount": 1}
+      ]
     }
   ]
 }

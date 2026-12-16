@@ -1151,7 +1151,12 @@ class App {
           at(t, () => {
             banner(
               this.run?.tigaName || '奥特曼',
-              e.forced ? `${this.run?.mechName || '载具'}坠毁 · 光之代价` : this.run?.isSummonForm ? '怪兽 · 登场' : '光之巨人 · 登场',
+              e.prompt ||
+                (e.forced
+                  ? `${this.run?.mechName || '载具'}坠毁 · 光之代价`
+                  : this.run?.isSummonForm
+                    ? '怪兽 · 登场'
+                    : '光之巨人 · 登场'),
               1700
             );
             document.body.classList.add('flash');

@@ -397,8 +397,7 @@
       "ultra": "gaia",
       "desc": "一个相信科学能救地球，一个被地球的声音骗过。两道光照亮同一片天空。",
       "enabled": false,
-      "locked": true,
-      "lockNote": "内容制作中",
+      "locked": false,
       "unlockCost": 600,
       "passives": [
         "alchemy_star",
@@ -414,7 +413,12 @@
         320,
         480
       ],
-      "mechs": [],
+      "mechs": [
+        "xig_swordfish",
+        "xig_phoenix",
+        "xig_adventure",
+        "xig_fighter_ex"
+      ],
       "art": "assets/art/takayama_fujimiya.png",
       "banner": ""
     },
@@ -455,6 +459,7 @@
       "glyph": "准",
       "device": "进化信赖者",
       "ultraman": "奈克瑟斯奥特曼（红色青年）",
+      "transformPrompt": "夜袭队的支援达到极限，你拔出了进化信赖者。",
       "desc": "战地摄影师，快门按下的每一张都是别人最后的照片。",
       "enabled": false,
       "locked": true,
@@ -485,6 +490,7 @@
       "glyph": "怜",
       "device": "进化信赖者",
       "ultraman": "奈克瑟斯奥特曼（蓝色青年）",
+      "transformPrompt": "夜袭队的支援达到极限，你拔出了进化信赖者。",
       "desc": "蓝色青年形态的适能者，命比谁都短，光比谁都亮。",
       "enabled": false,
       "locked": true,
@@ -3415,6 +3421,131 @@
         "desc": "手牌上限 +2，不增加每回合抽牌数量。",
         "handLimitBonus": 2
       }
+    },
+    {
+      "id": "xig_swordfish",
+      "name": "箭鱼7500",
+      "tier": 1,
+      "maxHp": 135,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "箭",
+      "desc": "以炙蚀和减益状态为核心，联动丹尼尔与石室章雄。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "marin_burst"
+      ],
+      "special": [
+        "marin_burst"
+      ],
+      "assist": {
+        "id": "xig_swordfish_support",
+        "name": "箭鱼队支援",
+        "desc": "每场战斗首次使用火力攻击卡命中敌人时，对目标额外施加 2 层炙蚀，仅结算一次。"
+      }
+    },
+    {
+      "id": "xig_phoenix",
+      "name": "凤凰喷气机",
+      "tier": 2,
+      "maxHp": 155,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "凤",
+      "desc": "护盾削减与精准打击，针对高护盾与高闪避敌人。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "xig_space_laser",
+        "xig_space_laser"
+      ],
+      "special": [
+        "xig_space_laser"
+      ],
+      "assist": {
+        "id": "xig_geo_hack",
+        "name": "吉欧基地数据侵入",
+        "desc": "每场战斗首次攻击拥有护盾的敌人时，在攻击伤害结算前额外削减目标 8 点护盾（最低削减至 0 点，不产生溢出伤害）。"
+      }
+    },
+    {
+      "id": "xig_adventure",
+      "name": "冒险号",
+      "tier": 3,
+      "maxHp": 180,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "冒",
+      "desc": "光明与跨变身卡牌衔接，体现跨越时空的剧情特色。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "xig_light"
+      ],
+      "special": [
+        "xig_light"
+      ],
+      "assist": {
+        "id": "xig_adventure",
+        "name": "穿越时空的思念",
+        "desc": "变身时，将人类机体阶段最后使用的一张非消耗攻击卡的复制加入奥特曼手牌；复制卡具有消耗属性，仅在本场战斗内存在，每场战斗仅触发一次。"
+      }
+    },
+    {
+      "id": "xig_fighter_ex",
+      "name": "希格战斗机EX",
+      "tier": 4,
+      "maxHp": 205,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "希",
+      "desc": "技能与多段攻击交替使用，联动佐佐木敦子与人工智能帕尔。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "entasia_cannon",
+        "entasia_cannon",
+        "auto_pilot"
+      ],
+      "special": [
+        "entasia_cannon",
+        "auto_pilot"
+      ],
+      "assist": {
+        "id": "xig_pal_ai",
+        "name": "人工智能帕尔",
+        "desc": "每回合首次使用技能卡后，下一张攻击卡的多段攻击命中率衰减降低 10 个百分点；该攻击卡结算后效果移除，回合结束清除未使用的效果。"
+      }
     }
   ],
   "mechCosts": [
@@ -4412,6 +4543,21 @@
         {
           "type": "poison_extra",
           "amount": 1
+        }
+      ]
+    },
+    "异生兽": {
+      "name": "异生兽",
+      "desc": "异生兽：整局游戏中每死亡 1 只异生兽，下一只异生兽登场时随机获得 1 层力量 / 能源 / 炮火（多只死亡会累积）。",
+      "effects": [
+        {
+          "type": "space_beast",
+          "amount": 1,
+          "stats": [
+            "strength",
+            "energy",
+            "firepower"
+          ]
         }
       ]
     }

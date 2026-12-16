@@ -1,6 +1,6 @@
 # 项目知识库（归档版）
 
-最后更新：2026-12-16（矢的猛 / 爱迪、阿米巴侵蚀、银色雄鹰、在途 R-1 导弹）。
+最后更新：2026-12-16（矢的猛 / 爱迪、高山我梦 XIG 机体与六位羁绊、阿米巴侵蚀、银色雄鹰、在途 R-1 导弹、异生兽词条）。
 
 ## 1. 战斗流程
 
@@ -57,6 +57,7 @@
 - 护盾 block 最后吸收伤害；`pierce` 无视护盾，`bond` 伤害通常无视护盾。
 - 玩家没有 DEF 属性，靠护盾、被动、羁绊减伤。
 - 词条减伤走 `config.tags[].effects` + `tagValue`，在 `dealDamage` 里按每段结算：`机械` 的 `dr` = 所有攻击伤害 −2；`负能量` 新增 `lightDr` = **只减光线伤害 1**（物理 / 火力不减）。
+- **异生兽**（2026-12-16 加，暂未有怪兽携带）：`config.tags['异生兽'].effects = [{ type:'space_beast', amount:1, stats:['strength','energy','firepower'] }]`。整局中每死亡 1 只带该效果的敌人，`Run.spaceBeastPending` 按 `amount` 累积；下一只带该效果的敌人登场时，`Battle.applySpaceBeastSpawn` 一次性清空 pending，并为每 1 层随机给该敌人 1 层对应状态。登场入口是 `Battle.start()`（初始敌人）与 `summonMinion()`（召唤物）；非异生兽登场不消耗 pending。`spaceBeastPending` 已随 `Run.toJSON / fromJSON` 存档。测试在 `tests/engine.test.mjs` 的 `异生兽` 四条。
 
 ### 速度评级（2026-12-13 重评两次，最终版）
 - 怪兽 `spd` 是 **-5 ~ 7** 的评级，全部 87 只按「体型 / 是否飞行 / 敏捷描写 / 是否固定」重新排过，逐只理由见 `agents/ultraroglike/enemy-speed-ratings.md`。
@@ -192,6 +193,17 @@
 - 雷蒙的显示层：`protagonists[].mechAlias` 让 `Run.mech` 返回 name 被替换的浅拷贝（机体名显示「怪兽」），`Run.labels` 提供 `mech / fuel / firepower`（怪兽 / 饵食 / 膂力），顶栏、战斗面板、整备、地图、结算、休息、人间体 / 羁绊选择与战斗记录都读它。
 - 改名：`poison` 显示名「侵蚀」→「炙蚀」（id 不变）；诸星团被动「行星观测员」→「恒星观测员」（id `planet_observer` 不变，`battle.js` 的伤害来源文字同步）。
 
+### 夜袭队机体：燃料耗尽变身与奥特曼耐久继承（2026-12-16）
+
+这套机制绑定**机体**，不绑定人间体：`mechs[].fuelTransform = true` 的机体在燃油耗尽时直接变身为当前奥特曼，不进入补给回合；只要机体耐久未归零，变身次数不限，也不会被当作道中坠机强制结束本局（`forcedTransform` 保持 `false`）。当前 `data/config.json` 里还没有真正的夜袭队机体，测试里用 `withRaidMech` 临时挂一台验证；夜袭队机体入库时给对应机体补上 `fuelTransform`（可选 `fuelTransformPrompt`）即可。
+
+- 触发点在 `Battle.beginPlayerTurn` 的 `fuel <= 0` 分支最前面：`this.fuelTransform` 为真时直接 `transform()` 并 `return`，优先于最终战的「两个生命 / 大山一树」判断和普通补给回合。即使是非最终关卡，也直接变身。
+- `Run.fuelTransform` 读当前机体的标记；`Run.ultraHp` 保存奥特曼耐久，写入 `Run.toJSON / fromJSON`（旧存档没有该字段时为 `null`）。
+- `Battle.transform()`：非最终战时，若 `run.ultraHp > 0`，奥特曼以 `min(当前最大耐久, run.ultraHp)` 登场；最终 boss 战（第三 / 四幕，`encounter.kind === 'final'`）以 100% 最大耐久登场。`Battle.finish()` 把当前奥特曼耐久写回 `run.ultraHp`。因此非夜袭队机体仍保持原来的「每次变身满耐久」。
+- 提示文案优先级：`protagonists[].transformPrompt`（姬矢准 / 千树怜：`夜袭队的支援达到极限，你拔出了进化信赖者。`）→ `mechs[].fuelTransformPrompt` → 默认 `夜袭队的支援到达极限，你果断变身。`（自定义主角驾驶夜袭队机体走这条）。`Battle.transform()` 把它写进日志与 `fx.transform.prompt`，`main.js` 的变身横幅字幕直接用 `e.prompt`，不再显示「坠机」文案；`vehicleDown()` 在有提示文案时也不再写坠机日志。
+- 提示文本按用户原话区分：「达到」用于姬矢准 / 千树怜，「到达」用于自定义主角。
+- 测试：`tests/engine.test.mjs` 新增四条（`withRaidMech` 临时注册测试机体，测完移除）。
+
 ### 礼堂光 & 翔（银河 / 维克特利：机制已接，机体与羁绊未做）
 `locked: true`，但 `config.ginga`、卡组与五条被动都已入库，`protagonists[].ultra = ginga`。
 
@@ -295,6 +307,7 @@
 - 奥特曼模板：`config.tiga` / `config.dyna` / `config.gaia` / `config.ultraman` / `config.seven` / `config.ginga` / `config.x` / `config.eighty`；`protagonists[].ultra` 指向它，`run.ultra` 解析（自定义主角按选中的奥特曼名字认）。`forms[form]` 可带 `crit` / `blockPerTurn` / `handBonus` / `note` / `color`。爱迪（`eighty`）是单形态模板，`hpMultiplier: 1.5`，未强化时宇宙妈咪号最大耐久 260 → 爱迪 390；所有机体共用这套倍率，不再对妈咪号特判。
 - 机体专属字段：`mechs[].erosion`（太空七号阿米巴侵蚀：`hpPct` / `handPenalty` / `card`）、`mechs[].splitNote`（图鉴的分离/合体说明）、`assist.handLimitBonus`（妈咪号手牌上限 +2）、`assistSeparated`（麦基二号 / 银色雄鹰分离协战）。分离/合体成对换牌表统一放在 `js/core/data.js` 的 `SILVER_EAGLE_CARD_SWAP`，`run.js` / `battle.js` / 图鉴共用。
 - 矢的猛（2026-12-16）引擎钩子：`phaseFirst`（人类机体 / 奥特曼阶段各自的「每阶段首次」，形态切换不重置）、`tryYamatoLowHpBonds`、`applyDirectLoss`（侵蚀 / 阿米巴手牌损失：无视护盾、不视为敌方攻击，但触发低耐久被动与羁绊，并走复活 / 击毁结算）、`applyAmoebaEndTurn`、`resolvePendingTurnStart`（在途 R-1 导弹）、`switchSilverEagleForm`、`trySilverEagleFormationAssist`、`handLimit()`。新增效果类型：`status_self_if_hp_below`、`delayed_strike`、`strip_block`、`remove_hand_card`、`silver_eagle_switch`、`silver_eagle_mark`、`silver_eagle_dash`。
+- 高山我梦（2026-12-16）：四阶 XIG 机体 `xig_swordfish / xig_phoenix / xig_adventure / xig_fighter_ex`，六位羁绊 `sasaki_atsuko / ishimuro / kajio / nunaki / daniel / yoshii`。核心钩子：`applyXigCardUse`（技能卡计数、消耗技能抽牌、帕尔待用、梶尾攻击计数）、`tryXigGeoHack`（攻击前削 8 护盾）、`tryXigSwordfishSupport`（首次火力攻击命中炙蚀 +2）、`applyXigAdventureAssist`（变身时复制最后一张非消耗攻击卡）、`applyXigTurnStartBonds`（佐佐木低耐久爆发）、`applyXigEndTurnBonds`（壬龙回复 / 宇宙词条援护、吉井连续回合力量）、`tryXigDanielPowerDrawOverflow`（战术分析到 4 层消耗 3 层换光明）。丹尼尔进阶已按用户修改为「4 层阈值主动消耗」，不再依赖原先缺失的通用消耗事件；壬龙进阶按用户修改为仅判定 `tags` 中的「宇宙」词条。新增通用支持：`cardView` 读取实例字段 `copyExhaust`（冒险号复制卡的消耗属性）、伤害效果字段 `ignoreDodge`（跳过命中 / 闪避判定，对空间激光系统使用）、`hitChance` 的 `xigPalDecayActive` 衰减 -10 叠加。
 - `mechs[].variants`：开战不在牌组、满足条件后才替换进来的形态卡（胜利神鹰号三体战术 → 三机齐射）；图鉴「形态卡」与强化页「特有卡」都会读取。
 - `data/cards.json`：卡牌；`effects[].type` 必须加入 `js/core/data.js` 的 `KNOWN_EFFECTS`，否则测试报警。
 - `data/bonds.json`：`protagonist` 决定归属；`effects` 为基础效果；`abilityName/abilityDesc` 为进阶。

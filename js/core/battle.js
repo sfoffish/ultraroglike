@@ -74,6 +74,9 @@ export class Battle {
     this.encounter = encounter;
     this.cfg = db.config;
     this.mech = run.mech;
+    // 夜袭队机体：燃料耗尽即变身；变身提示与奥特曼耐久继承都跟着这台机体走。
+    this.fuelTransform = !!this.mech?.fuelTransform;
+    this.transformPrompt = run.transformPrompt || '';
     // 麦基二号：读取跨战斗保留的形态
     this.mac2Form = this.mech?.id === 'mac_2' && run.mac2Form === 'separated' ? 'separated' : 'combined';
     // 银色雄鹰：读取跨战斗保留的形态
@@ -110,6 +113,20 @@ export class Battle {
     this.ugmFatherVoiceUsed = false;
     this.ugmSpaceSupport65Used = false;
     this.ugmSpaceSupport30Used = false;
+    // 高山我梦：机体协战、羁绊与冒险号复制卡状态
+    this.xigSwordfishSupportUsed = false;
+    this.xigGeoHackUsed = false;
+    this.xigAdventureLastAttack = null;
+    this.xigAdventureCopyUsed = false;
+    this.xigPalDecayPending = false;
+    this.xigPalDecayActive = false;
+    this.xigPalDecayUsedThisTurn = false;
+    this.xigSasakiSkillCount = 0;
+    this.xigIshiExhaustSkillUsedThisTurn = false;
+    this.xigKajioAttackCount = 0;
+    this.xigNunakiSupportUsedThisTurn = false;
+    this.xigDanielDebuffCount = 0;
+    this.xigYoshiiAttackTurnStreak = 0;
     // 绝不会逃避：耐久归零但这一回合还没结束，先不判负
     this.lastStand = false;
     this.lastStandActor = null;
@@ -529,6 +546,7 @@ export class Battle {
     this.rollIntent(minion);
     this.fx.push({ kind: 'summon', target: minion.uid, name: minion.name });
     this.logMsg(`${e.name}${why}召唤了「${minion.name}」`);
+    this.applySpaceBeastSpawn(minion);
     return minion;
   }
 
@@ -568,6 +586,23 @@ export class Battle {
     return total;
   }
 
+  // 异生兽：整局累计的死亡层数，会在下一只异生兽登场时随机兑现为力量 / 能源 / 炮火。
+  applySpaceBeastSpawn(e) {
+    if (!e) return;
+    const effect = this.tagEffects(e).find((f) => f.type === 'space_beast');
+    if (!effect) return;
+    const pending = Math.max(0, Math.floor(this.run.spaceBeastPending || 0));
+    if (pending <= 0) return;
+    this.run.spaceBeastPending = 0;
+    const stats = (effect.stats || []).filter((key) => this.cfg.statuses?.[key]);
+    const pool = stats.length ? stats : ['strength', 'energy', 'firepower'];
+    for (let i = 0; i < pending; i++) {
+      const key = this.rng.pick(pool);
+      this.addStatus(e, key, 1);
+      this.logMsg(`「异生兽」：${e.name} 获得 ${this.cfg.statuses?.[key]?.name || key} +1`);
+    }
+  }
+
   buildPiles() {
     let uid = 0;
     this.piles.draw = this.rng.shuffle(
@@ -577,6 +612,8 @@ export class Battle {
 
   start() {
     this.logMsg(`遭遇「${this.encounter.name}」`);
+    // 异生兽：先兑现上一批死亡积蓄，再结算羁绊 / 回合开始效果。
+    for (const e of this.enemies) this.applySpaceBeastSpawn(e);
     this.phaseFirstUsed = new Set();
     this.pendingTurnStart = [];
     this.nextTurnDrawBonus = 0;
@@ -586,6 +623,14 @@ export class Battle {
     this.ugmFatherVoiceUsed = false;
     this.ugmSpaceSupport65Used = false;
     this.ugmSpaceSupport30Used = false;
+    this.xigSwordfishSupportUsed = false;
+    this.xigGeoHackUsed = false;
+    this.xigAdventureLastAttack = null;
+    this.xigAdventureCopyUsed = false;
+    this.xigSasakiSkillCount = 0;
+    this.xigKajioAttackCount = 0;
+    this.xigDanielDebuffCount = 0;
+    this.xigYoshiiAttackTurnStreak = 0;
     for (const b of this.bonds) {
       if (b.trigger !== 'combat_start') continue;
       for (const e of b.effects) {
@@ -828,6 +873,11 @@ export class Battle {
     this.macMoleUsedThisTurn = false;
     this.mac2HeliUsedThisTurn = false;
     this.mac2CrossUsedThisTurn = false;
+    this.xigPalDecayPending = false;
+    this.xigPalDecayActive = false;
+    this.xigPalDecayUsedThisTurn = false;
+    this.xigIshiExhaustSkillUsedThisTurn = false;
+    this.xigNunakiSupportUsedThisTurn = false;
     // 银色雄鹰：两种形态共享每回合一次的协战触发次数
     this.silverFormationUsedThisTurn = false;
     // 在途R-1导弹等延迟效果：在本回合开始时结算
@@ -908,6 +958,12 @@ export class Battle {
       this.speedTemp = 0;
       this.yuriannuCleanse();
       if (this.fuel <= 0) {
+        // 夜袭队机体：燃料耗尽直接变身为奥特曼，不进入补给回合；
+        // 只要机体耐久没归零，这种变身没有次数限制，也不按道中坠机强制结束本局。
+        if (this.fuelTransform) {
+          this.transform();
+          return;
+        }
         // 两个生命：最终战里燃油耗尽也不强制变身，撑到机体坠毁再说
         // 大山一树·地球应该靠地球人亲自来守护：燃油耗尽也不触发变身，只保留补给回合的限制。
         const noFuelTransform = this.run.hasBond('oyama_kazuki') && this.hasAbility('oyama_kazuki');
@@ -1152,6 +1208,9 @@ export class Battle {
 
   endTurn() {
     if (this.phase !== 'vehicle' && this.phase !== 'tiga') return this.fx;
+    // 人工智能帕尔的待用效果只在当前回合有效，未使用也在这里清除。
+    this.xigPalDecayPending = false;
+    this.xigPalDecayActive = false;
     if (this.phase === 'vehicle' && this.v.energy === 0 && this.refueling) {
       // 补给回合：直接结束
     }
@@ -1451,6 +1510,23 @@ export class Battle {
         this.supersonicNoDecayPending = false;
         this.fx.push({ kind: 'assist', name: '超音速飞行', text: '不受连射命中衰减影响' });
         this.logMsg('「超音速飞行」：这张多段攻击卡不受连射命中衰减影响');
+      }
+    }
+    // 冒险号：记录人类机体阶段最后使用的一张非消耗攻击卡。
+    if (this.phase === 'vehicle' && view.type === 'attack' && !view.exhaust) {
+      this.xigAdventureLastAttack = view.id;
+    }
+    // 希格战斗机EX·人工智能帕尔：下一张攻击卡消费待用效果；只对多段攻击生效。
+    this.xigPalDecayActive = false;
+    if (this.phase === 'vehicle' && view.type === 'attack' && this.xigPalDecayPending) {
+      this.xigPalDecayPending = false;
+      if (multiHitAttackCard) {
+        this.xigPalDecayActive = true;
+        this.fx.push({ kind: 'assist', id: 'xig_pal_ai', name: this.assist?.name || '人工智能帕尔', text: '连射命中衰减 -10%' });
+        this.logMsg('「人工智能帕尔」：这张多段攻击卡的连射命中衰减降低 10 个百分点');
+      } else {
+        this.fx.push({ kind: 'assist', id: 'xig_pal_ai', name: this.assist?.name || '人工智能帕尔', text: '单段攻击 · 效果移除' });
+        this.logMsg('「人工智能帕尔」：下一张攻击卡为单段攻击，效果移除');
       }
     }
     // 记录连招顺序，并清空本张卡的暴击标记（追击条件要用）
@@ -1774,6 +1850,8 @@ export class Battle {
         }
       }
     }
+    this.applyXigCardUse(view, target);
+    this.xigPalDecayActive = false;
     this.cardsPlayedThisTurn += 1;
     if (inst.temp) {
       // 每回合临时生成的切换卡不进牌堆（切换时牌堆整体重置）
@@ -1920,7 +1998,8 @@ export class Battle {
             current = t;
             statusTarget = t;
             if (this.phase === 'vehicle') {
-              const chance = this.hitChance(i);
+              // 对空间激光系统：无视闪避 / 命中判定（单段仍只结算一次伤害）。
+              const chance = e.ignoreDodge ? 1 : this.hitChance(i);
               if (this.rng.next() > chance) {
                 this.cardMissesThisCard = (this.cardMissesThisCard || 0) + 1;
                 this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
@@ -2618,6 +2697,7 @@ export class Battle {
       decay = Math.max(0, decay - 15);
     }
     if (this.ignoreAccuracyDecayActive || (opts.multiHit && this.supersonicNoDecayPending)) decay = 0;
+    if (this.xigPalDecayActive || (opts.multiHit && this.xigPalDecayPending)) decay = Math.max(0, decay - 10);
     return Math.max(0.05, 1 - (decay / 100) * hitIndex);
   }
 
@@ -3234,6 +3314,16 @@ export class Battle {
     if (this.burstActive(this.v)) { d *= 2; src.push('爆发'); }
     // 奇迹之人：第七回合伤害翻倍
     if (this.passives.miracleMan && this.turn === 7) { d *= 2; src.push('奇迹之人'); }
+    // 吉井玲子·人类不是为了等待死亡而存在的：耐久低于 30% 时，攻击卡伤害 +10%
+    if (
+      this.run.hasBond('yoshii') &&
+      this.attackCardDamageContext &&
+      this.v.maxHp > 0 &&
+      this.v.hp * 10 < this.v.maxHp * 3
+    ) {
+      d = Math.round(d * 1.1);
+      src.push('人类不是为了等待死亡而存在的');
+    }
     if (this.v.statuses.weak) d = Math.floor(d * 0.75);
     if (this.lightPiercesDefense(this.actor)) src.push('光明');
     else d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
@@ -3318,6 +3408,15 @@ export class Battle {
     if (this.passives.oceanLight && enemy.tags?.includes('水生')) { d += 2; src.push('海洋之光'); }
     if (this.ultraCfg.duo && (this.tiga.form === 'gaia2' || this.tiga.form === 'sv')) { d += 1; src.push('盖亚 V2'); }
     if (damageType === 'physical' && this.tiga.statuses.light_sword) { d = Math.round(d * 1.25); src.push('光剑'); }
+    if (
+      this.run.hasBond('yoshii') &&
+      this.attackCardDamageContext &&
+      this.tiga.maxHp > 0 &&
+      this.tiga.hp * 10 < this.tiga.maxHp * 3
+    ) {
+      d = Math.round(d * 1.1);
+      src.push('人类不是为了等待死亡而存在的');
+    }
     if (this.tiga.statuses.weak) d = Math.floor(d * 0.75);
     if (opts.ignoreDef) {
       src.push('无视防御');
@@ -3749,6 +3848,18 @@ export class Battle {
   // 击败敌人的统一钩子：坂田次郎 / 岸田文夫 / 光石息吹
   onEnemyDefeated(target = null) {
     if (target && this.silverEagleMark === target.uid) this.clearSilverEagleMark();
+    // 异生兽：整局累计，留给下一只异生兽登场时兑现。
+    if (target) {
+      const layers = this.tagEffects(target)
+        .filter((f) => f.type === 'space_beast')
+        .reduce((n, f) => n + (f.amount || 1), 0);
+      if (layers > 0) {
+        this.run.spaceBeastPending = (this.run.spaceBeastPending || 0) + layers;
+        this.logMsg(
+          `「异生兽」：${target.name} 死亡，已积蓄 ${this.run.spaceBeastPending} 层，下一只异生兽登场时随机获得`
+        );
+      }
+    }
     // 城野惠美·怪兽安魂曲：每个阶段首次击败敌人时恢复 3% 最大耐久
     if (this.run.hasBond('jono_megumi') && this.phaseFirst('jono_megumi_kill_first')) {
       const actor = this.actor;
@@ -3932,6 +4043,7 @@ export class Battle {
       this.fx.push({ kind: 'assist', id: 'umezu', name: '奥特曼的第六个弟弟', text: '抽 3 张' });
       this.logMsg('「奥特曼的第六个弟弟」：第六回合额外抽 3 张卡');
     }
+    this.applyXigTurnStartBonds();
   }
 
   // ---------- 矢的猛：羁绊 / 机体专属机制 ----------
@@ -4197,6 +4309,205 @@ export class Battle {
     return true;
   }
 
+  // ---------- 高山我梦：XIG 机体 / 羁绊 ----------
+
+  tryXigGeoHack(target, isPlayerTarget, attacker, opts = {}) {
+    if (!opts.attack || isPlayerTarget || !target) return;
+    if (this.phase !== 'vehicle' || this.assistId() !== 'xig_geo_hack' || this.xigGeoHackUsed) return;
+    if (attacker !== this.v || !this.attackCardDamageContext || opts.bond || opts.assistBonus) return;
+    if ((target.block || 0) <= 0) return;
+    this.xigGeoHackUsed = true;
+    const cut = Math.min(8, target.block);
+    target.block -= cut;
+    this.fx.push({ kind: 'assist', id: 'xig_geo_hack', name: this.assist?.name || '吉欧基地数据侵入', text: `护盾 -${cut}` });
+    this.logMsg(`「${this.assist?.name || '吉欧基地数据侵入'}」：攻击前削减 ${target.name} ${cut} 点护盾`);
+  }
+
+  tryXigSwordfishSupport(target, opts = {}) {
+    if (this.phase !== 'vehicle' || this.assistId() !== 'xig_swordfish_support' || this.xigSwordfishSupportUsed) return;
+    if (!target || target === this.v || target === this.tiga) return;
+    if (!opts.attack || opts.bond || opts.assistBonus || !this.attackCardDamageContext) return;
+    if (!this.playingView || this.playingView.type !== 'attack' || !this.cardHasFirepowerDamage(this.playingView)) return;
+    this.xigSwordfishSupportUsed = true;
+    this.fx.push({ kind: 'assist', id: 'xig_swordfish_support', name: this.assist?.name || '箭鱼队支援', text: '炙蚀 +2' });
+    this.logMsg(`「${this.assist?.name || '箭鱼队支援'}」：首次火力攻击卡命中，${target.name} 炙蚀 +2`);
+    if (target.alive !== false && (target.hp || 0) > 0) this.addStatus(target, 'poison', 2);
+  }
+
+  tryXigIshimuroObservation(target, opts = {}) {
+    if (!this.run.hasBond('ishimuro')) return;
+    if (!opts.attack || opts.bond || opts.assistBonus || !this.attackCardDamageContext) return;
+    if (!target || target === this.v || target === this.tiga) return;
+    const kinds = Object.entries(target.statuses || {}).filter(
+      ([key, value]) => value > 0 && this.cfg.statuses?.[key]?.type === 'debuff'
+    ).length;
+    if (kinds < 2) return;
+    if (!this.phaseFirst('ishimuro_two_debuffs')) return;
+    const me = this.actor;
+    if (!me) return;
+    this.addStatus(me, 'power_draw', 1);
+    this.fx.push({ kind: 'bond', name: '敏锐的观察' });
+    this.logMsg(`「敏锐的观察」：攻击命中拥有 ${kinds} 种减益状态的${target.name}，战术分析 +1`);
+  }
+
+  applyXigKajioLowHpBond(view, target) {
+    if (!this.run.hasBond('kajio') || !this.hasAbility('kajio')) return;
+    const actor = this.actor;
+    if (!actor || !(actor.maxHp > 0)) return;
+    if (!(actor.hp * 10 < actor.maxHp * 4)) return;
+    if (this.xigKajioAttackCount < 3) this.xigKajioAttackCount += 1;
+    if (this.xigKajioAttackCount < 3) return;
+    const multi = (view.effects || []).some((e) => e.type === 'damage_all' || e.type === 'damage_random');
+    let chosen = null;
+    if (multi) {
+      const hit = this.aliveEnemies().filter((en) => this.cardHitTargetsThisCard?.has(en.uid));
+      if (hit.length) chosen = this.rng.pick(hit);
+    } else if (target && target.alive !== false && (target.hp || 0) > 0) {
+      chosen = target;
+    }
+    if (!chosen) return;
+    this.xigKajioAttackCount = 0;
+    this.fx.push({ kind: 'bond', name: '等着我，我梦' });
+    this.logMsg(`「等着我，我梦」：${chosen.name} 额外受到 6 点火力伤害`);
+    this.dealDamage(chosen, 6, { bond: true, type: 'firepower', sources: ['等着我，我梦'] });
+  }
+
+  applyXigCardUse(view, target) {
+    if (!view) return;
+    if (view.type === 'skill') {
+      if (this.run.hasBond('sasaki_atsuko')) {
+        this.xigSasakiSkillCount += 1;
+        if (this.xigSasakiSkillCount > 0 && this.xigSasakiSkillCount % 4 === 0) {
+          this.drawCards(1);
+          this.fx.push({ kind: 'bond', name: '数据支援' });
+          this.logMsg(`「数据支援」：累计使用 ${this.xigSasakiSkillCount} 张技能卡，抽 1 张牌`);
+        }
+      }
+      if (
+        this.run.hasBond('ishimuro') &&
+        this.hasAbility('ishimuro') &&
+        view.exhaust &&
+        !this.xigIshiExhaustSkillUsedThisTurn
+      ) {
+        this.xigIshiExhaustSkillUsedThisTurn = true;
+        this.drawCards(1);
+        this.fx.push({ kind: 'bond', name: '需要什么理由吗' });
+        this.logMsg('「需要什么理由吗」：使用消耗技能卡，抽 1 张牌');
+      }
+      if (this.phase === 'vehicle' && this.assistId() === 'xig_pal_ai' && !this.xigPalDecayUsedThisTurn) {
+        this.xigPalDecayUsedThisTurn = true;
+        this.xigPalDecayPending = true;
+        this.fx.push({
+          kind: 'assist',
+          id: 'xig_pal_ai',
+          name: this.assist?.name || '人工智能帕尔',
+          text: '下一张攻击卡 · 衰减 -10%',
+        });
+        this.logMsg('「人工智能帕尔」：下一张攻击卡的多段攻击命中率衰减降低 10 个百分点');
+      }
+    }
+    if (view.type === 'attack') this.applyXigKajioLowHpBond(view, target);
+  }
+
+  applyXigTurnStartBonds() {
+    const actor = this.actor;
+    if (!actor) return;
+    if (
+      this.run.hasBond('sasaki_atsuko') &&
+      this.hasAbility('sasaki_atsuko') &&
+      actor.maxHp > 0 &&
+      actor.hp * 10 < actor.maxHp * 4
+    ) {
+      this.addStatus(actor, 'burst', 1);
+      this.fx.push({ kind: 'bond', name: '我除了说加油，什么都做不到' });
+      this.logMsg('「我除了说加油，什么都做不到」：耐久低于 40%，本回合开始爆发 +1');
+    }
+  }
+
+  applyXigEndTurnBonds() {
+    const actor = this.actor;
+    if (!actor) return;
+    // 壬龙·地脉之气：每经过 3 个自身回合，恢复 3% 最大耐久
+    if (
+      this.run.hasBond('nunaki') &&
+      this.playerTurns > 0 &&
+      this.playerTurns % 3 === 0 &&
+      actor.hp > 0 &&
+      actor.maxHp > 0
+    ) {
+      const amount = Math.max(1, Math.floor((actor.maxHp * 3) / 100));
+      const before = actor.hp;
+      this.heal(actor, amount);
+      const gained = actor.hp - before;
+      this.fx.push({ kind: 'bond', name: '地脉之气' });
+      this.logMsg(`「地脉之气」：每经过 3 个自身回合，恢复 ${gained} 点耐久`);
+    }
+    // 壬龙·为了保护自己所栖身的星球：有护盾且存在「宇宙」敌人时，随机攻击其中一个
+    if (
+      this.run.hasBond('nunaki') &&
+      this.hasAbility('nunaki') &&
+      !this.xigNunakiSupportUsedThisTurn &&
+      actor.hp > 0 &&
+      (actor.block || 0) > 0
+    ) {
+      const space = this.aliveEnemies().filter((en) => en.tags?.includes('宇宙'));
+      if (space.length) {
+        this.xigNunakiSupportUsedThisTurn = true;
+        const target = this.rng.pick(space);
+        this.fx.push({ kind: 'bond', name: '为了保护自己所栖身的星球' });
+        this.logMsg(`「为了保护自己所栖身的星球」：${target.name} 受到 4 点物理伤害`);
+        this.dealDamage(target, 4, { bond: true, type: 'physical', sources: ['为了保护自己所栖身的星球'] });
+      }
+    }
+    // 吉井玲子·只要我们永远不放弃努力：连续 3 个自身回合用过攻击卡，获得 1 层力量
+    if (this.run.hasBond('yoshii') && this.hasAbility('yoshii')) {
+      if (this.usedAttackCardThisTurn) {
+        this.xigYoshiiAttackTurnStreak += 1;
+        if (this.xigYoshiiAttackTurnStreak >= 3) {
+          this.xigYoshiiAttackTurnStreak = 0;
+          this.addStatus(actor, 'strength', 1);
+          this.fx.push({ kind: 'bond', name: '只要我们永远不放弃努力' });
+          this.logMsg('「只要我们永远不放弃努力」：连续 3 个自身回合使用攻击卡，力量 +1');
+        }
+      } else {
+        this.xigYoshiiAttackTurnStreak = 0;
+      }
+    }
+  }
+
+  applyXigAdventureAssist() {
+    if (this.phase !== 'tiga' || this.mech?.id !== 'xig_adventure' || this.xigAdventureCopyUsed) return;
+    const id = this.xigAdventureLastAttack;
+    if (!id || !this.db.cards.has(id)) return;
+    this.xigAdventureCopyUsed = true;
+    const card = this.db.cards.get(id);
+    this.piles.hand.push({
+      uid: `xc${++this.cardUid}`,
+      id,
+      mode: 'tiga',
+      copy: true,
+      copyExhaust: true,
+    });
+    this.fx.push({
+      kind: 'assist',
+      id: 'xig_adventure',
+      name: this.assist?.name || '穿越时空的思念',
+      text: `复制  ${card.name}（消耗）`,
+    });
+    this.logMsg(`「穿越时空的思念」：将「${card.name}」的复制加入奥特曼手牌（消耗，仅本场战斗）`);
+  }
+
+  tryXigDanielPowerDrawOverflow() {
+    const actor = this.actor;
+    if (!actor || !this.run.hasBond('daniel') || !this.hasAbility('daniel')) return;
+    if ((actor.statuses?.power_draw || 0) < 4) return;
+    actor.statuses.power_draw = (actor.statuses.power_draw || 0) - 3;
+    if (actor.statuses.power_draw <= 0) delete actor.statuses.power_draw;
+    this.fx.push({ kind: 'bond', name: '剩下的交给我们' });
+    this.logMsg('「剩下的交给我们」：战术分析到达 4 层，消耗 3 层，获得 1 回合光明');
+    this.addStatus(actor, 'light', 1);
+  }
+
   applyEndTurnBonds() {
     const actor = this.actor;
     if (this.run.hasBond('yumimura') && !this.attackedThisTurn) {
@@ -4222,6 +4533,7 @@ export class Battle {
       this.fx.push({ kind: 'assist', id: 'kouda', name: '成为左右手的人', text: '护盾 +2' });
       this.logMsg('成为左右手的人：本回合没有防御，获得 2 点护盾');
     }
+    this.applyXigEndTurnBonds();
   }
 
   // 岩本博士·无重力弹（进阶）：奥特曼的持续回合结束或耐久清空时，对随机一名敌人造成 30 点火力伤害
@@ -4555,8 +4867,10 @@ export class Battle {
     this.pendingTransform = true;
     if (!this.isFinal) {
       this.forcedTransform = true;
-      this.logMsg(`${this.mech.name}被击落！${this.run.name}举起了${this.run.deviceName}——`);
-    } else {
+      if (!this.transformPrompt) {
+        this.logMsg(`${this.mech.name}被击落！${this.run.name}举起了${this.run.deviceName}——`);
+      }
+    } else if (!this.transformPrompt) {
       this.logMsg(`${this.mech.name}坠毁了……`);
     }
   }
@@ -4595,6 +4909,8 @@ export class Battle {
     const attacker = opts.attacker || (isPlayerTarget ? null : this.actor);
     if (opts.attack && attacker && (attacker === this.v || attacker === this.tiga)) this.attackedThisTurn = true;
     const sources = opts.sources || (isPlayerTarget ? [] : this._sources || []);
+    // 凤凰喷气机·吉欧基地数据侵入：首次攻击带护盾的敌人时，在伤害与护盾吸收前先削 8 点护盾。
+    this.tryXigGeoHack(target, isPlayerTarget, attacker, opts);
     // 引爆器：本回合玩家每次攻击，额外造成目标身上「炙蚀」层数的伤害
     if (opts.attack && this.detonator && !opts.assistBonus && !isPlayerTarget) {
       const stacks = target.statuses?.poison || 0;
@@ -4695,6 +5011,18 @@ export class Battle {
       dmg = Math.max(1, dmg - 1);
       if (Array.isArray(sources)) sources.push('阿古茹 V2');
     }
+    // 梶尾克美·我可不会轻易被打下来：速度高于敌方攻击者时，受到的攻击伤害 -2。
+    if (
+      opts.attack &&
+      isPlayerTarget &&
+      this.run.hasBond('kajio') &&
+      attacker &&
+      attacker.isPlayer === false &&
+      this.playerSpeed() > this.speedOf(attacker)
+    ) {
+      dmg = Math.max(1, dmg - 2);
+      if (Array.isArray(sources)) sources.push('我可不会轻易被打下来');
+    }
     // 岚大助·超人之躯：受到的单段攻击伤害 -3
     if (opts.attack && isPlayerTarget && opts.singleHit && this.run.hasBond('arashi')) {
       dmg = Math.max(1, dmg - 3);
@@ -4789,6 +5117,7 @@ export class Battle {
     this.tryUenoSupport(target, beforeHp);
     this.tryNambaraMother(target, loss);
     this.tryYamatoLowHpBonds(target, beforeHp);
+    this.tryXigIshimuroObservation(target, opts);
     // 比留间弦人·法多兰：首次有敌方伤害被护盾完全吸收时，判定 10 次，每次 50% 给攻击者 1 层炙蚀
     if (
       this.passives.firdran &&
@@ -5101,6 +5430,7 @@ export class Battle {
       this.tryTacEagleShot(target);
     }
     this.trySilverEagleFormationAssist(target, opts);
+    this.tryXigSwordfishSupport(target, opts);
     return loss;
   }
 
@@ -5483,6 +5813,25 @@ export class Battle {
         this.logMsg(`「你与我的名字」：${target.name || '敌人'} 获得${this.cfg.statuses?.[key]?.name || key}，战术分析 +1`);
       }
     }
+    // 丹尼尔·炼金之星的分析：每累计成功对敌人施加 3 次减益状态（按事件次数，不按层数），获得 1 层战术分析。
+    if (
+      this.run.hasBond('daniel') &&
+      target !== this.v &&
+      target !== this.tiga &&
+      target.alive !== false &&
+      amount > 0 &&
+      this.cfg.statuses?.[key]?.type === 'debuff'
+    ) {
+      this.xigDanielDebuffCount += 1;
+      if (this.xigDanielDebuffCount % 3 === 0) {
+        const me = this.actor;
+        if (me) {
+          this.addStatus(me, 'power_draw', 1);
+          this.fx.push({ kind: 'bond', name: '炼金之星的分析' });
+          this.logMsg(`「炼金之星的分析」：累计成功施加 ${this.xigDanielDebuffCount} 次减益状态，战术分析 +1`);
+        }
+      }
+    }
     // 红凯·驱邪的口琴：每回合首次获得异常状态时，令所有存活敌人获得 1 回合「干扰」。
     if (
       this.passives.exorcismHarmonica &&
@@ -5545,6 +5894,8 @@ export class Battle {
         this.addStatus(this.v, 'strength', 1);
         this.addStatus(this.v, 'energy', 1);
       }
+      // 丹尼尔·剩下的交给我们：战术分析到达 4 层时消耗 3 层，获得 1 回合光明。
+      if (key === 'power_draw') this.tryXigDanielPowerDrawOverflow();
     }
     // 村松敏夫·冷静的决策：玩家被施加炙蚀 / 失衡时，随机拿到 3~8 经费
     if (
@@ -5731,11 +6082,16 @@ export class Battle {
     // 机体形态已不存在：银色雄鹰的诱敌标记随变身移除
     this.clearSilverEagleMark();
     const maxHp = this.run.tigaMaxHp;
+    // 夜袭队机体的奥特曼耐久跨战斗继承；最终 boss 战（第三 / 四幕）才恢复全满。
+    const startHp =
+      this.mech?.fuelTransform && !this.isFinal && Number.isFinite(this.run.ultraHp) && this.run.ultraHp > 0
+        ? Math.min(maxHp, this.run.ultraHp)
+        : maxHp;
     this.tiga = {
       uid: 'tiga',
       name: this.run.tigaName,
       isTiga: true,
-      hp: maxHp,
+      hp: startHp,
       maxHp,
       block: 0,
       energy: 0,
@@ -5832,12 +6188,30 @@ export class Battle {
       turns: this.run.tigaTurns,
       crit: this.critChanceOf(this.tiga),
       forced: this.forcedTransform,
+      prompt: this.transformPrompt,
     });
-    this.logMsg(
-      this.forcedTransform
-        ? `${this.mech.name}的残骸坠向海面。${this.run.name}举起${this.run.deviceName}——${this.run.tigaName}，登场！`
-        : `${this.run.name}举起了${this.run.deviceName}——${this.run.tigaName}，登场！`
-    );
+    if (this.mech?.fuelTransform && !this.isFinal && startHp < maxHp) {
+      this.logMsg(`${this.run.tigaName}继承剩余耐久 ${startHp} / ${maxHp}`);
+    }
+    if (
+      this.mech?.fuelTransform &&
+      this.isFinal &&
+      Number.isFinite(this.run.ultraHp) &&
+      this.run.ultraHp > 0 &&
+      this.run.ultraHp < maxHp
+    ) {
+      this.logMsg(`最终决战：${this.run.tigaName}耐久恢复至 ${maxHp}`);
+    }
+    if (this.transformPrompt) {
+      this.logMsg(this.transformPrompt);
+      this.logMsg(`${this.run.tigaName}，登场！`);
+    } else {
+      this.logMsg(
+        this.forcedTransform
+          ? `${this.mech.name}的残骸坠向海面。${this.run.name}举起${this.run.deviceName}——${this.run.tigaName}，登场！`
+          : `${this.run.name}举起了${this.run.deviceName}——${this.run.tigaName}，登场！`
+      );
+    }
     // 天成·那就变成奥特曼（进阶）：登场时获得 3 能源 3 力量
     if (this.run.hasBond('amagi') && this.hasAbility('amagi')) {
       this.addStatus(this.tiga, 'energy', 3);
@@ -5866,6 +6240,8 @@ export class Battle {
     // 早川里美·不要忘了你就是你：已在状态继承时处理（见上），这里不再重复结算
     this.beginPlayerTurn(true);
     this.applyLastHeroTransformBonus();
+    // 冒险号·穿越时空的思念：变身时把人类阶段最后一张非消耗攻击卡复制进奥特曼手牌
+    this.applyXigAdventureAssist();
   }
 
   // ---------- 双形态：盖亚 & 阿古茹 / 银河 & 维克特利 ----------
@@ -6400,6 +6776,10 @@ export class Battle {
   finish() {
     this.clearSilverEagleMark();
     this.run.vehicleHp = Math.max(0, this.v.hp);
+    // 夜袭队机体：奥特曼耐久跨战斗继承（只有第三 / 四幕最终 boss 战会在变身前回满）。
+    if (this.tiga && this.mech?.fuelTransform) {
+      this.run.ultraHp = Math.max(0, Math.min(this.tiga.maxHp, this.tiga.hp));
+    }
     return this.phase;
   }
 

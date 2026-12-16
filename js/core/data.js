@@ -389,7 +389,8 @@ export function cardView(db, inst) {
     damageType: c.damageType || null,
     text,
     effects,
-    exhaust: !!c.exhaust,
+    // 冒险号「穿越时空的思念」等临时复制卡：通过实例字段追加消耗属性。
+    exhaust: !!(c.exhaust || inst.copyExhaust),
     innate: !!c.innate,
     unplayable: !!c.unplayable,
     hidden: !!c.hidden,

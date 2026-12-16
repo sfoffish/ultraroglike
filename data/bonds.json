@@ -866,6 +866,78 @@
       "abilityName": "地球应该靠地球人亲自来守护",
       "abilityDesc": "战机坠毁前无法变身；燃油耗尽也不会触发变身，只有机体耐久归零时才能变身。",
       "protagonist": "yamato_takeshi"
+    },
+    {
+      "id": "sasaki_atsuko",
+      "name": "佐佐木敦子·数据支援",
+      "glyph": "佐",
+      "role": "XIG 数据解析员",
+      "desc": "每累计使用 4 张技能卡，抽 1 张牌。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "我除了说加油，什么都做不到",
+      "abilityDesc": "自身耐久低于 40% 时，每回合开始获得 1 层爆发。",
+      "protagonist": "takayama_fujimiya"
+    },
+    {
+      "id": "ishimuro",
+      "name": "石室章雄·敏锐的观察",
+      "glyph": "石",
+      "role": "XIG 队长",
+      "desc": "每个阶段首次使用攻击卡命中拥有至少两种不同减益状态的敌人时，获得 1 层战术分析（人类机体 / 奥特曼阶段各一次，形态切换不重置）。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "需要什么理由吗",
+      "abilityDesc": "使用具有消耗属性的技能卡时，抽 1 张牌，每回合最多触发一次。",
+      "protagonist": "takayama_fujimiya"
+    },
+    {
+      "id": "kajio",
+      "name": "梶尾克美·我可不会轻易被打下来",
+      "glyph": "梶",
+      "role": "XIG 王牌飞行员",
+      "desc": "自身速度高于敌方攻击者时，受到该敌人的攻击伤害减少 2 点。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "等着我，我梦",
+      "abilityDesc": "自身耐久低于 40% 时，每累计使用 3 张攻击卡，对当前攻击目标额外造成 6 点火力伤害（按攻击卡使用次数累计，不按攻击段数；耐久不满足时暂停累计并保留已有计数；群体或随机攻击只对本次攻击命中的一名存活敌人生效；没有符合条件的存活目标时保留已满足的触发计数）。",
+      "protagonist": "takayama_fujimiya"
+    },
+    {
+      "id": "nunaki",
+      "name": "壬龙·地脉之气",
+      "glyph": "壬",
+      "role": "地球的守护者",
+      "desc": "每经过 3 个自身回合，恢复自身 3% 最大耐久。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "为了保护自己所栖身的星球",
+      "abilityDesc": "回合结束时，若自身仍拥有护盾，且场上存在拥有「宇宙」词条的敌人，则随机对一名拥有「宇宙」词条的敌人造成 4 点物理伤害（每回合最多结算一次）。",
+      "protagonist": "takayama_fujimiya"
+    },
+    {
+      "id": "daniel",
+      "name": "丹尼尔·炼金之星的分析",
+      "glyph": "丹",
+      "role": "炼金之星",
+      "desc": "每累计对敌人成功施加 3 次减益状态，获得 1 层战术分析（按成功施加的事件次数计算，不按层数；被免疫或抵抗而未成功施加的不计）。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "剩下的交给我们",
+      "abilityDesc": "战术分析到达 4 层时，消耗 3 层，获得 1 回合光明。",
+      "protagonist": "takayama_fujimiya"
+    },
+    {
+      "id": "yoshii",
+      "name": "吉井玲子·人类不是为了等待死亡而存在的",
+      "glyph": "吉",
+      "role": "XIG 队员",
+      "desc": "自身耐久低于 30% 时，攻击卡造成的伤害提高 10%。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "只要我们永远不放弃努力",
+      "abilityDesc": "每连续 3 个自身回合均使用过攻击卡，获得 1 层力量，随后重新计数（每回合最多累计 1 次；中间有回合未使用攻击卡则清零；不要求攻击命中）。",
+      "protagonist": "takayama_fujimiya"
     }
   ]
 }

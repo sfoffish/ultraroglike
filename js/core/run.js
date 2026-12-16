@@ -55,6 +55,10 @@ export class Run {
     this.lightAwarded = false;
     this.rescueUsed = false;
     this.rescueCount = 0;
+    // 夜袭队机体的奥特曼耐久：跨战斗继承，只在第三 / 四幕最终 boss 战回满。
+    this.ultraHp = null;
+    // 异生兽：本局中已死亡、但还没在下一只异生兽登场时兑现的层数。
+    this.spaceBeastPending = 0;
     const mech = this.mech;
     this.vehicleMaxHp = mech.maxHp;
     this.testTubeMaxHpApplied = 0;
@@ -185,6 +189,21 @@ export class Run {
   // 当前人间体的变身器名字（每位人间体各不相同，缺省用「变身器」）
   get deviceName() {
     return this.device || '变身器';
+  }
+
+  // 夜袭队机体：燃料耗尽直接变身，不进入补给回合，也不强制结束本局。
+  get fuelTransform() {
+    return !!this.mech?.fuelTransform;
+  }
+
+  // 变身提示：人间体专属文案优先（姬矢准 / 千树怜），其次机体文案。
+  get transformPrompt() {
+    const def = this.db.config.protagonists?.find((p) => p.id === this.protagonist);
+    if (def?.transformPrompt) return def.transformPrompt;
+    if (this.mech?.fuelTransform) {
+      return this.mech.fuelTransformPrompt || '夜袭队的支援到达极限，你果断变身。';
+    }
+    return '';
   }
 
   // 可以招募的羁绊池：自定义主角不设限，其余按所属人间体
@@ -692,6 +711,8 @@ export class Run {
       lightAwarded: this.lightAwarded,
       rescueUsed: this.rescueUsed,
       rescueCount: this.rescueCount,
+      ultraHp: this.ultraHp,
+      spaceBeastPending: this.spaceBeastPending,
       finalPrepped: this.finalPrepped,
       budget: this.budget,
       vehicleUp: this.vehicleUp,
@@ -756,6 +777,10 @@ export class Run {
     run.lightAwarded = !!data.lightAwarded;
     run.rescueUsed = !!data.rescueUsed;
     run.rescueCount = Number.isFinite(data.rescueCount) ? data.rescueCount : data.rescueUsed ? 1 : 0;
+    run.ultraHp = Number.isFinite(data.ultraHp) && data.ultraHp > 0 ? data.ultraHp : null;
+    run.spaceBeastPending = Number.isFinite(data.spaceBeastPending)
+      ? Math.max(0, Math.floor(data.spaceBeastPending))
+      : 0;
     run.finalPrepped = !!data.finalPrepped;
     run.vehicleMaxHp = data.vehicleMaxHp || run.mech.maxHp;
     run.testTubeMaxHpApplied = data.testTubeMaxHpApplied || 0;

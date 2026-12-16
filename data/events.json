@@ -375,6 +375,54 @@
         { "label": "接下队长的布置（获得羁绊·大山一树）", "effects": [ { "type": "add_bond", "bond": "oyama_kazuki" } ], "result": "他拍了拍你的肩：「记住，别急着变身。脚下这台机器还没输。」" },
         { "label": "留在指挥室补完战术图（耐久恢复 15）", "effects": [ { "type": "heal", "amount": 15 } ], "result": "喝完队长递来的热茶，你重新找回了出击的节奏。" }
       ]
+    },
+    {
+      "id": "sasaki_data_event", "title": "敦子的数据推演", "act": 0, "protagonist": "takayama_fujimiya", "bond": "sasaki_atsuko",
+      "text": "佐佐木敦子把三块屏幕推到你面前：「怪兽的路线、能量反应、撤离时间，我全都算好了。你只管把光送到该去的地方。」",
+      "options": [
+        { "label": "按她的推演出击（获得羁绊·佐佐木敦子）", "effects": [ { "type": "add_bond", "bond": "sasaki_atsuko" } ], "result": "她敲下最后一个回车键：「我会一直看着数据。别让我只能说加油。」" },
+        { "label": "留下来帮她校准观测设备（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "设备校准完毕，XIG 为这次观测追加了经费。" }
+      ]
+    },
+    {
+      "id": "ishimuro_command_event", "title": "队长的判断", "act": 0, "protagonist": "takayama_fujimiya", "bond": "ishimuro",
+      "text": "石室章雄盯着作战图，没有立刻下令：「我梦，你觉得那只怪兽在保护什么？先看清楚，再决定怎么打。」",
+      "options": [
+        { "label": "把观察结果告诉他（获得羁绊·石室章雄）", "effects": [ { "type": "add_bond", "bond": "ishimuro" } ], "result": "队长点了点头：「判断需要理由吗？需要。但救人不需。」" },
+        { "label": "重新整理作战计划（经费 +45）", "effects": [ { "type": "budget", "amount": 45 } ], "result": "你交上来的计划让指挥部省下了一笔不必要的弹药开支。" }
+      ]
+    },
+    {
+      "id": "kajio_sortie_event", "title": "王牌飞行员的带飞", "act": 0, "protagonist": "takayama_fujimiya", "bond": "kajio",
+      "text": "梶尾克美把手搭在箭鱼7500的座舱盖上：「速度不是全部，但速度能让你活到发挥实力的那一刻。跟紧了。」",
+      "options": [
+        { "label": "完成他的空中特训（获得羁绊·梶尾克美）", "effects": [ { "type": "add_bond", "bond": "kajio" } ], "result": "落地时他没有夸你，只丢来一瓶水：「行，这次没被我甩掉。等着我，我梦。」" },
+        { "label": "帮机库做完检修（耐久恢复 15）", "effects": [ { "type": "heal", "amount": 15 } ], "result": "忙碌了一下午，你反倒觉得肩膀轻松了不少。" }
+      ]
+    },
+    {
+      "id": "nunaki_song_event", "title": "地脉的低鸣", "act": 0, "protagonist": "takayama_fujimiya", "bond": "nunaki",
+      "text": "大地在脚下轻轻震动，壬龙的低鸣从地脉深处传来。它没有敌意，只是像在问：你们准备好守护这颗星球了吗？",
+      "options": [
+        { "label": "向大地许下承诺（获得羁绊·壬龙）", "effects": [ { "type": "add_bond", "bond": "nunaki" } ], "result": "低鸣渐渐平息，一股温暖的震动沿着脚底传遍全身。" },
+        { "label": "记录这次地脉波动（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "数据被送进研究所，为下一次观测争取到了预算。" }
+      ]
+    },
+    {
+      "id": "daniel_contact_event", "title": "炼金之星的通讯", "act": 0, "protagonist": "takayama_fujimiya", "bond": "daniel",
+      "text": "丹尼尔的全息影像在屏幕另一侧亮起：「我们分析过怪兽的战斗模式。别浪费每一次观察，剩下的交给我们。」",
+      "options": [
+        { "label": "接受炼金之星的分析支援（获得羁绊·丹尼尔）", "effects": [ { "type": "add_bond", "bond": "daniel" } ], "result": "他把一叠数据推到你面前：「记住，战术分析攒够了，就该用来做决定。」" },
+        { "label": "把现场数据回传（经费 +45）", "effects": [ { "type": "budget", "amount": 45 } ], "result": "炼金之星按约定支付了数据采集费用。" }
+      ]
+    },
+    {
+      "id": "yoshii_ward_event", "title": "医疗室的灯光", "act": 0, "protagonist": "takayama_fujimiya", "bond": "yoshii",
+      "text": "吉井玲子把体温计收进托盘，抬眼看你：「人类不是为了等待死亡而存在的。你也是，别把自己的极限当成终点。」",
+      "options": [
+        { "label": "答应她会平安回来（获得羁绊·吉井玲子）", "effects": [ { "type": "add_bond", "bond": "yoshii" } ], "result": "她轻轻笑了：「那我们说好了，只要不放弃努力，就还有下一次。」" },
+        { "label": "帮忙整理医疗物资（耐久恢复 18）", "effects": [ { "type": "heal", "amount": 18 } ], "result": "消毒水的味道混着窗外的风，你靠在椅子上好好休息了一会儿。" }
+      ]
     }
   ]
 }

@@ -219,6 +219,65 @@ function assistExtraPanel(app, b) {
       h('div', { class: 'hint' }, '只提高手牌上限，不增加每回合抽牌数量。')
     );
   }
+  if (id === 'xig_swordfish_support') {
+    return h(
+      'div',
+      { class: 'assist-extra' },
+      h(
+        'div',
+        { class: 'assist-extra-head', title: b.assist?.desc || '' },
+        h('span', {}, b.assist?.name || '箭鱼队支援'),
+        h('b', {}, b.xigSwordfishSupportUsed ? '已触发' : '待触发')
+      ),
+      h('div', { class: 'hint' }, '每场战斗首次火力攻击卡命中：目标额外炙蚀 +2。')
+    );
+  }
+  if (id === 'xig_geo_hack') {
+    return h(
+      'div',
+      { class: 'assist-extra' },
+      h(
+        'div',
+        { class: 'assist-extra-head', title: b.assist?.desc || '' },
+        h('span', {}, b.assist?.name || '吉欧基地数据侵入'),
+        h('b', {}, b.xigGeoHackUsed ? '已触发' : '待触发')
+      ),
+      h('div', { class: 'hint' }, '首次攻击带护盾的敌人：攻击前削减其 8 点护盾。')
+    );
+  }
+  if (id === 'xig_adventure') {
+    const lastId = b.xigAdventureLastAttack;
+    const lastName = lastId ? b.db.cards.get(lastId)?.name || lastId : '尚无';
+    return h(
+      'div',
+      { class: 'assist-extra' },
+      h(
+        'div',
+        { class: 'assist-extra-head', title: b.assist?.desc || '' },
+        h('span', {}, b.assist?.name || '穿越时空的思念'),
+        h('b', {}, b.xigAdventureCopyUsed ? '已复制' : '待变身')
+      ),
+      h('div', { class: 'hint' }, `人类阶段最后的非消耗攻击卡：${lastName}`)
+    );
+  }
+  if (id === 'xig_pal_ai') {
+    const state = b.xigPalDecayPending
+      ? '待用'
+      : b.xigPalDecayUsedThisTurn
+        ? '本回合已用'
+        : '待触发';
+    return h(
+      'div',
+      { class: 'assist-extra' },
+      h(
+        'div',
+        { class: 'assist-extra-head', title: b.assist?.desc || '' },
+        h('span', {}, b.assist?.name || '人工智能帕尔'),
+        h('b', {}, state)
+      ),
+      h('div', { class: 'hint' }, '首次技能卡后，下一张多段攻击卡的命中衰减 -10%。')
+    );
+  }
   return null;
 }
 
@@ -379,6 +438,10 @@ export function battleScreen(app) {
       'silver_eagle_formation',
       'silver_eagle_formation_split',
       'ugm_carrier',
+      'xig_swordfish_support',
+      'xig_geo_hack',
+      'xig_adventure',
+      'xig_pal_ai',
     ].includes(b.assistId?.()) ||
     (b.assistId?.() === 'zat_patrol' && (b.nextEnemyDodgeChances || []).length > 0);
   // 选敌状态：给每名存活敌人算一份当前选中卡牌的伤害预览
