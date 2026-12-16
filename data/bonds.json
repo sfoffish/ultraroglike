@@ -609,6 +609,185 @@
         }
       ],
       "protagonist": "daichi"
+    },
+    {
+      "id": "sakata_akiko",
+      "name": "坂田秋子·因为乡回来了",
+      "glyph": "秋",
+      "role": "坂田家的妹妹 / 乡的恋人",
+      "desc": "战斗开始时，获得 3 层自动护盾（每回合开始获得等量护盾）。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "power_block",
+          "amount": 3
+        }
+      ],
+      "abilityName": "送不出去的手表",
+      "abilityDesc": "第 5 回合开始时，额外获得 1 点能量并抽 1 张牌。",
+      "protagonist": "go_hideki"
+    },
+    {
+      "id": "sakata_ken",
+      "name": "坂田健·烧掉的流星号",
+      "glyph": "健",
+      "role": "坂田家的长兄 / 流星号设计者",
+      "desc": "战斗开始时，机体速度 +1。",
+      "trigger": "passive",
+      "effects": [
+        {
+          "type": "speed",
+          "amount": 1
+        }
+      ],
+      "abilityName": "乡的内心像海浪般狂乱了",
+      "abilityDesc": "每场战斗第一次耐久降至 50% 以下时，获得 2 层「锐视」与 1 层「力量」。",
+      "protagonist": "go_hideki"
+    },
+    {
+      "id": "sakata_jiro",
+      "name": "坂田次郎·击败怪兽的承诺",
+      "glyph": "次",
+      "role": "坂田家的弟弟 / 小学四年级",
+      "desc": "击败敌人时，获得 1 点能量。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "拥有勇气的男子汉",
+      "abilityDesc": "每场战斗第一次受到伤害后，获得 2 层「力量」与 1 层「加速」。",
+      "protagonist": "go_hideki"
+    },
+    {
+      "id": "kishida",
+      "name": "岸田文夫·军部的支援",
+      "glyph": "岸",
+      "role": "MAT 武器开发专家",
+      "desc": "战斗开始时，获得 2 层「炮火」。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "firepower",
+          "amount": 2
+        }
+      ],
+      "abilityName": "他是宇宙人",
+      "abilityDesc": "对「宇宙」词条敌人造成的伤害 +2、受到的伤害 -2；每场战斗第一次击败「宇宙」词条的敌人时，抽 1 张牌。",
+      "protagonist": "go_hideki"
+    },
+    {
+      "id": "ibuki",
+      "name": "伊吹龙·决胜的匕首",
+      "glyph": "吹",
+      "role": "MAT 队长",
+      "desc": "战斗开始时，获得 1 层「锐视」。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "keen_sight",
+          "amount": 1
+        }
+      ],
+      "abilityName": "大街上已经乱糟糟的了",
+      "abilityDesc": "当场上敌人多于 1 个时，每回合第一次打出攻击卡后，额外获得 1 点能量。",
+      "protagonist": "go_hideki"
+    },
+    {
+      "id": "ueno",
+      "name": "上野一平·爆破预备",
+      "glyph": "野",
+      "role": "MAT 队员",
+      "desc": "第 2 回合开始时，对所有敌人造成 5 点火力伤害。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "在我心中，你依旧是 MAT 的一员",
+      "abilityDesc": "每场战斗第一次耐久降至 65% 以下时，恢复 8 点耐久并抽 1 张牌。",
+      "protagonist": "go_hideki"
+    },
+    {
+      "id": "shirahata_saori",
+      "name": "白鸟纱织·光太郎的礼物",
+      "glyph": "纱",
+      "role": "白鸟家的姐姐",
+      "desc": "战斗开始时，获得 2 层「力量」。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "strength",
+          "amount": 2
+        }
+      ],
+      "abilityName": "有营养的食物",
+      "abilityDesc": "每场战斗第一次使用恢复耐久的卡牌时，额外恢复 3 点耐久，并额外获得 1 点能量。",
+      "protagonist": "higashi_kotaro"
+    },
+    {
+      "id": "shirahata_kenichi",
+      "name": "白鸟健一·ZAT也在拼命干",
+      "glyph": "一",
+      "role": "白鸟家的弟弟 / ZAT 粉丝",
+      "desc": "战斗开始时，对所有敌人造成 4 点伤害，并恢复自身 3 点耐久。",
+      "trigger": "combat_start",
+      "effects": [],
+      "abilityName": "忘掉父亲，忘掉泰罗",
+      "abilityDesc": "关底战第 1 回合，额外获得 1 点能量。",
+      "protagonist": "higashi_kotaro"
+    },
+    {
+      "id": "nambara",
+      "name": "南原忠男·母亲的关照",
+      "glyph": "南",
+      "role": "ZAT 队员 / 九州男儿",
+      "desc": "每场战斗第一次受到伤害后，恢复 3 点耐久。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "九州的男子汉宁死不屈，引爆吧",
+      "abilityDesc": "每场战斗第一次耐久降至 30% 以下时，对全体敌人造成 8 点火力伤害并施加 1 回合「眩晕」。",
+      "protagonist": "higashi_kotaro"
+    },
+    {
+      "id": "izumi",
+      "name": "森山泉·燕子号炮火打击",
+      "glyph": "泉",
+      "role": "ZAT 王牌飞行员",
+      "desc": "每回合第一次使用炮火攻击卡时，额外造成 2 点火力伤害。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityName": "圣诞的火柴",
+      "abilityDesc": "每场战斗第一次使用炮火攻击卡时，获得 1 回合「光明」。",
+      "protagonist": "higashi_kotaro"
+    },
+    {
+      "id": "arakaki",
+      "name": "荒垣修平·天鲸号道具支援",
+      "glyph": "荒",
+      "role": "ZAT 副队长",
+      "desc": "战斗开始时，对随机一名敌人施加 1 回合「干扰」。",
+      "trigger": "combat_start",
+      "effects": [],
+      "abilityName": "战阵指挥",
+      "abilityDesc": "每回合第一次使用炮火攻击卡后，额外抽 1 张牌。",
+      "protagonist": "higashi_kotaro"
+    },
+    {
+      "id": "kitajima",
+      "name": "北岛哲也·地球有英勇的ZAT在守护着",
+      "glyph": "北",
+      "role": "ZAT 情报与武器开发",
+      "desc": "战斗开始时，获得 2 层「力量」。",
+      "trigger": "combat_start",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "strength",
+          "amount": 2
+        }
+      ],
+      "abilityName": "地球是真理的故乡",
+      "abilityDesc": "每回合第一张炮火攻击卡后，获得 1 层「炮火」；若该卡触发「北岛在旁边」的额外使用，再抽 1 张牌。",
+      "protagonist": "higashi_kotaro"
     }
   ]
 }

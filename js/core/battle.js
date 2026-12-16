@@ -133,6 +133,22 @@ export class Battle {
     this.transcendMiracleUsedThisTurn = false;
     // 光石息吹：每回合首次恢复牌
     this.earthCommonSenseUsedThisTurn = false;
+    // 乡秀树 / 东光太郎羁绊状态
+    this.akikoWatchUsed = false;
+    this.kenTurmoilUsed = false;
+    this.jiroCourageUsed = false;
+    this.kishidaAlienDrawUsed = false;
+    this.ibukiStreetEnergyUsedThisTurn = false;
+    this.uenoSupportUsed = false;
+    this.uenoBombUsed = false;
+    this.saoriFoodUsed = false;
+    this.kenichiZatEnergyUsed = false;
+    this.nambaraMotherUsed = false;
+    this.nambaraBombUsed = false;
+    this.izumiSwallowUsedThisTurn = false;
+    this.izumiMatchUsed = false;
+    this.arakakiCommandUsedThisTurn = false;
+    this.kitajimaTruthUsedThisTurn = false;
     // 凑家兄弟的每回合 / 每战状态
     this.scorecardFirstDefenseUsed = false;
     this.scorecardPending = false;
@@ -554,6 +570,24 @@ export class Battle {
     for (const en of this.enemies) {
       for (const f of this.tagEffects(en)) if (f.type === 'shield') this.gainBlock(en, f.amount);
     }
+    // 白鸟健一·ZAT也在拼命干：开场对全体造成 4 点伤害，并恢复自身 3 点耐久
+    if (this.run.hasBond('shirahata_kenichi')) {
+      this.fx.push({ kind: 'bond', name: 'ZAT也在拼命干' });
+      for (const en of this.aliveEnemies()) this.dealDamage(en, 4, { bond: true, sources: ['ZAT也在拼命干'] });
+      this.heal(this.v, 3);
+      this.logMsg('「ZAT也在拼命干」：对全体敌人造成 4 点伤害，恢复 3 点耐久');
+      if (this.checkEnd()) return this.fx;
+    }
+    // 荒垣修平·天鲸号道具支援：开场对随机一名敌人施加 1 回合干扰
+    if (this.run.hasBond('arakaki')) {
+      const alive = this.aliveEnemies();
+      if (alive.length) {
+        const target = this.rng.pick(alive);
+        this.addStatus(target, 'weak', 1);
+        this.fx.push({ kind: 'bond', name: '天鲸号道具支援' });
+        this.logMsg(`「天鲸号道具支援」：${target.name} 干扰 1 回合`);
+      }
+    }
     // 美川典子·胸针炸弹：开场对所有「宇宙」词条的敌人造成 7 点伤害
     if (this.run.hasBond('mikawa')) {
       const spaceFoes = this.aliveEnemies().filter((en) => en.tags?.includes('宇宙'));
@@ -700,12 +734,29 @@ export class Battle {
     this.blazarGuaranteedCrit = false;
     this.transcendMiracleUsedThisTurn = false;
     this.earthCommonSenseUsedThisTurn = false;
+    this.ibukiStreetEnergyUsedThisTurn = false;
+    this.izumiSwallowUsedThisTurn = false;
+    this.arakakiCommandUsedThisTurn = false;
+    this.kitajimaTruthUsedThisTurn = false;
     // 连招类追击只看「本回合」的上一张卡
     this.lastCardId = null;
     this.prevCardId = null;
     this.costDown = 0;
     this.detonator = false;
     this.assistUsed = {};
+    const akikoWatchArmed =
+      this.turn === 5 &&
+      !this.akikoWatchUsed &&
+      this.run.hasBond('sakata_akiko') &&
+      this.hasAbility('sakata_akiko');
+    const kenichiZatArmed =
+      this.turn === 1 &&
+      !this.kenichiZatEnergyUsed &&
+      ['boss', 'final'].includes(this.encounter.kind) &&
+      this.run.hasBond('shirahata_kenichi') &&
+      this.hasAbility('shirahata_kenichi');
+    // 上野一平·爆破预备：第 2 回合开始时引爆
+    if (this.applyUenoBomb()) return;
     // 异次元：战斗开始的前 2 回合，每回合开始给持有者护盾
     if (this.playerTurns <= 2) {
       for (const e of this.aliveEnemies()) {
@@ -862,6 +913,20 @@ export class Battle {
         this.fx.push({ kind: 'passive', name: '心的力量' });
         this.logMsg('「心的力量」：第 7 回合，额外获得 2 点能量');
       }
+      // 白鸟健一·忘掉父亲，忘掉泰罗：关底战第 1 回合额外获得 1 点能量
+      if (kenichiZatArmed) {
+        this.kenichiZatEnergyUsed = true;
+        this.v.energy += 1;
+        this.fx.push({ kind: 'bond', name: '忘掉父亲，忘掉泰罗' });
+        this.logMsg('「忘掉父亲，忘掉泰罗」：关底战第 1 回合，能量 +1');
+      }
+      // 坂田秋子·送不出去的手表：第 5 回合额外获得 1 点能量
+      if (akikoWatchArmed) {
+        this.akikoWatchUsed = true;
+        this.v.energy += 1;
+        this.fx.push({ kind: 'bond', name: '送不出去的手表' });
+        this.logMsg('「送不出去的手表」：第 5 回合，能量 +1');
+      }
       this.logMsg(`—— 第 ${this.turn} 回合 · 剩余${this.labels.fuel} ${this.fuel} ——`);
       this.tickPoison(this.v);
       if (this.checkEnd()) return;
@@ -874,7 +939,8 @@ export class Battle {
         (first && this.passives.beginning ? 3 : 0) +
         (this.passives.morningStar && this.v.hp / this.v.maxHp < 0.5 ? 2 : 0) +
         (this.passives.proudOfLife && this.v.hp / this.v.maxHp > 0.75 ? 1 : 0) +
-        ((this.run.bondAbilities || []).includes('kashiwa') ? 2 : 0);
+        ((this.run.bondAbilities || []).includes('kashiwa') ? 2 : 0) +
+        (akikoWatchArmed ? 1 : 0);
       if (first && this.passives.beginning) this.logMsg('「一切的开始」：第一回合多抽 3 张卡');
       this.applyTurnBonds();
       this.drawCards(drawCount);
@@ -951,6 +1017,20 @@ export class Battle {
       this.fx.push({ kind: 'passive', name: '心的力量' });
       this.logMsg('「心的力量」：第 7 回合，额外获得 2 点能量');
     }
+    // 白鸟健一·忘掉父亲，忘掉泰罗：关底战第 1 回合额外获得 1 点能量
+    if (kenichiZatArmed) {
+      this.kenichiZatEnergyUsed = true;
+      this.tiga.energy += 1;
+      this.fx.push({ kind: 'bond', name: '忘掉父亲，忘掉泰罗' });
+      this.logMsg('「忘掉父亲，忘掉泰罗」：关底战第 1 回合，能量 +1');
+    }
+    // 坂田秋子·送不出去的手表：第 5 回合额外获得 1 点能量
+    if (akikoWatchArmed) {
+      this.akikoWatchUsed = true;
+      this.tiga.energy += 1;
+      this.fx.push({ kind: 'bond', name: '送不出去的手表' });
+      this.logMsg('「送不出去的手表」：第 5 回合，能量 +1');
+    }
     this.tickPoison(this.tiga);
     if (this.checkEnd()) return;
     // 装甲板吸能会把回合数抬到上限以上，这里用 turnsMax 保证回合编号从 1 开始
@@ -970,7 +1050,7 @@ export class Battle {
         }
       }
     }
-    this.drawTigaHand();
+    this.drawTigaHand(akikoWatchArmed ? 1 : 0);
     this.flushBonusHand();
   }
 
@@ -1296,6 +1376,47 @@ export class Battle {
         }
       }
     }
+    const isFirepowerAttack = view.type === 'attack' && view.damageType === 'firepower';
+    const multiEnemyAtPlay = this.aliveEnemies().length > 1;
+    // 光太郎羁绊：按“本回合 / 本场战斗第一张炮火攻击卡”的时机分别计数
+    const izumiSwallowNow =
+      isFirepowerAttack && this.run.hasBond('izumi') && !this.izumiSwallowUsedThisTurn;
+    if (izumiSwallowNow) this.izumiSwallowUsedThisTurn = true;
+    const izumiMatchNow =
+      isFirepowerAttack &&
+      this.run.hasBond('izumi') &&
+      this.hasAbility('izumi') &&
+      !this.izumiMatchUsed;
+    if (izumiMatchNow) {
+      this.izumiMatchUsed = true;
+      const cur = this.actor;
+      if (cur) {
+        this.addStatus(cur, 'light', 1);
+        this.fx.push({ kind: 'bond', name: '圣诞的火柴' });
+        this.logMsg('「圣诞的火柴」：第一次炮火攻击卡，获得 1 回合光明');
+      }
+    }
+    const ibukiEnergyNow =
+      view.type === 'attack' &&
+      multiEnemyAtPlay &&
+      this.attackCardsThisTurn === 1 &&
+      this.run.hasBond('ibuki') &&
+      this.hasAbility('ibuki') &&
+      !this.ibukiStreetEnergyUsedThisTurn;
+    if (ibukiEnergyNow) this.ibukiStreetEnergyUsedThisTurn = true;
+    const arakakiCommandNow =
+      isFirepowerAttack &&
+      this.run.hasBond('arakaki') &&
+      this.hasAbility('arakaki') &&
+      !this.arakakiCommandUsedThisTurn;
+    if (arakakiCommandNow) this.arakakiCommandUsedThisTurn = true;
+    const kitajimaTruthNow =
+      isFirepowerAttack &&
+      this.run.hasBond('kitajima') &&
+      this.hasAbility('kitajima') &&
+      !this.kitajimaTruthUsedThisTurn;
+    if (kitajimaTruthNow) this.kitajimaTruthUsedThisTurn = true;
+    let kitajimaTriggeredThisCard = false;
     if (this.passives.noLimits && view.type === 'attack' && !this.noLimitsUsedThisTurn) {
       const damageTypes = ['damage', 'damage_all', 'damage_random', 'damage_pierce'];
       const effects = view.effects || [];
@@ -1330,6 +1451,8 @@ export class Battle {
     this.attackCardDebuffContext = prevDebuffContext;
     // 神乐元气·朋友的力量：本回合第一张攻击卡造成伤害后追加速度差 ×2
     this.applyFriendsPower(view, target, this.cardDamage > 0);
+    // 森山泉·燕子号炮火打击：本回合第一张炮火攻击卡追加 2 点火伤
+    if (izumiSwallowNow) this.applyIzumiSwallow(target);
     // 凑家兄弟·奥特曼的打分表：首次防御卡后的下一张攻击卡追加一次 5 点追击。
     if (scorecardFollowup) {
       const follow = this.resolveTarget(target);
@@ -1353,6 +1476,7 @@ export class Battle {
       this.aliveEnemies().length &&
       this.rng.next() * 100 < 25
     ) {
+      kitajimaTriggeredThisCard = true;
       this.fx.push({ kind: 'passive', name: '北岛在旁边' });
       this.logMsg(`「北岛在旁边」：${view.name}再来一次`);
       this.applyEffects(view, target);
@@ -1445,6 +1569,32 @@ export class Battle {
       this.fx.push({ kind: 'passive', name: '首先，要去相信' });
       this.logMsg('「首先，要去相信」：抽 1 张牌');
       this.drawCards(1);
+    }
+    // 乡秀树 / 光太郎羁绊的炮火卡后续效果
+    if (ibukiEnergyNow) {
+      const cur = this.actor;
+      if (cur) {
+        cur.energy += 1;
+        this.fx.push({ kind: 'bond', name: '大街上已经乱糟糟的了' });
+        this.logMsg('「大街上已经乱糟糟的了」：多敌时首次攻击卡，能量 +1');
+      }
+    }
+    if (arakakiCommandNow) {
+      this.drawCards(1);
+      this.fx.push({ kind: 'bond', name: '战阵指挥' });
+      this.logMsg('「战阵指挥」：首次炮火攻击卡后，抽 1 张牌');
+    }
+    if (kitajimaTruthNow) {
+      const cur = this.actor;
+      if (cur) {
+        this.addStatus(cur, 'firepower', 1);
+        this.fx.push({ kind: 'bond', name: '地球是真理的故乡' });
+        this.logMsg('「地球是真理的故乡」：首次炮火攻击卡后，炮火 +1');
+        if (kitajimaTriggeredThisCard) {
+          this.drawCards(1);
+          this.logMsg('「地球是真理的故乡」：北岛在旁边触发，抽 1 张牌');
+        }
+      }
     }
     this.cardsPlayedThisTurn += 1;
     if (inst.temp) {
@@ -2502,6 +2652,15 @@ export class Battle {
   // 玩家攻击的统一加伤入口：旧角色被动与三名新人间体的条件加伤都在这里。
   playerDamageBonus(actor = this.actor, damageType = null, enemy = null) {
     const out = { flat: 0, sources: [] };
+    // 岸田文夫·他是宇宙人（进阶）：对「宇宙」词条敌人伤害 +2
+    if (
+      enemy?.tags?.includes('宇宙') &&
+      this.run.hasBond('kishida') &&
+      this.hasAbility('kishida')
+    ) {
+      out.flat += 2;
+      out.sources.push('他是宇宙人');
+    }
     // 吉村公三·生物字典：战斗第一回合造成的伤害 +2
     if (this.run.hasBond('yoshimura') && this.phase === 'vehicle' && this.turn === 1) {
       out.flat += 2;
@@ -2864,12 +3023,32 @@ export class Battle {
     this.logMsg(`「它自由了」：剩下的 ${rest.length} 名敌人眩晕 1 回合`);
   }
 
-  // 光石息吹·战斗的觉悟：击败敌人时抽 2 张牌。
-  onEnemyDefeated() {
-    if (!this.passives.battleAwakening) return;
-    this.fx.push({ kind: 'passive', name: '战斗的觉悟' });
-    this.logMsg('「战斗的觉悟」：击败敌人，抽 2 张牌');
-    this.drawCards(2);
+  // 击败敌人的统一钩子：坂田次郎 / 岸田文夫 / 光石息吹
+  onEnemyDefeated(target = null) {
+    if (this.run.hasBond('sakata_jiro')) {
+      const actor = this.actor;
+      if (actor) {
+        actor.energy += 1;
+        this.fx.push({ kind: 'bond', name: '击败怪兽的承诺' });
+        this.logMsg('「击败怪兽的承诺」：击败敌人，能量 +1');
+      }
+    }
+    if (
+      target?.tags?.includes('宇宙') &&
+      this.run.hasBond('kishida') &&
+      this.hasAbility('kishida') &&
+      !this.kishidaAlienDrawUsed
+    ) {
+      this.kishidaAlienDrawUsed = true;
+      this.drawCards(1);
+      this.fx.push({ kind: 'bond', name: '他是宇宙人' });
+      this.logMsg('「他是宇宙人」：首次击败宇宙人，抽 1 张牌');
+    }
+    if (this.passives.battleAwakening) {
+      this.fx.push({ kind: 'passive', name: '战斗的觉悟' });
+      this.logMsg('「战斗的觉悟」：击败敌人，抽 2 张牌');
+      this.drawCards(2);
+    }
   }
 
   // 动态把一张卡加进手牌（不进牌堆，回合结束自动消失）。
@@ -3075,7 +3254,7 @@ export class Battle {
       e.alive = false;
       this.fx.push({ kind: 'death', target: e.uid });
       this.logMsg(`「只要肯去相信」：${e.name} 退场，视为击败`);
-      this.onEnemyDefeated();
+      this.onEnemyDefeated(e);
     }
     this.checkEnd();
   }
@@ -3211,6 +3390,19 @@ export class Battle {
     });
   }
 
+  // 森山泉·燕子号炮火打击：本回合第一张炮火攻击卡追加 2 点火伤。
+  applyIzumiSwallow(target) {
+    const t = this.resolveTarget(target);
+    if (!t) return;
+    this.fx.push({ kind: 'bond', name: '燕子号炮火打击' });
+    this.logMsg(`「燕子号炮火打击」：对 ${t.name} 追加 2 点火力伤害`);
+    this.dealDamage(t, 2, {
+      attack: true,
+      type: 'firepower',
+      sources: ['燕子号炮火打击'],
+    });
+  }
+
   // 神乐元气·体谅同伴的心与勇气：战斗开始 / 变身后首次受到伤害后，力量与能源各 +3。
   tryNeosCourage(target) {
     if (!this.passives.neosCourage || this.neosCourageUsed) return false;
@@ -3236,6 +3428,95 @@ export class Battle {
     this.fx.push({ kind: 'passive', name: '为了宇宙的未来' });
     this.logMsg(`「为了宇宙的未来」：${target.name} 耐久降至 25% 以下，获得 1 回合爆发与 1 层力量`);
     return true;
+  }
+
+  // 坂田健·乡的内心像海浪般狂乱了：每场战斗首次降至 50% 以下时，获得 2 层锐视与 1 层力量。
+  tryKenTurmoil(target, beforeHp) {
+    if (this.kenTurmoilUsed) return false;
+    if (!this.run.hasBond('sakata_ken') || !this.hasAbility('sakata_ken')) return false;
+    if (!target || (target !== this.v && target !== this.tiga)) return false;
+    if (target.hp <= 0 || target.maxHp <= 0 || beforeHp == null) return false;
+    if (!(beforeHp * 2 > target.maxHp && target.hp * 2 <= target.maxHp)) return false;
+    this.kenTurmoilUsed = true;
+    this.addStatus(target, 'keen_sight', 2);
+    this.addStatus(target, 'strength', 1);
+    this.fx.push({ kind: 'bond', name: '乡的内心像海浪般狂乱了' });
+    this.logMsg(`「乡的内心像海浪般狂乱了」：${target.name} 耐久降至 50% 以下，获得 2 层锐视与 1 层力量`);
+    return true;
+  }
+
+  // 坂田次郎·拥有勇气的男子汉：每场战斗首次受到伤害后，获得 2 层力量与 1 层加速。
+  tryJiroCourage(target, loss) {
+    if (this.jiroCourageUsed || loss <= 0) return false;
+    if (!this.run.hasBond('sakata_jiro') || !this.hasAbility('sakata_jiro')) return false;
+    if (!target || (target !== this.v && target !== this.tiga) || (target.hp || 0) <= 0) return false;
+    this.jiroCourageUsed = true;
+    this.addStatus(target, 'strength', 2);
+    this.addStatus(target, 'haste', 1);
+    this.fx.push({ kind: 'bond', name: '拥有勇气的男子汉' });
+    this.logMsg('「拥有勇气的男子汉」：受到伤害后，力量 +2、加速 +1');
+    return true;
+  }
+
+  // 南原忠男·母亲的关照：每场战斗首次受到伤害后，恢复 3 点耐久。
+  tryNambaraMother(target, loss) {
+    if (this.nambaraMotherUsed || loss <= 0) return false;
+    if (!this.run.hasBond('nambara')) return false;
+    if (!target || (target !== this.v && target !== this.tiga) || (target.hp || 0) <= 0) return false;
+    this.nambaraMotherUsed = true;
+    this.heal(target, 3);
+    this.fx.push({ kind: 'bond', name: '母亲的关照' });
+    this.logMsg('「母亲的关照」：受到伤害后，恢复 3 点耐久');
+    return true;
+  }
+
+  // 南原忠男·九州的男子汉宁死不屈，引爆吧：首次降至 30% 以下时，全体 8 点火伤并眩晕 1 回合。
+  tryNambaraBomb(target, beforeHp) {
+    if (this.nambaraBombUsed) return false;
+    if (!this.run.hasBond('nambara') || !this.hasAbility('nambara')) return false;
+    if (!target || (target !== this.v && target !== this.tiga)) return false;
+    if (target.hp <= 0 || target.maxHp <= 0 || beforeHp == null) return false;
+    if (!(beforeHp * 10 > target.maxHp * 3 && target.hp * 10 <= target.maxHp * 3)) return false;
+    this.nambaraBombUsed = true;
+    this.fx.push({ kind: 'bond', name: '九州的男子汉宁死不屈，引爆吧' });
+    this.logMsg('「九州的男子汉宁死不屈，引爆吧」：耐久降至 30% 以下，引爆！');
+    for (const en of this.aliveEnemies()) {
+      this.dealDamage(en, 8, {
+        attack: true,
+        type: 'firepower',
+        sources: ['九州的男子汉宁死不屈，引爆吧'],
+      });
+    }
+    for (const en of this.aliveEnemies()) this.addStatus(en, 'stun', 1);
+    return true;
+  }
+
+  // 上野一平·在我心中，你依旧是 MAT 的一员：首次降至 65% 以下时，恢复 8 点耐久并抽 1 张牌。
+  tryUenoSupport(target, beforeHp) {
+    if (this.uenoSupportUsed) return false;
+    if (!this.run.hasBond('ueno') || !this.hasAbility('ueno')) return false;
+    if (!target || (target !== this.v && target !== this.tiga)) return false;
+    if (target.hp <= 0 || target.maxHp <= 0 || beforeHp == null) return false;
+    if (!(beforeHp * 100 > target.maxHp * 65 && target.hp * 100 <= target.maxHp * 65)) return false;
+    this.uenoSupportUsed = true;
+    this.heal(target, 8);
+    this.drawCards(1);
+    this.fx.push({ kind: 'bond', name: '在我心中，你依旧是 MAT 的一员' });
+    this.logMsg('「在我心中，你依旧是 MAT 的一员」：耐久降至 65% 以下，恢复 8 点耐久并抽 1 张牌');
+    return true;
+  }
+
+  // 上野一平·爆破预备：第 2 回合开始对全体敌人造成 5 点火力伤害。
+  applyUenoBomb() {
+    if (this.uenoBombUsed || this.turn !== 2) return false;
+    if (!this.run.hasBond('ueno')) return false;
+    this.uenoBombUsed = true;
+    this.fx.push({ kind: 'bond', name: '爆破预备' });
+    this.logMsg('「爆破预备」：第 2 回合开始，对所有敌人造成 5 点火力伤害');
+    for (const en of this.aliveEnemies()) {
+      this.dealDamage(en, 5, { attack: true, type: 'firepower', sources: ['爆破预备'] });
+    }
+    return this.checkEnd();
   }
 
   // 朝仓陆·我不许任何人再利用我的父亲：机体与奥特曼阶段各自首次归零时保命。
@@ -3342,6 +3623,16 @@ export class Battle {
     }
     // 恒星观测员：来自「宇宙」词条敌人的伤害 -2
     if (opts.attack && isPlayerTarget && this.passives.planetObserver && opts.attacker?.tags?.includes('宇宙')) {
+      dmg = Math.max(1, dmg - 2);
+    }
+    // 岸田文夫·他是宇宙人（进阶）：受到「宇宙」词条敌人的伤害 -2
+    if (
+      opts.attack &&
+      isPlayerTarget &&
+      this.run.hasBond('kishida') &&
+      this.hasAbility('kishida') &&
+      opts.attacker?.tags?.includes('宇宙')
+    ) {
       dmg = Math.max(1, dmg - 2);
     }
     // 神秘进化树：受到「植物」词条敌人的伤害 -2
@@ -3457,6 +3748,12 @@ export class Battle {
     if (loss > 0) this.tryNeosCourage(target);
     // 神乐元气·为了宇宙的未来：首次降至 25% 以下时获得爆发与力量
     this.tryNeosFuture(target, beforeHp);
+    // 乡秀树 / 东光太郎羁绊：50% / 首次受伤 / 65% / 30% 等触发
+    this.tryKenTurmoil(target, beforeHp);
+    this.tryJiroCourage(target, loss);
+    this.tryNambaraBomb(target, beforeHp);
+    this.tryUenoSupport(target, beforeHp);
+    this.tryNambaraMother(target, loss);
     // 比留间弦人·法多兰：首次有敌方伤害被护盾完全吸收时，判定 10 次，每次 50% 给攻击者 1 层炙蚀
     if (
       this.passives.firdran &&
@@ -3687,7 +3984,7 @@ export class Battle {
         target.alive = false;
         this.fx.push({ kind: 'death', target: target.uid });
         this.itsFreeStun();
-        this.onEnemyDefeated();
+        this.onEnemyDefeated(target);
         // 背负败者的怨念：溢出的伤害翻倍砸向剩下的敌人
         if (this.passives.grudge && overkill > 0 && !opts.grudgeChain) {
           const rest = this.aliveEnemies();
@@ -3823,6 +4120,19 @@ export class Battle {
     const before = actor.hp;
     this.heal(actor, amount);
     const gained = actor.hp - before;
+
+    // 白鸟纱织·有营养的食物（进阶）：每场战斗首次使用恢复牌时，额外恢复 3 点耐久并获得 1 点能量
+    if (
+      this.run.hasBond('shirahata_saori') &&
+      this.hasAbility('shirahata_saori') &&
+      !this.saoriFoodUsed
+    ) {
+      this.saoriFoodUsed = true;
+      this.heal(actor, 3);
+      actor.energy += 1;
+      this.fx.push({ kind: 'bond', name: '有营养的食物' });
+      this.logMsg('「有营养的食物」：额外恢复 3 点耐久，能量 +1');
+    }
 
     // 地球常识便利贴：每回合首次使用恢复牌时，解除 1 种减益
     if (this.passives.earthCommonSense && !this.earthCommonSenseUsedThisTurn) {
@@ -4224,6 +4534,11 @@ export class Battle {
       this.tryBlazarRage(target, beforeHp);
       this.tryNeosCourage(target);
       this.tryNeosFuture(target, beforeHp);
+      this.tryKenTurmoil(target, beforeHp);
+      this.tryJiroCourage(target, dmg);
+      this.tryNambaraBomb(target, beforeHp);
+      this.tryUenoSupport(target, beforeHp);
+      this.tryNambaraMother(target, dmg);
       this.fx.push({ kind: 'damage', target: target.uid, amount: dmg, blocked: 0 });
     }
     target.statuses.poison = p - 1 - this.tagValue(target, 'poison_extra');
@@ -4249,7 +4564,7 @@ export class Battle {
         target.alive = false;
         this.fx.push({ kind: 'death', target: target.uid });
         this.itsFreeStun();
-        this.onEnemyDefeated();
+        this.onEnemyDefeated(target);
         this.checkEnd();
       }
     }
@@ -4593,7 +4908,7 @@ export class Battle {
     this.piles.tigaDiscard = [];
   }
 
-  drawTigaHand() {
+  drawTigaHand(extra = 0) {
     if (!this.piles.tigaDraw) this.resetTigaPiles(this.tiga.form);
     for (const c of this.piles.hand) if (c.mode === 'tiga' && !c.temp) this.piles.tigaDiscard.push(c);
     this.piles.hand = [];
@@ -4604,7 +4919,8 @@ export class Battle {
       (this.tiga.statuses.power_draw || 0) +
       (this.passives.proudOfLife && this.tiga.hp / this.tiga.maxHp > 0.75 ? 1 : 0) +
       (this.passives.morningStar && this.tiga.hp / this.tiga.maxHp < 0.5 ? 2 : 0) +
-      (this.passives.beyondYesterday ? 1 : 0);
+      (this.passives.beyondYesterday ? 1 : 0) +
+      extra;
     for (let i = 0; i < size; i++) {
       if (!this.piles.tigaDraw.length) {
         this.piles.tigaDraw = this.rng.shuffle(this.piles.tigaDiscard);

@@ -76,7 +76,7 @@ function newBattle(seed = 1, opts = {}) {
 test('模板可加载且无校验警告', () => {
   assert.equal(db.warnings.length, 0, db.warnings.join('\n'));
   assert.ok(db.cardList.length >= 20);
-  assert.equal(db.bondList.length, 39, '原有六条线各 6 位，外加 XIO 线 3 位');
+  assert.equal(db.bondList.length, 51, '原 39 位羁绊 + 乡秀树 / 东光太郎各 6 位');
   assert.equal(db.acts.length, 16, '四条剧本各四幕');
   assert.ok(db.encounters.find((e) => e.kind === 'final'));
 });
@@ -1407,11 +1407,28 @@ test('炮类卡牌：德拉克 1 费，麦克斯/全弹发射写明消耗与护�
   const delac = cardView(db, { id: 'delac_cannon' });
   assert.equal(delac.cost, 1);
   assert.ok(delac.text.includes('1 能量'));
+  assert.ok(delac.text.includes('干扰'));
+  assert.deepEqual(delac.effects[delac.effects.length - 1], {
+    type: 'status_self',
+    status: 'weak',
+    amount: 1,
+  });
   const max = cardView(db, { id: 'max_cannon' });
   assert.ok(max.text.includes('3 能量'));
   const full = cardView(db, { id: 'full_salvo' });
   assert.ok(full.text.includes('自动护盾'));
   assert.ok(full.effects.some((e) => e.type === 'status_self' && e.status === 'power_block' && e.amount === 5));
+});
+
+test('德拉克炮使用后自身获得 1 回合干扰，且不会削减自身伤害', () => {
+  const { b } = newBattle(140, { mechId: 'falcon2', passives: [] });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.energy = 9;
+  b.piles.hand = [{ uid: 'd', id: 'delac_cannon', mode: 'vehicle' }];
+  b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 84);
+  assert.equal(b.v.statuses.weak, 1);
 });
 test('光芒：无法获得力量，也不再无视护盾', () => {
   const { b } = newBattle(52, { encounter: enc('e3_final') });
@@ -7056,4 +7073,381 @@ test('光石息吹·即便数万光年：卡牌恢复溢出转为护盾', () => 
   b.playCard(0);
   assert.equal(b.v.hp, b.v.maxHp);
   assert.equal(b.v.block, 7);
+});
+
+test('乡秀树与东光太郎：十二位羁绊的基础名与进阶名已入库', () => {
+  const jack = db.bondList.filter((b) => b.protagonist === 'go_hideki');
+  assert.deepEqual(jack.map((b) => b.id), [
+    'sakata_akiko', 'sakata_ken', 'sakata_jiro', 'kishida', 'ibuki', 'ueno',
+  ]);
+  assert.deepEqual(jack.map((b) => b.abilityName), [
+    '送不出去的手表', '乡的内心像海浪般狂乱了', '拥有勇气的男子汉', '他是宇宙人', '大街上已经乱糟糟的了', '在我心中，你依旧是 MAT 的一员',
+  ]);
+  const jackJiro = db.bonds.get('sakata_jiro');
+  assert.equal(jackJiro.name, '坂田次郎·击败怪兽的承诺');
+  assert.equal(jackJiro.desc, '击败敌人时，获得 1 点能量。');
+
+  const taro = db.bondList.filter((b) => b.protagonist === 'higashi_kotaro');
+  assert.deepEqual(taro.map((b) => b.id), [
+    'shirahata_saori', 'shirahata_kenichi', 'nambara', 'izumi', 'arakaki', 'kitajima',
+  ]);
+  assert.deepEqual(taro.map((b) => b.abilityName), [
+    '有营养的食物', '忘掉父亲，忘掉泰罗', '九州的男子汉宁死不屈，引爆吧', '圣诞的火柴', '战阵指挥', '地球是真理的故乡',
+  ]);
+  assert.equal(db.bonds.get('shirahata_kenichi').abilityDesc, '关底战第 1 回合，额外获得 1 点能量。');
+  assert.equal(db.bonds.get('ueno').abilityDesc, '每场战斗第一次耐久降至 65% 以下时，恢复 8 点耐久并抽 1 张牌。');
+});
+
+test('坂田秋子：3 层自动护盾与第 5 回合的手表补给', () => {
+  const { b } = newBattle(1360, {
+    protagonist: 'go_hideki',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['sakata_akiko'],
+  });
+  assert.equal(b.v.statuses.power_block, 3);
+  assert.equal(b.v.block, 3);
+
+  const make = (unlock) => {
+    const made = newBattle(1361, {
+      protagonist: 'go_hideki',
+      mechId: 'falcon1',
+      passives: [],
+      bonds: ['sakata_akiko'],
+      setup: unlock ? (r) => { r.budget = 1000; r.unlockBondAbility('sakata_akiko'); } : undefined,
+    }).b;
+    made.turn = 4;
+    made.piles.hand = [];
+    made.piles.draw = Array.from({ length: 20 }, (_, i) => ({ uid: 'watch' + i, id: 'laser', mode: 'vehicle' }));
+    made.piles.discard = [];
+    made.beginPlayerTurn();
+    return made;
+  };
+  const withWatch = make(true);
+  const withoutWatch = make(false);
+  assert.equal(withWatch.v.energy, withoutWatch.v.energy + 1);
+  assert.equal(withWatch.piles.hand.length, withoutWatch.piles.hand.length + 1);
+});
+
+test('坂田健：速度 +1，首次低于 50% 获得锐视与力量', () => {
+  const { b } = newBattle(1362, {
+    protagonist: 'go_hideki',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['sakata_ken'],
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('sakata_ken'); },
+  });
+  assert.equal(b.run.bondBonus('speed'), 1);
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.block = 0;
+  b.v.hp = Math.floor(b.v.maxHp * 0.6);
+  b.dealDamage(b.v, 25, { attack: true, type: 'physical', attacker: foe });
+  assert.equal(b.v.statuses.keen_sight, 2);
+  assert.equal(b.v.statuses.strength, 1);
+  const after = b.v.hp;
+  b.dealDamage(b.v, 1, { attack: true, type: 'physical', attacker: foe });
+  assert.equal(b.v.hp, after - 1);
+  assert.equal(b.v.statuses.keen_sight, 2, '每场战斗只触发一次');
+});
+
+test('坂田次郎：击败敌人得能量，首次受伤后获得勇气', () => {
+  const base = newBattle(1363, {
+    protagonist: 'go_hideki',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['sakata_jiro'],
+  }).b;
+  const foe = base.enemies[0];
+  Object.assign(foe, { hp: 1, maxHp: 100, def: 0, block: 0, tags: [] });
+  const energy = base.v.energy;
+  base.dealDamage(foe, 5, { attack: true, type: 'physical', attacker: base.v });
+  assert.equal(base.v.energy, energy + 1);
+
+  const { b } = newBattle(1364, {
+    protagonist: 'go_hideki',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['sakata_jiro'],
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('sakata_jiro'); },
+  });
+  const foe2 = b.enemies[0];
+  Object.assign(foe2, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.block = 0;
+  b.dealDamage(b.v, 5, { attack: true, type: 'physical', attacker: foe2 });
+  assert.equal(b.v.statuses.strength, 2);
+  assert.equal(b.v.statuses.haste, 1);
+  b.dealDamage(b.v, 5, { attack: true, type: 'physical', attacker: foe2 });
+  assert.equal(b.v.statuses.strength, 2, '每场战斗只触发一次');
+});
+
+test('岸田文夫：炮火支援与宇宙人特化', () => {
+  const { b } = newBattle(1365, {
+    protagonist: 'go_hideki',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['kishida'],
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('kishida'); },
+  });
+  assert.equal(b.v.statuses.firepower, 2);
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: ['宇宙'] });
+  b.v.energy = 9;
+  b.piles.hand = [{ uid: 'k1', id: 'laser', mode: 'vehicle' }];
+  b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 91, '7 光线 + 2 对宇宙人');
+  b.v.block = 0;
+  const hp = b.v.hp;
+  b.dealDamage(b.v, 10, { attack: true, type: 'physical', attacker: foe });
+  assert.equal(b.v.hp, hp - 8, '受到宇宙人伤害 -2');
+  b.piles.hand = [];
+  b.piles.draw.push({ uid: 'd1', id: 'laser', mode: 'vehicle' });
+  foe.hp = 1;
+  b.dealDamage(foe, 10, { attack: true, type: 'physical', attacker: b.v });
+  assert.equal(b.piles.hand.length, 1);
+});
+
+test('伊吹龙：锐视与多敌首次攻击回能', () => {
+  const { b } = newBattle(1366, {
+    protagonist: 'go_hideki',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['ibuki'],
+    encounter: enc('e1_gorzan_melba'),
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('ibuki'); },
+  });
+  assert.equal(b.v.statuses.keen_sight, 1);
+  for (const e of b.enemies) Object.assign(e, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.energy = 9;
+  b.piles.hand = [
+    { uid: 'i1', id: 'laser', mode: 'vehicle' },
+    { uid: 'i2', id: 'laser', mode: 'vehicle' },
+  ];
+  b.playCard(0, b.enemies[0].uid);
+  assert.equal(b.v.energy, 9, '先付 1 费，再回 1 能量');
+  b.playCard(0, b.enemies[0].uid);
+  assert.equal(b.v.energy, 8, '同一回合只回一次');
+});
+
+test('上野一平：第 2 回合 5 点火伤，65% 血线支援', () => {
+  const { b } = newBattle(1367, {
+    protagonist: 'go_hideki',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['ueno'],
+  });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.beginPlayerTurn();
+  assert.equal(foe.hp, 95);
+
+  const ab = newBattle(1368, {
+    protagonist: 'go_hideki',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['ueno'],
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('ueno'); },
+  }).b;
+  const foe2 = ab.enemies[0];
+  Object.assign(foe2, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  ab.v.block = 0;
+  ab.v.hp = 100;
+  ab.piles.hand = [];
+  ab.piles.draw.push({ uid: 'last', id: 'laser', mode: 'vehicle' });
+  ab.dealDamage(ab.v, 10, { attack: true, type: 'physical', attacker: foe2 });
+  assert.equal(ab.v.hp, 98);
+  assert.equal(ab.piles.hand.length, 1);
+});
+
+test('白鸟纱织：开局力量与有营养的食物', () => {
+  const { b } = newBattle(1369, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['shirahata_saori'],
+  });
+  assert.equal(b.v.statuses.strength, 2);
+
+  const { b: food } = newBattle(1370, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['shirahata_saori'],
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('shirahata_saori'); },
+  });
+  food.v.hp = food.v.maxHp - 20;
+  food.v.energy = 3;
+  food.piles.hand = [{ uid: 'r', id: 'repair', mode: 'vehicle' }];
+  food.playCard(0);
+  assert.equal(food.v.hp, food.v.maxHp - 5);
+  assert.equal(food.v.energy, 3, '支付 1 后又额外获得 1');
+});
+
+test('白鸟健一：全体 4 伤害 + 自愈 3；关底战首回合能量 +1', () => {
+  const setup = (r) => { r.vehicleHp = r.vehicleMaxHp - 10; };
+  const base = newBattle(1371, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['shirahata_kenichi'],
+    setup,
+  }).b;
+  const plain = newBattle(1371, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: [],
+    setup,
+  }).b;
+  assert.equal(base.v.hp, plain.v.hp + 3);
+  assert.equal(base.enemies[0].hp, plain.enemies[0].hp - 4);
+
+  const unlock = (r) => { r.budget = 1000; r.unlockBondAbility('shirahata_kenichi'); };
+  const boss = newBattle(1372, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['shirahata_kenichi'],
+    encounter: enc('s1_boss'),
+    setup: unlock,
+  }).b;
+  assert.equal(boss.v.energy, boss.v.energyMax + 1);
+  const finalB = newBattle(1373, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['shirahata_kenichi'],
+    encounter: enc('e3_final'),
+    setup: unlock,
+  }).b;
+  assert.equal(finalB.v.energy, finalB.v.energyMax + 1);
+  const normal = newBattle(1374, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['shirahata_kenichi'],
+    setup: unlock,
+  }).b;
+  assert.equal(normal.v.energy, normal.v.energyMax);
+});
+
+test('南原忠男：首次受伤回血，低血引爆', () => {
+  const base = newBattle(1375, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['nambara'],
+  }).b;
+  const foe = base.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  base.v.block = 0;
+  base.v.hp = base.v.maxHp - 20;
+  base.dealDamage(base.v, 5, { attack: true, type: 'physical', attacker: foe });
+  assert.equal(base.v.hp, base.v.maxHp - 22);
+  base.dealDamage(base.v, 5, { attack: true, type: 'physical', attacker: foe });
+  assert.equal(base.v.hp, base.v.maxHp - 27, '首次受伤只回一次');
+
+  const { b } = newBattle(1376, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['nambara'],
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('nambara'); },
+  });
+  const foe2 = b.enemies[0];
+  Object.assign(foe2, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.block = 0;
+  b.v.hp = 50;
+  b.dealDamage(b.v, 10, { attack: true, type: 'physical', attacker: foe2 });
+  assert.equal(foe2.hp, 92);
+  assert.equal(foe2.statuses.stun, 1);
+  assert.equal(b.nambaraBombUsed, true);
+  b.dealDamage(b.v, 1, { attack: true, type: 'physical', attacker: foe2 });
+  assert.equal(foe2.hp, 92, '每场战斗只引爆一次');
+});
+
+test('森山泉：首张炮火卡增伤与光明', () => {
+  const { b } = newBattle(1377, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['izumi'],
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('izumi'); },
+  });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.energy = 9;
+  b.piles.hand = [
+    { uid: 'z1', id: 'gyuvern_cannon', mode: 'vehicle' },
+    { uid: 'z2', id: 'gyuvern_cannon', mode: 'vehicle' },
+  ];
+  b.playCard(0, foe.uid);
+  assert.equal(b.v.statuses.light, 1);
+  assert.equal(foe.hp, 83, '15 火力 + 2 燕子号炮火打击');
+  b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 68, '第二张炮火卡不再追加');
+});
+
+test('荒垣修平：开局干扰与首次炮火卡抽牌', () => {
+  const { b } = newBattle(1378, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['arakaki'],
+  });
+  assert.equal(b.enemies[0].statuses.weak, 1);
+
+  const ab = newBattle(1379, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['arakaki'],
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('arakaki'); },
+  }).b;
+  const foe = ab.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  ab.v.energy = 9;
+  ab.piles.hand = [{ uid: 'a1', id: 'gyuvern_cannon', mode: 'vehicle' }];
+  ab.playCard(0, foe.uid);
+  assert.equal(ab.piles.hand.length, 1);
+});
+
+test('北岛哲也：开局力量与炮火卡 / 北岛在旁边联动', () => {
+  const base = newBattle(1380, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['kitajima'],
+  }).b;
+  assert.equal(base.v.statuses.strength, 2);
+
+  const { b } = newBattle(1381, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: [],
+    bonds: ['kitajima'],
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('kitajima'); },
+  });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.energy = 9;
+  b.piles.hand = [{ uid: 'k1', id: 'gyuvern_cannon', mode: 'vehicle' }];
+  b.playCard(0, foe.uid);
+  assert.equal(b.v.statuses.firepower, 1);
+
+  const { b: b2 } = newBattle(1382, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'falcon1',
+    passives: ['kitajima_beside'],
+    bonds: ['kitajima'],
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('kitajima'); },
+  });
+  const foe2 = b2.enemies[0];
+  Object.assign(foe2, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b2.v.energy = 9;
+  b2.rng.next = () => 0;
+  b2.piles.hand = [{ uid: 'k2', id: 'gyuvern_cannon', mode: 'vehicle' }];
+  b2.playCard(0, foe2.uid);
+  assert.equal(b2.v.statuses.firepower, 1);
+  assert.equal(b2.piles.hand.length, 1, '北岛在旁边触发后抽 1 张');
 });

@@ -280,11 +280,16 @@
       "glyph": "德",
       "art": "assets/art/cards/delac_cannon.png",
       "damageType": "light",
-      "text": "消耗 1 能量，造成 16 点光线伤害。",
+      "text": "消耗 1 能量，造成 16 点光线伤害；使用后自身获得 1 回合「干扰」。",
       "effects": [
         {
           "type": "damage",
           "amount": 16
+        },
+        {
+          "type": "status_self",
+          "status": "weak",
+          "amount": 1
         }
       ]
     },
