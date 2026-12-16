@@ -202,7 +202,12 @@
         320,
         480
       ],
-      "mechs": [],
+      "mechs": [
+        "mat_jiro",
+        "mat_airo1",
+        "mat_airo_space",
+        "mat_airo2"
+      ],
       "art": "assets/art/go_hideki.png",
       "banner": ""
     },
@@ -232,7 +237,12 @@
         320,
         480
       ],
-      "mechs": [],
+      "mechs": [
+        "tac_fighter",
+        "tac_airo",
+        "tac_space",
+        "tac_eagle"
+      ],
       "art": "assets/art/hokuto_minami.png",
       "banner": ""
     },
@@ -2727,6 +2737,264 @@
         ]
       },
       "art": "assets/art/land_musketty.png"
+    },
+    {
+      "id": "mat_jiro",
+      "name": "杰罗号",
+      "tier": 1,
+      "maxHp": 135,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "杰",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "napalm"
+      ],
+      "special": [
+        "napalm"
+      ],
+      "assist": {
+        "id": "mat_rocket",
+        "name": "火箭炮支援",
+        "desc": "回合结束时，对炙蚀层数最高的敌人造成 4 点火力伤害；没有炙蚀目标则不触发。"
+      }
+    },
+    {
+      "id": "mat_airo1",
+      "name": "爱罗一号",
+      "tier": 2,
+      "maxHp": 160,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "爱",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "water_jet",
+        "water_jet"
+      ],
+      "special": [
+        "water_jet"
+      ],
+      "assist": {
+        "id": "mat_tank_cover",
+        "name": "MAT战车掩护",
+        "desc": "每回合首次使用防御卡后，下一张多段攻击卡的连射命中衰减降低 15 个百分点。"
+      }
+    },
+    {
+      "id": "mat_airo_space",
+      "name": "宇宙爱罗号",
+      "tier": 3,
+      "maxHp": 180,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "宇",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "warhead",
+        "warhead"
+      ],
+      "special": [
+        "warhead"
+      ],
+      "assist": {
+        "id": "mat_sub_recon",
+        "name": "MAT潜艇侦察",
+        "desc": "使用「加装弹头」时，若目标没有对应异常状态，燃烧弹额外施加 2 层炙蚀，冷冻弹与电击弹的异常施加概率翻倍。",
+        "warheadCost": 2,
+        "warheadModes": [
+          {
+            "id": "burn",
+            "name": "燃烧弹加装",
+            "short": "燃烧弹"
+          },
+          {
+            "id": "freeze",
+            "name": "冷冻弹加装",
+            "short": "冷冻弹"
+          },
+          {
+            "id": "electric",
+            "name": "电击弹加装",
+            "short": "电击弹"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mat_airo2",
+      "name": "爱罗二号",
+      "tier": 4,
+      "maxHp": 205,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "爱",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "laser_rocket",
+        "laser_rocket"
+      ],
+      "special": [
+        "laser_rocket"
+      ],
+      "assist": {
+        "id": "mat_jeep",
+        "name": "MAT吉普陆战援护",
+        "desc": "同一回合内，光线与火力攻击均命中同一敌人时，给予目标 2 层装甲破损，自身获得 1 层锐视；每个目标每回合限一次。"
+      }
+    },
+    {
+      "id": "tac_fighter",
+      "name": "防卫军战机",
+      "tier": 1,
+      "maxHp": 130,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "战",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "red_flash"
+      ],
+      "special": [
+        "red_flash"
+      ],
+      "assist": {
+        "id": "tac_oil_truck",
+        "name": "面包师傅驾驶的油罐车",
+        "desc": "每场战斗首次因敌方攻击使耐久降至 50% 以下时，对敌方全体造成 10 点火力伤害，并施加 2 层炙蚀。"
+      }
+    },
+    {
+      "id": "tac_airo",
+      "name": "TAC爱罗号",
+      "tier": 2,
+      "maxHp": 160,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "爱",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "special_laser",
+        "special_laser"
+      ],
+      "special": [
+        "special_laser"
+      ],
+      "assist": {
+        "id": "tac_panther",
+        "name": "黑豹号支援",
+        "desc": "每回合首次攻击拥有至少 2 层装甲破损的敌人时，追加 6 点物理伤害。"
+      }
+    },
+    {
+      "id": "tac_space",
+      "name": "宇宙号",
+      "tier": 3,
+      "maxHp": 175,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "宇",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "missile",
+        "missile",
+        "supersonic",
+        "supersonic"
+      ],
+      "special": [
+        "supersonic"
+      ],
+      "assist": {
+        "id": "tac_platypus",
+        "name": "鸭嘴兽装载机支援",
+        "desc": "多段攻击卡全部攻击段命中时，获得 2 层炮火，每回合最多触发 2 次。"
+      }
+    },
+    {
+      "id": "tac_eagle",
+      "name": "鹰号",
+      "tier": 4,
+      "maxHp": 200,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "鹰",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "rocket_barrage",
+        "rocket_barrage"
+      ],
+      "special": [
+        "rocket_barrage"
+      ],
+      "assist": {
+        "id": "tac_silver_shark",
+        "name": "银鲨炮架设",
+        "desc": "每累计命中 6 次，追加 12 点光线伤害；计数可跨回合保留，每回合最多发射一次，发射后扣除 6 次计数，协战自身不计入充能。"
+      }
     }
   ],
   "mechCosts": [
@@ -3394,7 +3662,7 @@
       "color": "#6fc3d9",
       "type": "debuff",
       "decay": true,
-      "desc": "本回合无法行动。"
+      "desc": "每回合基础能量 -1（敌人则行动次数 -1），最低保留 1；受到的伤害 +25%，重复施加只延长持续时间。"
     },
     "imbalance": {
       "name": "失衡",

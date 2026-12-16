@@ -136,7 +136,9 @@ export function upgradeScreen(app) {
         h(
           'div',
           { class: 'upgrade-panel panel' },
-          h('img', { class: 'upgrade-art', src: run.mech?.art || app.db.config.vehicle.art, alt: '' }),
+          run.mech?.art
+            ? h('img', { class: 'upgrade-art', src: run.mech.art, alt: '' })
+            : h('div', { class: 'upgrade-art mech-glyph' }, run.mech?.glyph || '机'),
           h('div', { class: 'upgrade-head' },
             h('h3', {}, run.mechName),
             h('span', { class: 'sub' }, run.mech?.assist ? `协战 · ${run.mech.assist.name}` : fuelBond ? `${L.fuel} +${fuelBond}（羁绊）` : 'GUTS 主力机')

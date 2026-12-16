@@ -3547,6 +3547,121 @@
       "effects": [
         {"type": "damage", "amount": 13, "times": 2}
       ]
+    },
+    {
+      "id": "napalm",
+      "name": "凝固汽油弹",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "凝",
+      "damageType": "firepower",
+      "text": "造成 6 点火力伤害，施加 3 层炙蚀。",
+      "effects": [
+        {"type": "damage", "amount": 6},
+        {"type": "status_enemy", "status": "poison", "amount": 3}
+      ]
+    },
+    {
+      "id": "water_jet",
+      "name": "水流推进机动",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "流",
+      "text": "获得 12 点护盾，本回合速度 +2。",
+      "effects": [
+        {"type": "block", "amount": 12},
+        {"type": "speed_temp", "amount": 2}
+      ]
+    },
+    {
+      "id": "warhead",
+      "name": "加装弹头",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "弹",
+      "damageType": "firepower",
+      "text": "造成 5 点火力伤害；根据当前弹头类型追加效果：燃烧弹施加 3 层炙蚀，冷冻弹有 10% 几率冻结 1 回合，电击弹有 20% 几率麻痹 1 回合。每场战斗初始为未加装。",
+      "effects": [
+        {"type": "damage", "amount": 5},
+        {"type": "warhead_effect"}
+      ]
+    },
+    {
+      "id": "laser_rocket",
+      "name": "激光炮火箭",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 2,
+      "glyph": "激",
+      "damageType": "light",
+      "text": "先造成 12 点光线伤害，再造成 8 点火力伤害；两段伤害分别结算，可独立触发机体协战。",
+      "effects": [
+        {"type": "damage", "amount": 12, "damageType": "light"},
+        {"type": "damage", "amount": 8, "damageType": "firepower"}
+      ]
+    },
+    {
+      "id": "red_flash",
+      "name": "红色闪光炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "红",
+      "damageType": "light",
+      "text": "造成 10 点光线伤害；若攻击前自身耐久比例低于目标，额外施加 1 层装甲破损。",
+      "effects": [
+        {"type": "damage", "amount": 10, "statusIfSelfHpLower": "vulnerable", "statusIfSelfHpLowerAmount": 1}
+      ]
+    },
+    {
+      "id": "special_laser",
+      "name": "特殊激光",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "特",
+      "damageType": "light",
+      "text": "造成 14 点光线伤害；目标拥有装甲破损时，无视护盾。",
+      "effects": [
+        {"type": "damage", "amount": 14, "pierceIfStatus": "vulnerable"}
+      ]
+    },
+    {
+      "id": "supersonic",
+      "name": "超音速飞行",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "超",
+      "text": "本回合速度 +3；下一张多段攻击卡不受连射命中衰减影响。",
+      "effects": [
+        {"type": "speed_temp", "amount": 3},
+        {"type": "next_multi_hit_no_decay"}
+      ]
+    },
+    {
+      "id": "rocket_barrage",
+      "name": "联排火箭弹",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "联",
+      "damageType": "firepower",
+      "text": "造成 8 点火力伤害，共 4 次；目标倒下时，剩余攻击段自动转向耐久最低的存活敌人，切换目标不重置命中衰减。",
+      "effects": [
+        {"type": "damage", "amount": 8, "times": 4, "retargetLowest": true}
+      ]
     }
   ]
 }

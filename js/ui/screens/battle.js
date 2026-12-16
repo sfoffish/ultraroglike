@@ -1,6 +1,6 @@
 import { h } from '../dom.js';
 import { cardEl, hpBar, statusChips } from '../components.js';
-import { cardView, FORM_NAME, FORM_COLOR } from '../../core/data.js';
+import { FORM_NAME, FORM_COLOR } from '../../core/data.js';
 
 // 敌人「攻 / 防 / 速」在本次战斗里实际给了它什么：全部按当前 Battle 状态现算。
 // 数值来源：battle.js 的 enemyCritChance（攻→暴击率）、vehicleDamage 的防御减免、speedOf（有效速度）。
@@ -18,7 +18,7 @@ function enemyStatTips(b, e) {
 
   const def = [`你打它：每段伤害 −${defPct}%（防御 ×6%，上限 60%）。`];
   if (base.def != null && base.def !== e.def) def.push(`数值：基础 ${base.def} + 词条 ${e.def - base.def}。`);
-  def.push('你处于「光明」时无视防御；它被「装甲破损」时受伤 +50%。');
+  def.push('你处于「光明」时无视防御；它被「装甲破损」时受伤 +50%，被「冻结」时受伤 +25%。');
   const dr = b.tagValue(e, 'dr');
   if (dr > 0) def.push(`词条「机械」：它受到的攻击伤害再 −${dr}。`);
   const lightDr = b.tagValue(e, 'lightDr');
@@ -46,6 +46,67 @@ function enemyStatTips(b, e) {
     def: [`防 ${e.def} · 减伤 ${defPct}%`, ...def].join('\n'),
     spd: [`速 ${e.spd}`, ...spdLines].join('\n'),
   };
+}
+
+// 机体协战专属面板：宇宙爱罗号的弹头切换、鹰号的银鲨炮充能进度。
+function assistExtraPanel(app, b) {
+  const id = b.assistId?.();
+  if (id === 'mat_sub_recon') {
+    const cost = b.assist?.warheadCost ?? 2;
+    const modes = b.warheadModes?.() || [];
+    const current = b.warheadModeInfo?.() || null;
+    return h(
+      'div',
+      { class: 'assist-extra' },
+      h(
+        'div',
+        { class: 'assist-extra-head' },
+        h('span', {}, '弹头模式'),
+        h('b', {}, current ? current.short || current.name : '未加装')
+      ),
+      h(
+        'div',
+        { class: 'warhead-modes' },
+        ...modes.map((mode) => {
+          const check = b.canSetWarhead?.(mode.id) || { ok: false, reason: '当前无法切换' };
+          return h(
+            'button',
+            {
+              class: `btn small ${b.warheadMode === mode.id ? 'gold' : ''}`,
+              disabled: app.busy || !check.ok,
+              title: check.ok ? `消耗 ${cost} 能量，切换为「${mode.short || mode.name}」` : check.reason,
+              onclick: (ev) => {
+                ev?.stopPropagation?.();
+                app.setWarhead(mode.id);
+              },
+            },
+            `${mode.short || mode.name}（${cost}）`
+          );
+        })
+      )
+    );
+  }
+  if (id === 'tac_silver_shark') {
+    const charge = b.tacEagleCharge || 0;
+    const filled = Math.min(6, Math.max(0, charge));
+    const pips = h('div', { class: 'charge-pips' });
+    for (let i = 0; i < 6; i++) pips.appendChild(h('i', { class: i < filled ? 'on' : '' }));
+    return h(
+      'div',
+      { class: 'assist-extra' },
+      h(
+        'div',
+        {
+          class: 'assist-extra-head',
+          title: b.tacEagleFiredThisTurn ? '本回合已发射' : charge >= 6 ? '充能完毕' : '累计命中 6 次后发射',
+        },
+        h('span', {}, '银鲨炮充能'),
+        h('b', {}, `${charge} / 6`)
+      ),
+      pips
+    );
+  }
+  return null;
 }
 
 // 伤害预览面板的悬停说明：把普通 / 暴击两种结果、逐段命中率与未计入的随机项说清楚。
@@ -132,8 +193,10 @@ export function battleScreen(app) {
   const isTiga = b.phase === 'tiga';
   const actor = isTiga ? b.tiga : b.v;
   const L = run.labels || { mech: '机体', fuel: '燃油', firepower: '火力' };
+  const corps = b.mech?.id?.startsWith('mat_') ? 'MAT' : b.mech?.id?.startsWith('tac_') ? 'TAC' : 'GUTS';
+  const hasAssistExtra = ['mat_sub_recon', 'tac_silver_shark'].includes(b.assistId?.());
   // 选敌状态：给每名存活敌人算一份当前选中卡牌的伤害预览
-  const selectedView = targeting && b.piles.hand[app.selected] ? cardView(app.db, b.piles.hand[app.selected]) : null;
+  const selectedView = targeting && b.piles.hand[app.selected] ? b.viewCard(b.piles.hand[app.selected]) : null;
   const previews = new Map();
   if (selectedView) {
     for (const e of b.enemies) {
@@ -147,13 +210,13 @@ export function battleScreen(app) {
   const leftCol = h('div', { class: 'player-col' });
   const unitArt = isTiga
     ? b.ultraCfg.forms?.[actor.form]?.art || b.ultraCfg.art
-    : b.mech?.art || b.cfg.vehicle.art;
+    : b.mech?.art || null;
   leftCol.appendChild(
     h(
       'div',
       { class: `portrait ${unitArt ? 'has-art' : ''}`, style: isTiga ? { borderColor: 'rgba(155,107,214,.6)' } : null },
       unitArt ? h('img', { class: 'unit-art', src: unitArt, alt: '' }) : null,
-      h('div', { class: 'pglyph', style: isTiga ? { color: 'rgba(201,168,240,.28)' } : null }, isTiga ? '光' : '燕'),
+      h('div', { class: 'pglyph', style: isTiga ? { color: 'rgba(201,168,240,.28)' } : null }, isTiga ? '光' : b.mech?.glyph || '燕'),
       h('div', { class: 'pmark' }, `第 ${b.turn} 回合`),
       h('div', { class: 'pmark', style: { left: '9px', right: 'auto' } }, run.act.name)
     )
@@ -187,13 +250,13 @@ export function battleScreen(app) {
     leftCol.appendChild(
       h(
         'div',
-        { class: 'fighter player', 'data-uid': 'vehicle' },
+        { class: `fighter player${hasAssistExtra ? ' has-assist-extra' : ''}`, 'data-uid': 'vehicle' },
         actor.block > 0 ? h('div', { class: 'block-badge', title: '护盾' }, actor.block) : null,
         h(
           'div',
           { class: 'fhead' },
           h('div', { class: 'fname' }, b.mech.name),
-          h('div', { class: 'frole' }, run.isSummonForm ? '雷奥尼克斯' : 'GUTS · 载具')
+          h('div', { class: 'frole' }, run.isSummonForm ? '雷奥尼克斯' : `${corps} · 载具`)
         ),
         hpBar(actor.hp, actor.maxHp, 'fbar'),
         h('div', { class: 'fbartext' }, h('span', {}, `耐久 ${actor.hp} / ${actor.maxHp}`), h('span', {}, `护盾 ${actor.block}`)),
@@ -221,7 +284,8 @@ export function battleScreen(app) {
           h('div', { class: 'vstat', 'data-tip': vehicleCrit.tip, title: vehicleCrit.tip }, h('span', {}, '暴击'), h('b', {}, `${vehicleCrit.total}%`)),
           h('div', { class: 'vstat' }, h('span', {}, '能量'), h('b', {}, `${actor.energy} / ${actor.energyMax}`))
         ),
-        statusChips(app, actor.statuses)
+        statusChips(app, actor.statuses),
+        assistExtraPanel(app, b)
       )
     );
   } else {
@@ -346,7 +410,7 @@ export function battleScreen(app) {
   hand.addEventListener('scroll', () => { app.handScroll = hand.scrollLeft; }, { passive: true });
   requestAnimationFrame(() => { hand.scrollLeft = app.handScroll || 0; });
   b.piles.hand.forEach((inst, i) => {
-    const view = cardView(app.db, inst);
+    const view = b.viewCard(inst);
     const cost = typeof b.costOf === 'function' ? b.costOf(inst) : view.cost;
     const switchEffect = (view.effects || []).find((e) => e.type === 'switch_form');
     const formLocked = !!switchEffect && b.phase === 'tiga' && !b.canSwitchTo(switchEffect.form);

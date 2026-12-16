@@ -462,6 +462,40 @@ code, pre { font-family: "Cascadia Code", Consolas, monospace; }
 }
 
 .status-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; min-height: 22px; }
+.status-row:empty { display: none; }
+
+/* 机体协战专属面板：弹头模式 / 银鲨炮充能 */
+.assist-extra {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(10, 14, 20, 0.35);
+}
+.assist-extra-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+.assist-extra-head b { color: var(--gold-soft); font-weight: 500; }
+.warhead-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.warhead-modes .btn { flex: 1 1 0; min-width: 0; padding: 5px 4px; font-size: 10px; white-space: nowrap; }
+.assist-extra .hint { margin-top: 6px; font-size: 10px; line-height: 1.5; }
+.charge-pips { display: flex; gap: 4px; margin-top: 8px; }
+.charge-pips i { flex: 1; height: 6px; border-radius: 3px; background: rgba(111, 195, 217, 0.16); }
+.charge-pips i.on { background: linear-gradient(90deg, #bfe8f4, #4f9fbf); }
+
+/* 带协战专属面板的机体：压缩间距，避免被手牌区盖住 */
+.fighter.has-assist-extra { padding: 10px 12px; }
+.fighter.has-assist-extra .fbar { margin-top: 6px; }
+.fighter.has-assist-extra .fbartext { margin-top: 4px; }
+.fighter.has-assist-extra .fuel-block { margin-top: 6px !important; }
+.fighter.has-assist-extra .vehicle-stats { gap: 4px; margin-top: 6px; }
+.fighter.has-assist-extra .status-row { margin-top: 6px; }
+.fighter.has-assist-extra .assist-extra { margin-top: 6px; padding: 6px 8px; }
 .chip {
   display: inline-flex;
   align-items: center;
@@ -1721,6 +1755,14 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   width: 100%; height: 108px; object-fit: cover; object-position: 50% 45%;
   border-radius: 8px; border: 1px solid var(--line);
   margin-bottom: 12px; opacity: 0.9;
+}
+.upgrade-art.mech-glyph {
+  display: grid;
+  place-items: center;
+  font-family: var(--kai);
+  font-size: 44px;
+  color: var(--ink-faint);
+  background: rgba(10, 14, 20, 0.45);
 }
 .protagonist-art {
   width: 100%; height: 190px; object-fit: cover; object-position: 50% 15%;

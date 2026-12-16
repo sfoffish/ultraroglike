@@ -14,7 +14,7 @@ const KNOWN_EFFECTS = new Set([
   'max_hp', 'gold', 'gamble', 'budget',
   'add_card_random', 'add_curse', 'add_bond', 'add_bond_random', 'choose_upgrade', 'choose_remove',
   'lose_turn', 'add_turns', 'damage_bonus', 'damage_firepower', 'damage_speed', 'damage_salvo', 'damage_energy_ray', 'damage_energy_spend', 'separate', 'recombine', 'clear_block_self', 'cost_down', 'heal_pct', 'detonator', 'cleanse', 'cleanse_all', 'poison_double', 'gold_bonus', 'shop_discount', 'lethal_save', 'rest_bonus', 'first_turn_energy', 'strip_defense',
-  'duo_switch', 'duo_v2', 'final_meteor',
+  'duo_switch', 'duo_v2', 'final_meteor', 'warhead_effect', 'next_multi_hit_no_decay',
 ]);
 
 export async function loadDatabase(baseUrl = 'data') {

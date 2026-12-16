@@ -705,6 +705,86 @@ async function main() {
     fail(`地图羁绊计数应为「已选 / 上限」：${JSON.stringify(customBondTest)}`);
   }
 
+  // 10. 新机体界面：弹头模式切换与银鲨炮充能进度
+  const warheadUi = await evaluate(`(async () => {
+    const { Run } = await import('/js/core/run.js');
+    const { Battle } = await import('/js/core/battle.js');
+    const { Rng } = await import('/js/core/rng.js');
+    const a = window.__app;
+    a.busy = false;
+    a.selected = -1;
+    a.drag = null;
+    a.modal = null;
+    a.fxScale = 0.05;
+    const normal = a.db.encounters.find((e) => e.kind === 'normal');
+    a.run = new Run(a.db, 901, { protagonist: 'go_hideki', mechId: 'mat_airo_space', passives: [], bonds: [] });
+    a.battle = new Battle({ run: a.run, encounter: normal, db: a.db, rng: new Rng(901) });
+    a.battle.start();
+    a.battle.takeFx();
+    a.screen = 'battle';
+    a.render();
+    const before = {
+      head: document.querySelector('.assist-extra .assist-extra-head b')?.textContent || '',
+      buttons: [...document.querySelectorAll('.warhead-modes button')].map((b) => ({ text: b.textContent, disabled: b.disabled })),
+    };
+    const burn = [...document.querySelectorAll('.warhead-modes button')].find((b) => b.textContent.includes('燃烧弹'));
+    burn?.click();
+    await new Promise((r) => setTimeout(r, 500));
+    const afterSwitch = {
+      mode: a.battle.warheadMode,
+      energy: a.battle.v.energy,
+      head: document.querySelector('.assist-extra .assist-extra-head b')?.textContent || '',
+    };
+    a.battle.piles.hand = Array.from({ length: 5 }, (_, i) => ({ uid: 'ui-warhead' + i, id: 'warhead', mode: 'vehicle' }));
+    a.busy = false;
+    a.render();
+    const cardText = document.querySelector('.hand .card .ctext')?.textContent || '';
+    const clickable = [...document.querySelectorAll('.warhead-modes button')].map((button) => {
+      const r = button.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return hit === button || button.contains(hit);
+    });
+    return { before, afterSwitch, cardText, clickable };
+  })()`);
+  await wait(250);
+  await shot('12-warhead-assist');
+
+  const eagleUi = await evaluate(`(async () => {
+    const { Run } = await import('/js/core/run.js');
+    const { Battle } = await import('/js/core/battle.js');
+    const { Rng } = await import('/js/core/rng.js');
+    const a = window.__app;
+
+    a.busy = false;
+    a.selected = -1;
+    a.drag = null;
+    a.modal = null;
+    const normal = a.db.encounters.find((e) => e.kind === 'normal');
+    a.run = new Run(a.db, 902, { protagonist: 'hokuto_minami', mechId: 'tac_eagle', passives: [], bonds: [] });
+    a.battle = new Battle({ run: a.run, encounter: normal, db: a.db, rng: new Rng(902) });
+    a.battle.start();
+    a.battle.takeFx();
+    a.battle.tacEagleCharge = 5;
+    a.screen = 'battle';
+    a.render();
+    const eagle = {
+      head: document.querySelector('.assist-extra .assist-extra-head')?.textContent || '',
+      pips: document.querySelectorAll('.charge-pips i.on').length,
+    };
+    return eagle;
+  })()`);
+  await wait(250);
+  await shot('13-eagle-assist');
+  if (warheadUi.before.head !== '未加装') fail(`宇宙爱罗号初始弹头模式应为未加装：${JSON.stringify(warheadUi)}`);
+  if (warheadUi.before.buttons.length !== 3) fail(`弹头加装应有 3 个按钮：${JSON.stringify(warheadUi)}`);
+  if (warheadUi.afterSwitch.mode !== 'burn') fail(`点击燃烧弹加装后模式未切换：${JSON.stringify(warheadUi)}`);
+  if (!warheadUi.afterSwitch.head.includes('燃烧弹')) fail(`当前弹头模式未刷新：${JSON.stringify(warheadUi)}`);
+  if (!warheadUi.cardText.includes('当前弹头「燃烧弹」')) fail(`加装弹头卡面描述未实时刷新：${JSON.stringify(warheadUi)}`);
+  if (!warheadUi.clickable.every(Boolean)) fail(`满手牌时弹头按钮被遮挡：${JSON.stringify(warheadUi)}`);
+  if (!eagleUi.head.includes('银鲨炮充能') || !eagleUi.head.includes('5 / 6') || eagleUi.pips !== 5) {
+    fail(`鹰号银鲨炮充能进度显示不正确：${JSON.stringify(eagleUi)}`);
+  }
+
   // 8. 帮助
   await evaluate(`(() => { window.__app.showHelp(); return true; })()`);
   await wait(300);

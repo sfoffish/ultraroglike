@@ -1879,7 +1879,7 @@ test('高速打击 / 实心弹 / 铁球作战 / 冻结弹 / 速冻导弹', () =>
   b.v.energy = 9;
   b.piles.hand = [{ uid: 'ib2', id: 'iron_ball', mode: 'vehicle' }];
   b.playCard(0, foe.uid);
-  assert.equal(200 - foe.hp, 26, '冰冻时伤害翻倍');
+  assert.equal(200 - foe.hp, 32, '冰冻时伤害翻倍，并再吃冻结的 +25% 易伤');
   delete foe.statuses.freeze;
 
   // 冻结弹：3 点 + 20% 冰冻（rng 0 必中）
@@ -1890,6 +1890,7 @@ test('高速打击 / 实心弹 / 铁球作战 / 冻结弹 / 速冻导弹', () =>
   b.playCard(0, foe.uid);
   assert.equal(200 - foe.hp, 3);
   assert.equal(foe.statuses.freeze, 1, '冻结弹上冰冻');
+  delete foe.statuses.freeze;
 
   // 速冻导弹：4×3 = 12，35% 冰冻
   foe.hp = 200;
@@ -3340,7 +3341,8 @@ test('北斗线新增的三位羁绊', () => {
   stunned.b.v.hp = 100;
   stunned.b.addStatus(stunned.b.v, 'stun', 1);
   assert.equal(stunned.b.v.statuses.stun, undefined);
-  assert.equal(stunned.b.v.hp, 104, '被施加眩晕时恢复最大耐久的 3%（140 × 3% = 4）');
+  const stunHeal = Math.max(1, Math.floor(stunned.b.v.maxHp * 0.03));
+  assert.equal(stunned.b.v.hp, 100 + stunHeal, `被施加眩晕时恢复最大耐久的 3%（${stunned.b.v.maxHp} × 3% = ${stunHeal}）`);
   const plain = newBattle(377, { protagonist: 'hokuto_minami', bonds: ['mikawa'] });
   plain.b.addStatus(plain.b.v, 'stun', 1);
   assert.equal(plain.b.v.statuses.stun, 1);
@@ -7450,4 +7452,591 @@ test('北岛哲也：开局力量与炮火卡 / 北岛在旁边联动', () => {
   b2.playCard(0, foe2.uid);
   assert.equal(b2.v.statuses.firepower, 1);
   assert.equal(b2.piles.hand.length, 1, '北岛在旁边触发后抽 1 张');
+});
+
+test('乡秀树与北斗星司：四阶机体路线、机体卡组与专属卡配置', () => {
+  const mechs = new Map(db.config.mechs.map((m) => [m.id, m]));
+  assert.equal(db.config.mechs.length, 32, '原 24 台 + 两条新路线各 4 台');
+  assert.deepEqual(
+    db.config.protagonists.find((p) => p.id === 'go_hideki').mechs,
+    ['mat_jiro', 'mat_airo1', 'mat_airo_space', 'mat_airo2']
+  );
+  assert.deepEqual(
+    db.config.protagonists.find((p) => p.id === 'hokuto_minami').mechs,
+    ['tac_fighter', 'tac_airo', 'tac_space', 'tac_eagle']
+  );
+  const expected = [
+    ['mat_jiro', '杰罗号', 1, 135, 3, 5, 3, 'mat_rocket', '火箭炮支援', 'napalm'],
+    ['mat_airo1', '爱罗一号', 2, 160, 3, 5, 3, 'mat_tank_cover', 'MAT战车掩护', 'water_jet'],
+    ['mat_airo_space', '宇宙爱罗号', 3, 180, 3, 5, 4, 'mat_sub_recon', 'MAT潜艇侦察', 'warhead'],
+    ['mat_airo2', '爱罗二号', 4, 205, 4, 5, 4, 'mat_jeep', 'MAT吉普陆战援护', 'laser_rocket'],
+    ['tac_fighter', '防卫军战机', 1, 130, 3, 5, 3, 'tac_oil_truck', '面包师傅驾驶的油罐车', 'red_flash'],
+    ['tac_airo', 'TAC爱罗号', 2, 160, 3, 5, 3, 'tac_panther', '黑豹号支援', 'special_laser'],
+    ['tac_space', '宇宙号', 3, 175, 3, 5, 4, 'tac_platypus', '鸭嘴兽装载机支援', 'supersonic'],
+    ['tac_eagle', '鹰号', 4, 200, 4, 5, 4, 'tac_silver_shark', '银鲨炮架设', 'rocket_barrage'],
+  ];
+  for (const [id, name, tier, maxHp, energy, draw, fuelBase, assistId, assistName, special] of expected) {
+    const m = mechs.get(id);
+    assert.ok(m, `缺少机体 ${id}`);
+    assert.equal(m.name, name);
+    assert.equal(m.tier, tier);
+    assert.equal(m.maxHp, maxHp);
+    assert.equal(m.energy, energy);
+    assert.equal(m.draw, draw);
+    assert.equal(m.fuelBase, fuelBase);
+    assert.equal(m.assist.id, assistId);
+    assert.equal(m.assist.name, assistName);
+    assert.deepEqual(m.special, [special]);
+  }
+  assert.deepEqual(mechs.get('mat_jiro').deck, [
+    'vulcan', 'vulcan', 'vulcan', 'evade', 'evade', 'evade', 'laser', 'laser', 'missile', 'napalm',
+  ]);
+  assert.deepEqual(mechs.get('mat_airo1').deck, [
+    'vulcan', 'vulcan', 'vulcan', 'evade', 'evade', 'laser', 'laser', 'missile', 'water_jet', 'water_jet',
+  ]);
+  assert.deepEqual(mechs.get('mat_airo_space').deck, [
+    'vulcan', 'vulcan', 'evade', 'evade', 'evade', 'laser', 'laser', 'missile', 'warhead', 'warhead',
+  ]);
+  assert.deepEqual(mechs.get('mat_airo2').deck, [
+    'vulcan', 'vulcan', 'evade', 'evade', 'laser', 'laser', 'missile', 'missile', 'laser_rocket', 'laser_rocket',
+  ]);
+  assert.deepEqual(mechs.get('tac_fighter').deck, [
+    'vulcan', 'vulcan', 'vulcan', 'evade', 'evade', 'evade', 'laser', 'laser', 'missile', 'red_flash',
+  ]);
+  assert.deepEqual(mechs.get('tac_airo').deck, [
+    'vulcan', 'vulcan', 'vulcan', 'evade', 'evade', 'laser', 'laser', 'missile', 'special_laser', 'special_laser',
+  ]);
+  assert.deepEqual(mechs.get('tac_space').deck, [
+    'vulcan', 'vulcan', 'vulcan', 'evade', 'evade', 'laser', 'missile', 'missile', 'supersonic', 'supersonic',
+  ]);
+  assert.deepEqual(mechs.get('tac_eagle').deck, [
+    'vulcan', 'vulcan', 'evade', 'evade', 'laser', 'laser', 'missile', 'missile', 'rocket_barrage', 'rocket_barrage',
+  ]);
+
+  assert.deepEqual(mechs.get('mat_airo_space').assist.warheadModes.map((m) => m.name), ['燃烧弹加装', '冷冻弹加装', '电击弹加装']);
+  assert.equal(mechs.get('mat_airo_space').assist.warheadCost, 2);
+  assert.equal(db.cards.get('napalm').cost, 1);
+  assert.equal(db.cards.get('water_jet').cost, 1);
+  assert.equal(db.cards.get('warhead').cost, 1);
+  assert.equal(db.cards.get('laser_rocket').cost, 2);
+  assert.equal(db.cards.get('red_flash').cost, 1);
+  assert.equal(db.cards.get('special_laser').cost, 2);
+  assert.equal(db.cards.get('supersonic').cost, 1);
+  assert.equal(db.cards.get('rocket_barrage').cost, 3);
+  assert.ok(db.cards.get('laser_rocket').effects.every((e) => e.type === 'damage' && e.damageType));
+});
+
+test('冻结：敌人行动 -1、玩家基础能量 -1、受伤 +25%', () => {
+  const wait = (id) => ({ id, name: `等待${id}`, intent: 'buff', block: 1 });
+  const { b } = newBattle(1500, { passives: [] });
+  const e = b.enemies[0];
+  e.plans = [wait('1'), wait('2')];
+  e.move = e.plans[0];
+  e.statuses.freeze = 1;
+  b.fx = [];
+  b.enemyPhase();
+  assert.equal(b.fx.filter((f) => f.kind === 'enemy_move').length, 1, '2 次行动被冻结压到 1 次');
+  assert.equal(e.statuses.freeze, undefined);
+
+  const { b: b2 } = newBattle(1501, { passives: [] });
+  const e2 = b2.enemies[0];
+  e2.plans = [wait('1'), wait('2'), wait('3')];
+  e2.move = e2.plans[0];
+  e2.statuses.freeze = 2;
+  b2.fx = [];
+  b2.enemyPhase();
+  assert.equal(b2.fx.filter((f) => f.kind === 'enemy_move').length, 2, '冻结 2 层仍只减 1 次行动');
+  assert.equal(e2.statuses.freeze, 1, '重复施加只延长持续时间');
+
+  const { b: b2b } = newBattle(1506, { passives: [] });
+  const e2b = b2b.enemies[0];
+  e2b.plans = [wait('1')];
+  e2b.move = e2b.plans[0];
+  e2b.statuses.freeze = 1;
+  b2b.fx = [];
+  b2b.enemyPhase();
+  assert.equal(b2b.fx.filter((f) => f.kind === 'enemy_move').length, 1, '只有 1 次行动的敌人冻结后仍行动 1 次');
+
+  const { b: b3 } = newBattle(1502, { passives: [] });
+  b3.v.statuses.freeze = 1;
+  b3.v.energy = 99;
+  b3.beginPlayerTurn();
+  assert.equal(b3.v.energy, Math.max(1, b3.v.energyMax - 1), '玩家只损失 1 点基础能量');
+  assert.equal(b3.v.statuses.freeze, undefined);
+
+  const { b: b4 } = newBattle(1503, { passives: [] });
+  b4.v.energyMax = 1;
+  b4.v.statuses.freeze = 1;
+  b4.beginPlayerTurn();
+  assert.equal(b4.v.energy, 1, '最低保留 1 点能量');
+
+  const { b: b5 } = newBattle(1504, { passives: [] });
+  const f = b5.enemies[0];
+  Object.assign(f, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  f.statuses.freeze = 1;
+  b5.dealDamage(f, 10, { attack: true, type: 'light', attacker: b5.v });
+  assert.equal(f.hp, 88, '冻结目标受到 10 × 1.25 的伤害');
+  f.hp = 100;
+  f.statuses.freeze = 2;
+  b5.dealDamage(f, 10, { attack: true, type: 'light', attacker: b5.v });
+  assert.equal(f.hp, 88, '冻结 2 层易伤仍为 25%');
+
+  const { b: b6 } = newBattle(1505, { passives: [] });
+  const f6 = b6.enemies[0];
+  Object.assign(f6, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b6.v.energy = 9;
+  b6.rng.next = () => 0;
+  b6.piles.hand = [{ uid: 'fz', id: 'freeze_shot', mode: 'vehicle' }];
+  b6.playCard(0, f6.uid);
+  assert.equal(f6.hp, 97, '施加冻结的当前攻击段不吃 +25%');
+  assert.equal(f6.statuses.freeze, 1);
+});
+
+test('冻结：奥特曼阶段同样只损失 1 点基础能量', () => {
+  const { b } = newBattle(1537, { protagonist: 'daigo', mechId: 'falcon1', passives: [] });
+  b.transform();
+  const base = b.tiga.energyMax;
+  b.tiga.statuses.freeze = 1;
+  b.tiga.energy = 99;
+  b.beginPlayerTurn();
+  assert.equal(b.tiga.energy, Math.max(1, base - 1));
+  assert.equal(b.tiga.statuses.freeze, undefined);
+});
+
+test('杰罗号：凝固汽油弹与火箭炮支援', () => {
+  const { b } = newBattle(1510, {
+    protagonist: 'go_hideki',
+    mechId: 'mat_jiro',
+    passives: [],
+  });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.energy = 9;
+  b.rng.next = () => 0;
+  b.piles.hand = [{ uid: 'nap', id: 'napalm', mode: 'vehicle' }];
+  b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 94);
+  assert.equal(foe.statuses.poison, 3);
+
+  const { b: rocket } = newBattle(1511, {
+    protagonist: 'go_hideki',
+    mechId: 'mat_jiro',
+    passives: [],
+    encounter: enc('e1_gorzan_melba'),
+  });
+  const [a, c] = rocket.enemies;
+  Object.assign(a, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  Object.assign(c, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  a.statuses.poison = 3;
+  c.statuses.poison = 5;
+  rocket.tryMatRocket();
+  assert.equal(a.hp, 100, '只打最高炙蚀目标');
+  assert.equal(c.hp, 96);
+  a.statuses.poison = 0;
+  c.statuses.poison = 0;
+  rocket.tryMatRocket();
+  assert.equal(a.hp, 100, '没有炙蚀目标时不触发');
+  assert.equal(c.hp, 96);
+
+  const { b: end } = newBattle(1512, {
+    protagonist: 'go_hideki',
+    mechId: 'mat_jiro',
+    passives: [],
+  });
+  const e = end.enemies[0];
+  Object.assign(e, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  e.statuses.poison = 1;
+  end.enemyPhase = () => {};
+  end.endTurn();
+  assert.equal(e.hp, 96, '回合结束时会触发火箭炮支援');
+});
+
+test('爱罗一号：水流推进机动与战车掩护', () => {
+  const { b } = newBattle(1513, {
+    protagonist: 'go_hideki',
+    mechId: 'mat_airo1',
+    passives: [],
+  });
+  b.v.energy = 9;
+  b.rng.next = () => 0;
+  b.piles.hand = [{ uid: 'wj', id: 'water_jet', mode: 'vehicle' }];
+  b.playCard(0);
+  assert.equal(b.v.block, 12);
+  assert.equal(b.speedTemp, 2);
+
+  const { b: c } = newBattle(1514, {
+    protagonist: 'go_hideki',
+    mechId: 'mat_airo1',
+    passives: [],
+  });
+  const foe = c.enemies[0];
+  Object.assign(foe, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [] });
+  c.v.energy = 99;
+  c.rng.next = () => 0;
+  c.piles.hand = [
+    { uid: 'e1', id: 'evade', mode: 'vehicle' },
+    { uid: 'l1', id: 'laser', mode: 'vehicle' },
+    { uid: 'v1', id: 'vulcan', mode: 'vehicle' },
+    { uid: 'e2', id: 'evade', mode: 'vehicle' },
+  ];
+  c.playCard(0);
+  assert.equal(c.airo1MultiDecayPending, true, '首次防御卡准备下一张多段攻击');
+  c.playCard(0, foe.uid);
+  assert.equal(c.airo1MultiDecayPending, true, '单段攻击不会消耗该效果');
+  const preview = c.previewCard(0, foe.uid);
+  const decay = Math.max(0, c.cfg.vehicle.accuracyDecay - c.playerSpeed() * c.cfg.vehicle.speedReduce);
+  const expected = Math.round(Math.max(0.05, 1 - Math.max(0, decay - 15) / 100) * 100);
+  assert.equal(Math.round(preview.hitChances[1] * 100), expected, '多段第二段命中率降低 15% 衰减');
+  const seenChances = [];
+  const baseHitChance = c.hitChance.bind(c);
+  c.hitChance = (i, opts) => {
+    const value = baseHitChance(i, opts);
+    seenChances.push(value);
+    return value;
+  };
+  c.playCard(0, foe.uid);
+  assert.deepEqual(seenChances.map((v) => Math.round(v * 100)), [100, 85, 70], '实际出牌时也应用衰减减免');
+  assert.equal(c.airo1MultiDecayPending, false, '多段攻击消耗该效果');
+  c.playCard(0);
+  assert.equal(c.airo1MultiDecayPending, false, '每回合只由首次防御卡触发');
+});
+
+test('宇宙爱罗号：独立弹头切换与加装弹头', () => {
+  const make = (seed) =>
+    newBattle(seed, { protagonist: 'go_hideki', mechId: 'mat_airo_space', passives: [] }).b;
+  const b = make(1515);
+  const handBefore = b.piles.hand.length;
+  const cardsBefore = b.cardsPlayedThisTurn;
+  assert.equal(b.warheadMode, null);
+  assert.ok(b.viewCard({ id: 'warhead' }).text.includes('未加装'));
+  b.v.energy = 9;
+  assert.equal(b.setWarhead('burn').ok, true);
+  assert.equal(b.v.energy, 7, '弹头切换消耗 2 能量，但不算出牌');
+  assert.equal(b.piles.hand.length, handBefore);
+  assert.equal(b.cardsPlayedThisTurn, cardsBefore);
+  assert.equal(b.warheadMode, 'burn');
+  assert.ok(b.viewCard({ id: 'warhead' }).text.includes('燃烧弹'));
+  assert.equal(b.setWarhead('burn').ok, false, '不能重复切换同一弹头');
+  assert.equal(b.setWarhead('freeze').ok, true);
+  assert.equal(b.v.energy, 5);
+  assert.equal(b.setWarhead('electric').ok, true);
+  assert.equal(b.v.energy, 3);
+  assert.ok(b.viewCard({ id: 'warhead' }).text.includes('电击弹'));
+  b.beginPlayerTurn();
+  assert.equal(b.warheadMode, 'electric', '弹头持续到战斗结束');
+  b.v.energy = 1;
+  assert.equal(b.setWarhead('burn').ok, false, '能量不足不能切换');
+
+  const burn = make(1516);
+  burn.v.energy = 9;
+  burn.setWarhead('burn');
+  const bf = burn.enemies[0];
+  Object.assign(bf, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  burn.rng.next = () => 0;
+  burn.piles.hand = [{ uid: 'w1', id: 'warhead', mode: 'vehicle' }];
+  burn.playCard(0, bf.uid);
+  assert.equal(bf.hp, 95);
+  assert.equal(bf.statuses.poison, 5, '燃烧弹 3 层 + 潜艇侦察额外 2 层');
+
+  const burn2 = make(1517);
+  burn2.v.energy = 9;
+  burn2.setWarhead('burn');
+  const bf2 = burn2.enemies[0];
+  Object.assign(bf2, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  bf2.statuses.poison = 1;
+  burn2.rng.next = () => 0;
+  burn2.piles.hand = [{ uid: 'w2', id: 'warhead', mode: 'vehicle' }];
+  burn2.playCard(0, bf2.uid);
+  assert.equal(bf2.statuses.poison, 4, '已有炙蚀时只施加基础 3 层');
+
+  const freeze = make(1518);
+  freeze.v.energy = 9;
+  freeze.setWarhead('freeze');
+  const ff = freeze.enemies[0];
+  Object.assign(ff, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  freeze.rng.next = () => 0.15;
+  freeze.piles.hand = [{ uid: 'w3', id: 'warhead', mode: 'vehicle' }];
+  freeze.playCard(0, ff.uid);
+  assert.equal(ff.hp, 95, '施加冻结的当前攻击不吃冻结易伤');
+  assert.equal(ff.statuses.freeze, 1, '无对应异常时 10% 翻倍为 20%');
+
+  const freeze2 = make(1519);
+  freeze2.v.energy = 9;
+  freeze2.setWarhead('freeze');
+  const ff2 = freeze2.enemies[0];
+  Object.assign(ff2, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  ff2.statuses.freeze = 1;
+  freeze2.rng.next = () => 0.15;
+  freeze2.piles.hand = [{ uid: 'w4', id: 'warhead', mode: 'vehicle' }];
+  freeze2.playCard(0, ff2.uid);
+  assert.equal(ff2.statuses.freeze, 1, '已有冻结时不翻倍概率');
+
+  const electric = make(1520);
+  electric.v.energy = 9;
+  electric.setWarhead('electric');
+  const ef = electric.enemies[0];
+  Object.assign(ef, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  electric.rng.next = () => 0.3;
+  electric.piles.hand = [{ uid: 'w5', id: 'warhead', mode: 'vehicle' }];
+  electric.playCard(0, ef.uid);
+  assert.equal(ef.statuses.paralyze, 1, '无对应异常时 20% 翻倍为 40%');
+
+  const none = make(1536);
+  none.v.energy = 9;
+  const nf = none.enemies[0];
+  Object.assign(nf, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  none.rng.next = () => 0;
+  none.piles.hand = [{ uid: 'w0', id: 'warhead', mode: 'vehicle' }];
+  none.playCard(0, nf.uid);
+  assert.equal(nf.hp, 95);
+  assert.equal(nf.statuses.poison, undefined, '未加装弹头时没有附加异常');
+  assert.equal(nf.statuses.freeze, undefined);
+  assert.equal(nf.statuses.paralyze, undefined);
+});
+
+test('爱罗二号：激光炮火箭双类型结算与吉普援护', () => {
+  const { b } = newBattle(1521, {
+    protagonist: 'go_hideki',
+    mechId: 'mat_airo2',
+    passives: [],
+  });
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.statuses = { energy: 2, firepower: 3 };
+  b.v.energy = 9;
+  b.rng.next = () => 0;
+  b.piles.hand = [{ uid: 'lr', id: 'laser_rocket', mode: 'vehicle' }];
+  b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 75, '12+能源2 与 8+炮火3 分别结算');
+  assert.equal(foe.statuses.vulnerable, 2);
+  assert.equal(b.v.statuses.keen_sight, 1);
+
+  b.v.energy = 9;
+  b.piles.hand = [{ uid: 'lr2', id: 'laser_rocket', mode: 'vehicle' }];
+  b.playCard(0, foe.uid);
+  assert.equal(foe.statuses.vulnerable, 2, '同目标每回合只触发一次');
+  assert.equal(b.v.statuses.keen_sight, 1, '锐视不重复叠加');
+
+  const { b: cross } = newBattle(1522, {
+    protagonist: 'go_hideki',
+    mechId: 'mat_airo2',
+    passives: [],
+    encounter: enc('e1_gorzan_melba'),
+  });
+  const [x, y] = cross.enemies;
+  Object.assign(x, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  Object.assign(y, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  cross.v.energy = 9;
+  cross.rng.next = () => 0;
+  cross.piles.hand = [
+    { uid: 'l', id: 'laser', mode: 'vehicle' },
+    { uid: 'g', id: 'gyuvern_cannon', mode: 'vehicle' },
+  ];
+  cross.playCard(0, x.uid);
+  cross.playCard(0, y.uid);
+  assert.equal(x.statuses.vulnerable, undefined, '光线与火力命中不同目标不触发');
+  assert.equal(y.statuses.vulnerable, undefined);
+  assert.equal(cross.v.statuses.keen_sight, undefined);
+});
+
+test('防卫军战机：红色闪光炮与油罐车反击', () => {
+  const make = (seed) =>
+    newBattle(seed, { protagonist: 'hokuto_minami', mechId: 'tac_fighter', passives: [] }).b;
+  const b = make(1523);
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 80, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.hp = Math.floor(b.v.maxHp * 0.7);
+  b.v.energy = 9;
+  b.rng.next = () => 0;
+  b.piles.hand = [{ uid: 'rf', id: 'red_flash', mode: 'vehicle' }];
+  b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 70);
+  assert.equal(foe.statuses.vulnerable, 1, '攻击前自身比例低于目标才破甲');
+
+  const b2 = make(1524);
+  const foe2 = b2.enemies[0];
+  Object.assign(foe2, { hp: 50, maxHp: 100, def: 0, block: 0, tags: [] });
+  b2.v.hp = Math.floor(b2.v.maxHp * 0.9);
+  b2.v.energy = 9;
+  b2.rng.next = () => 0;
+  b2.piles.hand = [{ uid: 'rf2', id: 'red_flash', mode: 'vehicle' }];
+  b2.playCard(0, foe2.uid);
+  assert.equal(foe2.hp, 40);
+  assert.equal(foe2.statuses.vulnerable, undefined);
+
+  const { b: oil } = newBattle(1525, {
+    protagonist: 'hokuto_minami',
+    mechId: 'tac_fighter',
+    passives: [],
+    encounter: enc('e1_gorzan_melba'),
+  });
+  const [oa, ob] = oil.enemies;
+  Object.assign(oa, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  Object.assign(ob, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  oil.v.block = 0;
+  oil.v.hp = 70;
+  oil.dealDamage(oil.v, 10, { attack: true, type: 'physical', attacker: oa });
+  assert.equal(oil.v.hp, 60);
+  assert.equal(oa.hp, 90);
+  assert.equal(ob.hp, 90);
+  assert.equal(oa.statuses.poison, 2);
+  assert.equal(ob.statuses.poison, 2);
+  assert.equal(oil.tacOilTruckUsed, true);
+  oil.dealDamage(oil.v, 1, { attack: true, type: 'physical', attacker: oa });
+  assert.equal(oa.hp, 90, '每场战斗只反击一次');
+});
+
+test('TAC爱罗号：特殊激光破盾条件与黑豹号支援', () => {
+  const make = (seed) =>
+    newBattle(seed, { protagonist: 'hokuto_minami', mechId: 'tac_airo', passives: [] }).b;
+  const b = make(1526);
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 10, tags: [], statuses: {} });
+  b.v.energy = 9;
+  b.rng.next = () => 0;
+  b.piles.hand = [{ uid: 'sl1', id: 'special_laser', mode: 'vehicle' }];
+  b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 96);
+  assert.equal(foe.block, 0, '没有装甲破损时正常被护盾挡住');
+
+  const b2 = make(1527);
+  const foe2 = b2.enemies[0];
+  Object.assign(foe2, { hp: 100, maxHp: 100, def: 0, block: 10, tags: [], statuses: {} });
+  foe2.statuses.vulnerable = 1;
+  b2.v.energy = 9;
+  b2.rng.next = () => 0;
+  b2.piles.hand = [{ uid: 'sl2', id: 'special_laser', mode: 'vehicle' }];
+  b2.playCard(0, foe2.uid);
+  assert.equal(foe2.hp, 79, '14 点光线伤害吃装甲破损 +50% 后无视护盾');
+  assert.equal(foe2.block, 10, '有装甲破损时无视护盾');
+
+  const b3 = make(1528);
+  const foe3 = b3.enemies[0];
+  Object.assign(foe3, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  foe3.statuses.vulnerable = 2;
+  b3.v.energy = 99;
+  b3.rng.next = () => 0;
+  b3.piles.hand = [
+    { uid: 'l1', id: 'laser', mode: 'vehicle' },
+    { uid: 'l2', id: 'laser', mode: 'vehicle' },
+  ];
+  b3.playCard(0, foe3.uid);
+  assert.equal(foe3.hp, 84, '7×1.5 + 追加 6 物理');
+  assert.equal(b3.tacPantherUsedThisTurn, true);
+  b3.playCard(0, foe3.uid);
+  assert.equal(foe3.hp, 74, '同一回合不再追加');
+});
+
+test('宇宙号：超音速飞行与鸭嘴兽全中炮火', () => {
+  const make = (seed) =>
+    newBattle(seed, { protagonist: 'hokuto_minami', mechId: 'tac_space', passives: [] }).b;
+  const b = make(1529);
+  const foe = b.enemies[0];
+  Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [] });
+  b.v.energy = 9;
+  b.rng.next = () => 0.99;
+  b.piles.hand = [
+    { uid: 's1', id: 'supersonic', mode: 'vehicle' },
+    { uid: 'v1', id: 'vulcan', mode: 'vehicle' },
+  ];
+  b.playCard(0);
+  assert.equal(b.speedTemp, 3);
+  assert.equal(b.supersonicNoDecayPending, true);
+  b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 82, '超音速下两段以上都命中');
+  assert.equal(b.supersonicNoDecayPending, false);
+
+  const b2 = make(1530);
+  const f2 = b2.enemies[0];
+  Object.assign(f2, { hp: 500, maxHp: 500, def: 0, block: 0, tags: [] });
+  b2.v.energy = 99;
+  b2.rng.next = () => 0;
+  b2.piles.hand = Array.from({ length: 3 }, (_, i) => ({ uid: `va${i}`, id: 'vulcan', mode: 'vehicle' }));
+  b2.playCard(0, f2.uid);
+  assert.equal(b2.v.statuses.firepower, 2);
+  b2.playCard(0, f2.uid);
+  assert.equal(b2.v.statuses.firepower, 4);
+  b2.playCard(0, f2.uid);
+  assert.equal(b2.v.statuses.firepower, 4, '每回合最多触发 2 次');
+
+  const b3 = make(1531);
+  const f3 = b3.enemies[0];
+  Object.assign(f3, { hp: 500, maxHp: 500, def: 0, block: 0, tags: [] });
+  b3.v.energy = 9;
+  b3.rng.next = () => 0.8;
+  b3.piles.hand = [{ uid: 'vm', id: 'vulcan', mode: 'vehicle' }];
+  b3.playCard(0, f3.uid);
+  assert.equal(b3.v.statuses.firepower, undefined, '有未命中的攻击段就不获得炮火');
+});
+
+test('鹰号：联排火箭弹转火、北斗溢出与银鲨炮充能', () => {
+  const make = (seed, passives = []) =>
+    newBattle(seed, {
+      protagonist: 'hokuto_minami',
+      mechId: 'tac_eagle',
+      passives,
+      encounter: enc('e1_gorzan_melba'),
+    }).b;
+  const b = make(1532);
+  const [a, c] = b.enemies;
+  Object.assign(a, { hp: 10, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  Object.assign(c, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  b.v.energy = 9;
+  b.rng.next = () => 0;
+  b.piles.hand = [{ uid: 'rb', id: 'rocket_barrage', mode: 'vehicle' }];
+  b.playCard(0, a.uid);
+  assert.equal(a.alive, false);
+  assert.equal(c.hp, 84, '剩余两段自动转火最低耐久存活敌人');
+
+  const g = make(1533, ['grudge']);
+  const [ga, gc] = g.enemies;
+  Object.assign(ga, { hp: 5, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  Object.assign(gc, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  g.v.energy = 9;
+  g.rng.next = () => 0;
+  g.piles.hand = [{ uid: 'rb2', id: 'rocket_barrage', mode: 'vehicle' }];
+  g.playCard(0, ga.uid);
+  assert.equal(ga.alive, false);
+  assert.equal(gc.hp, 70, '只把实际击杀段的 3 点溢出翻倍为 6，不提前计算未发射的火箭弹');
+
+  const trio = newBattle(1535, {
+    protagonist: 'hokuto_minami',
+    mechId: 'tac_eagle',
+    passives: [],
+    encounter: enc('e4_zoga_trio'),
+  }).b;
+  const [ta, tb, tc] = trio.enemies;
+  Object.assign(ta, { hp: 5, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  Object.assign(tb, { hp: 100, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  Object.assign(tc, { hp: 50, maxHp: 100, def: 0, block: 0, tags: [], statuses: {} });
+  trio.v.energy = 9;
+  trio.rng.next = () => 0;
+  trio.piles.hand = [{ uid: 'rb3', id: 'rocket_barrage', mode: 'vehicle' }];
+  trio.playCard(0, ta.uid);
+  assert.equal(ta.alive, false);
+  assert.equal(tc.hp, 26, '转火耐久最低的存活敌人');
+  assert.equal(tb.hp, 100, '不会转火到耐久更高的敌人');
+
+  const s = make(1534);
+  const sf = s.enemies[0];
+  Object.assign(sf, { hp: 1000, maxHp: 1000, def: 0, block: 0, tags: [], statuses: {} });
+  s.v.energy = 99;
+  s.rng.next = () => 0;
+  s.piles.hand = Array.from({ length: 3 }, (_, i) => ({ uid: `vb${i}`, id: 'vulcan', mode: 'vehicle' }));
+  s.playCard(0, sf.uid);
+  assert.equal(s.tacEagleCharge, 3);
+  s.playCard(0, sf.uid);
+  assert.equal(s.tacEagleFiredThisTurn, true);
+  assert.equal(s.tacEagleCharge, 0, '发射后扣除 6 次计数，协战自身不计入充能');
+  assert.equal(sf.hp, 952);
+  s.playCard(0, sf.uid);
+  assert.equal(s.tacEagleCharge, 3);
+  assert.equal(sf.hp, 934, '同一回合只发射一次');
+  s.beginPlayerTurn();
+  s.v.energy = 99;
+  s.piles.hand = [{ uid: 'vb_next', id: 'vulcan', mode: 'vehicle' }];
+  s.playCard(0, sf.uid);
+  assert.equal(s.tacEagleFiredThisTurn, true, '充能跨回合保留并再次发射');
+  assert.equal(s.tacEagleCharge, 0);
+  assert.equal(sf.hp, 904);
 });

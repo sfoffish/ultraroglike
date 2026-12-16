@@ -10,7 +10,7 @@
 4. `endTurn()`：弃手牌 → 玩家状态衰减 → 玩家回合结束羁绊 → 敌人行动 → 燃油/补给 → MG5 → 迪迦回合递减 → 下一回合。
 5. 胜利后 `afterBattle()`：奖励、3% 维修、回地图；最终 boss 胜利则结算光粒子并结束。
 6. 失败：机体在道中归零会 `pendingTransform` 强制变身；最终战归零/回合耗尽/石化等判负。
-7. 变身继承：`transform()` 会把机体身上的**全部状态**（buff 与 debuff，含层数）搬到奥特曼身上，并把机体侧清空、`freshStatuses` 一起带过去（避免当回合立刻衰减）。**硬控例外**：眩晕 / 冻结 / 石化 / 麻痹在变身时解除，不继承。早川里美进阶「不要忘了你就是你」在继承前处理（硬控也能甩给敌方），之后再过滤硬控。
+7. 变身继承：`transform()` 会把机体身上的**全部状态**（buff 与 debuff，含层数）搬到奥特曼身上，并把机体侧清空、`freshStatuses` 一起带过去（避免当回合立刻衰减）。**控制类例外**：眩晕 / 冻结 / 石化 / 麻痹在变身时解除，不继承。早川里美进阶「不要忘了你就是你」在继承前处理（控制类状态也能甩给敌方），之后再过滤控制类状态。
 
 核心文件：`js/core/battle.js`。
 
@@ -77,13 +77,16 @@
 | stall | 凝滞 | 速度 -1/层（加速的反向），`speedOf` 里扣层数，回合 -1 |
 
 **正反抵消**：力量↔虚弱、火力↔弹尽、光线↔空能 在 `addStatus` 里先互相抵扣层数（3 炮火 + 2 弹尽 = 1 炮火），所以同一角色身上不会同时存在一对正反状态；伤害计算里的加减只是兜底（老存档 / 直接改 `statuses` 的情况）。
+
+**冻结（2026-12-16 调整）**：玩家在 `beginPlayerTurn` 两条能量初始化分支中扣 1 点基础能量（最低 1），敌人则在 `enemyPhase` 按原计划行动数扣 1（最低 1）；`dealDamage` 统一对冻结目标伤害 ×1.25（向下取整）。重复施加只增加层数/持续时间，不再叠加行动减少或易伤倍率；施加状态的当前攻击段在状态生效前结算，不吃这次 +25%。`enemyAttackPreview` 也同步显示冻结易伤。
 | vulnerable | 装甲破损 | 受伤 +50%，回合 -1 |
 | weak | 干扰 | 伤害 -25%，回合 -1 |
 | poison | 炙蚀 | 回合开始失去等量耐久，然后 -1 |
 | light | 光明 | 光系角色攻击无视防御，1 回合 |
 | radiance | 光芒 | 非光系无法获得力量，1 回合 |
 | lifesteal | 能量吸收 | 攻击命中回复造成伤害 30%，1 回合 |
-| paralyze/freeze/petrify | 麻痹/冻结/石化 | 跳过行动 |
+| paralyze/petrify | 麻痹/石化 | 跳过行动 |
+| freeze | 冻结 | 玩家基础能量 -1（最低 1）；敌人行动次数 -1（最低 1）；受到伤害 +25%；重复叠加只延长持续时间 |
 | stun | 眩晕 | 玩家只回 1 能量；敌人只行动 1 次 |
 | ammo | 弹药充足 | 下回合能量 +1 |
 | crit_up | 蓄力 | 暴击率 +X%，每回合降低 10 点（不足 10 清空） |
@@ -210,13 +213,24 @@
 - 机体协战用通用 `assist.startStatuses` 字段，在 `start()` 首次抽牌前生效；XIO 四机逐级叠加 `power_draw / dexterity / energy`。
 - 机体专属卡：`xio_scan / xio_particle_shot / xio_tactical_strike / xio_ultimate_particle`；奥特曼卡池见 `data/cards.json` 的 `x_*`。四机机体图已补齐为 `assets/art/xio_musketty.png` / `sky_musketty.png` / `space_musketty.png` / `land_musketty.png`（官方机体图抠图 + 深色场景背景），三形态共用 `ultra_x.png`。
 
-### 乡秀树 / 东光太郎（五条被动 + 六条羁绊已入库，机体 / 奥特曼模板 / 事件未做）
+### 乡秀树 / 东光太郎（五条被动 + 六条羁绊已入库；奥特曼模板 / 招募事件未做）
 两人仍 `locked: true`，但 `data/bonds.json` 已写入 12 条羁绊，战斗引擎已接。基础效果用 `trigger/effects` 或 `battle.js` 的羁绊钩子：
 
 - 乡秀树（`go_hideki`）：`sakata_akiko` 秋子（开场 3 层 `power_block`；进阶第 5 回合 +1 能量并抽 1 张）、`sakata_ken` 健（`speed +1`；进阶首次跌破 50% 加 2 锐视 1 力量）、`sakata_jiro` 次郎（击败敌人回 1 能量；进阶首次受伤加 2 力量 1 加速）、`kishida` 岸田（开场 2 炮火；进阶对宇宙人 +2 / 受 -2，首次击败宇宙人抽 1 张）、`ibuki` 伊吹（开场 1 锐视；进阶多敌时每回合首次攻击卡回 1 能量）、`ueno` 上野（第 2 回合全体 5 点火伤；进阶首次跌破 65% 回 8 并抽 1 张）。
 - 东光太郎（`higashi_kotaro`）：`shirahata_saori` 纱织（开场 2 力量；进阶首次使用恢复牌额外回 3 并 +1 能量）、`shirahata_kenichi` 健一（开场全体 4 伤害并自愈 3；进阶关底战第 1 回合 +1 能量）、`nambara` 南原（首次受伤回 3；进阶首次跌破 30% 全体 8 火伤 + 眩晕 1 回合）、`izumi` 森山（每回合首张炮火卡额外 2 火伤；进阶每场首张炮火卡给 1 回合光明）、`arakaki` 荒垣（开场随机一名敌人干扰 1 回合；进阶每回合首张炮火卡抽 1 张）、`kitajima` 北岛（开场 2 力量；进阶每回合首张炮火卡 +1 炮火，触发北岛在旁边额外抽 1 张）。
 
 实现落点：`start()` 处理健一开场伤害与荒垣开场干扰；`beginPlayerTurn` 处理秋子第 5 回合、健一关底战第 1 回合、上野第 2 回合爆破；`dealDamage` / `tickPoison` 处理健、次郎、南原、上野的受伤触发与岸田的宇宙人增伤；`onEnemyDefeated(target)` 统一处理次郎回能、岸田首次宇宙人击杀抽牌和光石息吹抽 2；`healFromCard` 处理纱织；`playCard` 处理伊吹、森山、荒垣、北岛；`drawTigaHand(extra)` 给秋子手表在奥特曼阶段多抽的牌。状态仍全部使用现有状态（`power_block / strength / keen_sight / haste / weak / light` 等），没有新增状态。
+
+### 乡秀树 / 北斗星司＆南夕子：四阶机体路线（2026-12-16）
+
+两条路线各有 4 台机体，均保留 `locked: true`，没有新增奥特曼模板和招募事件。机体配置在 `data/config.json` 的 `mechs`，原有人间体五条被动未改；新专属卡在 `data/cards.json`，均登记进对应机体的 `special`，初始卡组按设计表写入。
+
+- 乡秀树：`mat_jiro` 杰罗号 → `mat_airo1` 爱罗一号 → `mat_airo_space` 宇宙爱罗号 → `mat_airo2` 爱罗二号。专属卡 `napalm` / `water_jet` / `warhead` / `laser_rocket`；字段 `warheadModes` 放在宇宙爱罗号 assist 上。
+- 北斗星司＆南夕子：`tac_fighter` 防卫军战机 → `tac_airo` TAC爱罗号 → `tac_space` 宇宙号 → `tac_eagle` 鹰号。专属卡 `red_flash` / `special_laser` / `supersonic` / `rocket_barrage`。
+- 协战钩子：`tryMatRocket` 在 `endTurn`；`tryMatJeepSupport` / `tryTacOilTruck` / `tryTacPanther` 在 `dealDamage`；`tryTacEagleShot` 在 `dealDamage` 末尾累计命中并在 6 层时追加 12 光线；`applyTurnAssist` 之外的 `airo1` 精度减免、`tac_platypus` 全中炮火在 `playCard`；`warhead_effect` / `next_multi_hit_no_decay` 在 `applyEffects`。
+- 宇宙爱罗号的弹头切换是独立操作：`Battle.canSetWarhead / setWarhead`，`main.setWarhead` 接 UI，按钮在战斗左栏；`Battle.viewCard` 让「加装弹头」实时显示当前模式。鹰号的 `tacEagleCharge` / `tacEagleFiredThisTurn` 在战斗左栏显示充能进度。
+- 联排火箭弹用 `damage.retargetLowest` 与原 `hitChance(i)` 连续计数，确保转火不重置命中衰减，也只让实际击杀段的溢出伤害进入北斗的 `grudge`。
+- 新机体和新卡暂无专属美术，`battle` / `upgrade` / `codex` 对无图机体用 `glyph` 占位，卡面用 `glyph` 回退。
 
 ### 仅实装被动的十三位（角色仍锁定）
 红凯 `hong_kai` / 朝仓陆 `asakura_riku` / 伊栗贺令人 `izuka_reito` / 凑活海 & 凑勇海 `minato_katsumi_ishami` / 工藤优幸 `kudo_yuki` / 夏川遥辉 `natsukawa_haruki` / 真中剑悟 `manaka_kengo` / 明日见奏大 `asumi_kanata` / 飞世优马 `hiyoshi_yuma` / 比留间弦人 `biruma_gento` / 朝日胜人 `asahi_katsuto` / 神乐元气 `kagura_genki` / 光石息吹 `mitsuishi_ibuki`：六十五个被动已写入 `passiveInfo` 并接上引擎，但十三人仍是 `locked: true`、`mechs: []`，没有机体、奥特曼模板、卡组、羁绊或事件。
@@ -255,7 +269,7 @@
 - 被动解锁费：大古 [0,120,200,320,480]；飞鸟同理。
 - 人间体解锁：大古 / 飞鸟 / 早田 / 诸星团 / 风森正辉各 600 光粒子（`unlockCost`），在「选择人间体」卡片上直接点解锁（`app.buyProtagonist`）。
 - **奥特之光**（2026-12-14 加）：新存档不再默认解锁大古，改由主菜单上独立的「奥特之光」入口换一位。规则在 `js/core/meta.js` 的 `claimUltraLight`：每个存档一次，玩家写下名字 → 名字做 FNV-1a 取模到「已开放人间体」池（`ultraLightCandidates`：非 custom、`locked !== true`）→ 解锁首机 + 第一条被动，记录写进 `meta.ultraLight = { used, name, host, at }`。同一个名字永远对应同一位人间体；池子全解锁时不给、也不消耗这次机会。UI 在 `js/ui/screens/ultra-light.js`（主菜单徽记 + 取名弹窗 + 结果）；新存档若一位能用的都没有，选人页顶部会给「去奥特之光」的入口。
-- **本篇免费试用**（2026-12-14 加）：`data/scenarios.json` 每个剧本用 `freeHosts` 声明本篇可以免费借用的人间体；`meta.js` 的 `canTrialHost` 判定（名单内 + `locked !== true` + 有机体与 `ultra` 模板 + 玩家还没解锁），`trialLoadout` 给出「只有第一条被动 + 初始（T1）机体」。链路：选人页 `pendingTrial`（绿色角标「本篇试用 · 仅初始机体」+「试用出击」）→ 羁绊页提示 → `Run.trial`，羁绊上限按 T1 算，顶栏挂「试用」，本局结束不写回 meta。注意：乡秀树 / 北斗星司 / 东光太郎 / 凤源 / 矢的猛目前仍没有机体与奥特曼模板，`mechs` 为空、`ultra` 为空，所以名单里声明了但试用不了（选人页显示「本篇可试用 · 内容制作中」）；乡秀树 / 东光太郎已补六条羁绊，机体与模板补齐后自动放行。
+- **本篇免费试用**（2026-12-14 加）：`data/scenarios.json` 每个剧本用 `freeHosts` 声明本篇可以免费借用的人间体；`meta.js` 的 `canTrialHost` 判定（名单内 + `locked !== true` + 有机体与 `ultra` 模板 + 玩家还没解锁），`trialLoadout` 给出「只有第一条被动 + 初始（T1）机体」。链路：选人页 `pendingTrial`（绿色角标「本篇试用 · 仅初始机体」+「试用出击」）→ 羁绊页提示 → `Run.trial`，羁绊上限按 T1 算，顶栏挂「试用」，本局结束不写回 meta。注意：乡秀树 / 北斗星司 / 东光太郎 / 凤源 / 矢的猛目前仍没有奥特曼模板，`ultra` 为空；乡秀树 / 北斗星司已补 T1–T4 机体但角色未开放，东光太郎 / 凤源 / 矢的猛 `mechs` 为空，所以名单里声明了但试用不了（选人页显示「本篇可试用 · 内容制作中」）；机体与模板补齐后自动放行。
 - 羁绊进阶：200 经费，`bondAbilityCost`。
 - 开局携带羁绊数：由当前机体 tier 决定，`startingBondLimit` → T1=1 / T2=2 / T3=2 / T4=3；自定义主角按玩家选的那台机体算。选择界面 `js/ui/screens/bond.js` 会同时展示每条羁绊的进阶能力。
 - **每日登录**（2026-12-15 加）：`js/core/daily.js`，`meta.daily = { last: 'YYYY-MM-DD', count, mech, passive, host }`。按设备本地日历日，同一天不重复领；`count` 是累计签到次数，`count % 7` 决定第几天，漏登不重置，跨轮保留三张券。七天光粒子为 30/40/50/60/70/80/100，第 3/5/7 天分别给 `mech/passive/host` 券。`redeem` 调 `upgradeMech` / `unlockPassive` / `unlockProtagonist` 的 `{ free: true }` 不扣光粒子；未解锁的开放人间体也可选第 3/5 天券，记录先写入 meta 并在正式解锁时合并保留（`grantedHostRecord`）。第 7 天只列尚未解锁的非 custom 开放人间体。UI 在 `js/ui/screens/daily.js`，启动与菜单页回到前台时由 `checkLogin` 自动领取。

@@ -172,7 +172,7 @@ export function statusChips(app, statuses) {
 }
 
 export function cardEl(app, inst, opts = {}) {
-  const view = cardView(app.db, inst);
+  const view = app.battle?.viewCard ? app.battle.viewCard(inst) : cardView(app.db, inst);
   // 空仓战法之类的本回合减费：显示与点数都用覆盖后的费用
   const shownCost = opts.costOverride != null ? opts.costOverride : view.cost;
   const cls = ['card'];

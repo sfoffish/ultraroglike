@@ -179,6 +179,21 @@ export class Battle {
     this.defendedThisTurn = false;
     this.blockGainedThisTurn = 0;
     this.assistUsed = {};
+    // MAT / TAC 新机体协战状态
+    this.warheadMode = null;
+    this.airo1DefenseTriggeredThisTurn = false;
+    this.airo1MultiDecayPending = false;
+    this.airo1MultiDecayActive = false;
+    this.supersonicNoDecayPending = false;
+    this.ignoreAccuracyDecayActive = false;
+    this.airo2HitTypesThisTurn = {};
+    this.tacOilTruckUsed = false;
+    this.tacPantherUsedThisTurn = false;
+    this.tacSpaceAllHitsThisTurn = 0;
+    this.tacEagleCharge = 0;
+    this.tacEagleFiredThisTurn = false;
+    this.cardHitsThisCard = 0;
+    this.cardMissesThisCard = 0;
     // 屏障制造器：一场战斗只挡第一下
     this.barrierUsed = false;
     // 本张卡累计造成的伤害（宇宙威托·鱼雷支援）
@@ -691,6 +706,16 @@ export class Battle {
     return this.phase === 'tiga' ? this.tiga : this.v;
   }
 
+  // 冻结：只降低基础能量（最低 1），不再让玩家整回合无法行动。
+  applyFreezeEnergyPenalty(actor, label) {
+    if (!actor?.statuses?.freeze) return false;
+    actor.energy = Math.max(1, actor.energy - 1);
+    actor.statuses.freeze -= 1;
+    if (actor.statuses.freeze <= 0) delete actor.statuses.freeze;
+    this.logMsg(`${label}被冻结：本回合基础能量 -1（最低保留 1 点）`);
+    return true;
+  }
+
   // ---------- 回合 ----------
 
   beginPlayerTurn(first = false) {
@@ -744,6 +769,11 @@ export class Battle {
     this.costDown = 0;
     this.detonator = false;
     this.assistUsed = {};
+    this.airo1DefenseTriggeredThisTurn = false;
+    this.airo2HitTypesThisTurn = {};
+    this.tacPantherUsedThisTurn = false;
+    this.tacSpaceAllHitsThisTurn = 0;
+    this.tacEagleFiredThisTurn = false;
     const akikoWatchArmed =
       this.turn === 5 &&
       !this.akikoWatchUsed &&
@@ -856,6 +886,7 @@ export class Battle {
       this.turnDamageBonus = 0;
       this.applyTurnStartPassives(first);
       this.v.energy = this.v.energyMax + this.desperateEnergy(this.v);
+      let denied = this.applyFreezeEnergyPenalty(this.v, this.mech.name);
       this.applyFourPersonSquad();
       this.applyStillHumanEnergy();
       this.applySmilingFlower();
@@ -872,7 +903,6 @@ export class Battle {
         this.fx.push({ kind: 'status', target: this.v.uid, status: 'ammo', amount: this.v.statuses.ammo });
         this.logMsg('弹药充足：本回合行动次数 +1');
       }
-      let denied = false;
       if (this.v.statuses.stun) {
         this.v.energy = Math.min(1, this.v.energyMax);
         this.v.statuses.stun -= 1;
@@ -891,14 +921,14 @@ export class Battle {
         this.logMsg(`${this.mech.name}被石化，无法行动`);
         denied = true;
       }
-      // 冻结 / 麻痹同样无法行动
-      for (const key of ['freeze', 'paralyze']) {
+      // 麻痹仍会跳过行动
+      for (const key of ['paralyze']) {
         if (!this.v.statuses[key]) continue;
         this.v.statuses[key] -= 1;
         if (this.v.statuses[key] <= 0) delete this.v.statuses[key];
         this.v.energy = 0;
         this.fx.push({ kind: 'skip', target: this.v.uid, status: key });
-        this.logMsg(`${this.mech.name}${key === 'freeze' ? '被冻结' : '麻痹'}，无法行动`);
+        this.logMsg(`${this.mech.name}被麻痹，无法行动`);
         denied = true;
         break;
       }
@@ -970,6 +1000,7 @@ export class Battle {
       return;
     }
     this.tiga.energy = this.tiga.energyMax + this.desperateEnergy(this.tiga);
+    let deniedT = this.applyFreezeEnergyPenalty(this.tiga, this.run.tigaName);
     this.applyTurnStartPassives(first);
     this.applyFourPersonSquad();
     this.applyStillHumanEnergy();
@@ -979,13 +1010,13 @@ export class Battle {
     if (formBonus.blockPerTurn) this.gainBlock(this.tiga, formBonus.blockPerTurn);
     if (formBonus.dexterityPerTurn) this.addStatus(this.tiga, 'dexterity', formBonus.dexterityPerTurn);
     if (formBonus.lightSwordPerTurn) this.addStatus(this.tiga, 'light_sword', formBonus.lightSwordPerTurn);
-    let deniedT = !!this.tiga.statuses.stun;
     if (this.tiga.statuses.stun) {
       this.tiga.energy = Math.min(1, this.tiga.energy);
       this.tiga.statuses.stun -= 1;
       if (this.tiga.statuses.stun <= 0) delete this.tiga.statuses.stun;
       this.fx.push({ kind: 'skip', target: this.tiga.uid, status: 'stun' });
       this.logMsg(`${this.run.tigaName}处于眩晕：本回合只恢复 1 点能量`);
+      deniedT = true;
     }
     if (this.tiga.statuses.petrify) {
       this.tiga.statuses.petrify -= 1;
@@ -995,14 +1026,14 @@ export class Battle {
       this.logMsg(`${this.run.tigaName}被石化，无法行动`);
       deniedT = true;
     }
-    // 冻结 / 麻痹同样无法行动
-    for (const key of ['freeze', 'paralyze']) {
+    // 麻痹仍会跳过行动
+    for (const key of ['paralyze']) {
       if (!this.tiga.statuses[key]) continue;
       this.tiga.statuses[key] -= 1;
       if (this.tiga.statuses[key] <= 0) delete this.tiga.statuses[key];
       this.tiga.energy = 0;
       this.fx.push({ kind: 'skip', target: this.tiga.uid, status: key });
-      this.logMsg(`${this.run.tigaName}${key === 'freeze' ? '被冻结' : '麻痹'}，无法行动`);
+      this.logMsg(`${this.run.tigaName}被麻痹，无法行动`);
       deniedT = true;
       break;
     }
@@ -1080,6 +1111,8 @@ export class Battle {
     this.stoneWingHeal(target);
     this.risingSunHeal(target);
     this.kingMiracle();
+    this.tryMatRocket();
+    if (this.checkEnd()) return this.fx;
     // 只要肯去相信：残血敌人退场
     this.retreatWeak();
     if (this.checkEnd()) return this.fx;
@@ -1200,9 +1233,10 @@ export class Battle {
     // 机体多段攻击：逐段命中率只用于提示，预览数值按全部命中计算
     const hitChances = [];
     if (this.phase === 'vehicle') {
+      const multiHitCard = view.type === 'attack' && this.attackSegments(view) >= 2;
       for (const e of view.effects || []) {
         if (e.type !== 'damage' && e.type !== 'damage_all') continue;
-        for (let i = 0; i < (e.times || 1); i++) hitChances.push(this.hitChance(i));
+        for (let i = 0; i < (e.times || 1); i++) hitChances.push(this.hitChance(i, { multiHit: multiHitCard }));
       }
     }
 
@@ -1313,6 +1347,25 @@ export class Battle {
     const actor = this.actor;
     const category = this.cardCategory(view);
     const previousCategory = this.lastCardCategory;
+    // 机体协战：下一张多段攻击卡的命中衰减修正
+    const multiHitAttackCard =
+      this.phase === 'vehicle' && view.type === 'attack' && this.attackSegments(view) >= 2;
+    this.airo1MultiDecayActive = false;
+    this.ignoreAccuracyDecayActive = false;
+    if (multiHitAttackCard) {
+      if (this.airo1MultiDecayPending) {
+        this.airo1MultiDecayActive = true;
+        this.airo1MultiDecayPending = false;
+        this.fx.push({ kind: 'assist', id: 'mat_tank_cover', name: this.assist?.name || 'MAT战车掩护', text: '连射命中衰减 -15%' });
+        this.logMsg('「MAT战车掩护」：这张多段攻击卡的连射命中衰减降低 15 个百分点');
+      }
+      if (this.supersonicNoDecayPending) {
+        this.ignoreAccuracyDecayActive = true;
+        this.supersonicNoDecayPending = false;
+        this.fx.push({ kind: 'assist', name: '超音速飞行', text: '不受连射命中衰减影响' });
+        this.logMsg('「超音速飞行」：这张多段攻击卡不受连射命中衰减影响');
+      }
+    }
     // 记录连招顺序，并清空本张卡的暴击标记（追击条件要用）
     this.prevCardId = this.lastCardId;
     this.lastCardId = view.id;
@@ -1334,6 +1387,8 @@ export class Battle {
     this.lastChainHits = 0;
     // 一张卡造成的累计伤害归零（宇宙威托·鱼雷支援）
     this.cardDamage = 0;
+    this.cardHitsThisCard = 0;
+    this.cardMissesThisCard = 0;
     // 计算攻击 / 防御卡相关被动；防御卡按非攻击的护盾卡计算（攻击卡即使带护盾也只算攻击卡）。
     if (category === 'attack') this.usedAttackCardThisTurn = true;
     if (category === 'defense') this.usedDefenseCardThisTurn = true;
@@ -1451,6 +1506,36 @@ export class Battle {
     this.attackCardDebuffContext = prevDebuffContext;
     // 神乐元气·朋友的力量：本回合第一张攻击卡造成伤害后追加速度差 ×2
     this.applyFriendsPower(view, target, this.cardDamage > 0);
+    // 鸭嘴兽装载机支援：多段攻击卡全部攻击段命中时获得炮火
+    if (
+      this.phase === 'vehicle' &&
+      this.assistId() === 'tac_platypus' &&
+      view.type === 'attack' &&
+      this.attackSegments(view) >= 2 &&
+      this.cardHitsThisCard > 0 &&
+      this.cardMissesThisCard === 0 &&
+      this.tacSpaceAllHitsThisTurn < 2
+    ) {
+      this.tacSpaceAllHitsThisTurn += 1;
+      const cur = this.actor;
+      if (cur) {
+        this.addStatus(cur, 'firepower', 2);
+        this.fx.push({ kind: 'assist', id: 'tac_platypus', name: this.assist.name, text: '多段全中 · 炮火 +2' });
+        this.logMsg('「鸭嘴兽装载机支援」：多段攻击全部命中，炮火 +2');
+      }
+    }
+    // MAT战车掩护：每回合首次使用防御卡后，准备下一张多段攻击卡的衰减减免
+    if (
+      this.phase === 'vehicle' &&
+      this.assistId() === 'mat_tank_cover' &&
+      category === 'defense' &&
+      !this.airo1DefenseTriggeredThisTurn
+    ) {
+      this.airo1DefenseTriggeredThisTurn = true;
+      this.airo1MultiDecayPending = true;
+      this.fx.push({ kind: 'assist', id: 'mat_tank_cover', name: this.assist.name, text: '下一张多段攻击衰减 -15%' });
+      this.logMsg('「MAT战车掩护」：首次使用防御卡，下一张多段攻击卡的连射命中衰减降低 15 个百分点');
+    }
     // 森山泉·燕子号炮火打击：本回合第一张炮火攻击卡追加 2 点火伤
     if (izumiSwallowNow) this.applyIzumiSwallow(target);
     // 凑家兄弟·奥特曼的打分表：首次防御卡后的下一张攻击卡追加一次 5 点追击。
@@ -1608,6 +1693,8 @@ export class Battle {
     this.cardSingleHit = false;
     this.cardDamageBonus = 0;
     this.cardDamageBonusSources = [];
+    this.airo1MultiDecayActive = false;
+    this.ignoreAccuracyDecayActive = false;
     this.checkEnd();
     return { ok: true, view };
   }
@@ -1719,12 +1806,28 @@ export class Battle {
         case 'damage': {
           const hits = e.times || 1;
           const bonus = e.bondBonus && this.hasAbility('hibiki') ? (this.run.bonds?.length || 0) : 0;
+          const damageType = e.damageType || view.damageType;
+          const firstTarget = this.resolveTarget(target);
+          const selfLower =
+            !!e.statusIfSelfHpLower &&
+            !!this.actor &&
+            !!firstTarget &&
+            this.actor.hp * firstTarget.maxHp < firstTarget.hp * this.actor.maxHp;
+          let current = firstTarget;
+          let statusTarget = null;
           for (let i = 0; i < hits; i++) {
-            const t = this.resolveTarget(target);
+            let t = current && current.alive ? current : null;
+            if (!t) {
+              if (e.retargetLowest) t = this.lowestHpEnemy();
+              else t = this.resolveTarget(target);
+            }
             if (!t) break;
+            current = t;
+            statusTarget = t;
             if (this.phase === 'vehicle') {
               const chance = this.hitChance(i);
               if (this.rng.next() > chance) {
+                this.cardMissesThisCard = (this.cardMissesThisCard || 0) + 1;
                 this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
                 continue;
               }
@@ -1732,13 +1835,18 @@ export class Battle {
               if (e.bonusVsStatus && t.statuses?.[e.bonusVsStatus]) {
                 amount = Math.round(amount * (1 + (e.bonusPct || 25) / 100));
               }
-              this.vehicleStrike(t, amount, view);
+              const pierce = !!(e.pierceIfStatus && t.statuses?.[e.pierceIfStatus]);
+              this.vehicleStrike(t, amount, view, { damageType, pierce });
               // 火星133辅助射击：多段卡每一段都有 25% 几率追击
               if (hits > 1 && t.alive) this.tryMars133(t);
             } else {
-              this.tigaAttack(t, e.amount + bonus, view.damageType);
+              const pierce = !!(e.pierceIfStatus && t.statuses?.[e.pierceIfStatus]);
+              this.tigaAttack(t, e.amount + bonus, damageType, { pierce });
             }
             if (this.checkEnd()) return;
+          }
+          if (selfLower && e.statusIfSelfHpLower && statusTarget && statusTarget.alive) {
+            this.addStatus(statusTarget, e.statusIfSelfHpLower, e.statusIfSelfHpLowerAmount || 1);
           }
           break;
         }
@@ -1861,18 +1969,20 @@ export class Battle {
         }
         case 'damage_all': {
           const hits = e.times || 1;
+          const damageType = e.damageType || view.damageType;
           for (const t of this.aliveEnemies()) {
             for (let i = 0; i < hits; i++) {
               if (!t.alive) break;
               if (this.phase === 'vehicle') {
                 const chance = this.hitChance(i);
                 if (this.rng.next() > chance) {
+                  this.cardMissesThisCard = (this.cardMissesThisCard || 0) + 1;
                   this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
                   continue;
                 }
-                this.vehicleStrike(t, e.amount, view);
+                this.vehicleStrike(t, e.amount, view, { damageType });
               } else {
-                this.tigaAttack(t, e.amount, view.damageType);
+                this.tigaAttack(t, e.amount, damageType);
               }
               if (this.checkEnd()) return;
             }
@@ -2176,6 +2286,37 @@ export class Battle {
           this.speedTemp += e.amount;
           this.fx.push({ kind: 'speed', amount: e.amount });
           break;
+        case 'next_multi_hit_no_decay':
+          this.supersonicNoDecayPending = true;
+          this.logMsg('「超音速飞行」：下一张多段攻击卡不受连射命中衰减影响');
+          break;
+        case 'warhead_effect': {
+          const t = target && target.alive ? target : null;
+          if (!t || !this.warheadMode) break;
+          const recon = this.phase === 'vehicle' && this.assistId() === 'mat_sub_recon';
+          const mode = this.warheadMode;
+          if (mode === 'burn') {
+            const extra = recon && !(t.statuses.poison > 0) ? 2 : 0;
+            const n = 3 + extra;
+            this.addStatus(t, 'poison', n);
+            this.logMsg(`加装弹头：燃烧弹，${t.name} 炙蚀 +${n}${extra ? '（MAT潜艇侦察 +2）' : ''}`);
+          } else if (mode === 'freeze' || mode === 'electric') {
+            const status = mode === 'freeze' ? 'freeze' : 'paralyze';
+            let chance = mode === 'freeze' ? 10 : 20;
+            if (recon && !(t.statuses[status] > 0)) chance *= 2;
+            if (chance != null && status === 'paralyze') {
+              chance = Math.min(100, chance * (1 + this.tagValue(t, 'paralyzeChance') / 100));
+            }
+            if (chance != null && t.statuses.intel) chance = Math.min(100, chance * 2);
+            if (chance != null && this.rng.next() * 100 >= chance) {
+              this.fx.push({ kind: 'resist', target: t.uid, status });
+            } else {
+              this.addStatus(t, status, 1);
+            }
+            this.logMsg(`加装弹头：${this.cfg.statuses?.[status]?.name || status}，${chance}% 判定`);
+          }
+          break;
+        }
         default:
           break;
       }
@@ -2185,6 +2326,13 @@ export class Battle {
   resolveTarget(target) {
     if (target && target.alive) return target;
     return this.aliveEnemies()[0] || null;
+  }
+
+  // 耐久最低的存活敌人（联排火箭弹转火用）
+  lowestHpEnemy(exclude = null) {
+    const alive = this.aliveEnemies().filter((e) => e !== exclude);
+    if (!alive.length) return null;
+    return alive.reduce((a, x) => (x.hp < a.hp ? x : a));
   }
 
   // 速度评级 -5~7：允许负数（负数还决定多段攻击的 miss 率，见 enemyMultiHitMiss）
@@ -2215,12 +2363,16 @@ export class Battle {
     return Math.max(0, (e.atk || 0) * (2 - 0.2 * (this.run.vehicleUp.armor || 0)));
   }
 
-  hitChance(hitIndex) {
-    const decay = Math.max(
+  hitChance(hitIndex, opts = {}) {
+    let decay = Math.max(
       0,
       this.cfg.vehicle.accuracyDecay - this.playerSpeed() * this.cfg.vehicle.speedReduce
-    ) / 100;
-    return Math.max(0.05, 1 - decay * hitIndex);
+    );
+    if (this.airo1MultiDecayActive || (opts.multiHit && this.airo1MultiDecayPending)) {
+      decay = Math.max(0, decay - 15);
+    }
+    if (this.ignoreAccuracyDecayActive || (opts.multiHit && this.supersonicNoDecayPending)) decay = 0;
+    return Math.max(0.05, 1 - (decay / 100) * hitIndex);
   }
 
   // ---------- 机体协战 ----------
@@ -2231,6 +2383,56 @@ export class Battle {
 
   assistId() {
     return this.assist?.id || null;
+  }
+
+  // 宇宙爱罗号：独立于手牌的弹头加装操作。
+  warheadModes() {
+    return Array.isArray(this.assist?.warheadModes) ? this.assist.warheadModes : [];
+  }
+
+  warheadModeInfo(mode = this.warheadMode) {
+    return this.warheadModes().find((m) => m.id === mode) || null;
+  }
+
+  canSetWarhead(modeId) {
+    if (this.phase !== 'vehicle') return { ok: false, reason: '只能机体阶段加装弹头' };
+    if (this.refueling) return { ok: false, reason: '补给中，无法行动' };
+    if (this.assistId() !== 'mat_sub_recon') return { ok: false, reason: '该机体没有加装弹头操作' };
+    const mode = this.warheadModeInfo(modeId);
+    if (!mode) return { ok: false, reason: '未知弹头类型' };
+    if (this.warheadMode === modeId) return { ok: false, reason: `已经处于「${mode.short || mode.name}」` };
+    const cost = this.assist?.warheadCost ?? 2;
+    if (!this.v || this.v.energy < cost) return { ok: false, reason: '能量不足', cost };
+    return { ok: true, cost, mode };
+  }
+
+  setWarhead(modeId) {
+    const check = this.canSetWarhead(modeId);
+    if (!check.ok) return check;
+    this.v.energy -= check.cost;
+    this.warheadMode = modeId;
+    this.fx.push({ kind: 'assist', id: 'mat_sub_recon', name: this.assist.name, text: `弹头切换 · ${check.mode.short || check.mode.name}` });
+    this.logMsg(`加装弹头：切换为「${check.mode.short || check.mode.name}」（能量 -${check.cost}）`);
+    return { ok: true, mode: check.mode, cost: check.cost };
+  }
+
+  warheadCardText() {
+    const base = '造成 5 点火力伤害。';
+    const mode = this.warheadModeInfo();
+    if (!mode) return `${base}当前未加装弹头。`;
+    const effect = {
+      burn: '施加 3 层炙蚀。',
+      freeze: '有 10% 几率赋予「冻结」1 回合。',
+      electric: '有 20% 几率赋予「麻痹」1 回合。',
+    }[mode.id] || '';
+    return `${base}当前弹头「${mode.short || mode.name}」：${effect}`;
+  }
+
+  // 战斗中的卡牌视图：加装弹头按当前模式刷新描述。
+  viewCard(inst) {
+    const view = cardView(this.db, inst);
+    if (view.id === 'warhead') view.text = this.warheadCardText();
+    return view;
   }
 
   // 装甲车协战：奇数回合夏洛克车屏障 +2 护盾；偶数回合德拉姆车光束炮使炮火伤害 +1；羁绊 > 3 时两者同时生效。
@@ -2404,6 +2606,78 @@ export class Battle {
     this.dealDamage(t, speed, { attack: true, type: 'physical', sources: ['飞鹰解体攻击'] });
   }
 
+  // 杰罗号·火箭炮支援：回合结束时对炙蚀层数最高的敌人造成 4 点火力伤害。
+  tryMatRocket() {
+    if (this.phase !== 'vehicle' || this.assistId() !== 'mat_rocket') return;
+    const poisoned = this.aliveEnemies().filter((e) => (e.statuses?.poison || 0) > 0);
+    if (!poisoned.length) return;
+    const target = poisoned.reduce((a, x) => ((x.statuses.poison || 0) > (a.statuses.poison || 0) ? x : a));
+    this.fx.push({ kind: 'assist', id: 'mat_rocket', name: this.assist.name, text: `火箭炮支援 · ${target.name}` });
+    this.logMsg(`「火箭炮支援」：回合结束，对 ${target.name} 造成 4 点火力伤害`);
+    this.dealDamage(target, 4, { attack: true, type: 'firepower', sources: ['火箭炮支援'] });
+  }
+
+  // 爱罗二号·MAT吉普陆战援护：同一回合光线与火力都命中同一目标时，赋予装甲破损并锐视。
+  tryMatJeepSupport(target, type) {
+    if (this.phase !== 'vehicle' || this.assistId() !== 'mat_jeep') return;
+    if (!target || target.alive === false) return;
+    if (type !== 'light' && type !== 'firepower') return;
+    const entry =
+      this.airo2HitTypesThisTurn[target.uid] ||
+      (this.airo2HitTypesThisTurn[target.uid] = { light: false, firepower: false, triggered: false });
+    if (entry.triggered) return;
+    entry[type] = true;
+    if (!entry.light || !entry.firepower) return;
+    entry.triggered = true;
+    const actor = this.actor;
+    if (!actor) return;
+    if (target.hp > 0) this.addStatus(target, 'vulnerable', 2);
+    this.addStatus(actor, 'keen_sight', 1);
+    this.fx.push({ kind: 'assist', id: 'mat_jeep', name: this.assist.name, text: '光线 + 火力命中' });
+    this.logMsg(`「MAT吉普陆战援护」：光线与火力命中 ${target.name}，装甲破损 +2、锐视 +1`);
+  }
+
+  // 防卫军战机·面包师傅驾驶的油罐车：每场战斗首次被敌方攻击打到 50% 以下时反击全体。
+  tryTacOilTruck(target, beforeHp) {
+    if (this.tacOilTruckUsed || this.phase !== 'vehicle' || this.assistId() !== 'tac_oil_truck') return false;
+    if (!target || target !== this.v || target.hp <= 0 || target.maxHp <= 0 || beforeHp == null) return false;
+    if (!(beforeHp * 2 > target.maxHp && target.hp * 2 <= target.maxHp)) return false;
+    this.tacOilTruckUsed = true;
+    this.fx.push({ kind: 'assist', id: 'tac_oil_truck', name: this.assist.name, text: '油罐车反击' });
+    this.logMsg('「面包师傅驾驶的油罐车」：机体耐久降至 50% 以下，对敌方全体反击');
+    for (const en of this.aliveEnemies()) {
+      this.dealDamage(en, 10, { attack: true, type: 'firepower', sources: ['面包师傅驾驶的油罐车'] });
+    }
+    for (const en of this.aliveEnemies()) this.addStatus(en, 'poison', 2);
+    return true;
+  }
+
+  // TAC爱罗号·黑豹号支援：每回合首次攻击有至少 2 层装甲破损的敌人时追加 6 点物理伤害。
+  tryTacPanther(target) {
+    if (this.tacPantherUsedThisTurn || this.phase !== 'vehicle' || this.assistId() !== 'tac_panther') return false;
+    if (!target || target.alive === false || target.hp <= 0) return false;
+    if ((target.statuses?.vulnerable || 0) < 2) return false;
+    this.tacPantherUsedThisTurn = true;
+    this.fx.push({ kind: 'assist', id: 'tac_panther', name: this.assist.name, text: '黑豹号支援' });
+    this.logMsg(`「黑豹号支援」：首次攻击装甲破损 ${target.name}，追加 6 点物理伤害`);
+    this.dealDamage(target, 6, { attack: true, type: 'physical', sources: ['黑豹号支援'] });
+    return true;
+  }
+
+  // 鹰号·银鲨炮架设：累计命中 6 次追加 12 点光线伤害，每回合最多发射一次。
+  tryTacEagleShot(target) {
+    if (this.phase !== 'vehicle' || this.assistId() !== 'tac_silver_shark') return;
+    this.tacEagleCharge += 1;
+    if (this.tacEagleCharge < 6 || this.tacEagleFiredThisTurn) return;
+    const shotTarget = target && target.alive ? target : this.lowestHpEnemy();
+    if (!shotTarget) return;
+    this.tacEagleFiredThisTurn = true;
+    this.tacEagleCharge -= 6;
+    this.fx.push({ kind: 'assist', id: 'tac_silver_shark', name: this.assist.name, text: `银鲨炮 · 余 ${this.tacEagleCharge}` });
+    this.logMsg(`「银鲨炮架设」：累计命中 6 次，对 ${shotTarget.name} 追加 12 点光线伤害（余 ${this.tacEagleCharge}）`);
+    this.dealDamage(shotTarget, 12, { attack: true, type: 'light', sources: ['银鲨炮'], tacEagleShot: true });
+  }
+
   // 皮帕坦克：仅对当前带护盾的目标增伤。
   pipaBonus(enemy) {
     return this.assistId() === 'pipa' && enemy?.block > 0 ? 7 : 0;
@@ -2423,9 +2697,10 @@ export class Battle {
   }
 
   vehicleStrike(target, base, view, opts = {}) {
-    const dmg = this.vehicleDamage(base, target, view.damageType, opts);
+    const damageType = opts.damageType || view.damageType;
+    const dmg = this.vehicleDamage(base, target, damageType, opts);
     const crit = Array.isArray(this._sources) && this._sources.includes('暴击');
-    this.dealDamage(target, dmg, { attack: true, type: view.damageType, crit });
+    this.dealDamage(target, dmg, { attack: true, type: damageType, crit, pierce: !!opts.pierce });
     this.tryStega(target);
   }
 
@@ -3726,6 +4001,11 @@ export class Battle {
         this.logMsg(`「生命的倒计时」：受到的伤害翻倍（${dmg}）`);
       }
     }
+    // 冻结：受到的伤害 +25%，不随层数叠加。
+    if (target.statuses.freeze) {
+      dmg = Math.max(1, Math.floor(dmg * 1.25));
+      if (Array.isArray(sources)) sources.push('冻结');
+    }
     const hadBlock = (target.block || 0) > 0;
     const canBlock = !opts.pierce && !opts.bond;
     let blocked = canBlock ? Math.min(target.block, dmg) : 0;
@@ -3751,6 +4031,13 @@ export class Battle {
     // 乡秀树 / 东光太郎羁绊：50% / 首次受伤 / 65% / 30% 等触发
     this.tryKenTurmoil(target, beforeHp);
     this.tryJiroCourage(target, loss);
+    if (opts.attack && !isPlayerTarget && attacker && (attacker === this.v || attacker === this.tiga)) {
+      this.tryMatJeepSupport(target, opts.type);
+      this.tryTacPanther(target);
+    }
+    if (opts.attack && isPlayerTarget && target === this.v && attacker && attacker.isPlayer === false) {
+      this.tryTacOilTruck(target, beforeHp);
+    }
     this.tryNambaraBomb(target, beforeHp);
     this.tryUenoSupport(target, beforeHp);
     this.tryNambaraMother(target, loss);
@@ -4052,6 +4339,17 @@ export class Battle {
           }
         }
       }
+    }
+    if (
+      opts.attack &&
+      !isPlayerTarget &&
+      attacker &&
+      (attacker === this.v || attacker === this.tiga) &&
+      !opts.counter &&
+      !opts.tacEagleShot
+    ) {
+      this.cardHitsThisCard = (this.cardHitsThisCard || 0) + 1;
+      this.tryTacEagleShot(target);
     }
     return loss;
   }
@@ -4983,12 +5281,17 @@ export class Battle {
     for (const e of this.aliveEnemies()) {
       if (this.phase !== 'vehicle' && this.phase !== 'tiga') break;
       if (this.pendingTransform) break;
-      if (e.statuses.freeze || e.statuses.paralyze) {
-        const key = e.statuses.freeze ? 'freeze' : 'paralyze';
-        e.statuses[key] -= 1;
-        if (e.statuses[key] <= 0) delete e.statuses[key];
-        this.fx.push({ kind: 'skip', target: e.uid, status: key });
-        this.logMsg(`${e.name} ${key === 'freeze' ? '被冻结' : '麻痹'}，无法行动`);
+      const frozen = (e.statuses.freeze || 0) > 0;
+      if (frozen) {
+        e.statuses.freeze -= 1;
+        if (e.statuses.freeze <= 0) delete e.statuses.freeze;
+        this.logMsg(`${e.name} 被冻结：本回合行动次数 -1`);
+      }
+      if (e.statuses.paralyze) {
+        e.statuses.paralyze -= 1;
+        if (e.statuses.paralyze <= 0) delete e.statuses.paralyze;
+        this.fx.push({ kind: 'skip', target: e.uid, status: 'paralyze' });
+        this.logMsg(`${e.name} 被麻痹，无法行动`);
         continue;
       }
       e.block = 0;
@@ -5013,8 +5316,14 @@ export class Battle {
         this.fx.push({ kind: 'skip', target: e.uid, status: 'stun' });
       }
       const plans = e.plans && e.plans.length ? e.plans : [e.move];
+      const planned = plans.filter(Boolean).length;
+      let actionLimit = planned;
+      // 冻结：每回合行动次数 -1，最低保留 1 次行动
+      if (frozen) actionLimit = Math.max(1, actionLimit - 1);
       // 眩晕：只有一次行动机会的敌人直接跳过整个回合；多动敌人仍保留 1 次行动
-      const stunnedSingle = stunned && plans.filter(Boolean).length <= 1;
+      const stunnedSingle = stunned && planned <= 1;
+      if (stunnedSingle) actionLimit = 0;
+      else if (stunned) actionLimit = Math.min(actionLimit, 1);
       if (stunnedSingle) {
         this.logMsg(`${e.name} 处于眩晕：本回合只有一次行动机会，整个回合跳过`);
       } else if (stunned) {
@@ -5022,9 +5331,8 @@ export class Battle {
       }
       let acted = 0;
       for (const m of plans) {
-        if (stunnedSingle) break;
         if (!m || this.checkEnd()) break;
-        if (stunned && acted >= 1) break;
+        if (acted >= actionLimit) break;
         e.move = m;
         this.enemyAct(e);
         acted += 1;
@@ -5157,6 +5465,7 @@ export class Battle {
     let d = m.damage + (e.statuses.strength || 0) - (e.statuses.weakness || 0) + typeBonus - typePenalty + (e.tagAtk || 0);
     if (e.statuses.weak) d = Math.floor(d * 0.75);
     if (this.actor.statuses.vulnerable) d = Math.floor(d * 1.5);
+    if (this.actor.statuses.freeze) d = Math.floor(d * 1.25);
     return Math.max(1, d);
   }
 

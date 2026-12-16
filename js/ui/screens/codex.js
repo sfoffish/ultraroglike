@@ -389,7 +389,7 @@ function mechDetail(app, id) {
     h(
       'div',
       { class: 'codex-hero' },
-      m.art ? heroArt(m.art, m.artFocus) : h('div', { class: 'codex-hero-glyph' }, `T${m.tier}`),
+      m.art ? heroArt(m.art, m.artFocus) : h('div', { class: 'codex-hero-glyph' }, m.glyph || `T${m.tier}`),
       h(
         'div',
         { class: 'codex-hero-info' },
@@ -405,6 +405,23 @@ function mechDetail(app, id) {
       ['燃油', m.fuelBase],
     ]),
     special.length ? section('特有卡', h('div', { class: 'codex-tags' }, ...special.map((s) => h('span', { class: 'codex-tag' }, s)))) : null,
+    m.assist?.warheadModes?.length
+      ? section(
+          '弹头加装',
+          h(
+            'div',
+            { class: 'hint' },
+            `每次切换消耗 ${m.assist.warheadCost ?? 2} 能量，操作独立于手牌，切换后持续到战斗结束。`
+          ),
+          h(
+            'div',
+            { class: 'codex-tags' },
+            ...m.assist.warheadModes.map((mode) =>
+              h('span', { class: 'codex-tag' }, `${mode.name}（${m.assist.warheadCost ?? 2}）`)
+            )
+          )
+        )
+      : null,
     variants.length
       ? section(
           '形态卡',

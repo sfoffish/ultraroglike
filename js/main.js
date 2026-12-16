@@ -946,6 +946,23 @@ class App {
     });
   }
 
+  // 宇宙爱罗号：独立于手牌的弹头加装
+  setWarhead(modeId) {
+    if (this.busy || !this.battle) return;
+    const b = this.battle;
+    const res = b.setWarhead(modeId);
+    if (!res.ok) {
+      toast(res.reason);
+      return;
+    }
+    this.selected = -1;
+    const fx = b.takeFx();
+    this.playFx(fx, () => {
+      if (b.phase === 'won' || b.phase === 'lost') this.afterBattle();
+      else this.render();
+    });
+  }
+
   endTurn() {
     if (this.busy || !this.battle) return;
     const b = this.battle;
