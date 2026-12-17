@@ -219,6 +219,7 @@ export class Battle {
     this.defendedThisTurn = false;
     this.blockGainedThisTurn = 0;
     this.assistUsed = {};
+    this.finishSettled = false;
     // MAT / TAC 新机体协战状态
     this.warheadMode = null;
     this.airo1DefenseTriggeredThisTurn = false;
@@ -233,8 +234,24 @@ export class Battle {
     this.tacEagleCharge = 0;
     this.tacEagleFiredThisTurn = false;
     this.cardHitsThisCard = 0;
+    this.cardHitsByTargetThisCard = new Map();
+    this.cardAttackSegments = 0;
     this.cardMissesThisCard = 0;
     this.cardHitTargetsThisCard = new Set();
+    // 夜袭队切斯特 T1：每回合首次攻击卡命中异生兽的触发回合（playerTurns）。
+    this.chesterMetaFieldTurn = 0;
+    // 切斯特羁绊（E2）：战斗内累计计数（跨变身保留、新战斗清零）、每回合 / 每卡标记。
+    this.bondTriggeredThisCard = new Set();
+    this.himeyaSeraCritCount = 0;
+    this.himeyaKomonLightCardCount = 0;
+    this.himeyaKirazawaEnemyHitCount = 0;
+    this.chigusaKomonLightTurnCount = 0;
+    this.chigusaKirazawaAnalysisTurn = -1;
+    this.himeyaKirazawaShieldIgnoreTurn = -1;
+    this.himeyaNagiCritShieldTurn = -1;
+    this.himeyaNagiMissTurn = -1;
+    this.himeyaNagiMissCount = 0;
+    this.playerHpLostThisTurn = false;
     this.playingCard = null;
     // 东光太郎 / 凤源新机体协战状态
     this.usedFirepowerAttackThisTurn = false;
@@ -601,6 +618,16 @@ export class Battle {
       this.addStatus(e, key, 1);
       this.logMsg(`「异生兽」：${e.name} 获得 ${this.cfg.statuses?.[key]?.name || key} +1`);
     }
+    // 千树怜·水原沙罗（普通）：异生兽兑现累计死亡层数强化时，当前 actor +1 战术分析；每个敌人实例仅一次。
+    if (this.run.hasBond('chigusa_mizuhara') && !e.chigusaMizuharaTriggered) {
+      e.chigusaMizuharaTriggered = true;
+      const actor = this.actor;
+      if (actor) {
+        this.addStatus(actor, 'power_draw', 1);
+        this.fx.push({ kind: 'bond', name: '被禁止的研究' });
+        this.logMsg('「被禁止的研究」：异生兽获得累计死亡层数强化，战术分析 +1');
+      }
+    }
   }
 
   buildPiles() {
@@ -631,6 +658,17 @@ export class Battle {
     this.xigKajioAttackCount = 0;
     this.xigDanielDebuffCount = 0;
     this.xigYoshiiAttackTurnStreak = 0;
+    // 切斯特羁绊的战斗内累计计数：每战清零，变身不重置。
+    this.bondTriggeredThisCard = new Set();
+    this.himeyaSeraCritCount = 0;
+    this.himeyaKomonLightCardCount = 0;
+    this.himeyaKirazawaEnemyHitCount = 0;
+    this.chigusaKomonLightTurnCount = 0;
+    this.chigusaKirazawaAnalysisTurn = -1;
+    this.himeyaKirazawaShieldIgnoreTurn = -1;
+    this.himeyaNagiCritShieldTurn = -1;
+    this.himeyaNagiMissTurn = -1;
+    this.himeyaNagiMissCount = 0;
     for (const b of this.bonds) {
       if (b.trigger !== 'combat_start') continue;
       for (const e of b.effects) {
@@ -822,6 +860,8 @@ export class Battle {
     }
     this.lastTurnDamageTaken = this.damageTakenThisTurn;
     this.damageTakenThisTurn = 0;
+    // 姬矢准·佐久田惠（进阶）：本回合（含敌方阶段）是否损失过 HP；治疗回满不抵消。
+    this.playerHpLostThisTurn = false;
     this.switchCount = 0;
     this.attackedThisTurn = false;
     this.defendedThisTurn = false;
@@ -1001,6 +1041,8 @@ export class Battle {
       } else {
         this.refueling = false;
       }
+      // 夜袭队 T2 协战：必须在能量初始化 / 冻结惩罚 / 眩晕、石化、麻痹判定之前清。
+      this.applyChesterMemoryClear();
       this.turnDamageBonus = 0;
       this.applyTurnStartPassives(first);
       this.v.energy = this.v.energyMax + this.desperateEnergy(this.v);
@@ -1095,6 +1137,8 @@ export class Battle {
       this.drawCards(drawCount);
       this.nextTurnDrawBonus = 0;
       this.flushBonusHand();
+      // 夜袭队 T3 协战：抽牌与补牌都结束后，随机减一张当前费用≥2 的攻击卡。
+      this.applyChesterPrecog();
       return;
     }
 
@@ -1106,7 +1150,9 @@ export class Battle {
     // 奥特曼是真实存在的：最后一个回合用 35% 最大耐久换 3 回合
     if (this.passives.cosmosTruth && this.tiga.turnsLeft === 1 && this.tiga.hp > this.tiga.maxHp * 0.35) {
       const cost = Math.max(1, Math.floor(this.tiga.maxHp * 0.35));
+      const beforeHp = this.tiga.hp;
       this.tiga.hp = Math.max(1, this.tiga.hp - cost);
+      this.markPlayerHpLoss(this.tiga, beforeHp - this.tiga.hp);
       this.tiga.turnsLeft += 3;
       this.fx.push({ kind: 'passive', name: '奥特曼是真实存在的' });
       this.logMsg(`「奥特曼是真实存在的」：燃掉 ${cost} 点耐久，换来 3 个回合`);
@@ -1302,7 +1348,11 @@ export class Battle {
       this.fx.push({ kind: 'defeat', reason: 'last_stand' });
       return this.fx;
     }
-    if (this.phase === 'vehicle' || this.phase === 'tiga') this.beginPlayerTurn();
+    if (this.phase === 'vehicle' || this.phase === 'tiga') {
+      // 姬矢准·佐久田惠（进阶）：完整回合（含敌方阶段）结束后，本回合未损失过 HP 才治疗。
+      this.applyHimeyaSakutaEndTurnHeal();
+      this.beginPlayerTurn();
+    }
     return this.fx;
   }
 
@@ -1551,8 +1601,10 @@ export class Battle {
     // 一张卡造成的累计伤害归零（宇宙威托·鱼雷支援）
     this.cardDamage = 0;
     this.cardHitsThisCard = 0;
+    this.cardHitsByTargetThisCard = new Map();
     this.cardMissesThisCard = 0;
     this.cardHitTargetsThisCard = new Set();
+    this.bondTriggeredThisCard = new Set();
     // 计算攻击 / 防御卡相关被动；防御卡按非攻击的护盾卡计算（攻击卡即使带护盾也只算攻击卡）。
     if (category === 'attack') this.usedAttackCardThisTurn = true;
     if (category === 'defense') this.usedDefenseCardThisTurn = true;
@@ -1592,6 +1644,22 @@ export class Battle {
           this.cardDamageBonusSources.push('羁绊之力，借我一用');
           this.fx.push({ kind: 'passive', name: '羁绊之力，借我一用' });
           this.logMsg(`「羁绊之力，借我一用」：这张攻击卡伤害 +${bondPower}`);
+        }
+      }
+    }
+    // 姬矢准·孤门一辉（普通）：每使用 5 张光线攻击卡（按出牌次数，不按段数），当前 actor 获得 1 回合光明。
+    if (
+      this.run.hasBond('himeya_komon') &&
+      view.type === 'attack' &&
+      view.damageType === 'light'
+    ) {
+      this.himeyaKomonLightCardCount += 1;
+      if (this.himeyaKomonLightCardCount % 5 === 0) {
+        const actor = this.actor;
+        if (actor) {
+          this.addStatus(actor, 'light', 1);
+          this.fx.push({ kind: 'bond', name: '寻找光的意义' });
+          this.logMsg('「寻找光的意义」：累计使用 5 张光线攻击卡，获得 1 回合光明');
         }
       }
     }
@@ -1653,6 +1721,8 @@ export class Battle {
     }
     // 岚大助·不要射击，岚（进阶）：单段攻击卡伤害 +1
     this.cardSingleHit = this.isSingleHitAttack(view);
+    // 本卡的总攻击伤害段数（含「我是没有极限的」追加段），供 requireAllHits 判定。
+    this.cardAttackSegments = this.attackSegments(view);
     // 比留间弦人 / 通用：当前正在结算的是不是攻击卡伤害
     const prevCardDamageContext = this.attackCardDamageContext;
     this.attackCardDamageContext = view.type === 'attack';
@@ -1980,6 +2050,24 @@ export class Battle {
           const hits = e.times || 1;
           const bonus = e.bondBonus && this.hasAbility('hibiki') ? (this.run.bonds?.length || 0) : 0;
           const damageType = e.damageType || view.damageType;
+          // 自身状态条件强化：拥有状态时以 boostAmount 替换 amount；可选在伤害结算前消耗该状态。
+          let baseAmount = e.amount;
+          const boostStatus = e.boostIfSelfStatus;
+          const actor = this.actor;
+          const boosted = !!(boostStatus && actor && (actor.statuses?.[boostStatus] || 0) > 0);
+          if (boosted) {
+            if (e.boostAmount != null) baseAmount = e.boostAmount;
+            if (e.consumeSelfStatus) {
+              const n = actor.statuses[boostStatus] || 0;
+              delete actor.statuses[boostStatus];
+              if (actor.freshStatuses) actor.freshStatuses.delete(boostStatus);
+              this.fx.push({ kind: 'cleanse', target: actor.uid, status: boostStatus });
+              this.logMsg(`消耗 ${n} 层${this.cfg.statuses?.[boostStatus]?.name || boostStatus}`);
+            }
+            if (e.boostAmount != null) {
+              this.logMsg(`「${this.cfg.statuses?.[boostStatus]?.name || boostStatus}」：基础伤害提高至 ${baseAmount}`);
+            }
+          }
           const firstTarget = this.resolveTarget(target);
           const selfLower =
             !!e.statusIfSelfHpLower &&
@@ -2004,19 +2092,20 @@ export class Battle {
                 this.cardMissesThisCard = (this.cardMissesThisCard || 0) + 1;
                 this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
                 this.tryZatPatrolMiss(t);
+                this.onHimeyaNagiMiss();
                 continue;
               }
-              let amount = e.amount + bonus;
+              let amount = baseAmount + bonus;
               if (e.bonusVsStatus && t.statuses?.[e.bonusVsStatus]) {
                 amount = Math.round(amount * (1 + (e.bonusPct || 25) / 100));
               }
               const pierce = !!(e.pierceIfStatus && t.statuses?.[e.pierceIfStatus]);
-              this.vehicleStrike(t, amount, view, { damageType, pierce });
-              // 火星133辅助射击：多段卡每一段都有 25% 几率追击
+              this.vehicleStrike(t, amount, view, { damageType, pierce, shieldIgnorePct: e.shieldIgnorePct });
+              // 火星133辅助射击：多段卡每一段都有 5% 几率追击
               if (hits > 1 && t.alive) this.tryMars133(t);
             } else {
               const pierce = !!(e.pierceIfStatus && t.statuses?.[e.pierceIfStatus]);
-              this.tigaAttack(t, e.amount + bonus, damageType, { pierce });
+              this.tigaAttack(t, baseAmount + bonus, damageType, { pierce, shieldIgnorePct: e.shieldIgnorePct });
             }
             if (this.checkEnd()) return;
           }
@@ -2154,6 +2243,7 @@ export class Battle {
                   this.cardMissesThisCard = (this.cardMissesThisCard || 0) + 1;
                   this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
                   this.tryZatPatrolMiss(t);
+                  this.onHimeyaNagiMiss();
                   continue;
                 }
                 this.vehicleStrike(t, e.amount, view, { damageType });
@@ -2178,6 +2268,7 @@ export class Battle {
                 this.cardMissesThisCard = (this.cardMissesThisCard || 0) + 1;
                 this.fx.push({ kind: 'miss', target: t.uid, hit: i + 1, chance });
                 this.tryZatPatrolMiss(t);
+                this.onHimeyaNagiMiss();
                 continue;
               }
               this.vehicleStrike(t, e.amount, view, { damageType });
@@ -2334,12 +2425,9 @@ export class Battle {
         case 'cleanse_all': {
           const actor = this.actor;
           const keys = ['poison', 'weak', 'vulnerable', 'imbalance', 'freeze', 'paralyze', 'petrify', 'stun', 'weathering'];
-          const had = keys.filter((k) => actor.statuses[k]);
-          for (const k of had) delete actor.statuses[k];
-          if (had.length) {
-            this.fx.push({ kind: 'cleanse', target: actor.uid, status: had[0] });
-            this.logMsg(`解除 ${had.length} 个不良状态`);
-          }
+          const had = [];
+          for (const k of keys) if (this.clearDebuffByKey(actor, k, 'cleanse_all')) had.push(k);
+          if (had.length) this.logMsg(`解除 ${had.length} 个不良状态`);
           break;
         }
         case 'cost_down': {
@@ -2365,6 +2453,7 @@ export class Battle {
           who.hp = Math.max(0, who.hp - e.amount);
           const lost = before - who.hp;
           if (lost > 0) {
+            this.markPlayerHpLoss(who, lost);
             this.fx.push({ kind: 'damage', target: who.uid, amount: lost, blocked: 0 });
             this.logMsg(`${who.name} 主动失去 ${lost} 点耐久`);
             this.tryYamatoLowHpBonds(who, before);
@@ -2411,8 +2500,26 @@ export class Battle {
           break;
         }
         case 'status_enemy': {
-          const t = e.ifTargetStatus ? (target && target.alive ? target : null) : this.resolveTarget(target);
+          const self = this.actor;
+          if (e.ifSelfNoDebuff && this.isDebuffed(self)) break;
+          if (e.ifSelfStatus && !((self?.statuses?.[e.ifSelfStatus] || 0) > 0)) break;
+          let t;
+          if (e.onlyOriginalTarget || e.requireAllHits) {
+            t = target && target.alive ? target : null;
+          } else {
+            t = e.ifTargetStatus ? (target && target.alive ? target : null) : this.resolveTarget(target);
+          }
           if (!t) break;
+          if (e.requireAllHits) {
+            const hitsOnTarget = this.cardHitsByTargetThisCard?.get(t.uid) || 0;
+            if (
+              this.cardMissesThisCard > 0 ||
+              this.cardAttackSegments <= 0 ||
+              hitsOnTarget !== this.cardAttackSegments
+            ) {
+              break;
+            }
+          }
           if (e.ifTargetStatus && !(t.statuses?.[e.ifTargetStatus] > 0)) break;
           // 机械：中麻痹的几率翻倍
           let chance = e.chance;
@@ -2862,8 +2969,13 @@ export class Battle {
       const clean = (key) => {
         if (!this.v.statuses[key]) return;
         this.v.statuses[key] -= 1;
-        if (this.v.statuses[key] <= 0) delete this.v.statuses[key];
+        const removed = this.v.statuses[key] <= 0;
+        if (removed) {
+          delete this.v.statuses[key];
+          if (this.v.freshStatuses) this.v.freshStatuses.delete(key);
+        }
         this.fx.push({ kind: 'cleanse', target: this.v.uid, status: key });
+        if (removed) this.notifyDebuffCleared(this.v, key, 'dig_clean');
       };
       clean('vulnerable');
       clean('poison');
@@ -2889,6 +3001,157 @@ export class Battle {
     }
   }
 
+  // ---------- 夜袭队切斯特：四阶机体协战 ----------
+
+  // T1 突入美塔领域：每回合首次攻击卡命中异生兽，追加 5 点火伤（协战追加，不再触发协战/命中计数）。
+  tryChesterMetaField(target, opts = {}) {
+    if (
+      !(this.phase === 'vehicle' || (this.phase === 'won' && !this.tiga)) ||
+      this.assistId() !== 'chester_meta_field'
+    ) {
+      return false;
+    }
+    if (!opts.attack || opts.assistBonus || opts.bond || opts.counter || opts.extraDamage || opts.stillGoExtra || opts.tacEagleShot) {
+      return false;
+    }
+    if (!this.attackCardDamageContext) return false;
+    if (!target || target === this.v || target === this.tiga) return false;
+    if (!(target.tags || []).includes('异生兽')) return false;
+    if (this.chesterMetaFieldTurn === this.playerTurns) return false;
+    this.chesterMetaFieldTurn = this.playerTurns;
+    // 首次命中即使直接击杀目标也视为已触发；无存活目标时不产生追加伤害，同回合后续命中不再触发。
+    if (target.alive === false || target.hp <= 0) return true;
+    const name = this.assist?.name || '突入美塔领域';
+    this.fx.push({ kind: 'assist', id: 'chester_meta_field', name, text: '追加火力 5' });
+    this.logMsg(`「${name}」：每回合首次攻击命中异生兽，追加 5 点火伤`);
+    this.dealDamage(target, 5, {
+      attack: true,
+      type: 'firepower',
+      sources: [name],
+      assistBonus: true,
+    });
+    return true;
+  }
+
+  // T2 记忆警察影响消除：机体回合开始随机清除自身一种不良状态（整类删除），在硬控判定前结算。
+  applyChesterMemoryClear() {
+    if (this.phase !== 'vehicle' || this.assistId() !== 'chester_memory_clear') return null;
+    const keys = Object.keys(this.cfg.statuses || {}).filter(
+      (k) => this.cfg.statuses[k]?.type === 'debuff' && (this.v.statuses[k] || 0) > 0
+    );
+    if (!keys.length) return null;
+    const key = this.rng.pick(keys);
+    const name = this.cfg.statuses[key]?.name || key;
+    this.fx.push({
+      kind: 'assist',
+      id: 'chester_memory_clear',
+      name: this.assist?.name || '记忆警察影响消除',
+      text: `清除 ${name}`,
+    });
+    this.logMsg(`「${this.assist?.name || '记忆警察影响消除'}」：随机清除了自身的「${name}」`);
+    this.clearDebuffByKey(this.v, key, 'chester_memory_clear');
+    return key;
+  }
+
+  // T3 预知者战术指导：机体阶段抽牌 + 补牌结束后，随机使一张当前费用≥2的攻击卡本回合费用 -1。
+  applyChesterPrecog() {
+    if (this.phase !== 'vehicle' || this.assistId() !== 'chester_precog') return null;
+    const candidates = this.piles.hand.filter((inst) => {
+      const view = cardView(this.db, inst);
+      return view.type === 'attack' && this.costOf(inst) >= 2;
+    });
+    if (!candidates.length) return null;
+    const inst = this.rng.pick(candidates);
+    inst.discount = (inst.discount || 0) + 1;
+    inst.discountTurn = this.turn;
+    const name = this.db.cards.get(inst.id)?.name || inst.id;
+    this.fx.push({
+      kind: 'assist',
+      id: 'chester_precog',
+      name: this.assist?.name || '预知者战术指导',
+      text: `费用 -1 · ${name}`,
+    });
+    this.logMsg(`「${this.assist?.name || '预知者战术指导'}」：本回合「${name}」费用 -1`);
+    return inst;
+  }
+
+  // 千树怜·吉良泽优（进阶）：自身有光明且攻击卡命中拥有至少 2 种不良状态的敌人，
+  // 每张攻击卡首次满足条件时追加 3 点羁绊伤害（bond 追加，类型继承命中类型，不递归/不算命中）。
+  tryChigusaKirazawaBonus(target, opts = {}, attacker = null) {
+    if (!this.run.hasBond('chigusa_kirazawa') || !this.hasAbility('chigusa_kirazawa')) return false;
+    if (!opts.attack || opts.assistBonus || opts.bond || opts.counter || opts.extraDamage || opts.stillGoExtra || opts.tacEagleShot) {
+      return false;
+    }
+    if (!this.attackCardDamageContext || !attacker || (attacker !== this.v && attacker !== this.tiga)) return false;
+    if (!target || target === this.v || target === this.tiga) return false;
+    if (!((attacker.statuses?.light || 0) > 0)) return false;
+    const kinds = Object.entries(target.statuses || {}).filter(
+      ([key, value]) => value > 0 && this.cfg.statuses?.[key]?.type === 'debuff'
+    ).length;
+    if (kinds < 2) return false;
+    if (this.bondTriggeredThisCard.has('chigusa_kirazawa')) return false;
+    this.bondTriggeredThisCard.add('chigusa_kirazawa');
+    if (target.alive === false || target.hp <= 0) return true;
+    this.fx.push({ kind: 'bond', name: '怜，相信光！', text: '追加伤害 3' });
+    this.logMsg('「怜，相信光！」：攻击命中至少拥有 2 种不良状态的敌人，追加 3 点伤害');
+    this.dealDamage(target, 3, {
+      bond: true,
+      type: opts.type || 'physical',
+      sources: ['怜，相信光！'],
+      extraDamage: true,
+    });
+    return true;
+  }
+
+  // 姬矢准·根来甚藏（进阶）：攻击卡命中拥有力量 / 能源 / 炮火的敌人时，每卡首次满足条件追加 5 点羁绊伤害。
+  tryHimeyaNegoroBonus(target, opts = {}, attacker = null) {
+    if (!this.run.hasBond('himeya_negoro') || !this.hasAbility('himeya_negoro')) return false;
+    if (!opts.attack || opts.assistBonus || opts.bond || opts.counter || opts.extraDamage || opts.stillGoExtra || opts.tacEagleShot) {
+      return false;
+    }
+    if (!this.attackCardDamageContext || !attacker || (attacker !== this.v && attacker !== this.tiga)) return false;
+    if (!target || target === this.v || target === this.tiga) return false;
+    const st = target.statuses || {};
+    if (!((st.strength || 0) > 0 || (st.energy || 0) > 0 || (st.firepower || 0) > 0)) return false;
+    if (this.bondTriggeredThisCard.has('himeya_negoro')) return false;
+    this.bondTriggeredThisCard.add('himeya_negoro');
+    if (target.alive === false || target.hp <= 0) return true;
+    this.fx.push({ kind: 'bond', name: '你在和什么东西战斗', text: '追加伤害 5' });
+    this.logMsg('「你在和什么东西战斗」：攻击命中拥有力量 / 能源 / 炮火的敌人，追加 5 点伤害');
+    this.dealDamage(target, 5, {
+      bond: true,
+      type: opts.type || 'physical',
+      sources: ['你在和什么东西战斗'],
+      extraDamage: true,
+    });
+    return true;
+  }
+
+  // 记录当前 actor 本回合（含敌方阶段）是否发生过 HP 损失；治疗回满不抵消。
+  markPlayerHpLoss(target, lost = 1) {
+    if (!(lost > 0)) return;
+    if (!target || (target !== this.v && target !== this.tiga)) return;
+    if (this.actor === target) this.playerHpLostThisTurn = true;
+  }
+
+  // 姬矢准·佐久田惠（进阶）：完整回合（含敌方阶段）结束后，本回合未损失过 HP 时恢复当前 actor 1% 最大耐久。
+  applyHimeyaSakutaEndTurnHeal() {
+    if (this.phase !== 'vehicle' && this.phase !== 'tiga') return 0;
+    if (!this.run.hasBond('himeya_sakuta') || !this.hasAbility('himeya_sakuta')) return 0;
+    if (this.playerHpLostThisTurn) return 0;
+    const actor = this.actor;
+    if (!actor || actor.hp <= 0 || actor.maxHp <= 0) return 0;
+    const amount = Math.max(1, Math.floor((actor.maxHp * 1) / 100));
+    const before = actor.hp;
+    this.heal(actor, amount);
+    const gained = actor.hp - before;
+    if (gained > 0) {
+      this.fx.push({ kind: 'bond', name: '不要一直责怪自己', text: `耐久 +${gained}` });
+      this.logMsg(`「不要一直责怪自己」：本回合未损失耐久，恢复 ${gained} 点耐久`);
+    }
+    return gained;
+  }
+
   mg5Strike() {
     if (this.phase !== 'vehicle' || this.assistId() !== 'mg5') return false;
     if (this.fuel <= 0) return false;
@@ -2911,11 +3174,11 @@ export class Battle {
     this.dealDamage(target, 2, { attack: true, type: 'physical', sources: ['斯特加'] });
   }
 
-  // 火星133辅助射击：多段攻击卡的每一段，25% 几率追击 4 点物理伤害。
+  // 火星133辅助射击：多段攻击卡的每一段，5% 几率追击 4 点物理伤害。
   tryMars133(target) {
     if (this.assistId() !== 'mars133') return;
     if (!target || target.alive === false) return;
-    if (this.rng.next() * 100 >= 25) return;
+    if (this.rng.next() * 100 >= 5) return;
     this.fx.push({ kind: 'assist', id: 'mars133', name: this.assist.name, text: '火星133追击' });
     this.logMsg(`火星133辅助射击：追击${target.name}，造成 4 点物理伤害`);
     this.dealDamage(target, 4, { attack: true, type: 'physical', sources: ['火星133'] });
@@ -3226,7 +3489,13 @@ export class Battle {
     const damageType = opts.damageType || view.damageType;
     const dmg = this.vehicleDamage(base, target, damageType, opts);
     const crit = Array.isArray(this._sources) && this._sources.includes('暴击');
-    this.dealDamage(target, dmg, { attack: true, type: damageType, crit, pierce: !!opts.pierce });
+    this.dealDamage(target, dmg, {
+      attack: true,
+      type: damageType,
+      crit,
+      pierce: !!opts.pierce,
+      shieldIgnorePct: opts.shieldIgnorePct,
+    });
     this.tryStega(target);
   }
 
@@ -3305,7 +3574,7 @@ export class Battle {
     if (this.passives.earthNotOnlyHumans && this.isDebuffed(enemy)) { d += 3; src.push('地球并不只属于人类'); }
     // 光剑：物理伤害 +25%
     if (damageType === 'physical' && this.v.statuses.light_sword) { d = Math.round(d * 1.25); src.push('光剑'); }
-    // 生命的倒计时：不在修整 / 最后一回合时，物理伤害 +5
+    // 生命的倒计时：不在燃油只剩 1 格 / 最后一回合时，物理伤害 +5
     if (this.passives.lifeCountdown && damageType === 'physical' && !this.countdownActive()) {
       d += 5;
       src.push('生命的倒计时');
@@ -3324,6 +3593,18 @@ export class Battle {
       d = Math.round(d * 1.1);
       src.push('人类不是为了等待死亡而存在的');
     }
+    // 夜袭队 T4·加油！：机体剩余燃油为 1 时，机体阶段攻击卡伤害 +20%。
+    if (
+      this.phase === 'vehicle' &&
+      this.assistId() === 'chester_cheer' &&
+      this.fuel === 1 &&
+      this.attackCardDamageContext &&
+      !opts.assistBonus &&
+      !opts.bond
+    ) {
+      d = Math.round(d * 1.2);
+      src.push(this.assist?.name || '加油！');
+    }
     if (this.v.statuses.weak) d = Math.floor(d * 0.75);
     if (this.lightPiercesDefense(this.actor)) src.push('光明');
     else d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
@@ -3336,6 +3617,7 @@ export class Battle {
       this.cardCrit = true;
       this.triggerFirstCritBurst(this.v);
       this.triggerNeedleOnCrit(this.v);
+      this.onPlayerCrit(this.v);
     }
     this._sources = src;
     return d;
@@ -3397,7 +3679,7 @@ export class Battle {
     if (this.passives.gomoraCompanion && damageType === 'physical') { d += 2; src.push('朝夕相处的哥莫拉'); }
     // 地球并不只属于人类：对带有异常状态的敌人每次伤害 +3
     if (this.passives.earthNotOnlyHumans && this.isDebuffed(enemy)) { d += 3; src.push('地球并不只属于人类'); }
-    // 生命的倒计时：不在修整 / 最后一回合时，物理伤害 +5
+    // 生命的倒计时：不在燃油只剩 1 格 / 最后一回合时，物理伤害 +5
     if (this.passives.lifeCountdown && damageType === 'physical' && !this.countdownActive()) {
       d += 5;
       src.push('生命的倒计时');
@@ -3433,9 +3715,17 @@ export class Battle {
       this.cardCrit = true;
       this.triggerFirstCritBurst(this.tiga);
       this.triggerNeedleOnCrit(this.tiga);
+      this.onPlayerCrit(this.tiga);
     }
     this._sources = src;
-    this.dealDamage(enemy, d, { attack: true, type: damageType, crit, sources: src, pierce: !!opts.pierce });
+    this.dealDamage(enemy, d, {
+      attack: true,
+      type: damageType,
+      crit,
+      sources: src,
+      pierce: !!opts.pierce,
+      shieldIgnorePct: opts.shieldIgnorePct,
+    });
   }
 
   // 大空大地：异常状态按 statuses 表里的 type=debuff 判定，避免把增益 / 护盾误算进来。
@@ -3463,10 +3753,7 @@ export class Battle {
       (k) => this.cfg.statuses[k]?.type === 'debuff' && (target.statuses[k] || 0) > 0
     );
     if (!key) return null;
-    delete target.statuses[key];
-    this.fx.push({ kind: 'cleanse', target: target.uid, status: key });
-    this.logMsg(`解除 ${this.cfg.statuses[key]?.name || key}`);
-    return key;
+    return this.clearDebuffByKey(target, key, 'cleanse') ? key : null;
   }
 
   // 玩家攻击的统一加伤入口：旧角色被动与三名新人间体的条件加伤都在这里。
@@ -3679,11 +3966,11 @@ export class Battle {
     this.logMsg('「从悲剧身上跨越」：燃油补给完成，力量 / 能源 / 炮火各 +3');
   }
 
-  // 千树怜的「生命的倒计时」/「拉斐尔」生效时点：机体修整（燃油耗尽补给）中，
+  // 千树怜「生命的倒计时」生效时点：机体燃油只剩 1 格，
   // 或奥特曼只剩最后一个持续回合。
   countdownActive() {
-    if (!this.passives.lifeCountdown && !this.passives.raphael) return false;
-    if (this.refueling) return true;
+    if (!this.passives.lifeCountdown) return false;
+    if (this.phase === 'vehicle' && this.fuel === 1) return true;
     return this.phase === 'tiga' && !!this.tiga && this.tiga.turnsLeft <= 1;
   }
 
@@ -3773,6 +4060,18 @@ export class Battle {
       this.fx.push({ kind: 'passive', name: '失去故乡流浪' });
       this.logMsg('「失去故乡流浪」：加速 +2');
     }
+    // 姬矢准·孤门一辉（进阶）：当前 actor 耐久低于 30% 时，每回合开始获得力量 / 能源各 1 层。
+    if (
+      this.run.hasBond('himeya_komon') &&
+      this.hasAbility('himeya_komon') &&
+      actor.maxHp > 0 &&
+      actor.hp * 100 < actor.maxHp * 30
+    ) {
+      this.addStatus(actor, 'strength', 1);
+      this.addStatus(actor, 'energy', 1);
+      this.fx.push({ kind: 'bond', name: '不要放弃' });
+      this.logMsg('「不要放弃」：耐久低于 30%，回合开始获得力量 +1、能源 +1');
+    }
   }
 
   // 飞世优马·亚刻，释放你的想象力吧：回合结束时，每有 1 点未使用能量，
@@ -3858,6 +4157,31 @@ export class Battle {
         this.logMsg(
           `「异生兽」：${target.name} 死亡，已积蓄 ${this.run.spaceBeastPending} 层，下一只异生兽登场时随机获得`
         );
+      }
+    }
+    // 姬矢准·根来甚藏（普通）：按敌人基础 ID 记录新种类，每累计 2 种获得 15 经费；记录跨战斗保留。
+    if (target && this.run.hasBond('himeya_negoro')) {
+      const run = this.run;
+      if (!run.bondProgress || typeof run.bondProgress !== 'object' || Array.isArray(run.bondProgress)) {
+        run.bondProgress = {};
+      }
+      const rec =
+        run.bondProgress.himeya_negoro && typeof run.bondProgress.himeya_negoro === 'object'
+          ? run.bondProgress.himeya_negoro
+          : (run.bondProgress.himeya_negoro = { species: [] });
+      if (!Array.isArray(rec.species)) rec.species = [];
+      const tid = target.tid;
+      if (typeof tid === 'string' && tid && !rec.species.includes(tid)) {
+        rec.species.push(tid);
+        const n = rec.species.length;
+        if (n % 2 === 0) {
+          run.addBudget(15);
+          this.fx.push({ kind: 'bond', name: '传递真相', text: '经费 +15' });
+          this.logMsg(`「传递真相」：累计击杀 ${n} 种新敌人，获得 15 经费`);
+        } else {
+          this.fx.push({ kind: 'bond', name: '传递真相', text: `记录 ${n} 种` });
+          this.logMsg(`「传递真相」：记录新种类「${target.name}」（${n} 种）`);
+        }
       }
     }
     // 城野惠美·怪兽安魂曲：每个阶段首次击败敌人时恢复 3% 最大耐久
@@ -3959,6 +4283,47 @@ export class Battle {
     this.addStatus(actor, 'strength', 1);
     this.fx.push({ kind: 'passive', name: '宇宙的针' });
     this.logMsg(`「宇宙的针」：暴击获得力量 +1（本回合 ${this.needleCritStrengthCount}/3）`);
+  }
+
+  // 玩家攻击暴击后的羁绊事件：塞拉普通（每 3 次暴击）+ 姬矢准西条凪进阶（每回合首次暴击护盾）。
+  // 多段攻击每段独立进入这里；跨变身保留累计，新战斗由字段初始化清零。
+  onPlayerCrit(actor = this.actor) {
+    if (!actor || (actor !== this.v && actor !== this.tiga)) return;
+    if (this.run.hasBond('himeya_sera')) {
+      this.himeyaSeraCritCount += 1;
+      if (this.himeyaSeraCritCount % 3 === 0) {
+        this.addStatus(actor, 'power_draw', 1);
+        this.fx.push({ kind: 'bond', name: '拍到好看的照片了吗' });
+        this.logMsg('「拍到好看的照片了吗」：累计 3 次暴击，战术分析 +1');
+      }
+    }
+    if (
+      this.run.hasBond('himeya_nagi') &&
+      this.hasAbility('himeya_nagi') &&
+      this.himeyaNagiCritShieldTurn !== this.playerTurns
+    ) {
+      this.himeyaNagiCritShieldTurn = this.playerTurns;
+      this.fx.push({ kind: 'bond', name: '或许姬矢真的值得信任', text: '护盾 +8' });
+      this.logMsg('「或许姬矢真的值得信任」：本回合首次暴击，获得 8 点护盾');
+      this.gainBlock(actor, 8);
+    }
+  }
+
+  // 姬矢准·西条凪（普通）：攻击卡未命中时 +1 锐视，每回合最多 2 次（按 playerTurns 记）。
+  onHimeyaNagiMiss() {
+    if (!this.attackCardDamageContext) return;
+    if (!this.run.hasBond('himeya_nagi')) return;
+    if (this.himeyaNagiMissTurn !== this.playerTurns) {
+      this.himeyaNagiMissTurn = this.playerTurns;
+      this.himeyaNagiMissCount = 0;
+    }
+    if (this.himeyaNagiMissCount >= 2) return;
+    const actor = this.actor;
+    if (!actor) return;
+    this.himeyaNagiMissCount += 1;
+    this.addStatus(actor, 'keen_sight', 1);
+    this.fx.push({ kind: 'bond', name: '眼前所见未必就是真相' });
+    this.logMsg(`「眼前所见未必就是真相」：攻击未命中，锐视 +1（本回合 ${this.himeyaNagiMissCount}/2）`);
   }
 
   // 你那眼泪是什么：暴击伤害 ×3（默认 ×2）
@@ -4120,6 +4485,7 @@ export class Battle {
     target.hp = Math.max(0, target.hp - amount);
     const lost = beforeHp - target.hp;
     if (lost <= 0) return 0;
+    this.markPlayerHpLoss(target, lost);
     this.fx.push({ kind: 'damage', target: target.uid, amount: lost, blocked: 0, sources: sourceName ? [sourceName] : [] });
     this.logMsg(`${target.name} 失去 ${lost} 点耐久${sourceName ? `（${sourceName}）` : ''}`);
     if (target === this.v || target === this.tiga) {
@@ -4891,6 +5257,26 @@ export class Battle {
 
   dealDamage(target, amount, opts = {}) {
     if (!target || target.alive === false || amount <= 0) return 0;
+    // 姬矢准·吉良泽优（普通）：仅奥特曼阶段计敌方攻击命中奈克瑟斯的次数。
+    // 必须在拉斐尔免疫等提前 return 0、以及护盾吸收之前记录：未闪避并进入伤害结算即命中。
+    if (
+      opts.attack &&
+      target === this.tiga &&
+      opts.attacker &&
+      opts.attacker.isPlayer === false &&
+      !opts.assistBonus &&
+      !opts.bond &&
+      !opts.counter &&
+      !opts.extraDamage &&
+      this.run.hasBond('himeya_kirazawa')
+    ) {
+      this.himeyaKirazawaEnemyHitCount += 1;
+      if (this.himeyaKirazawaEnemyHitCount % 3 === 0) {
+        this.addStatus(this.tiga, 'power_draw', 1);
+        this.fx.push({ kind: 'bond', name: '攻击奥特曼' });
+        this.logMsg('「攻击奥特曼」：奈克瑟斯累计受到 3 次敌方攻击命中，战术分析 +1');
+      }
+    }
     // 屏障制造器：每场战斗抵挡受到的第一次伤害
     if (
       target === this.v &&
@@ -5061,18 +5447,28 @@ export class Battle {
       dmg = Math.max(1, Math.round(dmg * 0.5));
       if (Array.isArray(sources)) sources.push('第七位奥特兄弟');
     }
-    // 生命的倒计时 / 拉斐尔：机体修整或奥特曼最后一回合时，伤害翻倍或完全免疫
+    // 拉斐尔：免疫光线伤害
+    if (isPlayerTarget && this.passives.raphael && opts.type === 'light') {
+      this.logMsg(`「拉斐尔」：${target.name} 免疫光线伤害`);
+      this.fx.push({ kind: 'assist', name: '拉斐尔', text: '光线伤害无效' });
+      return 0;
+    }
+    // 生命的倒计时：机体燃油只剩 1 格或奥特曼最后一回合时，伤害翻倍
     if (isPlayerTarget && this.countdownActive()) {
-      if (this.passives.raphael) {
-        this.logMsg(`「拉斐尔」：${target.name} 不会受到伤害`);
-        this.fx.push({ kind: 'assist', name: '拉斐尔', text: '伤害无效' });
-        return 0;
-      }
       if (this.passives.lifeCountdown) {
         dmg *= 2;
         if (Array.isArray(sources)) sources.push('生命的倒计时');
         this.logMsg(`「生命的倒计时」：受到的伤害翻倍（${dmg}）`);
       }
+    }
+    // 拉斐尔：受到的物理 / 火力伤害下降 50%
+    if (
+      isPlayerTarget &&
+      this.passives.raphael &&
+      (opts.type === 'physical' || opts.type === 'firepower')
+    ) {
+      dmg = Math.max(1, Math.round(dmg * 0.5));
+      if (Array.isArray(sources)) sources.push('拉斐尔');
     }
     // 冻结：受到的伤害 +25%，不随层数叠加。
     if (target.statuses.freeze) {
@@ -5081,18 +5477,50 @@ export class Battle {
     }
     const hadBlock = (target.block || 0) > 0;
     const canBlock = !opts.pierce && !opts.bond;
-    let blocked = canBlock ? Math.min(target.block, dmg) : 0;
+    // 部分护盾无视：被无视部分不参与本次吸收也不消耗；有效吸收上限 = block - floor(block * pct / 100)。
+    let shieldIgnorePct = Math.max(0, Math.min(100, Number(opts.shieldIgnorePct) || 0));
+    const blockBefore = target.block || 0;
+    // 姬矢准·吉良泽优（进阶）：每回合首次攻击命中拥有护盾的敌人，该次命中额外无视 25% 护盾。
+    // 与卡牌 shieldIgnorePct 相加并封顶 100%；未命中 / 无盾目标不消耗机会。
+    if (
+      !opts.bond &&
+      !opts.assistBonus &&
+      opts.attack &&
+      !opts.counter &&
+      !opts.extraDamage &&
+      !opts.stillGoExtra &&
+      !opts.tacEagleShot &&
+      this.attackCardDamageContext &&
+      !isPlayerTarget &&
+      target &&
+      blockBefore > 0 &&
+      attacker &&
+      (attacker === this.v || attacker === this.tiga) &&
+      this.run.hasBond('himeya_kirazawa') &&
+      this.hasAbility('himeya_kirazawa') &&
+      this.himeyaKirazawaShieldIgnoreTurn !== this.playerTurns
+    ) {
+      shieldIgnorePct = Math.min(100, shieldIgnorePct + 25);
+      this.himeyaKirazawaShieldIgnoreTurn = this.playerTurns;
+      this.fx.push({ kind: 'bond', name: '给你一个忠告', text: '无视护盾 25%' });
+      this.logMsg('「给你一个忠告」：本回合首次攻击命中拥有护盾的敌人，该次命中无视其 25% 护盾');
+    }
+    const availableBlock = canBlock
+      ? Math.max(0, blockBefore - Math.floor((blockBefore * shieldIgnorePct) / 100))
+      : 0;
+    let blocked = canBlock ? Math.min(availableBlock, dmg) : 0;
     // 海豚号协战：致命一击被压低的 5 点
     const saved = opts.attack ? this.tryDolphinSave(target, dmg - blocked) : 0;
     if (saved > 0) {
       dmg = Math.max(1, dmg - saved);
-      blocked = canBlock ? Math.min(target.block, dmg) : 0;
+      blocked = canBlock ? Math.min(availableBlock, dmg) : 0;
     }
     if (canBlock) target.block -= blocked;
     const brokeShield = canBlock && hadBlock && blocked > 0 && target.block <= 0;
     const loss = dmg - blocked;
     const beforeHp = target.hp;
     target.hp -= loss;
+    if (loss > 0) this.markPlayerHpLoss(target, loss);
     // 红凯·我在握着你的手：首次因伤害跌破 30% 时获得 15 护盾
     this.tryHoldingHand(target, beforeHp);
     // 比留间弦人·我也一起去：首次降至 50% 以下时获得反击与力量
@@ -5429,8 +5857,43 @@ export class Battle {
       this.cardHitsThisCard = (this.cardHitsThisCard || 0) + 1;
       this.tryTacEagleShot(target);
     }
+    // 精确的“攻击卡命中”计数：只统计玩家攻击卡本体伤害段，协战/羁绊额外伤害不计。
+    if (
+      opts.attack &&
+      !isPlayerTarget &&
+      attacker &&
+      (attacker === this.v || attacker === this.tiga) &&
+      this.attackCardDamageContext &&
+      !opts.assistBonus &&
+      !opts.bond &&
+      !opts.counter &&
+      !opts.extraDamage &&
+      !opts.stillGoExtra &&
+      !opts.tacEagleShot
+    ) {
+      const map = this.cardHitsByTargetThisCard || (this.cardHitsByTargetThisCard = new Map());
+      map.set(target.uid, (map.get(target.uid) || 0) + 1);
+      // 千树怜·西条凪（进阶）：最后一个燃油回合 / 最后持续回合，每次攻击卡命中恢复当前 actor 1 点耐久。
+      if (
+        this.run.hasBond('chigusa_nagi') &&
+        this.hasAbility('chigusa_nagi') &&
+        (attacker === this.tiga
+          ? !!this.tiga && this.tiga.turnsLeft <= 1
+          : attacker === this.v && this.fuel === 1)
+      ) {
+        const before = attacker.hp;
+        this.heal(attacker, 1);
+        if (attacker.hp > before) {
+          this.fx.push({ kind: 'bond', name: '为了活下去而战斗吧，就算没有明天', text: '耐久 +1' });
+          this.logMsg('「为了活下去而战斗吧，就算没有明天」：攻击卡命中，恢复 1 点耐久');
+        }
+      }
+    }
+    this.tryChesterMetaField(target, opts);
     this.trySilverEagleFormationAssist(target, opts);
     this.tryXigSwordfishSupport(target, opts);
+    this.tryChigusaKirazawaBonus(target, opts, attacker);
+    this.tryHimeyaNegoroBonus(target, opts, attacker);
     return loss;
   }
 
@@ -5443,7 +5906,7 @@ export class Battle {
     const keys = ['poison', 'weak', 'vulnerable', 'imbalance', 'freeze', 'paralyze', 'petrify', 'stun', 'weathering'];
     const had = keys.filter((k) => actor.statuses[k]);
     if (!had.length) return;
-    for (const k of had) delete actor.statuses[k];
+    for (const k of had) this.clearDebuffByKey(actor, k, 'yuriannu');
     this.fx.push({ kind: 'assist', name: '安奴，安奴！' });
     this.logMsg(`「安奴，安奴！」：耐久不足 30%，解除 ${had.length} 个不良状态`);
   }
@@ -5482,11 +5945,23 @@ export class Battle {
   }
 
   heal(target, amount) {
-    if (!target || amount <= 0) return;
+    if (!target || amount <= 0) return 0;
     const before = target.hp;
     target.hp = Math.min(target.maxHp, target.hp + amount);
     const gained = target.hp - before;
-    if (gained > 0) this.fx.push({ kind: 'heal', target: target.uid, amount: gained });
+    if (gained > 0) {
+      this.fx.push({ kind: 'heal', target: target.uid, amount: gained });
+      // 姬矢准·塞拉（进阶）：奈克瑟斯每次在战斗中实际恢复耐久，额外获得实际恢复量 50% 的护盾（向下取整）。
+      if (target === this.tiga && this.run.hasBond('himeya_sera') && this.hasAbility('himeya_sera')) {
+        const shield = Math.floor(gained * 0.5);
+        if (shield > 0) {
+          this.fx.push({ kind: 'bond', name: '这份力量并不是惩罚', text: `护盾 +${shield}` });
+          this.gainBlock(target, shield);
+          this.logMsg(`「这份力量并不是惩罚」：恢复 ${gained} 点耐久，额外获得 ${shield} 点护盾`);
+        }
+      }
+    }
+    return gained;
   }
 
   // 光石息吹：使用恢复耐久的卡牌时触发「地球常识便利贴 / 与你相连 / 即便数万光年」。
@@ -5565,6 +6040,17 @@ export class Battle {
     if ((target === this.v || target === this.tiga) && this.passives.iAmMe) {
       add += (this.run.bonds?.length || 0) + (this.run.bondAbilities?.length || 0);
     }
+    // 千树怜·野野宫瑞生（进阶）：当前 actor 耐久低于 40% 时，本次获得的护盾 +25%。
+    if (
+      (target === this.v || target === this.tiga) &&
+      target === this.actor &&
+      target.maxHp > 0 &&
+      target.hp * 100 < target.maxHp * 40 &&
+      this.run.hasBond('chigusa_nonomiya') &&
+      this.hasAbility('chigusa_nonomiya')
+    ) {
+      add = Math.round(add * 1.25);
+    }
     if (target !== this.v && target !== this.tiga && target.tags?.includes('超古代')) add += 1;
     target.block += add;
     if (target === this.v || target === this.tiga) {
@@ -5574,21 +6060,61 @@ export class Battle {
     this.fx.push({ kind: 'block', target: target.uid, amount: add });
   }
 
+  // 统一清除一种不良状态（整类删除）；只有显式清除路径调用，自然衰减 / 变身硬控移除 / 主动消耗不走这里。
+  clearDebuffByKey(target, key, cause = 'cleanse') {
+    if (!target?.statuses || !((target.statuses[key] || 0) > 0)) return false;
+    if (this.cfg.statuses?.[key]?.type !== 'debuff') return false;
+    delete target.statuses[key];
+    if (target.freshStatuses) target.freshStatuses.delete(key);
+    this.fx.push({ kind: 'cleanse', target: target.uid, status: key });
+    this.logMsg(`解除 ${this.cfg.statuses?.[key]?.name || key}`);
+    this.notifyDebuffCleared(target, key, cause);
+    return true;
+  }
+
+  // “成功清除自身一种不良状态”统一回调（目前用于千树怜·野野宫瑞生普通）。
+  notifyDebuffCleared(target, key, cause = 'cleanse') {
+    if (!target || (target !== this.v && target !== this.tiga)) return false;
+    if (this.cfg.statuses?.[key]?.type !== 'debuff') return false;
+    if (!this.run.hasBond('chigusa_nonomiya')) return false;
+    this.fx.push({ kind: 'bond', name: '我想保护你们', text: '护盾 +6' });
+    this.logMsg('「我想保护你们」：成功清除不良状态，获得 6 点护盾');
+    this.gainBlock(target, 6);
+    return true;
+  }
+
   cleanseOne(target, anyDebuff = false) {
     const keys = anyDebuff
       ? Object.keys(this.cfg.statuses || {}).filter((k) => this.cfg.statuses[k]?.type === 'debuff')
       : ['poison', 'weak', 'vulnerable', 'imbalance', 'freeze', 'paralyze', 'petrify'];
     const key = keys.find((k) => target.statuses[k]);
     if (!key) return null;
-    delete target.statuses[key];
-    this.fx.push({ kind: 'cleanse', target: target.uid, status: key });
-    this.logMsg(`解除 ${this.cfg.statuses[key]?.name || key}`);
-    return key;
+    return this.clearDebuffByKey(target, key, 'cleanse') ? key : null;
   }
 
   addStatus(target, key, amount, opts = {}) {
     if (!target || !key || !amount) return;
     const isPlayerTarget = target === this.v || target === this.tiga;
+    // 千树怜·水原沙罗（进阶）：当前 actor 有光明时，新受到的不良状态层数 / 持续回合 -1，最低 0。
+    // 必须在任何“受到状态”类反应（含吉良普通、星空之鸟等）之前处理；减到 0 视为未成功施加。
+    if (
+      amount > 0 &&
+      isPlayerTarget &&
+      target === this.actor &&
+      this.cfg.statuses?.[key]?.type === 'debuff' &&
+      (target.statuses?.light || 0) > 0 &&
+      this.run.hasBond('chigusa_mizuhara') &&
+      this.hasAbility('chigusa_mizuhara')
+    ) {
+      amount -= 1;
+      if (amount <= 0) {
+        this.fx.push({ kind: 'status_block', target: target.uid, status: key });
+        this.logMsg(
+          `「想要跨越恐惧所需要的情感，并不是憎恨」：${this.cfg.statuses?.[key]?.name || key} 减少至 0，未生效`
+        );
+        return;
+      }
+    }
     // 迫水真吾·一起去吧：获得能源时，额外获得 1 层
     if (key === 'energy' && amount > 0 && isPlayerTarget && this.passives.together) amount += 1;
     // 千树怜·普罗米修斯之子：不会受到情报透明的影响
@@ -5773,6 +6299,13 @@ export class Battle {
         if (amount <= 0) return;
       }
     }
+    // 层数上限（如终极射线充能 maxStacks:1）：已达上限时不再叠加，也不重复触发本次获得相关后续效果。
+    const maxStacks = Number(this.cfg.statuses?.[key]?.maxStacks) || 0;
+    if (maxStacks > 0 && amount > 0) {
+      const cur = target.statuses[key] || 0;
+      amount = Math.max(0, Math.min(amount, maxStacks - cur));
+      if (amount <= 0) return;
+    }
     target.statuses[key] = (target.statuses[key] || 0) + amount;
     if (target.statuses[key] <= 0) delete target.statuses[key];
     // 明日见奏大·勇敢的战士啊：攻击卡成功施加不良状态时获得 1 点能量（每张攻击卡最多一次）。
@@ -5947,6 +6480,30 @@ export class Battle {
     ) {
       this.tryZatCondorPoison(target);
     }
+    // 千树怜·孤门一辉（普通）：按实际新增的 light 持续回合累计（变身继承的不算），每满 4 回合 +1 层能源。
+    if (key === 'light' && amount > 0 && isPlayerTarget && this.run.hasBond('chigusa_komon')) {
+      this.chigusaKomonLightTurnCount += amount;
+      while (this.chigusaKomonLightTurnCount >= 4) {
+        this.chigusaKomonLightTurnCount -= 4;
+        this.addStatus(target, 'energy', 1);
+        this.fx.push({ kind: 'bond', name: '光或许是人们托付的希望' });
+        this.logMsg('「光或许是人们托付的希望」：累计获得 4 回合光明，能源 +1');
+      }
+    }
+    // 千树怜·吉良泽优（普通）：每次成功受到不良状态后 +1 层战术分析，每回合最多 1 次。
+    // 位于所有免疫 / 抵抗 / 水原减到 0 等提前返回之后，只有实际施加成功才会到达这里。
+    if (
+      isPlayerTarget &&
+      amount > 0 &&
+      this.cfg.statuses?.[key]?.type === 'debuff' &&
+      this.run.hasBond('chigusa_kirazawa') &&
+      this.chigusaKirazawaAnalysisTurn !== this.playerTurns
+    ) {
+      this.chigusaKirazawaAnalysisTurn = this.playerTurns;
+      this.addStatus(target, 'power_draw', 1);
+      this.fx.push({ kind: 'bond', name: '不自由的鸟' });
+      this.logMsg('「不自由的鸟」：成功受到不良状态，战术分析 +1');
+    }
   }
 
   // 反击持续到敌方攻击结束：敌方阶段之后再减 1 层。
@@ -6002,20 +6559,16 @@ export class Battle {
     const weathered = !!target.statuses.weathering;
     let dmg = weathered ? p * 2 : p;
     const isPlayerTarget = target === this.v || target === this.tiga;
-    // 生命的倒计时 / 拉斐尔：机体修整或奥特曼最后一回合
+    // 生命的倒计时：机体燃油只剩 1 格或奥特曼最后一回合
     if (isPlayerTarget && this.countdownActive()) {
-      if (this.passives.raphael) {
-        dmg = 0;
-        this.logMsg(`「拉斐尔」：${target.name} 不会受到炙蚀伤害`);
-      } else if (this.passives.lifeCountdown) {
-        dmg *= 2;
-        this.logMsg('「生命的倒计时」：炙蚀伤害翻倍');
-      }
+      dmg *= 2;
+      this.logMsg('「生命的倒计时」：炙蚀伤害翻倍');
     }
     if (dmg > 0) {
       this.logMsg(`${target.name} 受到 ${dmg} 点炙蚀${weathered ? '（风化翻倍）' : ''}`);
       const beforeHp = target.hp;
       target.hp -= dmg;
+      this.markPlayerHpLoss(target, dmg);
       this.tryHoldingHand(target, beforeHp);
       this.tryBlazarRage(target, beforeHp);
       this.tryNeosCourage(target);
@@ -6135,6 +6688,13 @@ export class Battle {
         this.logMsg(`「${this.cfg.statuses?.[k]?.name || k}」在变身时解除，不会带进光之巨人`);
       }
     }
+    // 机体专属状态（如终极射线充能）：变身时清除，不继承给光之巨人。
+    for (const k of Object.keys(carried)) {
+      if (this.cfg.statuses?.[k]?.clearOnTransform) {
+        delete carried[k];
+        this.logMsg(`「${this.cfg.statuses?.[k]?.name || k}」在变身时清除，不会带进光之巨人`);
+      }
+    }
     if (Object.keys(carried).length) {
       this.tiga.statuses = carried;
       const names = Object.keys(carried)
@@ -6143,7 +6703,11 @@ export class Battle {
       this.logMsg(`${this.labels.mech}状态继承：${names}`);
     }
     if (this.v?.freshStatuses?.size) {
-      this.tiga.freshStatuses = new Set(this.v.freshStatuses);
+      const fresh = new Set(this.v.freshStatuses);
+      for (const k of Object.keys(this.cfg.statuses || {})) {
+        if (this.cfg.statuses[k]?.clearOnTransform) fresh.delete(k);
+      }
+      if (fresh.size) this.tiga.freshStatuses = fresh;
     }
     if (this.v) {
       this.v.statuses = {};
@@ -6612,6 +7176,19 @@ export class Battle {
           this.logMsg(`${this.v.name} 未能闪避「${m.name}」`);
         }
       }
+      // 千树怜·西条凪（普通）：当前 actor 耐久低于 50% 时，整次敌方攻击额外 10% 闪避（既有一次性闪避先结算）。
+      if (
+        !dodgedAttack &&
+        target === this.actor &&
+        target.maxHp > 0 &&
+        target.hp * 100 < target.maxHp * 50 &&
+        this.run.hasBond('chigusa_nagi') &&
+        this.rng.next() < 0.1
+      ) {
+        dodgedAttack = true;
+        this.fx.push({ kind: 'assist', id: 'chigusa_nagi', name: '强迫回避', text: '闪避' });
+        this.logMsg(`「强迫回避」：${target.name} 闪避了「${m.name}」`);
+      }
       if (!dodgedAttack) {
       // 伊初光弘·只会说些冠冕堂皇的话（进阶）：整次多段攻击判定一次，40% 得 5 护盾
       if (
@@ -6648,7 +7225,7 @@ export class Battle {
         this.dealDamage(target, Math.max(1, d), {
           attack: true,
           attacker: e,
-          type: 'physical',
+          type: dtype,
           crit,
           singleHit: (m.times || 1) === 1,
           multiHit: (m.times || 1) > 1,
@@ -6774,13 +7351,41 @@ export class Battle {
   }
 
   finish() {
+    if (this.finishSettled) return this.phase;
     this.clearSilverEagleMark();
     this.run.vehicleHp = Math.max(0, this.v.hp);
     // 夜袭队机体：奥特曼耐久跨战斗继承（只有第三 / 四幕最终 boss 战会在变身前回满）。
     if (this.tiga && this.mech?.fuelTransform) {
       this.run.ultraHp = Math.max(0, Math.min(this.tiga.maxHp, this.tiga.hp));
     }
+    if (this.phase === 'won') this.applyVictoryUltraHeals();
+    if (this.phase === 'won' || this.phase === 'lost') this.finishSettled = true;
     return this.phase;
+  }
+
+  // 胜利后的奈克瑟斯治疗：各触发条件以治疗前的胜利快照判定，按固定顺序结算。
+  // 顺序：T4 机体阶段 3% → 千树孤门进阶奥特曼阶段 4% → 千树海本普通快照 <50% 的 2%。
+  applyVictoryUltraHeals() {
+    // 治疗前胜利快照：海本普通的 <50% 阈值必须用这个值，不能被前面的治疗抬高。
+    const victoryUltraHp = this.run.ultraHp;
+    const ultraMaxHp = this.run.tigaMaxHp;
+    // T4 加油！：仅机体阶段获胜（未进入奥特曼形态）恢复 3% 最大耐久。
+    if (!this.tiga && this.assistId() === 'chester_cheer') {
+      this.run.healUltraPct(3);
+    }
+    // 千树怜·孤门一辉（进阶）：仅奥特曼阶段获胜后恢复 4% 最大耐久。
+    if (this.tiga && this.run.hasBond('chigusa_komon') && this.hasAbility('chigusa_komon')) {
+      this.run.healUltraPct(4);
+    }
+    // 千树怜·海本隼人（普通）：同步后的胜利快照已初始化且低于 50% 时恢复 2% 最大耐久。
+    if (
+      this.run.hasBond('chigusa_umimoto') &&
+      victoryUltraHp != null &&
+      ultraMaxHp > 0 &&
+      victoryUltraHp * 100 < ultraMaxHp * 50
+    ) {
+      this.run.healUltraPct(2);
+    }
   }
 
   logMsg(text) {

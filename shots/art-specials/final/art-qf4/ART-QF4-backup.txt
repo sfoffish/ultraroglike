@@ -1,0 +1,24 @@
+﻿✔ 备份 key 与版本常量 (1.0515ms)
+✔ 导出 → 解析：meta、本局 run、rescue pending 与每日签到完整往返 (3.0819ms)
+✔ 导出 → 解析：关底奖励 pending 可恢复，摘要标明待领取 (0.6378ms)
+✔ meta 可以没有 daily；buildBackup 会规范化 meta (0.142ms)
+✔ 严格校验：格式、版本、顶层结构与 meta 字段 (0.9392ms)
+✔ 严格校验：daily 可缺，但存在时五个字段必须完整合法 (0.7832ms)
+✔ 严格校验：本局 run 的版本、引用与地图必须可恢复 (3.1681ms)
+✔ 严格校验：pending 只允许 rescue / reward 两种形状，且 reward 必须能对上当前地图节点 (2.2896ms)
+✔ 摘要同时覆盖 meta 与当前本局，并提示缺失的存档 (0.1973ms)
+✔ readStoredState：读取、空存档与损坏数据 (0.3911ms)
+✔ applyBackup：成功替换 meta 与本局；meta-only 备份清除本局 (0.7438ms)
+✔ applyBackup：写入失败回滚两把 key；写入后被静默改坏也能回滚 (0.5894ms)
+✔ applyBackup：meta-only 导入失败也会把旧本局恢复；完全不支持存储时明确报错 (0.3261ms)
+✔ importBackupText：校验、写入一步完成；校验失败不会触碰本地存档 (0.3889ms)
+✔ 界面入口：js/ui/screens/backup.js 导出 openBackup(app) (1.5299ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 98.927
+

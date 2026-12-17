@@ -1,0 +1,34 @@
+{
+  "baseline_ids": 11,
+  "images": 11,
+  "unchanged_ids": [
+    "abylock_missile",
+    "delac_cannon",
+    "full_salvo",
+    "hyper_strike_vanisher",
+    "mega_cannon_vanisher",
+    "strike_vanisher",
+    "ultimate_vanisher_charge",
+    "ultimate_vanisher_shot"
+  ],
+  "replaced": {
+    "hawk_air_combine": {
+      "old": "5de21fa8d81d",
+      "new": "1a81137cf3a1",
+      "backup": "card_art_samples/hawk/legacy_hawk_air_combine.png",
+      "backup_equals_old": true
+    },
+    "tornado": {
+      "old": "ebb31ff13069",
+      "new": "a9fe6b7ff891",
+      "backup": "card_art_samples/legacy-guts/legacy_tornado.png",
+      "backup_equals_old": true
+    },
+    "tornado_three": {
+      "old": "cbc1cdc2e985",
+      "new": "5cb64fdf95eb",
+      "backup": "card_art_samples/legacy-guts/legacy_tornado_three.png",
+      "backup_equals_old": true
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "comparison_baseline": "CHESTER 基线 commit 7516432（唯一可用于区分既有 WIP 的提交）",
+  "counts": {
+    "cards": 247,
+    "withArt": 121,
+    "assetsArtPng": 121,
+    "completed": 68,
+    "blocked": 7
+  },
+  "cardFieldDiffsVsChesterBaseline": {
+    "total": 63,
+    "artFieldDiffs": 57,
+    "artFieldIds": [
+      "aerial_flip",
+      "amoeba_overflow",
+      "auto_pilot",
+      "box_missile",
+      "entasia_cannon",
+      "exj_freeze",
+      "exj_heat",
+      "falcon_armament",
+      "grapple",
+      "gyuvern_cannon",
+      "hawk_alpha_beam",
+      "hawk_beta_cannon",
+      "hawk_emerium",
+      "hawk_gamma_rocket",
+      "hawk_high_laser",
+      "hawk_missile",
+      "hawk_precision",
+      "hawk_separate",
+      "heat_ray",
+      "heavy_anesthetic",
+      "laser_rocket",
+      "mac2_combine",
+      "mac2_laser_missile",
+      "marin_burst",
+      "mars133_hoist",
+      "max_cannon",
+      "napalm",
+      "neo_max_cannon",
+      "photon_beam",
+      "photon_engine",
+      "red_flash",
+      "rocket_barrage",
+      "self_destruct",
+      "silver_eagle_dash",
+      "silver_eagle_joint",
+      "silver_eagle_lure",
+      "silver_eagle_merge",
+      "silver_eagle_split",
+      "silver_eagle_tactic",
+      "spark8_cover",
+      "spark_cannon",
+      "special_laser",
+      "sssp_private_car",
+      "supersonic",
+      "three_body",
+      "ugm_monster_analysis",
+      "ugm_mothership_repair",
+      "ugm_spark_ray",
+      "un105x_bomb",
+      "uranium_load",
+      "warhead",
+      "water_jet",
+      "xig_light",
+      "xio_particle_shot",
+      "xio_scan",
+      "xio_tactical_strike",
+      "xio_ultimate_particle"
+    ],
+    "nonArtDiffs": [
+      {
+        "id": "strong_beam",
+        "field": "text",
+        "kind": "non_art"
+      },
+      {
+        "id": "strong_beam",
+        "field": "effects",
+        "kind": "non_art"
+      },
+      {
+        "id": "twin_cannon",
+        "field": "text",
+        "kind": "non_art"
+      },
+      {
+        "id": "twin_cannon",
+        "field": "effects",
+        "kind": "non_art"
+      },
+      {
+        "id": "detonator",
+        "field": "cost",
+        "kind": "non_art"
+      },
+      {
+        "id": "hurricane_fan",
+        "field": "cost",
+        "kind": "non_art"
+      }
+    ],
+    "nonArtNote": "仅 BAL-Q1 四张数值卡（strong_beam/twin_cannon/detonator/hurricane_fan）的 6 个字段，属既有外部 WIP；无其他非 art 字段改动"
+  },
+  "mechFieldDiffsVsChesterBaseline": [
+    {
+      "id": "jet_vtol",
+      "field": "assist"
+    }
+  ],
+  "mechDiffNote": "仅 BAL2-Q jet_vtol.assist（25%→5%），属既有外部 WIP；无其他机体字段改动",
+  "artWiring": {
+    "allArtFilesExist": true,
+    "blockedHaveNoArt": true,
+    "duplicateArtPaths": [],
+    "externalArtPaths": 0
+  },
+  "artCounts": {
+    "total121": true,
+    "why": "64 张旧 art（11 特有 + 53 常规/其他）+ 57 张新接线 = 121"
+  },
+  "expected68_7": {
+    "completed": 68,
+    "blocked": 7,
+    "ok": true
+  }
+}

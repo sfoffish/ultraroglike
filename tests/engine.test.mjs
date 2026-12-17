@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildDatabase, cardView, mechVariants, menuHeroOptions, ultraFor, ultraByName } from '../js/core/data.js';
+import { buildDatabase, cardView, mechFor, mechVariants, menuHeroOptions, ultraFor, ultraByName } from '../js/core/data.js';
 import { Rng } from '../js/core/rng.js';
 import { generateActMap } from '../js/core/mapgen.js';
 import { Battle } from '../js/core/battle.js';
@@ -94,6 +94,27 @@ function withRaidMech(fn) {
   }
 }
 
+// 切斯特变身测试用内存替身：临时注册单形态模板并给两位主角挂上 ultra，结束恢复；不写正式配置。
+function withTestNexusUltra(fn) {
+  const key = 'test_nexus_standin';
+  const hadTemplate = Object.prototype.hasOwnProperty.call(db.config, key);
+  const prevTemplate = db.config[key];
+  const hosts = ['himeya_jun', 'chigusa_ren'].map((id) => db.config.protagonists.find((p) => p.id === id));
+  const prev = hosts.map((p) => ({ p, ultra: p.ultra }));
+  db.config[key] = { ...db.config.ultraman, name: '测试替身·奈克瑟斯' };
+  for (const { p } of prev) p.ultra = key;
+  try {
+    return fn({ key, template: db.config[key] });
+  } finally {
+    for (const { p, ultra } of prev) {
+      if (ultra === undefined) delete p.ultra;
+      else p.ultra = ultra;
+    }
+    if (hadTemplate) db.config[key] = prevTemplate;
+    else delete db.config[key];
+  }
+}
+
 // 异生兽暂时还没有正式怪兽；测试时临时挂一只，验证死亡积蓄与下一只登场兑现。
 function withSpaceBeastEnemy(fn) {
   const base = db.enemies.get('gorzan');
@@ -122,7 +143,7 @@ const spaceBeastEncounter = (enemies = ['test_space_beast']) => ({
 test('模板可加载且无校验警告', () => {
   assert.equal(db.warnings.length, 0, db.warnings.join('\n'));
   assert.ok(db.cardList.length >= 20);
-  assert.equal(db.bondList.length, 63, '原 57 位羁绊 + 高山我梦 6 位');
+  assert.equal(db.bondList.length, 75, '高山我梦 6 位 + 姬矢准 / 千树怜线 12 位');
   assert.equal(db.acts.length, 16, '四条剧本各四幕');
   assert.ok(db.encounters.find((e) => e.kind === 'final'));
 });
@@ -2692,7 +2713,7 @@ test('乡秀树的五条被动', () => {
   // 向勇敢的MAT战士致敬：燃油将尽 / 奥特曼最后一回合，卡费降到 1
   const { b } = newBattle(340, { passives: ['mat_salute'] });
   const inst = { uid: 'x', id: 'hurricane_fan', mode: 'vehicle' };
-  assert.equal(b.costOf(inst), 2, '平时 2 费');
+  assert.equal(b.costOf(inst), 3, '平时 3 费');
   b.fuel = 1;
   assert.equal(b.costOf(inst), 1);
   b.fuel = 3;
@@ -3550,7 +3571,7 @@ test('早田进四机：屏障 / 麻醉弹 / 火星133 / 鱼雷支援', () => {
   assert.equal(miniFoe.maxHp - miniFoe.hp, 3, '开场掉 3 点');
   assert.equal(miniFoe.statuses.stun, undefined, '没 roll 中就不眩晕');
 
-  // 喷气威托·火星133：多段卡每段 25% 追击 4 点
+  // 喷气威托·火星133：多段卡每段 5% 追击 4 点
   const jet = newBattle(602, { protagonist: 'hayata', mechId: 'jet_vtol' }).b;
   const jetFoe = jet.enemies[0];
   jetFoe.hp = 200;
@@ -3574,6 +3595,20 @@ test('早田进四机：屏障 / 麻醉弹 / 火星133 / 鱼雷支援', () => {
   space.rng.next = () => 0; // 三段全中，无暴击（暴击已关）
   space.playCard(space.piles.hand.findIndex((c) => c.id === 'vulcan'), spaceFoe.uid);
   assert.equal(space.v.statuses.firepower, 11, '火神炮 (6+8)×3 超过 25，炮火 +3');
+});
+
+test('喷气威托·火星133：追击概率 5% 边界（rng 0.04 触发、0.05 不触发），仍为 4 点物理伤害', () => {
+  const probe = (roll) => {
+    const { b } = newBattle(605, { protagonist: 'hayata', mechId: 'jet_vtol', passives: [] });
+    const foe = b.enemies[0];
+    Object.assign(foe, { hp: 100, maxHp: 100, def: 0, block: 0, statuses: {}, tags: [] });
+    b.rng.next = () => roll;
+    b.takeFx();
+    b.tryMars133(foe);
+    return { loss: 100 - foe.hp, fired: b.fx.some((f) => f.id === 'mars133') };
+  };
+  assert.deepEqual(probe(0.04), { loss: 4, fired: true }, '0.04×100=4 < 5，触发 4 点物理追击');
+  assert.deepEqual(probe(0.05), { loss: 0, fired: false }, '0.05×100=5 >= 5，不触发');
 });
 
 test('早田进特有卡：私车公用 / 强效麻醉弹 / 吊装 / 火花8号', () => {
@@ -4991,16 +5026,21 @@ test('千树怜·普罗米修斯之子：免疫情报透明', () => {
   assert.equal(b.tiga.statuses.intel, undefined);
 });
 
-test('千树怜·生命的倒计时：修整 / 最后一回合受伤翻倍，其余时候物理 +5', () => {
+test('千树怜·生命的倒计时：燃油剩 1 格 / 最后一回合受伤翻倍，其余时候物理 +5', () => {
   const { b } = newBattle(1011, { passives: ['life_countdown'] });
   const foe = b.enemies[0];
   foe.def = 0;
+  b.fuel = 2;
   assert.equal(b.vehicleDamage(10, foe, 'physical'), 15, '平时物理 +5');
+  b.fuel = 1;
+  b.v.hp = 100;
+  assert.equal(b.vehicleDamage(10, foe, 'physical'), 10, '燃油只剩 1 格时物理不再 +5');
+  const loss = b.dealDamage(b.v, 10, { attack: true, attacker: foe });
+  assert.equal(loss, 20, '燃油只剩 1 格时受到的伤害翻倍');
+  b.fuel = 0;
   b.refueling = true;
   b.v.hp = 100;
-  assert.equal(b.vehicleDamage(10, foe, 'physical'), 10, '修整时物理不再 +5');
-  const loss = b.dealDamage(b.v, 10, { attack: true, attacker: foe });
-  assert.equal(loss, 20, '修整时受到的伤害翻倍');
+  assert.equal(b.dealDamage(b.v, 10, { attack: true, attacker: foe }), 10, '旧的修整状态不再触发');
   b.refueling = false;
 
   b.transform();
@@ -5025,14 +5065,50 @@ test('千树怜·星空之鸟欲渡大洋：每次被施加不良状态获得 10
   assert.equal(b.v.statuses.crit_up, 20, '增益不触发');
 });
 
-test('千树怜·拉斐尔：修整 / 最后一回合不会受到伤害', () => {
+test('千树怜·拉斐尔：光线伤害免疫，物理 / 火力伤害减半', () => {
   const { b } = newBattle(1014, { passives: ['raphael'] });
-  b.refueling = true;
-  const loss = b.dealDamage(b.v, 50, { attack: true, attacker: b.enemies[0] });
-  assert.equal(loss, 0);
+  const attacker = b.enemies[0];
+  const hit = (target, type, amount) => {
+    target.hp = target.maxHp;
+    target.block = 0;
+    return b.dealDamage(target, amount, { attack: true, type, attacker });
+  };
+  assert.equal(hit(b.v, 'light', 50), 0, '光线伤害免疫');
   assert.equal(b.v.hp, b.v.maxHp);
-  b.refueling = false;
-  assert.equal(b.dealDamage(b.v, 10, { attack: true, attacker: b.enemies[0] }), 10);
+  assert.equal(hit(b.v, 'physical', 50), 25, '物理伤害减半');
+  assert.equal(hit(b.v, 'firepower', 50), 25, '火力伤害减半');
+  assert.equal(hit(b.v, 'physical', 9), 5, '9 点物理 → 5 点（四舍五入）');
+
+  // 新效果无条件触发：不会因燃油 / 最后一回合而变成完全免伤。
+  b.fuel = 1;
+  assert.equal(hit(b.v, 'physical', 50), 25, '燃油只剩 1 格时仍只减免 50%');
+  b.fuel = 3;
+
+  // 敌方实际光线招式也必须被识别为光线伤害。
+  const foe = b.enemies[0];
+  foe.statuses = {};
+  foe.move = { id: 'test_light', name: '测试光线', intent: 'attack', damage: 20, damageType: 'light' };
+  foe.plans = [foe.move];
+  b.rng.next = () => 0.99;
+  b.v.hp = b.v.maxHp;
+  b.v.block = 0;
+  const hpBefore = b.v.hp;
+  b.enemyAct(foe);
+  assert.equal(b.v.hp, hpBefore, '敌方光线招式被免疫');
+
+  // 旧拉斐尔对炙蚀的免疫已移除：炙蚀不属于光线 / 物理 / 火力。
+  b.v.statuses.poison = 3;
+  b.v.hp = 100;
+  b.tickPoison(b.v);
+  assert.equal(b.v.hp, 97, '炙蚀不受拉斐尔影响');
+
+  // 奥特曼形态同样生效，且不要求最后一回合。
+  b.transform();
+  b.tiga.turnsLeft = 3;
+  b.tiga.hp = b.tiga.maxHp;
+  assert.equal(hit(b.tiga, 'light', 50), 0, '奥特曼形态免疫光线');
+  assert.equal(hit(b.tiga, 'physical', 50), 25, '奥特曼形态物理减半');
+  assert.equal(hit(b.tiga, 'firepower', 50), 25, '奥特曼形态火力减半');
 });
 
 test('东马快斗·共同作战的青年：获得 / 升级羁绊恢复 5% 最大耐久', () => {
@@ -6815,7 +6891,7 @@ test('比留间弦人：五条被动文案与解锁配置已入库', () => {
   }
   assert.equal(db.config.passiveInfo.quick_escape.name, '快往这边逃！');
   assert.equal(db.config.passiveInfo.ore_ga_iku.name, '我去解决');
-  assert.equal(db.config.passiveInfo.firdran.name, '法多兰');
+  assert.equal(db.config.passiveInfo.firdran.name, '法多兰装甲');
   assert.equal(db.config.passiveInfo.together_with_blazar.name, '上吧，布莱泽！');
   assert.equal(db.config.passiveInfo.i_go_too.name, '我也一起去');
 });
@@ -6913,7 +6989,7 @@ test('朝日胜人：五条被动文案与解锁配置已入库', () => {
   assert.equal(db.config.passiveInfo.how_could_i_lose.name, '怎么会认输');
   assert.equal(db.config.passiveInfo.power_of_heart.name, '心的力量');
   assert.equal(db.config.passiveInfo.i_have_courage_too.name, '我也是有勇气的');
-  assert.equal(db.config.passiveInfo.believe_own_strength.name, '你已经可以相信自己的力量了');
+  assert.equal(db.config.passiveInfo.believe_own_strength.name, '相信自己的力量');
 });
 
 test('朝日胜人·爱好干净：回合开始时没有减益状态获得 4 点护盾', () => {
@@ -7545,7 +7621,7 @@ test('北岛哲也：开局力量与炮火卡 / 北岛在旁边联动', () => {
 
 test('乡秀树与北斗星司：四阶机体路线、机体卡组与专属卡配置', () => {
   const mechs = new Map(db.config.mechs.map((m) => [m.id, m]));
-  assert.equal(db.config.mechs.length, 48, '原 44 台 + 高山我梦四阶机体');
+  assert.equal(db.config.mechs.length, 52, '原 48 台 + 切斯特四阶机体');
   assert.deepEqual(
     db.config.protagonists.find((p) => p.id === 'go_hideki').mechs,
     ['mat_jiro', 'mat_airo1', 'mat_airo_space', 'mat_airo2']
@@ -8132,7 +8208,7 @@ test('鹰号：联排火箭弹转火、北斗溢出与银鲨炮充能', () => {
 
 test('东光太郎与凤源：四阶机体路线、机体卡组与专属卡配置', () => {
   const mechs = new Map(db.config.mechs.map((m) => [m.id, m]));
-  assert.equal(db.config.mechs.length, 48, '原 44 台 + 高山我梦四阶机体');
+  assert.equal(db.config.mechs.length, 52, '原 48 台 + 切斯特四阶机体');
   assert.deepEqual(
     db.config.protagonists.find((p) => p.id === 'higashi_kotaro').mechs,
     ['zat_andromeda', 'zat_tsubame', 'zat_condor', 'zat_whale']
@@ -9902,4 +9978,1769 @@ test('异生兽：被召唤登场时也会兑现积蓄', () => {
       delete db.config.tags[tagName];
     }
   });
+});
+
+// ---------- 切斯特机体 / 专属卡 / 充能状态（CHESTER E1） ----------
+
+function chesterBattle(seed, protagonist, mechId, extra = {}) {
+  return newBattle(seed, { protagonist, mechId, passives: [], ...extra });
+}
+
+function plainFoe(b, patch = {}) {
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 0, statuses: {}, tags: [] }, patch);
+  return e;
+}
+
+function giveHand(b, ids) {
+  b.piles.hand = ids.map((id, i) => ({ uid: `chand${i}`, id, mode: 'vehicle' }));
+  b.v.energy = 99;
+}
+
+const CHESTER_IDS = [
+  'chester_assault',
+  'chester_combine',
+  'chester_mega_cannon',
+  'chester_hyper_strike',
+];
+
+test('切斯特数据契约：四机体、六卡、充能状态、T4 loadout，正式配置无奈克瑟斯模板且两位仍锁定', () => {
+  const cfg = db.config;
+  const himeya = cfg.protagonists.find((p) => p.id === 'himeya_jun');
+  const chigusa = cfg.protagonists.find((p) => p.id === 'chigusa_ren');
+  for (const p of [himeya, chigusa]) {
+    assert.equal(p.locked, true);
+    assert.equal(p.enabled, false);
+    assert.equal(p.lockNote, '内容制作中');
+    assert.equal(p.ultra, undefined, '不得设置正式 ultra');
+    assert.deepEqual(p.mechs, CHESTER_IDS);
+  }
+  assert.ok(!['nexus', 'nexus_red', 'nexus_blue'].some((k) => k in cfg), '正式 config 无 nexus 模板');
+  assert.equal(ultraByName(db, himeya.ultraman), null, '红色青年模板未注册');
+  assert.equal(ultraByName(db, chigusa.ultraman), null, '蓝色青年模板未注册');
+  assert.ok(!Object.keys(cfg).some((k) => /nexus/i.test(k)), '正式 config 无 nexus 键');
+
+  const expected = {
+    chester_assault: {
+      name: '突击型切斯特',
+      assist: 'chester_meta_field',
+      maxHp: 155,
+      energy: 3,
+      fuelBase: 3,
+      glyph: '切',
+      deck: ['vulcan', 'vulcan', 'vulcan', 'evade', 'evade', 'evade', 'laser', 'laser', 'missile', 'abylock_missile'],
+      special: ['abylock_missile'],
+    },
+    chester_combine: {
+      name: '突击型切斯特·合体',
+      assist: 'chester_memory_clear',
+      maxHp: 180,
+      energy: 3,
+      fuelBase: 3,
+      glyph: '合',
+      deck: ['vulcan', 'vulcan', 'evade', 'evade', 'evade', 'laser', 'laser', 'missile', 'strike_vanisher', 'strike_vanisher'],
+      special: ['strike_vanisher'],
+    },
+    chester_mega_cannon: {
+      name: '百万加农炮切斯特',
+      assist: 'chester_precog',
+      maxHp: 205,
+      energy: 4,
+      fuelBase: 4,
+      glyph: '百',
+      deck: ['vulcan', 'vulcan', 'evade', 'evade', 'laser', 'laser', 'missile', 'missile', 'mega_cannon_vanisher', 'mega_cannon_vanisher'],
+      special: ['mega_cannon_vanisher'],
+    },
+    chester_hyper_strike: {
+      name: '超高音速强击型切斯特',
+      assist: 'chester_cheer',
+      maxHp: 230,
+      energy: 4,
+      fuelBase: 4,
+      glyph: '强',
+      deck: ['vulcan', 'vulcan', 'evade', 'evade', 'laser', 'laser', 'missile', 'missile', 'hyper_strike_vanisher', 'hyper_strike_vanisher'],
+      special: ['hyper_strike_vanisher'],
+    },
+  };
+  for (const [id, want] of Object.entries(expected)) {
+    const m = cfg.mechs.find((x) => x.id === id);
+    assert.ok(m, id);
+    assert.equal(m.name, want.name);
+    assert.equal(m.maxHp, want.maxHp);
+    assert.equal(m.energy, want.energy);
+    assert.equal(m.draw, 5);
+    assert.equal(m.fuelBase, want.fuelBase);
+    assert.equal(m.glyph, want.glyph);
+    assert.equal(m.fuelTransform, true);
+    assert.equal(m.assist?.id, want.assist);
+    assert.deepEqual(m.deck, want.deck);
+    assert.deepEqual(m.special, want.special);
+    assert.equal(m.art, undefined, '本轮无机身立绘');
+  }
+
+  const t4 = cfg.mechs.find((x) => x.id === 'chester_hyper_strike');
+  const hDeck = ['vulcan', 'vulcan', 'evade', 'evade', 'laser', 'laser', 'missile', 'missile', 'ultimate_vanisher_charge', 'ultimate_vanisher_shot'];
+  const cDeck = ['vulcan', 'vulcan', 'evade', 'evade', 'laser', 'laser', 'missile', 'missile', 'hyper_strike_vanisher', 'hyper_strike_vanisher'];
+  assert.deepEqual(t4.loadouts.himeya_jun, {
+    deck: hDeck,
+    special: ['ultimate_vanisher_charge', 'ultimate_vanisher_shot'],
+  });
+  assert.deepEqual(t4.loadouts.chigusa_ren, {
+    deck: cDeck,
+    special: ['hyper_strike_vanisher'],
+  });
+  assert.deepEqual(t4.deck, cDeck, 'T4 顶层 fallback 取千树怜版');
+  assert.deepEqual(t4.special, ['hyper_strike_vanisher']);
+
+  const status = cfg.statuses.ultimate_ray_charge;
+  assert.ok(status);
+  assert.equal(status.name, '终极射线充能');
+  assert.equal(status.type, 'buff');
+  assert.equal(status.decay, false);
+  assert.equal(status.maxStacks, 1);
+  assert.equal(status.clearOnTransform, true);
+
+  const cardExpect = {
+    abylock_missile: { name: '阿比洛克导弹', cost: 2, type: 'attack', damageType: 'firepower' },
+    strike_vanisher: { name: '突击射线', cost: 2, type: 'attack', damageType: 'light' },
+    mega_cannon_vanisher: { name: '百万加农突击射线', cost: 3, type: 'attack', damageType: 'light' },
+    ultimate_vanisher_charge: { name: '终极射线充能', cost: 1, type: 'skill' },
+    ultimate_vanisher_shot: { name: '终极射线射击', cost: 3, type: 'attack', damageType: 'light' },
+    hyper_strike_vanisher: { name: '超级突入射击', cost: 2, type: 'attack', damageType: 'light' },
+  };
+  for (const [id, want] of Object.entries(cardExpect)) {
+    const c = db.cards.get(id);
+    assert.ok(c, id);
+    assert.equal(c.mode, 'vehicle');
+    assert.equal(c.exhaust, undefined, `${id} 非消耗`);
+    assert.equal(c.name, want.name);
+    assert.equal(c.cost, want.cost);
+    assert.equal(c.type, want.type);
+    assert.equal(c.damageType, want.damageType);
+  }
+  assert.equal(db.cards.get('mega_cannon_vanisher').effects[0].shieldIgnorePct, 50);
+  assert.equal(db.cards.get('ultimate_vanisher_shot').effects[0].boostIfSelfStatus, 'ultimate_ray_charge');
+  assert.equal(db.cards.get('ultimate_vanisher_shot').effects[0].boostAmount, 55);
+  assert.equal(db.cards.get('abylock_missile').effects[1].requireAllHits, true);
+});
+
+test('mechFor 与 Run：T4 loadout 解析、fromJSON 回退、supplyOptions 封禁全部 loadout special', () => {
+  const cfg = db.config;
+  const raw = cfg.mechs.find((m) => m.id === 'chester_hyper_strike');
+  const himeya = mechFor(db, 'chester_hyper_strike', 'himeya_jun');
+  const chigusa = mechFor(db, 'chester_hyper_strike', 'chigusa_ren');
+  const custom = mechFor(db, 'chester_hyper_strike', 'custom');
+  assert.deepEqual(himeya.special, ['ultimate_vanisher_charge', 'ultimate_vanisher_shot']);
+  assert.deepEqual(chigusa.special, ['hyper_strike_vanisher']);
+  assert.deepEqual(custom.deck, chigusa.deck, '未知主角回落到顶层千树怜版');
+  assert.deepEqual(custom.special, chigusa.special);
+  assert.equal(mechFor(db, 'test_unknown_mech', 'himeya_jun'), null);
+  assert.deepEqual(raw.special, ['hyper_strike_vanisher'], 'mechFor 不修改原始配置');
+
+  const runH = new Run(db, 21, { protagonist: 'himeya_jun', mechId: 'chester_hyper_strike', passives: [] });
+  const runC = new Run(db, 22, { protagonist: 'chigusa_ren', mechId: 'chester_hyper_strike', passives: [] });
+  assert.deepEqual(runH.deck.map((c) => c.id), himeya.deck);
+  assert.deepEqual(runC.deck.map((c) => c.id), chigusa.deck);
+  assert.equal(runH.mech.special.includes('ultimate_vanisher_shot'), true);
+  assert.equal(runC.mech.special.includes('hyper_strike_vanisher'), true);
+  assert.equal(runH.mech.special.includes('hyper_strike_vanisher'), false);
+
+  const saved = JSON.parse(JSON.stringify(runH.toJSON()));
+  delete saved.deck;
+  const restored = Run.fromJSON(db, saved);
+  assert.deepEqual(restored.deck.map((c) => c.id), himeya.deck, '缺 deck 的存档按当前主角 loadout 回退');
+
+  const extra = ['ultimate_vanisher_charge', 'ultimate_vanisher_shot', 'hyper_strike_vanisher'];
+  const before = [...cfg.supplyPool];
+  cfg.supplyPool.push(...extra.filter((id) => !cfg.supplyPool.includes(id)));
+  try {
+    const hOpts = runH.supplyOptions(new Rng(9), 999);
+    assert.ok(hOpts.includes('ultimate_vanisher_charge'));
+    assert.ok(hOpts.includes('ultimate_vanisher_shot'));
+    assert.ok(!hOpts.includes('hyper_strike_vanisher'), '姬矢准不能从补给池拿到千树怜专属卡');
+    const cOpts = runC.supplyOptions(new Rng(9), 999);
+    assert.ok(cOpts.includes('hyper_strike_vanisher'));
+    assert.ok(!cOpts.includes('ultimate_vanisher_charge'), '千树怜不能从补给池拿到姬矢准专属卡');
+    assert.ok(!cOpts.includes('ultimate_vanisher_shot'));
+  } finally {
+    cfg.supplyPool.splice(0, cfg.supplyPool.length, ...before);
+  }
+});
+
+test('Run.healUltraPct：未初始化保持 null，按奈克瑟斯最大耐久 floor / 至少 1 / 封顶', () => {
+  withTestNexusUltra(() => {
+    const run = new Run(db, 31, { protagonist: 'himeya_jun', mechId: 'chester_hyper_strike', passives: [] });
+    assert.equal(run.ultraHp, null);
+    assert.equal(run.healUltraPct(5), 0);
+    assert.equal(run.ultraHp, null, '未初始化时不写值');
+    const max = run.tigaMaxHp;
+    assert.ok(max > 100);
+    run.ultraHp = 1;
+    const expected = Math.max(1, Math.floor((max * 3) / 100));
+    assert.equal(run.healUltraPct(3), expected);
+    assert.equal(run.ultraHp, 1 + expected);
+    run.ultraHp = max - 1;
+    assert.equal(run.healUltraPct(10), 1, '封顶最大耐久');
+    assert.equal(run.ultraHp, max);
+    assert.equal(run.healUltraPct(10), 0);
+    assert.equal(run.ultraHp, max);
+  });
+});
+
+test('切斯特四阶（测试替身）：真实机体 fuelTransform 耗尽变身，最终 Boss 战耐久回满', () => {
+  withTestNexusUltra(() => {
+    for (const mechId of CHESTER_IDS) {
+      const { run, b } = chesterBattle(101, 'himeya_jun', mechId, {
+        setup: (r) => { r.ultraHp = 5; },
+      });
+      b.fuel = 0;
+      b.beginPlayerTurn();
+      assert.equal(b.phase, 'tiga', mechId);
+      assert.equal(b.refueling, false, `${mechId} 不进入燃油补给`);
+      assert.equal(b.forcedTransform, false, `${mechId} 不视为道中坠机`);
+      assert.equal(b.tiga.hp, Math.min(run.tigaMaxHp, 5), `${mechId} 继承 ultraHp`);
+      assert.equal(b.ultraCfg, db.config.test_nexus_standin, `${mechId} 使用测试替身而非默认 Tiga`);
+    }
+    for (const mechId of CHESTER_IDS) {
+      for (const encounterId of ['e3_final', 'e4_final']) {
+        const { run, b } = chesterBattle(102, 'chigusa_ren', mechId, {
+          encounter: enc(encounterId),
+          setup: (r) => { r.ultraHp = 7; },
+        });
+        b.fuel = 0;
+        b.beginPlayerTurn();
+        assert.equal(b.phase, 'tiga');
+        assert.equal(b.tiga.hp, run.tigaMaxHp, `${mechId}/${encounterId} 最终 Boss 变身回满`);
+      }
+    }
+  });
+});
+
+test('切斯特 T4（测试替身）：奥特曼耐久跨战斗继承、存档往返与续战', () => {
+  withTestNexusUltra(() => {
+    const { run, b } = chesterBattle(111, 'chigusa_ren', 'chester_hyper_strike', {
+      setup: (r) => { r.ultraHp = 5; },
+    });
+    b.fuel = 0;
+    b.beginPlayerTurn();
+    assert.equal(b.phase, 'tiga');
+    b.tiga.hp = 77;
+    for (const e of b.aliveEnemies()) b.dealDamage(e, 99999, { attack: true, attacker: b.tiga });
+    assert.equal(b.phase, 'won');
+    b.finish();
+    assert.equal(run.ultraHp, 77, 'finish 写回继承耐久');
+    const restored = Run.fromJSON(db, JSON.parse(JSON.stringify(run.toJSON())));
+    assert.equal(restored.ultraHp, 77, '存档保留继承耐久');
+    const next = new Battle({ run: restored, encounter: enc('e1_gorzan'), db, rng: new Rng(77) });
+    next.start();
+    next.fuel = 0;
+    next.beginPlayerTurn();
+    assert.equal(next.phase, 'tiga');
+    assert.equal(next.tiga.hp, 77, '下一场燃油耗尽变身继承剩余耐久');
+    assert.equal(next.ultraCfg, db.config.test_nexus_standin);
+  });
+});
+
+test('切斯特 T1 突入美塔领域：每回合首次攻击卡命中异生兽追加 5 火伤；非异生兽/后续命中不消耗机会', () => {
+  withSpaceBeastEnemy(() => {
+    const encounter = {
+      id: 'chester_t1_test_encounter',
+      name: '切斯特 T1 测试',
+      kind: 'normal',
+      enemies: ['test_space_beast', 'gorzan'],
+    };
+    const { b } = chesterBattle(201, 'himeya_jun', 'chester_assault', { encounter });
+    const beast = b.enemies.find((e) => e.tags.includes('异生兽'));
+    const normal = b.enemies.find((e) => !e.tags.includes('异生兽'));
+    Object.assign(beast, { hp: 500, maxHp: 500, def: 0, block: 0, statuses: {} });
+    Object.assign(normal, { hp: 500, maxHp: 500, def: 0, block: 0, statuses: {} });
+    const strike = (foe) => {
+      giveHand(b, ['laser']);
+      const before = foe.hp;
+      b.playCard(0, foe.uid);
+      return before - foe.hp;
+    };
+    assert.equal(strike(normal), 7, '非异生兽不追加，也不消耗每回合机会');
+    assert.equal(strike(beast), 12, '首次命中异生兽：7 光线 + 5 火伤');
+    assert.equal(b.chesterMetaFieldTurn, b.playerTurns);
+    assert.equal(strike(beast), 7, '同回合第二次命中不追加');
+    b.beginPlayerTurn();
+    assert.equal(strike(beast), 12, '新回合重新获得首次机会');
+  });
+});
+
+test('切斯特 T2 记忆警察影响消除：随机整类清除一种 debuff，先于冻结惩罚 / 硬控判定，且变身优先', () => {
+  const { b } = chesterBattle(301, 'chigusa_ren', 'chester_combine');
+  b.takeFx();
+  b.v.statuses = { freeze: 2 };
+  b.v.energy = 0;
+  b.rng.next = () => 0;
+  b.beginPlayerTurn();
+  assert.equal(b.v.statuses.freeze, undefined, '冻结被整类清除');
+  assert.equal(b.v.energy, b.v.energyMax, '清除后不承受冻结的能量 -1');
+  assert.ok(!b.log.some((line) => line.includes('被冻结：本回合基础能量 -1')));
+  assert.ok(b.fx.some((f) => f.kind === 'assist' && f.id === 'chester_memory_clear'));
+
+  const { b: stun } = chesterBattle(302, 'chigusa_ren', 'chester_combine');
+  stun.v.statuses = { stun: 1 };
+  stun.v.energy = 0;
+  stun.beginPlayerTurn();
+  assert.equal(stun.v.statuses.stun, undefined);
+  assert.equal(stun.v.energy, stun.v.energyMax, '眩晕清在硬控判定前');
+  assert.ok(!stun.log.some((line) => line.includes('处于眩晕')));
+
+  const { b: multi } = chesterBattle(303, 'chigusa_ren', 'chester_combine');
+  multi.v.statuses = { weak: 3, vulnerable: 2, stall: 1 };
+  multi.rng.pick = (keys) => (keys.includes('weak') ? 'weak' : keys[0]);
+  multi.beginPlayerTurn();
+  assert.equal(multi.v.statuses.weak, undefined, '整类清除全部层数');
+  assert.equal(multi.v.statuses.vulnerable, 2);
+  assert.equal(multi.v.statuses.stall, 1);
+
+  const { b: none } = chesterBattle(304, 'chigusa_ren', 'chester_combine');
+  none.takeFx();
+  none.v.statuses = { ultimate_ray_charge: 1, light: 1 };
+  assert.equal(none.applyChesterMemoryClear(), null, '无 debuff 不触发');
+  none.beginPlayerTurn();
+  assert.equal(none.v.statuses.ultimate_ray_charge, 1, 'buff 不清');
+  assert.equal(none.v.statuses.light, 1);
+  assert.ok(!none.fx.some((f) => f.kind === 'assist' && f.id === 'chester_memory_clear'));
+
+  withTestNexusUltra(() => {
+    const { b: raid } = chesterBattle(305, 'chigusa_ren', 'chester_combine');
+    raid.v.statuses = { weak: 1 };
+    raid.fuel = 0;
+    raid.beginPlayerTurn();
+    assert.equal(raid.phase, 'tiga');
+    assert.equal(raid.tiga.statuses.weak, 1, '燃油耗尽先变身，不发生该回合机体协战 / T2 清除');
+    assert.equal(raid.ultraCfg, db.config.test_nexus_standin);
+  });
+});
+
+test('切斯特 T3 预知者战术指导：抽牌+补牌后按当前费用随机减一张攻击卡 1 费，仅本回合有效', () => {
+  const { b } = chesterBattle(401, 'chigusa_ren', 'chester_mega_cannon');
+  giveHand(b, ['laser', 'missile', 'rocket_barrage', 'evade']);
+  b.costDown = 1;
+  const hand = b.piles.hand;
+  const before = hand.map((inst) => b.costOf(inst));
+  b.rng.pick = (list) => list.find((inst) => inst.uid === 'chand2') || list[0];
+  const picked = b.applyChesterPrecog();
+  assert.equal(picked.uid, 'chand2');
+  assert.equal(picked.discount, 1);
+  assert.equal(picked.discountTurn, b.turn);
+  assert.equal(b.costOf(picked), before[2] - 1);
+  assert.equal(b.costOf(hand[1]), before[1], '当前费用 1 的攻击卡不符合 ≥2，不被选');
+  assert.equal(hand[3].discount, undefined, '技能卡不被选');
+  b.turn += 1;
+  assert.equal(b.costOf(picked), cardView(db, picked).cost - 1, '下一回合折扣失效（仅剩 costDown）');
+
+  const { b: drawB } = chesterBattle(402, 'chigusa_ren', 'chester_mega_cannon');
+  drawB.piles.hand = [];
+  drawB.piles.discard = [];
+  drawB.piles.draw = [
+    { uid: 'dd1', id: 'laser', mode: 'vehicle' },
+    { uid: 'dd2', id: 'evade', mode: 'vehicle' },
+    { uid: 'dd3', id: 'missile', mode: 'vehicle' },
+    { uid: 'dd4', id: 'laser', mode: 'vehicle' },
+    { uid: 'dd5', id: 'missile', mode: 'vehicle' },
+  ];
+  drawB.rng.pick = (list) => list.find((inst) => inst.id === 'missile') || null;
+  drawB.beginPlayerTurn();
+  const discounted = drawB.piles.hand.filter((inst) => inst.discount === 1);
+  assert.equal(discounted.length, 1, '抽牌结束后只减一张');
+  assert.equal(discounted[0].id, 'missile');
+  assert.equal(discounted[0].discountTurn, drawB.turn);
+
+  const { b: none } = chesterBattle(403, 'chigusa_ren', 'chester_mega_cannon');
+  giveHand(none, ['laser', 'evade']);
+  assert.equal(none.applyChesterPrecog(), null, '无合格卡不触发/不报错');
+  assert.ok(none.piles.hand.every((inst) => inst.discount === undefined));
+});
+
+test('切斯特 T4 加油！：燃油=1 时攻击卡伤害 Math.round(+20%)，不作用于协战追加与奥特曼阶段', () => {
+  const { b } = chesterBattle(501, 'himeya_jun', 'chester_hyper_strike');
+  const foe = plainFoe(b);
+  b.attackCardDamageContext = true;
+  b.fuel = 2;
+  assert.equal(b.vehicleDamage(7, foe, 'light'), 7);
+  b.fuel = 1;
+  assert.equal(b.vehicleDamage(7, foe, 'light'), 8, '7×1.2=8.4→8');
+  assert.equal(b.vehicleDamage(6, foe, 'firepower'), 7, '6×1.2=7.2→7');
+  assert.equal(b.vehicleDamage(7, foe, 'light', { assistBonus: true }), 7, '协战追加不增幅');
+  b.attackCardDamageContext = false;
+  assert.equal(b.vehicleDamage(7, foe, 'light'), 7, '非攻击卡上下文不增幅');
+});
+
+test('切斯特 T4 加油！：机体阶段胜利恢复 3% 奈克瑟斯最大耐久；null 无收益、奥特曼阶段不触发、finish 幂等', () => {
+  withTestNexusUltra(() => {
+    const { run, b } = chesterBattle(511, 'himeya_jun', 'chester_hyper_strike', {
+      setup: (r) => { r.ultraHp = 100; },
+    });
+    const max = run.tigaMaxHp;
+    const expected = Math.max(1, Math.floor((max * 3) / 100));
+    for (const e of b.aliveEnemies()) b.dealDamage(e, 99999, { attack: true, attacker: b.v });
+    assert.equal(b.phase, 'won');
+    assert.equal(b.tiga, null);
+    b.finish();
+    assert.equal(run.ultraHp, 100 + expected);
+    b.finish();
+    assert.equal(run.ultraHp, 100 + expected, 'finish 重复调用不重复治疗');
+    assert.equal(run.vehicleHp, b.v.hp);
+
+    const empty = chesterBattle(512, 'chigusa_ren', 'chester_hyper_strike');
+    for (const e of empty.b.aliveEnemies()) empty.b.dealDamage(e, 99999, { attack: true, attacker: empty.b.v });
+    empty.b.finish();
+    assert.equal(empty.run.ultraHp, null, 'ultraHp 未初始化无收益并保持 null');
+
+    const ultraWin = chesterBattle(513, 'himeya_jun', 'chester_hyper_strike');
+    ultraWin.b.fuel = 0;
+    ultraWin.b.beginPlayerTurn();
+    assert.equal(ultraWin.b.phase, 'tiga');
+    ultraWin.b.tiga.hp = 123;
+    for (const e of ultraWin.b.aliveEnemies()) ultraWin.b.dealDamage(e, 99999, { attack: true, attacker: ultraWin.b.tiga });
+    ultraWin.b.finish();
+    assert.equal(ultraWin.run.ultraHp, 123, '奥特曼阶段胜利不触发机体胜利 3% 治疗');
+  });
+});
+
+test('终极射线充能：重复使用不叠层但仍抽 2 张；跨回合保留、不跨战斗；变身清除', () => {
+  const { run, b } = chesterBattle(601, 'himeya_jun', 'chester_hyper_strike');
+  const foe = plainFoe(b);
+  b.piles.hand = [{ uid: 'cg1', id: 'ultimate_vanisher_charge', mode: 'vehicle' }];
+  b.piles.draw = [
+    { uid: 'cgd1', id: 'laser', mode: 'vehicle' },
+    { uid: 'cgd2', id: 'evade', mode: 'vehicle' },
+  ];
+  b.piles.discard = [];
+  b.v.energy = 99;
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(b.v.statuses.ultimate_ray_charge, 1);
+  assert.equal(b.piles.hand.length, 2, '抽 2 张');
+  b.piles.hand = [{ uid: 'cg2', id: 'ultimate_vanisher_charge', mode: 'vehicle' }];
+  b.piles.draw = [
+    { uid: 'cgd3', id: 'laser', mode: 'vehicle' },
+    { uid: 'cgd4', id: 'evade', mode: 'vehicle' },
+  ];
+  b.piles.discard = [];
+  b.piles.exhaust = [];
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(b.v.statuses.ultimate_ray_charge, 1, '重复获得不可叠加');
+  assert.equal(b.piles.hand.length, 2, '仍抽 2 张');
+  b.decayStatuses(b.v);
+  assert.equal(b.v.statuses.ultimate_ray_charge, 1, '不在 decayStatuses 中，跨回合保留');
+  b.endTurn();
+  assert.equal(b.v.statuses.ultimate_ray_charge, 1, '完整回合结束后仍保留');
+  const nextBattle = chesterBattle(602, 'himeya_jun', 'chester_hyper_strike');
+  assert.equal(nextBattle.b.v.statuses.ultimate_ray_charge, undefined, '新战斗清空');
+  assert.notEqual(nextBattle.run, run);
+
+  withTestNexusUltra(() => {
+    const { b: tb } = chesterBattle(603, 'himeya_jun', 'chester_hyper_strike');
+    tb.v.statuses.ultimate_ray_charge = 1;
+    tb.v.freshStatuses = new Set(['ultimate_ray_charge']);
+    tb.transform();
+    assert.equal(tb.tiga.statuses.ultimate_ray_charge, undefined, '变身时不继承');
+    assert.equal(tb.v.statuses.ultimate_ray_charge, undefined);
+    assert.ok(tb.log.some((line) => line.includes('在变身时清除')));
+    assert.equal(tb.ultraCfg, db.config.test_nexus_standin);
+  });
+});
+
+test('终极射线射击：有充能消耗并升为 55，无充能 30；非消耗', () => {
+  const { b } = chesterBattle(611, 'himeya_jun', 'chester_hyper_strike');
+  const foe = plainFoe(b);
+  b.v.statuses.ultimate_ray_charge = 1;
+  giveHand(b, ['ultimate_vanisher_shot']);
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(foe.hp, 1000 - 55);
+  assert.equal(b.v.statuses.ultimate_ray_charge, undefined, '充能被消耗');
+  assert.ok(b.piles.discard.some((c) => c.id === 'ultimate_vanisher_shot'));
+  assert.ok(!b.piles.exhaust.some((c) => c.id === 'ultimate_vanisher_shot'), '非消耗');
+
+  const { b: noCharge } = chesterBattle(612, 'himeya_jun', 'chester_hyper_strike');
+  const foe2 = plainFoe(noCharge);
+  giveHand(noCharge, ['ultimate_vanisher_shot']);
+  noCharge.playCard(0, foe2.uid);
+  assert.equal(foe2.hp, 1000 - 30);
+  assert.equal(noCharge.v.statuses.ultimate_ray_charge, undefined);
+});
+
+test('阿比洛克导弹：8×3 连射衰减；三段全部命中同目标才施加 2 层炙蚀；目标提前死亡不补发', () => {
+  const { b } = chesterBattle(621, 'himeya_jun', 'chester_hyper_strike');
+  const foe = plainFoe(b);
+  giveHand(b, ['abylock_missile']);
+  b.hitChance = () => 1;
+  b.rng.next = () => 0.99;
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(foe.hp, 1000 - 24);
+  assert.equal(foe.statuses.poison, 2);
+  assert.ok(b.piles.discard.some((c) => c.id === 'abylock_missile'));
+  assert.ok(!b.piles.exhaust.some((c) => c.id === 'abylock_missile'));
+
+  const { b: miss } = chesterBattle(622, 'himeya_jun', 'chester_hyper_strike');
+  const foe2 = plainFoe(miss);
+  giveHand(miss, ['abylock_missile']);
+  miss.hitChance = (i) => (i === 0 ? 1 : 0);
+  miss.rng.next = () => 0.5;
+  miss.playCard(0, foe2.uid);
+  assert.equal(foe2.hp, 1000 - 8);
+  assert.equal(foe2.statuses.poison, undefined, '有段落落空不施加炙蚀');
+
+  const { b: swap } = chesterBattle(623, 'himeya_jun', 'chester_hyper_strike', {
+    encounter: { id: 'chester_two_foes', name: '双敌测试', kind: 'normal', enemies: ['gorzan', 'gorzan'] },
+  });
+  const first = swap.enemies[0];
+  const second = swap.enemies[1];
+  Object.assign(first, { hp: 10, maxHp: 10, def: 0, block: 0, statuses: {} });
+  Object.assign(second, { hp: 1000, maxHp: 1000, def: 0, block: 0, statuses: {} });
+  giveHand(swap, ['abylock_missile']);
+  swap.hitChance = () => 1;
+  swap.rng.next = () => 0.99;
+  swap.playCard(0, first.uid);
+  assert.equal(first.alive, false, '原始目标在前两段死亡');
+  assert.equal(second.hp, 1000 - 8, '第三段转火其他敌人');
+  assert.equal(second.statuses.poison, undefined, '原始目标死亡不补发炙蚀');
+});
+
+test('突击射线与超级突入射击：自身状态条件、固定施加状态与不转火', () => {
+  const buffsOnly = chesterBattle(631, 'chigusa_ren', 'chester_hyper_strike');
+  const foe = plainFoe(buffsOnly.b);
+  giveHand(buffsOnly.b, ['strike_vanisher']);
+  buffsOnly.b.v.statuses = { ultimate_ray_charge: 1, light: 1 };
+  buffsOnly.b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 1000 - 24);
+  assert.equal(foe.statuses.vulnerable, 2, '仅有增益仍算无不良状态');
+
+  const debuffed = chesterBattle(632, 'chigusa_ren', 'chester_hyper_strike');
+  const foe2 = plainFoe(debuffed.b);
+  giveHand(debuffed.b, ['strike_vanisher']);
+  debuffed.b.v.statuses = { weak: 1 };
+  debuffed.b.playCard(0, foe2.uid);
+  assert.equal(foe2.statuses.vulnerable, undefined, '自身有 debuff 不施加装甲破损');
+
+  const kill = chesterBattle(633, 'chigusa_ren', 'chester_hyper_strike', {
+    encounter: { id: 'chester_two_foes_b', name: '双敌测试', kind: 'normal', enemies: ['gorzan', 'gorzan'] },
+  });
+  const first = kill.b.enemies[0];
+  const second = kill.b.enemies[1];
+  Object.assign(first, { hp: 10, maxHp: 10, def: 0, block: 0, statuses: {} });
+  Object.assign(second, { hp: 1000, maxHp: 1000, def: 0, block: 0, statuses: {} });
+  giveHand(kill.b, ['strike_vanisher']);
+  kill.b.playCard(0, first.uid);
+  assert.equal(first.alive, false);
+  assert.equal(second.hp, 1000);
+  assert.equal(second.statuses.vulnerable, undefined, 'onlyOriginalTarget 不转火施加');
+
+  const hyper = chesterBattle(634, 'chigusa_ren', 'chester_hyper_strike');
+  const hf = plainFoe(hyper.b);
+  giveHand(hyper.b, ['hyper_strike_vanisher']);
+  hyper.b.playCard(0, hf.uid);
+  assert.equal(hf.hp, 1000 - 20);
+  assert.equal(hf.statuses.vulnerable, 2);
+  assert.equal(hf.statuses.imbalance, 1);
+  assert.equal(hf.statuses.poison, undefined, '无光明不追加炙蚀');
+
+  const lit = chesterBattle(635, 'chigusa_ren', 'chester_hyper_strike');
+  const lf = plainFoe(lit.b);
+  giveHand(lit.b, ['hyper_strike_vanisher']);
+  lit.b.v.statuses = { light: 1 };
+  lit.b.playCard(0, lf.uid);
+  assert.equal(lf.hp, 1000 - 20);
+  assert.equal(lf.statuses.vulnerable, 2);
+  assert.equal(lf.statuses.imbalance, 1);
+  assert.equal(lf.statuses.poison, 2, '自身拥有光明时额外 2 层炙蚀');
+});
+
+test('百万加农突击射线：36 光线；本次命中按 50% 无视当前护盾，被无视部分不消耗', () => {
+  const { b } = chesterBattle(641, 'himeya_jun', 'chester_hyper_strike');
+  const foe = plainFoe(b, { block: 40 });
+  giveHand(b, ['mega_cannon_vanisher']);
+  b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 1000 - 16, '36 伤害：忽略 20 护盾后吸收 20，16 进耐久');
+  assert.equal(foe.block, 20, '被无视的 20 护盾不消耗，剩余 20');
+
+  const small = chesterBattle(642, 'himeya_jun', 'chester_hyper_strike');
+  const foe2 = plainFoe(small.b, { block: 10 });
+  giveHand(small.b, ['mega_cannon_vanisher']);
+  small.b.playCard(0, foe2.uid);
+  assert.equal(foe2.hp, 1000 - 31, '有效吸收上限 floor(10*0.5)=5');
+  assert.equal(foe2.block, 5);
+});
+
+// ---------- 千树怜 · 六位羁绊（CHESTER E2） ----------
+
+test('千树怜·野野宫瑞生：清除自身 debuff 给 6 护盾（T2/卡牌/清心各算一次）；低耐久护盾 +25%；到期/抵消/变身移除不算', () => {
+  const { b } = newBattle(2101, {
+    protagonist: 'chigusa_ren',
+    mechId: 'chester_combine',
+    bonds: ['chigusa_nonomiya'],
+    passives: [],
+  });
+  b.v.statuses = { weak: 2, vulnerable: 1 };
+  b.rng.pick = (keys) => (keys.includes('weak') ? 'weak' : keys[0]);
+  b.beginPlayerTurn();
+  assert.equal(b.v.statuses.weak, undefined, 'T2 随机清除 weak 全部层数');
+  assert.equal(b.v.statuses.vulnerable, 1);
+  assert.equal(b.v.block, 6, 'T2 清除属于成功清除，获得 6 护盾');
+
+  const card = newBattle(2102, {
+    protagonist: 'chigusa_ren',
+    mechId: 'chester_assault',
+    bonds: ['chigusa_nonomiya'],
+    passives: [],
+  });
+  card.b.v.statuses = { weak: 1 };
+  card.b.v.block = 0;
+  card.b.v.energy = 5;
+  card.b.piles.hand = [{ uid: 'armor', id: 'emergency_armor', mode: 'vehicle' }];
+  assert.equal(card.b.playCard(0, null).ok, true);
+  assert.equal(card.b.v.statuses.weak, undefined);
+  assert.equal(card.b.v.block, 18, '应急装甲 12 + 成功清除 6');
+
+  const all = newBattle(2103, {
+    protagonist: 'chigusa_ren',
+    mechId: 'chester_assault',
+    bonds: ['chigusa_nonomiya'],
+    passives: [],
+  });
+  all.b.v.statuses = { poison: 2, weak: 2, vulnerable: 2 };
+  all.b.v.block = 0;
+  all.b.v.energy = 5;
+  all.b.piles.hand = [{ uid: 'junior', id: 'cherished_junior', mode: 'vehicle' }];
+  all.b.playCard(0, null);
+  assert.equal(all.b.v.statuses.poison, undefined);
+  assert.equal(all.b.v.statuses.weak, undefined);
+  assert.equal(all.b.v.statuses.vulnerable, undefined);
+  assert.equal(all.b.v.block, 18, '每种被清状态各算一次，共 3 种 × 6');
+
+  const decay = newBattle(2104, {
+    protagonist: 'chigusa_ren',
+    mechId: 'chester_assault',
+    bonds: ['chigusa_nonomiya'],
+    passives: [],
+  });
+  decay.b.v.statuses = { weak: 1 };
+  decay.b.v.block = 0;
+  decay.b.decayStatuses(decay.b.v);
+  assert.equal(decay.b.v.statuses.weak, undefined);
+  assert.equal(decay.b.v.block, 0, '自然到期不算成功清除');
+
+  const cancel = newBattle(2105, {
+    protagonist: 'chigusa_ren',
+    mechId: 'chester_assault',
+    bonds: ['chigusa_nonomiya'],
+    passives: [],
+  });
+  cancel.b.v.statuses = { weakness: 1 };
+  cancel.b.v.block = 0;
+  cancel.b.addStatus(cancel.b.v, 'strength', 1);
+  assert.equal(cancel.b.v.statuses.weakness, undefined, '正反抵消');
+  assert.equal(cancel.b.v.block, 0, '抵消不算成功清除');
+
+  withTestNexusUltra(() => {
+    const tr = newBattle(2106, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_nonomiya'],
+      passives: [],
+    });
+    tr.b.v.statuses = { freeze: 1 };
+    tr.b.v.block = 0;
+    tr.b.transform();
+    assert.equal(tr.b.tiga.statuses.freeze, undefined, '变身硬控解除');
+    assert.equal(tr.b.tiga.block, 0, '变身解除硬控不算成功清除');
+    assert.ok(!tr.b.log.some((line) => line.includes('我想保护你们')));
+
+    const low = newBattle(2107, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_combine',
+      bonds: ['chigusa_nonomiya'],
+      passives: [],
+      setup: (r) => r.bondAbilities.push('chigusa_nonomiya'),
+    });
+    low.b.v.hp = Math.floor(low.b.v.maxHp * 0.3);
+    low.b.v.statuses = { weak: 1 };
+    low.b.v.block = 0;
+    low.b.rng.pick = (keys) => keys[0];
+    low.b.beginPlayerTurn();
+    assert.equal(low.b.v.block, 8, '低耐久时 T2 清除给的 6 护盾 ×1.25 → 8');
+
+    const bonus = newBattle(2108, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_nonomiya'],
+      passives: [],
+      setup: (r) => r.bondAbilities.push('chigusa_nonomiya'),
+    });
+    bonus.b.v.hp = Math.floor(bonus.b.v.maxHp * 0.3);
+    bonus.b.v.block = 0;
+    bonus.b.gainBlock(bonus.b.v, 10);
+    assert.equal(bonus.b.v.block, 13, '所有护盾来源 +25%，Math.round(10×1.25)');
+  });
+});
+
+test('千树怜·孤门一辉：光明按实际新增加持续回合累计，每满 4 回合 +1 能源（余数保留、跨变身保留、继承光不计）', () => {
+  const { b } = newBattle(2201, {
+    protagonist: 'chigusa_ren',
+    mechId: 'chester_assault',
+    bonds: ['chigusa_komon'],
+    passives: [],
+  });
+  b.addStatus(b.v, 'light', 3);
+  assert.equal(b.v.statuses.energy, undefined);
+  b.addStatus(b.v, 'light', 1);
+  assert.equal(b.v.statuses.energy, 1);
+  b.addStatus(b.v, 'light', 3);
+  assert.equal(b.v.statuses.energy, 1, '余数保留，不满 4 不触发');
+  b.addStatus(b.v, 'light', 2);
+  assert.equal(b.v.statuses.energy, 2);
+
+  withTestNexusUltra(() => {
+    const { b: tb } = newBattle(2202, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_komon'],
+      passives: [],
+    });
+    tb.addStatus(tb.v, 'light', 3);
+    assert.equal(tb.chigusaKomonLightTurnCount, 3);
+    tb.transform();
+    assert.equal(tb.chigusaKomonLightTurnCount, 3, '跨变身保留累计');
+    assert.equal(tb.tiga.statuses.energy, undefined, '变身继承的光不算新获得');
+    tb.addStatus(tb.tiga, 'light', 1);
+    assert.equal(tb.tiga.statuses.energy, 1, '变身后累计第 4 回合触发');
+  });
+});
+
+test('千树怜·西条凪：耐久<50% 时整次敌方攻击额外 10% 闪避；既有一次性闪避先判；未闪避再判本 10%', () => {
+  const make = (seed) => {
+    const { b } = newBattle(seed, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_nagi'],
+      passives: [],
+    });
+    const foe = b.enemies[0];
+    foe.atk = 0;
+    foe.move = { id: 'test_enemy_attack', name: '测试攻击', intent: 'attack', damage: 10 };
+    foe.plans = [foe.move];
+    return { b, foe };
+  };
+
+  const dodge = make(2301);
+  dodge.b.v.hp = Math.floor(dodge.b.v.maxHp * 0.4);
+  const before = dodge.b.v.hp;
+  dodge.b.rng.next = () => 0.05;
+  dodge.b.enemyAct(dodge.foe);
+  assert.equal(dodge.b.v.hp, before, '10% 判定成功，整次攻击闪避');
+  assert.ok(dodge.b.log.some((line) => line.includes('强迫回避')));
+
+  const hit = make(2302);
+  hit.b.v.hp = Math.floor(hit.b.v.maxHp * 0.4);
+  const beforeHit = hit.b.v.hp;
+  hit.b.rng.next = () => 0.5;
+  hit.b.enemyAct(hit.foe);
+  assert.equal(hit.b.v.hp, beforeHit - 10, '10% 判定失败，正常受到 10 点');
+
+  const high = make(2303);
+  high.b.v.hp = high.b.v.maxHp;
+  const beforeHigh = high.b.v.hp;
+  high.b.rng.next = () => 0;
+  high.b.enemyAct(high.foe);
+  assert.equal(high.b.v.hp, beforeHigh - 10, '耐久不低于 50% 时不追加闪避判定');
+  assert.ok(!high.b.log.some((line) => line.includes('强迫回避')));
+
+  const order = make(2304);
+  order.b.v.hp = Math.floor(order.b.v.maxHp * 0.4);
+  order.b.nextEnemyDodgeChances = [0];
+  const beforeOrder = order.b.v.hp;
+  const seq = [0.5, 0.05];
+  order.b.rng.next = () => (seq.length ? seq.shift() : 0.5);
+  order.b.enemyAct(order.foe);
+  assert.equal(order.b.v.hp, beforeOrder, '一次性闪避先判定失败，再判定本 10% 成功');
+  assert.equal(order.b.nextEnemyDodgeChances.length, 0);
+});
+
+test('千树怜·西条凪进阶：最后燃油回合/最后持续回合内每次攻击卡命中回 1 耐久（多段按段；不吃额外伤害）', () => {
+  const { b } = newBattle(2310, {
+    protagonist: 'chigusa_ren',
+    mechId: 'chester_assault',
+    bonds: ['chigusa_nagi'],
+    passives: [],
+    setup: (r) => r.bondAbilities.push('chigusa_nagi'),
+  });
+  const foe = plainFoe(b);
+  b.v.hp = b.v.maxHp - 10;
+  b.fuel = 1;
+  giveHand(b, ['vulcan']);
+  b.hitChance = () => 1;
+  b.playCard(0, foe.uid);
+  assert.equal(b.v.hp, b.v.maxHp - 7, '3 段全中回 3 点耐久');
+
+  const off = newBattle(2311, {
+    protagonist: 'chigusa_ren',
+    mechId: 'chester_assault',
+    bonds: ['chigusa_nagi'],
+    passives: [],
+    setup: (r) => r.bondAbilities.push('chigusa_nagi'),
+  });
+  const foe2 = plainFoe(off.b);
+  off.b.v.hp = off.b.v.maxHp - 10;
+  off.b.fuel = 2;
+  giveHand(off.b, ['vulcan']);
+  off.b.hitChance = () => 1;
+  off.b.playCard(0, foe2.uid);
+  assert.equal(off.b.v.hp, off.b.v.maxHp - 10, '非最后燃油回合不回血');
+
+  withTestNexusUltra(() => {
+    const { b: tb } = newBattle(2312, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_nagi'],
+      passives: [],
+      setup: (r) => r.bondAbilities.push('chigusa_nagi'),
+    });
+    tb.transform();
+    const te = plainFoe(tb);
+    tb.tiga.hp = tb.tiga.maxHp - 10;
+    tb.tiga.turnsLeft = 1;
+    tb.piles.hand = [{ uid: 'tlast', id: 'u_mist_slash', mode: 'tiga' }];
+    tb.tiga.energy = 99;
+    tb.playCard(0, te.uid);
+    assert.equal(tb.tiga.hp, tb.tiga.maxHp - 9, '奈克瑟斯最后一个持续回合命中回 1');
+  });
+});
+
+test('千树怜·吉良泽优：每次成功受到 debuff 后每回合最多 1 次战术分析；免疫/抵抗不触发', () => {
+  const { b } = newBattle(2401, {
+    protagonist: 'chigusa_ren',
+    mechId: 'chester_assault',
+    bonds: ['chigusa_kirazawa'],
+    passives: [],
+  });
+  b.addStatus(b.v, 'weak', 1);
+  assert.equal(b.v.statuses.power_draw, 1);
+  b.addStatus(b.v, 'imbalance', 1);
+  assert.equal(b.v.statuses.power_draw, 1, '同回合最多触发一次');
+  b.beginPlayerTurn();
+  b.addStatus(b.v, 'weak', 1);
+  assert.equal(b.v.statuses.power_draw, 2, '新回合重新可获得');
+
+  const immune = newBattle(2402, {
+    protagonist: 'chigusa_ren',
+    mechId: 'chester_assault',
+    bonds: ['chigusa_kirazawa'],
+    passives: ['prometheus_son'],
+  });
+  immune.b.addStatus(immune.b.v, 'intel', 1);
+  assert.equal(immune.b.v.statuses.intel, undefined);
+  assert.equal(immune.b.v.statuses.power_draw, undefined, '被免疫不触发');
+
+  const resist = newBattle(2403, {
+    protagonist: 'chigusa_ren',
+    mechId: 'chester_assault',
+    bonds: ['chigusa_kirazawa'],
+    passives: [],
+  });
+  const foe = resist.b.enemies[0];
+  foe.move = {
+    id: 'test_debuff',
+    name: '测试干扰',
+    intent: 'debuff',
+    statuses: [{ status: 'weak', amount: 1 }],
+    chance: 0,
+  };
+  resist.b.enemyAct(foe);
+  assert.equal(resist.b.v.statuses.weak, undefined);
+  assert.equal(resist.b.v.statuses.power_draw, undefined, '被抵抗不触发');
+});
+
+test('千树怜·吉良泽优进阶：自身光明 + 命中至少 2 种 debuff 的敌人，每张攻击卡首次 +3（bond、类型继承、不递归）', () => {
+  const make = (seed, enemyStatuses, withLight) => {
+    const { b } = newBattle(seed, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_hyper_strike',
+      bonds: ['chigusa_kirazawa'],
+      passives: [],
+      setup: (r) => r.bondAbilities.push('chigusa_kirazawa'),
+    });
+    const foe = plainFoe(b, { statuses: enemyStatuses });
+    if (withLight) b.v.statuses.light = 1;
+    return { b, foe };
+  };
+
+  const ok = make(2411, { weak: 1, imbalance: 1 }, true);
+  giveHand(ok.b, ['vulcan']);
+  ok.b.hitChance = () => 1;
+  ok.b.playCard(0, ok.foe.uid);
+  assert.equal(ok.foe.hp, 1000 - 18 - 3, '3 段攻击卡只追加一次 3 伤害');
+  const extra = ok.b.fx.filter((f) => f.kind === 'damage' && f.sources?.includes('怜，相信光！'));
+  assert.equal(extra.length, 1, '不递归、只触发一次');
+  assert.equal(extra[0].type, 'firepower', '额外伤害继承命中类型');
+
+  const noLight = make(2412, { weak: 1, imbalance: 1 }, false);
+  giveHand(noLight.b, ['vulcan']);
+  noLight.b.hitChance = () => 1;
+  noLight.b.playCard(0, noLight.foe.uid);
+  assert.equal(noLight.foe.hp, 1000 - 18, '自身无光明不追加');
+
+  const oneDebuff = make(2413, { weak: 1 }, true);
+  giveHand(oneDebuff.b, ['vulcan']);
+  oneDebuff.b.hitChance = () => 1;
+  oneDebuff.b.playCard(0, oneDebuff.foe.uid);
+  assert.equal(oneDebuff.foe.hp, 1000 - 18, '不足两种 debuff 不追加');
+});
+
+test('千树怜·海本隼人：胜利后按同步快照 <50% 恢复 2%（T4 3% 后仍按快照）；恰好 50% / null 不治疗', () => {
+  withTestNexusUltra(() => {
+    const { run, b } = newBattle(2501, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_hyper_strike',
+      bonds: ['chigusa_umimoto'],
+      passives: [],
+      setup: (r) => {
+        r.ultraHp = Math.floor(r.tigaMaxHp * 0.49);
+      },
+    });
+    const max = run.tigaMaxHp;
+    const start = run.ultraHp;
+    const t4 = Math.max(1, Math.floor((max * 3) / 100));
+    const umi = Math.max(1, Math.floor((max * 2) / 100));
+    for (const e of b.aliveEnemies()) b.dealDamage(e, 99999, { attack: true, attacker: b.v });
+    assert.equal(b.phase, 'won');
+    b.finish();
+    assert.equal(run.ultraHp, Math.min(max, start + t4 + umi), '治疗前快照 49%：T4 后仍触发海本 2%');
+
+    const at50 = newBattle(2502, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_umimoto'],
+      passives: [],
+      setup: (r) => {
+        r.ultraHp = Math.floor(r.tigaMaxHp * 0.5);
+      },
+    });
+    const half = at50.run.ultraHp;
+    for (const e of at50.b.aliveEnemies()) at50.b.dealDamage(e, 99999, { attack: true, attacker: at50.b.v });
+    at50.b.finish();
+    assert.equal(at50.run.ultraHp, half, '恰好 50% 不触发 <50%');
+
+    const none = newBattle(2503, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_umimoto'],
+      passives: [],
+    });
+    for (const e of none.b.aliveEnemies()) none.b.dealDamage(e, 99999, { attack: true, attacker: none.b.v });
+    none.b.finish();
+    assert.equal(none.run.ultraHp, null, 'ultraHp 未初始化视为满，不治疗');
+  });
+});
+
+test('千树怜·海本隼人进阶：解锁后每 3 场胜利恢复 6%，计数存 bondProgress 并跨战斗保留', () => {
+  withTestNexusUltra(() => {
+    const run = new Run(db, 2601, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_umimoto'],
+      passives: [],
+    });
+    assert.deepEqual(run.bondProgress, {});
+    run.ultraHp = 1;
+    run.recordVictory();
+    run.recordVictory();
+    assert.equal(run.bondProgress.chigusa_umimoto, undefined, '未解锁进阶不计数');
+    assert.equal(run.ultraHp, 1);
+    run.bondAbilities.push('chigusa_umimoto');
+    const max = run.tigaMaxHp;
+    const heal = Math.max(1, Math.floor((max * 6) / 100));
+    run.recordVictory();
+    assert.deepEqual(run.bondProgress.chigusa_umimoto, { victories: 1 });
+    assert.equal(run.ultraHp, 1);
+    run.recordVictory();
+    assert.equal(run.bondProgress.chigusa_umimoto.victories, 2);
+    assert.equal(run.ultraHp, 1);
+    run.recordVictory();
+    assert.equal(run.bondProgress.chigusa_umimoto.victories, 3);
+    assert.equal(run.ultraHp, Math.min(max, 1 + heal));
+    const restored = Run.fromJSON(db, JSON.parse(JSON.stringify(run.toJSON())));
+    assert.deepEqual(restored.bondProgress.chigusa_umimoto, { victories: 3 });
+    restored.recordVictory();
+    assert.equal(restored.bondProgress.chigusa_umimoto.victories, 4);
+    assert.equal(restored.ultraHp, Math.min(max, 1 + heal), '第 4 胜不重复治疗');
+  });
+});
+
+test('千树怜·水原沙罗：异生兽兑现死亡层数获得 1 层战术分析，每只实例一次，不按层数；pending=0 不触发', () => {
+  withSpaceBeastEnemy(() => {
+    const { run, b } = newBattle(2701, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_mizuhara'],
+      passives: [],
+      setup: (r) => {
+        r.spaceBeastPending = 3;
+      },
+      encounter: spaceBeastEncounter(),
+    });
+    assert.equal(b.v.statuses.power_draw, 1, '3 层 pending 只给 1 层战术分析');
+    assert.equal(run.spaceBeastPending, 0);
+    const beast = b.enemies[0];
+    run.spaceBeastPending = 2;
+    b.applySpaceBeastSpawn(beast);
+    assert.equal(b.v.statuses.power_draw, 1, '同一敌人实例不重复触发');
+
+    run.spaceBeastPending = 1;
+    const next = new Battle({ run, encounter: spaceBeastEncounter(), db, rng: new Rng(55) });
+    next.start();
+    assert.equal(next.v.statuses.power_draw, 1, '新敌人实例再次兑现时触发');
+
+    const none = newBattle(2702, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_mizuhara'],
+      passives: [],
+      encounter: spaceBeastEncounter(),
+    });
+    assert.equal(none.b.v.statuses.power_draw, undefined, 'pending=0 不触发');
+  });
+});
+
+test('千树怜·水原沙罗进阶：有光明时新受 debuff 数值 -1；减到 0 不算成功施加、不触发吉良普通/星空之鸟；增益不变', () => {
+  const { b } = newBattle(2711, {
+    protagonist: 'chigusa_ren',
+    mechId: 'chester_hyper_strike',
+    bonds: ['chigusa_kirazawa', 'chigusa_mizuhara'],
+    passives: ['star_bird'],
+    setup: (r) => r.bondAbilities.push('chigusa_mizuhara'),
+  });
+  b.v.statuses = { light: 1 };
+  b.addStatus(b.v, 'weak', 1);
+  assert.equal(b.v.statuses.weak, undefined, '1 - 1 = 0 未施加');
+  assert.equal(b.v.statuses.power_draw, undefined, '不触发吉良普通');
+  assert.equal(b.v.statuses.crit_up, undefined, '不触发星空之鸟');
+  b.addStatus(b.v, 'weak', 2);
+  assert.equal(b.v.statuses.weak, 1, '2 - 1 = 1');
+  assert.equal(b.v.statuses.power_draw, 1, '成功施加后吉良普通触发一次');
+  assert.equal(b.v.statuses.crit_up, 10, '成功受到 debuff 后星空之鸟触发');
+  b.addStatus(b.v, 'strength', 2);
+  assert.equal(b.v.statuses.strength, 2, '增益不受水原进阶影响');
+});
+
+// ---------- 姬矢准 · 六位羁绊（CHESTER E2） ----------
+
+test('姬矢准·塞拉：每累计 3 次暴击 +1 战术分析，多段每段独立，跨变身保留（两阶段）', () => {
+  withTestNexusUltra(() => {
+    const { b } = newBattle(2801, {
+      protagonist: 'himeya_jun',
+      mechId: 'chester_assault',
+      bonds: ['himeya_sera'],
+      passives: [],
+      crit: true,
+    });
+    b.critChanceOf = () => 100;
+    const foe = plainFoe(b);
+    giveHand(b, ['laser']);
+    b.playCard(0, foe.uid);
+    giveHand(b, ['laser']);
+    b.playCard(0, foe.uid);
+    assert.equal(b.v.statuses.power_draw, undefined, '2 次暴击未满 3');
+    assert.equal(b.himeyaSeraCritCount, 2);
+    b.transform();
+    b.critChanceOf = () => 100;
+    foe.hp = 1000;
+    foe.maxHp = 1000;
+    foe.def = 0;
+    foe.block = 0;
+    foe.statuses = {};
+    b.piles.hand = [{ uid: 'seracrit', id: 'u_mist_slash', mode: 'tiga' }];
+    b.tiga.energy = 99;
+    b.playCard(0, foe.uid);
+    assert.equal(b.tiga.statuses.power_draw, 1, '跨变身第 3 次暴击触发');
+    assert.equal(b.himeyaSeraCritCount, 3);
+  });
+});
+
+test('姬矢准·塞拉进阶：奈克瑟斯战斗中实际治疗 >0 时额外获得 floor(实际恢复量×50%) 护盾；机体/无实际恢复不触发', () => {
+  withTestNexusUltra(() => {
+    const { b } = newBattle(2802, {
+      protagonist: 'himeya_jun',
+      mechId: 'chester_assault',
+      bonds: ['himeya_sera'],
+      passives: [],
+      setup: (r) => r.bondAbilities.push('himeya_sera'),
+    });
+    b.transform();
+    b.tiga.hp = b.tiga.maxHp - 10;
+    b.tiga.block = 0;
+    b.heal(b.tiga, 10);
+    assert.equal(b.tiga.block, 5, '实际恢复 10 → floor(5) 护盾');
+    b.tiga.block = 0;
+    b.tiga.hp = b.tiga.maxHp - 3;
+    b.heal(b.tiga, 10);
+    assert.equal(b.tiga.block, 1, '实际恢复 3 → floor(1.5)=1');
+    b.tiga.block = 0;
+    b.tiga.hp = b.tiga.maxHp;
+    b.heal(b.tiga, 5);
+    assert.equal(b.tiga.block, 0, '实际恢复 0 不触发');
+    b.v.hp = b.v.maxHp - 10;
+    b.v.block = 0;
+    b.heal(b.v, 10);
+    assert.equal(b.v.block, 0, '机体形态治疗不触发');
+  });
+});
+
+test('姬矢准·孤门一辉：每使用 5 张光线攻击卡使当前 actor 获得 1 回合光明（按卡不按段、跨变身、追击不算新卡）', () => {
+  withTestNexusUltra(() => {
+    const { b } = newBattle(2901, {
+      protagonist: 'himeya_jun',
+      mechId: 'chester_assault',
+      bonds: ['himeya_komon'],
+      passives: [],
+    });
+    const foe = plainFoe(b);
+    b.hitChance = () => 1;
+    for (let i = 0; i < 3; i++) {
+      giveHand(b, ['laser']);
+      b.playCard(0, foe.uid);
+    }
+    giveHand(b, ['mac2_laser_missile']);
+    b.playCard(0, foe.uid);
+    assert.equal(b.himeyaKomonLightCardCount, 4);
+    assert.equal(b.v.statuses.light, undefined, '4 张光线攻击卡（含一张多段）未满 5');
+    b.transform();
+    foe.hp = 1000;
+    foe.maxHp = 1000;
+    foe.def = 0;
+    foe.block = 0;
+    foe.statuses = {};
+    b.piles.hand = [{ uid: 'komonlight', id: 'u_specium', mode: 'tiga' }];
+    b.tiga.energy = 99;
+    b.playCard(0, foe.uid);
+    assert.equal(b.himeyaKomonLightCardCount, 5);
+    assert.equal(b.tiga.statuses.light, 1, '跨变身后第 5 张光线攻击卡触发光明');
+  });
+});
+
+test('姬矢准·孤门一辉进阶：耐久<30% 时每回合开始获得力量/能源（机体与奥特曼阶段）', () => {
+  const { b } = newBattle(2902, {
+    protagonist: 'himeya_jun',
+    mechId: 'chester_assault',
+    bonds: ['himeya_komon'],
+    passives: [],
+    setup: (r) => r.bondAbilities.push('himeya_komon'),
+  });
+  b.v.hp = Math.floor(b.v.maxHp * 0.4);
+  b.beginPlayerTurn();
+  assert.equal(b.v.statuses.strength, undefined, '不低于 30% 不触发');
+  assert.equal(b.v.statuses.energy, undefined);
+  b.v.hp = Math.floor(b.v.maxHp * 0.2);
+  b.beginPlayerTurn();
+  assert.equal(b.v.statuses.strength, 1);
+  assert.equal(b.v.statuses.energy, 1);
+  withTestNexusUltra(() => {
+    const { b: tb } = newBattle(2903, {
+      protagonist: 'himeya_jun',
+      mechId: 'chester_assault',
+      bonds: ['himeya_komon'],
+      passives: [],
+      setup: (r) => r.bondAbilities.push('himeya_komon'),
+    });
+    tb.transform();
+    tb.tiga.hp = Math.floor(tb.tiga.maxHp * 0.2);
+    tb.beginPlayerTurn();
+    assert.equal(tb.tiga.statuses.strength, 1, '奥特曼阶段同样生效');
+    assert.equal(tb.tiga.statuses.energy, 1);
+  });
+});
+
+test('姬矢准·西条凪：攻击卡未命中每漏一段 +1 锐视，每回合最多 2 次（下回合重置）', () => {
+  const { b } = newBattle(3001, {
+    protagonist: 'himeya_jun',
+    mechId: 'chester_assault',
+    bonds: ['himeya_nagi'],
+    passives: [],
+  });
+  const foe = plainFoe(b);
+  b.hitChance = () => 0;
+  b.rng.next = () => 0.5;
+  giveHand(b, ['vulcan']);
+  b.playCard(0, foe.uid);
+  assert.equal(b.v.statuses.keen_sight, 2, '3 段全漏但每回合最多 2 次');
+  assert.equal(b.himeyaNagiMissCount, 2);
+  b.beginPlayerTurn();
+  b.hitChance = () => 0;
+  b.rng.next = () => 0.5;
+  giveHand(b, ['vulcan']);
+  b.playCard(0, foe.uid);
+  assert.equal(b.v.statuses.keen_sight, 4, '新回合重新计数（上一层锐视仍在，本回合再加 2）');
+  assert.equal(b.himeyaNagiMissCount, 2);
+});
+
+test('姬矢准·西条凪进阶：每回合首次成功暴击获得 8 护盾；两阶段每回合一次', () => {
+  const { b } = newBattle(3011, {
+    protagonist: 'himeya_jun',
+    mechId: 'chester_assault',
+    bonds: ['himeya_nagi'],
+    passives: [],
+    setup: (r) => r.bondAbilities.push('himeya_nagi'),
+    crit: true,
+  });
+  b.critChanceOf = () => 100;
+  const foe = plainFoe(b);
+  giveHand(b, ['laser']);
+  b.playCard(0, foe.uid);
+  assert.equal(b.v.block, 8);
+  giveHand(b, ['laser']);
+  b.playCard(0, foe.uid);
+  assert.equal(b.v.block, 8, '同回合第二次暴击不再给盾');
+  b.beginPlayerTurn();
+  assert.equal(b.v.block, 0, '新回合护盾清零');
+  giveHand(b, ['laser']);
+  b.playCard(0, foe.uid);
+  assert.equal(b.v.block, 8, '新回合首次暴击再次给盾');
+});
+
+test('姬矢准·吉良泽优：仅奥特曼阶段计敌方攻击命中奈克瑟斯，3 次 +1 战术分析；护盾吸收/拉斐尔免疫也算命中；自损/持续不计', () => {
+  withTestNexusUltra(() => {
+    const { b } = newBattle(3101, {
+      protagonist: 'himeya_jun',
+      mechId: 'chester_assault',
+      bonds: ['himeya_kirazawa'],
+      passives: ['raphael'],
+    });
+    const foe = b.enemies[0];
+    foe.atk = 0;
+    b.dealDamage(b.v, 10, { attack: true, attacker: foe, type: 'physical' });
+    assert.equal(b.himeyaKirazawaEnemyHitCount, 0, '机体阶段不计');
+    b.transform();
+    b.tiga.hp = b.tiga.maxHp;
+    b.tiga.block = 0;
+    b.dealDamage(b.tiga, 10, { attack: true, attacker: foe, type: 'light' });
+    assert.equal(b.himeyaKirazawaEnemyHitCount, 1, '拉斐尔免疫降为 0 也算命中');
+    b.tiga.block = 999;
+    b.dealDamage(b.tiga, 20, { attack: true, attacker: foe, type: 'physical' });
+    assert.equal(b.himeyaKirazawaEnemyHitCount, 2, '护盾完全吸收也算命中');
+    assert.equal(b.tiga.statuses.power_draw, undefined, '2 次未满 3');
+    b.tiga.block = 0;
+    b.dealDamage(b.tiga, 4, { attack: true, attacker: foe, type: 'physical' });
+    assert.equal(b.himeyaKirazawaEnemyHitCount, 3);
+    assert.equal(b.tiga.statuses.power_draw, 1, '第 3 次命中获得战术分析');
+    b.applyDirectLoss(b.tiga, 1, '测试自损');
+    b.tiga.statuses.poison = 1;
+    b.tickPoison(b.tiga);
+    assert.equal(b.himeyaKirazawaEnemyHitCount, 3, '自损与持续伤害不计');
+    assert.equal(b.tiga.statuses.power_draw, 1);
+    b.tiga.hp = b.tiga.maxHp;
+    b.tiga.block = 999;
+    b.dealDamage(b.tiga, 1, { attack: true, attacker: foe, type: 'physical' });
+    b.dealDamage(b.tiga, 1, { attack: true, attacker: foe, type: 'physical' });
+    assert.equal(b.tiga.statuses.power_draw, 1, '4、5 次命中保留余数');
+    b.dealDamage(b.tiga, 1, { attack: true, attacker: foe, type: 'physical' });
+    assert.equal(b.tiga.statuses.power_draw, 2, '第 6 次命中再次获得');
+  });
+});
+
+test('姬矢准·吉良泽优进阶：每回合首次攻击命中带盾敌人该次命中无视 25% 护盾；与卡牌 50% 相加；无盾不消耗', () => {
+  const make = (seed) =>
+    newBattle(seed, {
+      protagonist: 'himeya_jun',
+      mechId: 'chester_hyper_strike',
+      bonds: ['himeya_kirazawa'],
+      passives: [],
+      setup: (r) => r.bondAbilities.push('himeya_kirazawa'),
+    });
+
+  const combo = make(3201);
+  const foe = plainFoe(combo.b, { block: 40 });
+  giveHand(combo.b, ['mega_cannon_vanisher']);
+  combo.b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 1000 - 26, '50%+25%：护盾有效吸收上限 10，突破 26');
+  assert.equal(foe.block, 30);
+  assert.equal(combo.b.himeyaKirazawaShieldIgnoreTurn, combo.b.playerTurns);
+  giveHand(combo.b, ['mega_cannon_vanisher']);
+  combo.b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 1000 - 26 - 21, '同回合第二张卡不再有 25% 加成');
+  assert.equal(foe.block, 15);
+
+  const later = make(3202);
+  const foe2 = plainFoe(later.b);
+  giveHand(later.b, ['laser']);
+  later.b.playCard(0, foe2.uid);
+  assert.equal(later.b.himeyaKirazawaShieldIgnoreTurn, -1, '命中无盾敌人不消耗每回合机会');
+  foe2.block = 40;
+  giveHand(later.b, ['mega_cannon_vanisher']);
+  later.b.playCard(0, foe2.uid);
+  assert.equal(foe2.hp, 1000 - 7 - 26);
+  assert.equal(foe2.block, 30);
+
+  const cap = make(3203);
+  const foe3 = plainFoe(cap.b, { block: 40 });
+  cap.b.attackCardDamageContext = true;
+  cap.b.dealDamage(foe3, 10, { attack: true, attacker: cap.b.v, type: 'light', shieldIgnorePct: 90 });
+  assert.equal(foe3.hp, 990);
+  assert.equal(foe3.block, 40, '25+90 封顶 100%：护盾不吸收也不消耗');
+});
+
+test('姬矢准·佐久田惠：进入休整节点恢复奈克瑟斯 5% 最大耐久；ultraHp=null 无收益；非休整/无羁绊不触发', () => {
+  withTestNexusUltra(() => {
+    const makeRun = (seed, bonds = ['himeya_sakuta']) =>
+      new Run(db, seed, { protagonist: 'himeya_jun', mechId: 'chester_assault', passives: [], bonds });
+    const run = makeRun(3301);
+    const nodes = [...run.maps[0].nodes.values()];
+    const rest = nodes.find((n) => n.type === 'rest');
+    assert.ok(rest);
+    const max = run.tigaMaxHp;
+    const heal = Math.max(1, Math.floor((max * 5) / 100));
+    run.ultraHp = 1;
+    run.availableNodes = () => [rest.id];
+    assert.equal(run.travel(rest.id), true);
+    assert.equal(run.ultraHp, 1 + heal, '进入休整节点恢复 5% 最大耐久');
+
+    const nullRun = makeRun(3302);
+    nullRun.availableNodes = () => [rest.id];
+    nullRun.travel(rest.id);
+    assert.equal(nullRun.ultraHp, null, 'ultraHp 未初始化无收益且保持 null');
+
+    const noBond = makeRun(3303, []);
+    noBond.ultraHp = 1;
+    noBond.availableNodes = () => [rest.id];
+    noBond.travel(rest.id);
+    assert.equal(noBond.ultraHp, 1, '没有羁绊不触发');
+
+    const battleNode = nodes.find((n) => ['battle', 'elite', 'boss'].includes(n.type));
+    assert.ok(battleNode);
+    const other = makeRun(3304);
+    other.ultraHp = 1;
+    other.availableNodes = () => [battleNode.id];
+    other.travel(battleNode.id);
+    assert.equal(other.ultraHp, 1, '非休整节点不触发');
+  });
+});
+
+test('姬矢准·佐久田惠进阶：完整回合（含敌方阶段）结束无 HP 损失才恢复 1%；损失/中毒/自损+治疗均不触发；与石之翼可同回合触发', () => {
+  const make = (seed, passives = []) =>
+    newBattle(seed, {
+      protagonist: 'himeya_jun',
+      mechId: 'falcon1',
+      bonds: ['himeya_sakuta'],
+      passives,
+      setup: (r) => r.bondAbilities.push('himeya_sakuta'),
+    });
+  const healAmount = (b) => Math.max(1, Math.floor((b.v.maxHp * 1) / 100));
+
+  const clear = make(3311);
+  clear.b.v.hp = clear.b.v.maxHp - 30;
+  clear.b.v.block = 999; // 直接设置，不计入“本回合获得护盾”
+  const beforeClear = clear.b.v.hp;
+  clear.b.endTurn();
+  assert.equal(clear.b.v.hp, beforeClear + healAmount(clear.b), '整回合无 HP 损失恢复 1%');
+
+  const hurt = make(3312);
+  hurt.b.v.hp = hurt.b.v.maxHp - 30;
+  hurt.b.v.block = 0;
+  const beforeHurt = hurt.b.v.hp;
+  hurt.b.endTurn();
+  assert.ok(hurt.b.v.hp < beforeHurt, '敌方阶段造成 HP 损失');
+  assert.ok(!hurt.b.fx.some((f) => f.kind === 'bond' && f.name === '不要一直责怪自己'));
+
+  const lost = make(3313);
+  lost.b.v.hp = lost.b.v.maxHp - 50;
+  lost.b.v.block = 999;
+  lost.b.applyDirectLoss(lost.b.v, 10, '测试');
+  lost.b.heal(lost.b.v, 5);
+  const beforeLost = lost.b.v.hp;
+  lost.b.endTurn();
+  assert.equal(lost.b.v.hp, beforeLost, '本回合损失过 HP，治疗不能抵消，不触发');
+  assert.ok(!lost.b.fx.some((f) => f.kind === 'bond' && f.name === '不要一直责怪自己'));
+
+  const poison = make(3314);
+  poison.b.v.hp = poison.b.v.maxHp - 40;
+  poison.b.v.statuses.poison = 1;
+  poison.b.beginPlayerTurn();
+  poison.b.v.block = 999;
+  const beforePoisonEnd = poison.b.v.hp;
+  poison.b.endTurn();
+  assert.equal(poison.b.v.hp, beforePoisonEnd, '回合开始炙蚀损失也计入本回合');
+  assert.ok(!poison.b.fx.some((f) => f.kind === 'bond' && f.name === '不要一直责怪自己'));
+
+  const wing = make(3315, ['stone_wing']);
+  wing.b.v.hp = wing.b.v.maxHp - 100;
+  wing.b.v.block = 999;
+  const beforeWing = wing.b.v.hp;
+  const stone = Math.max(1, Math.floor((wing.b.v.maxHp * 0.5) / 100));
+  wing.b.endTurn();
+  assert.equal(wing.b.v.hp, beforeWing + stone + healAmount(wing.b), '石之翼与佐久田同回合均可触发');
+  assert.ok(wing.b.fx.some((f) => f.kind === 'passive' && f.name === '疗伤的石之翼'));
+  assert.ok(wing.b.fx.some((f) => f.kind === 'bond' && f.name === '不要一直责怪自己'));
+});
+
+test('姬矢准·佐久田惠进阶（奥特曼阶段）：回合结束按当前 actor 最大耐久恢复 1%；战斗已结束不结算', () => {
+  withTestNexusUltra(() => {
+    const { b } = newBattle(3321, {
+      protagonist: 'himeya_jun',
+      mechId: 'chester_assault',
+      bonds: ['himeya_sakuta'],
+      passives: [],
+      setup: (r) => r.bondAbilities.push('himeya_sakuta'),
+    });
+    b.transform();
+    b.tiga.hp = b.tiga.maxHp - 30;
+    b.tiga.block = 999;
+    const before = b.tiga.hp;
+    const heal = Math.max(1, Math.floor((b.tiga.maxHp * 1) / 100));
+    b.endTurn();
+    assert.equal(b.tiga.hp, before + heal, '奥特曼阶段无损失回合结束恢复 1%');
+
+    b.tiga.hp = b.tiga.maxHp - 10;
+    const hpBeforeEnd = b.tiga.hp;
+    b.phase = 'won';
+    assert.equal(b.applyHimeyaSakutaEndTurnHeal(), 0, '战斗已结束不结算');
+    assert.equal(b.tiga.hp, hpBeforeEnd);
+    b.phase = 'lost';
+    assert.equal(b.applyHimeyaSakutaEndTurnHeal(), 0, '失败已结束不结算');
+  });
+});
+
+test('千树怜·孤门一辉进阶：仅奥特曼阶段获胜恢复 4%；与海本普通按治疗前快照叠加；机体阶段不触发', () => {
+  withTestNexusUltra(() => {
+    const { run, b } = newBattle(3401, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_komon'],
+      passives: [],
+      setup: (r) => r.bondAbilities.push('chigusa_komon'),
+    });
+    b.transform();
+    b.tiga.hp = 100;
+    const max = run.tigaMaxHp;
+    const add = Math.max(1, Math.floor((max * 4) / 100));
+    for (const e of b.aliveEnemies()) b.dealDamage(e, 99999, { attack: true, attacker: b.tiga });
+    b.finish();
+    assert.equal(run.ultraHp, 100 + add, '奥特曼阶段胜利恢复 4%');
+
+    const { run: runV, b: bv } = newBattle(3402, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_komon'],
+      passives: [],
+      setup: (r) => {
+        r.bondAbilities.push('chigusa_komon');
+        r.ultraHp = 100;
+      },
+    });
+    for (const e of bv.aliveEnemies()) bv.dealDamage(e, 99999, { attack: true, attacker: bv.v });
+    bv.finish();
+    assert.equal(runV.ultraHp, 100, '机体阶段胜利不触发孤门进阶 4%');
+
+    const both = newBattle(3403, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_komon', 'chigusa_umimoto'],
+      passives: [],
+      setup: (r) => {
+        r.bondAbilities.push('chigusa_komon');
+        r.ultraHp = Math.floor(r.tigaMaxHp * 0.49);
+      },
+    });
+    const maxBoth = both.run.tigaMaxHp;
+    const start = both.run.ultraHp;
+    both.b.transform();
+    both.b.tiga.hp = start;
+    for (const e of both.b.aliveEnemies()) both.b.dealDamage(e, 99999, { attack: true, attacker: both.b.tiga });
+    both.b.finish();
+    const komon = Math.max(1, Math.floor((maxBoth * 4) / 100));
+    const umimoto = Math.max(1, Math.floor((maxBoth * 2) / 100));
+    assert.equal(both.run.ultraHp, Math.min(maxBoth, start + komon + umimoto), '4% 后仍按 49% 快照触发海本 2%');
+  });
+});
+
+test('姬矢准·根来甚藏：击杀新种类敌人记录存 bondProgress，每 2 种 +15 经费，重复种类/未获得羁绊不计，跨战斗保留', () => {
+  const otherId = [...db.enemies.keys()].find((id) => id !== 'gorzan');
+  assert.ok(otherId);
+  const { run, b } = newBattle(3411, {
+    protagonist: 'himeya_jun',
+    mechId: 'falcon1',
+    bonds: ['himeya_negoro'],
+    passives: [],
+    encounter: { id: 'negoro_dupe', name: '根来测试1', kind: 'normal', enemies: ['gorzan', 'gorzan'] },
+  });
+  assert.equal(run.bondProgress.himeya_negoro, undefined);
+  for (const e of [...b.enemies]) {
+    b.dealDamage(e, 99999, { attack: true, attacker: b.v });
+  }
+  assert.deepEqual(run.bondProgress.himeya_negoro.species, ['gorzan'], '同基础 ID 只记录一次');
+  assert.equal(run.budget, 0, '只记录 1 种，未满 2 种');
+  const next = new Battle({
+    run,
+    encounter: { id: 'negoro_other', name: '根来测试2', kind: 'normal', enemies: [otherId] },
+    db,
+    rng: new Rng(77),
+  });
+  next.start();
+  next.dealDamage(next.enemies[0], 99999, { attack: true, attacker: next.v });
+  assert.deepEqual(run.bondProgress.himeya_negoro.species, ['gorzan', otherId]);
+  assert.equal(run.budget, 15, '第 2 种新敌人 +15 经费');
+  assert.equal(run.stats.budgetEarned, 15);
+  const restored = Run.fromJSON(db, JSON.parse(JSON.stringify(run.toJSON())));
+  assert.deepEqual(restored.bondProgress.himeya_negoro.species, ['gorzan', otherId], '跨战斗存档保留');
+
+  const none = newBattle(3412, {
+    protagonist: 'himeya_jun',
+    mechId: 'falcon1',
+    bonds: [],
+    passives: [],
+    encounter: { id: 'negoro_none', name: '根来测试3', kind: 'normal', enemies: ['gorzan'] },
+  });
+  none.b.dealDamage(none.b.enemies[0], 99999, { attack: true, attacker: none.b.v });
+  assert.equal(none.run.bondProgress.himeya_negoro, undefined, '未获得羁绊不记录');
+});
+
+test('姬矢准·根来甚藏进阶：攻击卡命中拥有力量/能源/炮火的敌人每卡首次 +5（bond、类型继承、不吃盾、不递归；两阶段）', () => {
+  const make = (seed, statuses) =>
+    newBattle(seed, {
+      protagonist: 'himeya_jun',
+      mechId: 'chester_hyper_strike',
+      bonds: ['himeya_negoro'],
+      passives: [],
+      setup: (r) => r.bondAbilities.push('himeya_negoro'),
+    });
+  const { b, run } = make(3421);
+  const foe = plainFoe(b, { block: 100, statuses: { strength: 2 } });
+  giveHand(b, ['vulcan']);
+  b.hitChance = () => 1;
+  b.playCard(0, foe.uid);
+  assert.equal(foe.block, 100 - 18, '3 段主伤害共 18 被护盾吸收');
+  assert.equal(foe.hp, 1000 - 5, '追加 5 点不吃盾且每卡只一次');
+  const extra = b.fx.filter((f) => f.kind === 'damage' && f.sources?.includes('你在和什么东西战斗'));
+  assert.equal(extra.length, 1, '不递归、不触发额外命中');
+  assert.equal(extra[0].type, 'firepower', '继承本次命中类型');
+
+  const light = make(3422);
+  const foe2 = plainFoe(light.b, { statuses: { energy: 1 } });
+  giveHand(light.b, ['laser']);
+  light.b.playCard(0, foe2.uid);
+  assert.equal(foe2.hp, 1000 - 7 - 5, '能源也满足条件');
+  const extra2 = light.b.fx.filter((f) => f.kind === 'damage' && f.sources?.includes('你在和什么东西战斗'));
+  assert.equal(extra2[0].type, 'light', '光线卡命中继承 light 类型');
+
+  const none = make(3423, {});
+  const foe3 = plainFoe(none.b);
+  giveHand(none.b, ['laser']);
+  none.b.playCard(0, foe3.uid);
+  assert.equal(foe3.hp, 1000 - 7, '无力量/能源/炮火不追加');
+
+  withTestNexusUltra(() => {
+    const { b: tb } = make(3424);
+    tb.transform();
+    const te = plainFoe(tb, { statuses: { firepower: 1 } });
+    tb.piles.hand = [{ uid: 'negoro_tiga', id: 'u_mist_slash', mode: 'tiga' }];
+    tb.tiga.energy = 99;
+    tb.playCard(0, te.uid);
+    assert.equal(te.hp, 1000 - 9 - 5, '奥特曼阶段同样生效');
+  });
+});
+
+test('切斯特 T1：首次攻击直接击杀异生兽也消耗本回合机会，同回合后续命中不再追加 5 火伤', () => {
+  withSpaceBeastEnemy(() => {
+    const { b } = newBattle(3431, {
+      protagonist: 'himeya_jun',
+      mechId: 'chester_assault',
+      passives: [],
+      encounter: {
+        id: 't1_lethal_encounter',
+        name: 'T1 致命命中测试',
+        kind: 'normal',
+        enemies: ['test_space_beast', 'test_space_beast'],
+      },
+    });
+    const first = b.enemies[0];
+    const second = b.enemies[1];
+    Object.assign(first, { hp: 5, maxHp: 5, def: 0, block: 0, statuses: {} });
+    Object.assign(second, { hp: 1000, maxHp: 1000, def: 0, block: 0, statuses: {} });
+    giveHand(b, ['laser']);
+    b.playCard(0, first.uid);
+    assert.equal(first.alive, false);
+    assert.equal(b.chesterMetaFieldTurn, b.playerTurns, '致命命中已消耗本回合首次机会');
+    assert.equal(second.hp, 1000, '致命命中无存活目标，不产生追加 5 火伤');
+    giveHand(b, ['laser']);
+    b.playCard(0, second.uid);
+    assert.equal(second.hp, 1000 - 7, '同回合后续命中不再触发 5 火伤');
+
+    const solo = newBattle(3432, {
+      protagonist: 'himeya_jun',
+      mechId: 'chester_assault',
+      passives: [],
+      encounter: spaceBeastEncounter(),
+    });
+    Object.assign(solo.b.enemies[0], { hp: 5, maxHp: 5, def: 0, block: 0, statuses: {} });
+    giveHand(solo.b, ['laser']);
+    solo.b.playCard(0, solo.b.enemies[0].uid);
+    assert.equal(solo.b.phase, 'won');
+    assert.equal(solo.b.chesterMetaFieldTurn, solo.b.playerTurns, '击杀最后一只异生兽结束战斗也消耗本回合机会');
+  });
+});
+
+test('Run.bondProgress 存档：往返保留、旧档缺省为空、坏类型安全归一化；不升级 SAVE_VERSION', () => {
+  const run = new Run(db, 3501, { protagonist: 'chigusa_ren', mechId: 'chester_assault', passives: [] });
+  assert.deepEqual(run.bondProgress, {});
+  run.bondProgress = {
+    chigusa_umimoto: { victories: 4 },
+    himeya_negoro: { species: ['gorzan', 'gorzan', 'other'] },
+  };
+  const saved = run.toJSON();
+  assert.equal(saved.v, 2, 'SAVE_VERSION 不升级');
+  assert.ok('bondProgress' in saved);
+  const round = Run.fromJSON(db, JSON.parse(JSON.stringify(saved)));
+  assert.deepEqual(round.bondProgress, {
+    chigusa_umimoto: { victories: 4 },
+    himeya_negoro: { species: ['gorzan', 'other'] },
+  }, 'species 去重，计数往返保留');
+
+  const old = { ...saved };
+  delete old.bondProgress;
+  const fromOld = Run.fromJSON(db, old);
+  assert.deepEqual(fromOld.bondProgress, {}, '旧档缺字段安全回落 {}');
+  assert.equal(fromOld.ultraHp, null);
+
+  const bad = JSON.parse(JSON.stringify(saved));
+  bad.bondProgress = {
+    chigusa_umimoto: { victories: '3' },
+    himeya_negoro: { species: ['a', 3, 'a', '', null] },
+    unknown: { x: 1 },
+  };
+  const fixed = Run.fromJSON(db, bad);
+  assert.deepEqual(fixed.bondProgress, {
+    chigusa_umimoto: { victories: 0 },
+    himeya_negoro: { species: ['a'] },
+  }, '坏类型安全归一化并丢弃未知字段');
+
+  const shape = JSON.parse(JSON.stringify(saved));
+  shape.bondProgress = ['bad'];
+  assert.deepEqual(Run.fromJSON(db, shape).bondProgress, {});
+});
+
+test('切斯特羁绊阶段覆盖（奥特曼形态）：吉良双进阶/姬矢西条进阶/千树西条闪避/水原进阶与普通', () => {
+  withTestNexusUltra(() => {
+    // 千树怜·吉良泽优（普通 + 进阶）在奥特曼阶段
+    const kz = newBattle(3601, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_kirazawa'],
+      passives: [],
+      setup: (r) => r.bondAbilities.push('chigusa_kirazawa'),
+    });
+    kz.b.transform();
+    kz.b.addStatus(kz.b.tiga, 'weak', 1);
+    assert.equal(kz.b.tiga.statuses.power_draw, 1, '奥特曼阶段成功受 debuff 也触发吉良普通');
+    delete kz.b.tiga.statuses.weak; // 清掉测试用干扰，避免影响后续伤害
+    const foeKz = plainFoe(kz.b, { statuses: { weak: 1, imbalance: 1 } });
+    kz.b.tiga.statuses.light = 1;
+    kz.b.piles.hand = [{ uid: 'kz_tiga', id: 'u_mist_slash', mode: 'tiga' }];
+    kz.b.tiga.energy = 99;
+    kz.b.playCard(0, foeKz.uid);
+    assert.equal(foeKz.hp, 1000 - 9 - 3, '奥特曼阶段吉良进阶同样 +3');
+
+    // 姬矢准·吉良泽优（进阶）在奥特曼阶段：每回合首次命中带盾敌人该 hit 25%
+    const hk = newBattle(3602, {
+      protagonist: 'himeya_jun',
+      mechId: 'chester_assault',
+      bonds: ['himeya_kirazawa'],
+      passives: [],
+      setup: (r) => r.bondAbilities.push('himeya_kirazawa'),
+    });
+    hk.b.transform();
+    const foeHk = plainFoe(hk.b, { block: 40 });
+    hk.b.attackCardDamageContext = true;
+    hk.b.dealDamage(foeHk, 50, { attack: true, attacker: hk.b.tiga, type: 'light' });
+    assert.equal(foeHk.hp, 1000 - 20, '奥特曼阶段无视 25% 护盾：吸收 30，突破 20');
+    assert.equal(foeHk.block, 10);
+
+    // 姬矢准·西条凪（进阶）在奥特曼阶段：首次暴击给 8 护盾
+    const hn = newBattle(3603, {
+      protagonist: 'himeya_jun',
+      mechId: 'chester_assault',
+      bonds: ['himeya_nagi'],
+      passives: [],
+      setup: (r) => r.bondAbilities.push('himeya_nagi'),
+      crit: true,
+    });
+    hn.b.transform();
+    hn.b.critChanceOf = () => 100;
+    const foeHn = plainFoe(hn.b);
+    hn.b.piles.hand = [{ uid: 'hn_tiga', id: 'u_mist_slash', mode: 'tiga' }];
+    hn.b.tiga.energy = 99;
+    hn.b.playCard(0, foeHn.uid);
+    assert.equal(hn.b.tiga.block, 8, '奥特曼阶段首次暴击 +8 护盾');
+
+    // 千树怜·西条凪（普通）在奥特曼阶段：低耐久整次攻击 10% 闪避
+    const cn = newBattle(3604, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_nagi'],
+      passives: [],
+    });
+    cn.b.transform();
+    const foeCn = cn.b.enemies[0];
+    foeCn.atk = 0;
+    foeCn.move = { id: 'test_tiga_attack', name: '测试攻击', intent: 'attack', damage: 10 };
+    foeCn.plans = [foeCn.move];
+    cn.b.tiga.hp = Math.floor(cn.b.tiga.maxHp * 0.4);
+    const beforeCn = cn.b.tiga.hp;
+    cn.b.rng.next = () => 0.05;
+    cn.b.enemyAct(foeCn);
+    assert.equal(cn.b.tiga.hp, beforeCn, '奥特曼阶段同样可判 10% 闪避');
+
+    // 千树怜·水原沙罗（进阶）在奥特曼阶段：有光明时 debuff -1
+    const mz = newBattle(3605, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_mizuhara'],
+      passives: [],
+      setup: (r) => r.bondAbilities.push('chigusa_mizuhara'),
+    });
+    mz.b.transform();
+    mz.b.tiga.statuses = { light: 1 };
+    mz.b.addStatus(mz.b.tiga, 'weak', 1);
+    assert.equal(mz.b.tiga.statuses.weak, undefined, '减到 0 不施加');
+    mz.b.addStatus(mz.b.tiga, 'weak', 2);
+    assert.equal(mz.b.tiga.statuses.weak, 1, '2 层 → 1 层');
+  });
+
+  withSpaceBeastEnemy(() => {
+    const { run, b } = newBattle(3606, {
+      protagonist: 'chigusa_ren',
+      mechId: 'chester_assault',
+      bonds: ['chigusa_mizuhara'],
+      passives: [],
+      encounter: spaceBeastEncounter(),
+    });
+    b.transform();
+    run.spaceBeastPending = 1;
+    b.applySpaceBeastSpawn(b.enemies[0]);
+    assert.equal(b.tiga.statuses.power_draw, 1, '奥特曼阶段兑现异生兽强化也触发水原普通');
+  });
+});
+
+test('羁绊额外伤害不算新的攻击命中：千树吉良 +3 不触发千树西条回血，也不再次触发自身', () => {
+  const { b } = newBattle(3701, {
+    protagonist: 'chigusa_ren',
+    mechId: 'chester_assault',
+    bonds: ['chigusa_kirazawa', 'chigusa_nagi'],
+    passives: [],
+    setup: (r) => r.bondAbilities.push('chigusa_kirazawa', 'chigusa_nagi'),
+  });
+  const foe = plainFoe(b, { statuses: { weak: 1, imbalance: 1 } });
+  b.v.statuses.light = 1;
+  b.v.hp = b.v.maxHp - 10;
+  b.fuel = 1;
+  giveHand(b, ['laser']);
+  b.playCard(0, foe.uid);
+  assert.equal(foe.hp, 1000 - 7 - 3, '主命中 7 + 吉良额外 3');
+  assert.equal(b.v.hp, b.v.maxHp - 9, '西条只按主命中回 1；额外 3 不算命中');
+  assert.equal(
+    b.fx.filter((f) => f.kind === 'damage' && f.sources?.includes('怜，相信光！')).length,
+    1,
+    '额外伤害不递归'
+  );
 });

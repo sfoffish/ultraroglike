@@ -43,6 +43,7 @@
   ],
   "guardrails": [
     "不读取或提交任何 token / 密码 / 凭据",
+    "内部思考、推理、规划和排错过程使用中文；代码、命令、标识符与原始报错保持原文",
     "改动后必须运行引擎测试；UI 改动补跑冒烟",
     "新 effect type 必须加入 data.js 的 KNOWN_EFFECTS",
     "新增衰减状态必须加入 battle.js 的 decayStatuses",

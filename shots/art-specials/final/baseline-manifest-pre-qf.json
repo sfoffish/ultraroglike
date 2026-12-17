@@ -1,0 +1,306 @@
+{
+  "generated_by": "tests/mech-special-art-check.py",
+  "baseline_existing_ids": [
+    "abylock_missile",
+    "delac_cannon",
+    "full_salvo",
+    "hawk_air_combine",
+    "hyper_strike_vanisher",
+    "mega_cannon_vanisher",
+    "strike_vanisher",
+    "tornado",
+    "tornado_three",
+    "ultimate_vanisher_charge",
+    "ultimate_vanisher_shot"
+  ],
+  "images": {
+    "abylock_missile": {
+      "path": "assets/art/cards/abylock_missile.png",
+      "facts": {
+        "format": "PNG",
+        "size": [
+          375,
+          200
+        ],
+        "mode": "RGB",
+        "colors": 40,
+        "has_alpha": false,
+        "stddev": [
+          63.26,
+          59.32,
+          56.61
+        ],
+        "dominant": 0.0443,
+        "bytes": 35079,
+        "file_sha256": "d6418dc10b6d49406503311a2ee854267a4bb4274f51018891916050231417ce",
+        "pixel_sha256": "b9d00be30e4df723805f491cd3369d56171affe207f30902b1f14bab57e4b3ed"
+      },
+      "source_files": [
+        "card_art_samples/chester/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/chester/compare_abylock_missile.png"
+      ]
+    },
+    "delac_cannon": {
+      "path": "assets/art/cards/delac_cannon.png",
+      "facts": {
+        "format": "PNG",
+        "size": [
+          375,
+          200
+        ],
+        "mode": "RGB",
+        "colors": 40,
+        "has_alpha": false,
+        "stddev": [
+          77.96,
+          66.14,
+          51.98
+        ],
+        "dominant": 0.0434,
+        "bytes": 38687,
+        "file_sha256": "bf9849e6bd1b84a5928a9a25439e381cf89c4f9b3aeba9e5362b59472c990089",
+        "pixel_sha256": "3fa25eba964171164ed17ec2b6113ba5304faf6ffc94ebde340c8715c8b47d2f"
+      },
+      "source_files": [],
+      "compare_files": []
+    },
+    "full_salvo": {
+      "path": "assets/art/cards/full_salvo.png",
+      "facts": {
+        "format": "PNG",
+        "size": [
+          375,
+          200
+        ],
+        "mode": "RGB",
+        "colors": 40,
+        "has_alpha": false,
+        "stddev": [
+          67.73,
+          71.96,
+          74.78
+        ],
+        "dominant": 0.3837,
+        "bytes": 34841,
+        "file_sha256": "fa5457ba3cff193ff81ba715ea61f8000da31dd55346f9719b56071f9f9b80a1",
+        "pixel_sha256": "b761a5ff39d488e6e228e0d65e3716566f883d84789221dbbb8ab9bb6bce8405"
+      },
+      "source_files": [],
+      "compare_files": []
+    },
+    "hawk_air_combine": {
+      "path": "assets/art/cards/hawk_air_combine.png",
+      "facts": {
+        "format": "PNG",
+        "size": [
+          375,
+          200
+        ],
+        "mode": "RGB",
+        "colors": 40,
+        "has_alpha": false,
+        "stddev": [
+          62.31,
+          69.16,
+          77.2
+        ],
+        "dominant": 0.0472,
+        "bytes": 36402,
+        "file_sha256": "5de21fa8d81d8bcf12f5d00ec2a3c039d6de61f0ebfd7eb65ab566fd95e04b5b",
+        "pixel_sha256": "da1c93c9a06cbc61516bb43d41333129aab7fc3c04a9546a8482c219fb6d4f85"
+      },
+      "source_files": [],
+      "compare_files": []
+    },
+    "hyper_strike_vanisher": {
+      "path": "assets/art/cards/hyper_strike_vanisher.png",
+      "facts": {
+        "format": "PNG",
+        "size": [
+          375,
+          200
+        ],
+        "mode": "RGB",
+        "colors": 40,
+        "has_alpha": false,
+        "stddev": [
+          77.58,
+          77.49,
+          77.29
+        ],
+        "dominant": 0.0665,
+        "bytes": 42126,
+        "file_sha256": "f6521392415798a265a9639fc235514c2997e1faf8c97ff4b02f5c09b256baf2",
+        "pixel_sha256": "e904b13c9196451436c91303c2a5a9e134a21d6625b12cbfed6bf81f31b36be7"
+      },
+      "source_files": [
+        "card_art_samples/chester/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/chester/compare_hyper_strike_vanisher.png"
+      ]
+    },
+    "mega_cannon_vanisher": {
+      "path": "assets/art/cards/mega_cannon_vanisher.png",
+      "facts": {
+        "format": "PNG",
+        "size": [
+          375,
+          200
+        ],
+        "mode": "RGB",
+        "colors": 40,
+        "has_alpha": false,
+        "stddev": [
+          80.78,
+          75.95,
+          72.97
+        ],
+        "dominant": 0.0828,
+        "bytes": 53791,
+        "file_sha256": "23d9faa7f03952b4659219efd75d9f125d9306df75425497e5ad8751418bc38e",
+        "pixel_sha256": "d77ae5d48fb0f0b954e967640b8755eb88e0b64e36dc5733317b37442c2159fc"
+      },
+      "source_files": [
+        "card_art_samples/chester/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/chester/compare_mega_cannon_vanisher.png"
+      ]
+    },
+    "strike_vanisher": {
+      "path": "assets/art/cards/strike_vanisher.png",
+      "facts": {
+        "format": "PNG",
+        "size": [
+          375,
+          200
+        ],
+        "mode": "RGB",
+        "colors": 40,
+        "has_alpha": false,
+        "stddev": [
+          73.08,
+          76.87,
+          82.75
+        ],
+        "dominant": 0.0675,
+        "bytes": 34883,
+        "file_sha256": "7e6688063ab4440a50c646961f32a6d10b726f3cec39e4cc6c1c759c89f3aa5d",
+        "pixel_sha256": "8bff83d92d1cfe843aa012317738c4fb62dd91f2d76ea3b31040023011a40546"
+      },
+      "source_files": [
+        "card_art_samples/chester/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/chester/compare_strike_vanisher.png"
+      ]
+    },
+    "tornado": {
+      "path": "assets/art/cards/tornado.png",
+      "facts": {
+        "format": "PNG",
+        "size": [
+          375,
+          200
+        ],
+        "mode": "RGB",
+        "colors": 40,
+        "has_alpha": false,
+        "stddev": [
+          73.64,
+          73.0,
+          77.61
+        ],
+        "dominant": 0.0608,
+        "bytes": 49117,
+        "file_sha256": "ebb31ff1306947a28cbb01248d741da585c841e76cccd88600e5bf441e23d0d6",
+        "pixel_sha256": "17ce5b71d3892ed4e8226675dbfa84c1ecda9ed5619c46647e63048db6c318c3"
+      },
+      "source_files": [],
+      "compare_files": []
+    },
+    "tornado_three": {
+      "path": "assets/art/cards/tornado_three.png",
+      "facts": {
+        "format": "PNG",
+        "size": [
+          375,
+          200
+        ],
+        "mode": "RGB",
+        "colors": 40,
+        "has_alpha": false,
+        "stddev": [
+          55.38,
+          68.01,
+          75.24
+        ],
+        "dominant": 0.0406,
+        "bytes": 41452,
+        "file_sha256": "cbc1cdc2e985ca4478427ce4a6b95d00ed3be2503d2f0ae8bf4be679fbc4b7f7",
+        "pixel_sha256": "ed815baa3362420e7896aa729422454f54634427e8212e018e5803bb48c1567a"
+      },
+      "source_files": [],
+      "compare_files": []
+    },
+    "ultimate_vanisher_charge": {
+      "path": "assets/art/cards/ultimate_vanisher_charge.png",
+      "facts": {
+        "format": "PNG",
+        "size": [
+          375,
+          200
+        ],
+        "mode": "RGB",
+        "colors": 40,
+        "has_alpha": false,
+        "stddev": [
+          62.91,
+          65.58,
+          68.97
+        ],
+        "dominant": 0.0459,
+        "bytes": 47275,
+        "file_sha256": "ce132215f8580aed05a2788f6ce8ec146edb4329ce77e5d121c66e4e38c02607",
+        "pixel_sha256": "85376d599f8a4ec1a24cc8b239b39ae2c49f2145c73cecce7849edd97950722b"
+      },
+      "source_files": [
+        "card_art_samples/chester/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/chester/compare_ultimate_vanisher_charge.png"
+      ]
+    },
+    "ultimate_vanisher_shot": {
+      "path": "assets/art/cards/ultimate_vanisher_shot.png",
+      "facts": {
+        "format": "PNG",
+        "size": [
+          375,
+          200
+        ],
+        "mode": "RGB",
+        "colors": 40,
+        "has_alpha": false,
+        "stddev": [
+          91.42,
+          94.55,
+          96.52
+        ],
+        "dominant": 0.1173,
+        "bytes": 31066,
+        "file_sha256": "4ab46b9600d7f5aa232b65d40ced06431bbcf3700e5ea7a278d072a921e1a125",
+        "pixel_sha256": "93b6254ea6008afb816f78d906792c45e821000a735c1cea75053e72e817f75f"
+      },
+      "source_files": [
+        "card_art_samples/chester/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/chester/compare_ultimate_vanisher_shot.png"
+      ]
+    }
+  }
+}

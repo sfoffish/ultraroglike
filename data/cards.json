@@ -278,6 +278,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "武",
+      "art": "assets/art/cards/falcon_armament.png",
       "text": "获得 6 层炮火。",
       "effects": [
         {
@@ -318,6 +319,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "冻",
+      "art": "assets/art/cards/exj_freeze.png",
       "damageType": "light",
       "text": "造成 7 点光线伤害，20% 几率冰冻。",
       "effects": [
@@ -341,6 +343,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "热",
+      "art": "assets/art/cards/exj_heat.png",
       "damageType": "light",
       "text": "造成 10 点光线伤害，给予 2 层装甲破损。",
       "effects": [
@@ -363,6 +366,7 @@
       "rarity": "epic",
       "cost": 3,
       "glyph": "麦",
+      "art": "assets/art/cards/max_cannon.png",
       "damageType": "light",
       "text": "消耗 3 能量，造成 40 点光线伤害。打出后消耗。",
       "effects": [
@@ -860,6 +864,7 @@
       "rarity": "epic",
       "cost": 2,
       "glyph": "火",
+      "art": "assets/art/cards/spark_cannon.png",
       "damageType": "firepower",
       "text": "造成 14 点火力伤害，给予 1 层装甲破损。",
       "effects": [
@@ -906,6 +911,7 @@
       "rarity": "epic",
       "cost": 1,
       "glyph": "体",
+      "art": "assets/art/cards/three_body.png",
       "text": "切换为分离形态：协战改为每回合 +3 护盾并净化 1 层装甲破损/炙蚀；龙卷雷鸣变为三机齐射。",
       "effects": [
         {
@@ -921,6 +927,7 @@
       "rarity": "epic",
       "cost": 2,
       "glyph": "新",
+      "art": "assets/art/cards/neo_max_cannon.png",
       "damageType": "light",
       "text": "造成 35 点光线伤害，25% 几率眩晕 1 回合；使用后清除自身护盾。",
       "effects": [
@@ -947,6 +954,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "居",
+      "art": "assets/art/cards/gyuvern_cannon.png",
       "damageType": "firepower",
       "text": "造成 15 点伤害；目标处于眩晕时伤害 +25%。",
       "effects": [
@@ -1040,11 +1048,11 @@
       "glyph": "束",
       "art": "assets/art/cards/strong_beam.png",
       "damageType": "light",
-      "text": "造成 13 点光线伤害。",
+      "text": "造成 9 点光线伤害。",
       "effects": [
         {
           "type": "damage",
-          "amount": 13
+          "amount": 9
         }
       ]
     },
@@ -1137,11 +1145,11 @@
       "glyph": "联",
       "art": "assets/art/cards/twin_cannon.png",
       "damageType": "firepower",
-      "text": "造成 7 点伤害，共 2 次。",
+      "text": "造成 6 点伤害，共 2 次。",
       "effects": [
         {
           "type": "damage",
-          "amount": 7,
+          "amount": 6,
           "times": 2
         }
       ]
@@ -1251,7 +1259,7 @@
       "mode": "vehicle",
       "type": "skill",
       "rarity": "rare",
-      "cost": 1,
+      "cost": 2,
       "glyph": "引",
       "art": "assets/art/cards/detonator.png",
       "text": "本回合内，每次攻击额外造成目标身上「炙蚀」层数的伤害。",
@@ -1286,7 +1294,7 @@
       "mode": "vehicle",
       "type": "attack",
       "rarity": "rare",
-      "cost": 2,
+      "cost": 3,
       "glyph": "扇",
       "art": "assets/art/cards/hurricane_fan.png",
       "damageType": "physical",
@@ -2113,6 +2121,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "私",
+      "art": "assets/art/cards/sssp_private_car.png",
       "text": "为自身附加 2 回合光明（攻击无视防御）。",
       "effects": [
         {
@@ -2130,6 +2139,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "麻",
+      "art": "assets/art/cards/heavy_anesthetic.png",
       "text": "使目标眩晕 2 回合。",
       "effects": [
         {
@@ -2147,6 +2157,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "吊",
+      "art": "assets/art/cards/mars133_hoist.png",
       "damageType": "physical",
       "text": "造成 2 点物理伤害，共 4 次；35% 几率获得 1 层力量。",
       "effects": [
@@ -2171,6 +2182,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "火",
+      "art": "assets/art/cards/spark8_cover.png",
       "damageType": "firepower",
       "text": "对单体造成 11 + 炮火×2 的火力伤害。",
       "effects": [
@@ -2361,6 +2373,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "α",
+      "art": "assets/art/cards/hawk_alpha_beam.png",
       "damageType": "light",
       "text": "造成 9 点光线伤害，并获得 1 层能源。",
       "effects": [
@@ -2383,6 +2396,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "准",
+      "art": "assets/art/cards/hawk_precision.png",
       "damageType": "light",
       "text": "造成 20 点光线伤害，给予 1 层装甲破损。",
       "effects": [
@@ -2421,6 +2435,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "艾",
+      "art": "assets/art/cards/hawk_emerium.png",
       "text": "为自身赋予 6 层能源。",
       "effects": [
         {
@@ -2438,6 +2453,7 @@
       "rarity": "epic",
       "cost": 3,
       "glyph": "高",
+      "art": "assets/art/cards/hawk_high_laser.png",
       "damageType": "light",
       "text": "造成 28 点光线伤害，并获得 2 层蓄力。",
       "effects": [
@@ -2460,6 +2476,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "β",
+      "art": "assets/art/cards/hawk_beta_cannon.png",
       "damageType": "firepower",
       "text": "造成 10 点火力伤害，并获得 1 层炮火。",
       "effects": [
@@ -2482,6 +2499,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "γ",
+      "art": "assets/art/cards/hawk_gamma_rocket.png",
       "damageType": "physical",
       "text": "造成 10 点物理伤害，并获得 1 层力量。",
       "effects": [
@@ -2504,6 +2522,7 @@
       "rarity": "epic",
       "cost": 2,
       "glyph": "鹰",
+      "art": "assets/art/cards/hawk_missile.png",
       "damageType": "firepower",
       "text": "对所有敌人造成 10 点火力伤害，并给予 1 层炙蚀。",
       "effects": [
@@ -2574,6 +2593,7 @@
       "rarity": "epic",
       "cost": 1,
       "glyph": "离",
+      "art": "assets/art/cards/hawk_separate.png",
       "text": "分离成 α / β / γ 三机，收起「高能激光」，追加三机特有卡与 0 费「空中合体」；协战按分离后的形态生效。",
       "effects": [
         {
@@ -3303,6 +3323,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "扫",
+      "art": "assets/art/cards/xio_scan.png",
       "text": "对一名敌人施加 1 层「装甲破损」，并抽 1 张牌。",
       "effects": [
         {"type": "status_enemy", "status": "vulnerable", "amount": 1},
@@ -3317,6 +3338,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "射",
+      "art": "assets/art/cards/xio_particle_shot.png",
       "damageType": "firepower",
       "text": "造成 9 点火力伤害，并施加 1 层「装甲破损」。",
       "effects": [
@@ -3332,6 +3354,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "击",
+      "art": "assets/art/cards/xio_tactical_strike.png",
       "damageType": "physical",
       "text": "造成 10 点物理伤害；若目标已有「装甲破损」，伤害提高 50%。",
       "effects": [
@@ -3346,6 +3369,7 @@
       "rarity": "epic",
       "cost": 3,
       "glyph": "极",
+      "art": "assets/art/cards/xio_ultimate_particle.png",
       "damageType": "firepower",
       "text": "造成 22 点火力伤害，并施加 1 层「装甲破损」。",
       "effects": [
@@ -3573,6 +3597,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "凝",
+      "art": "assets/art/cards/napalm.png",
       "damageType": "firepower",
       "text": "造成 6 点火力伤害，施加 3 层炙蚀。",
       "effects": [
@@ -3588,6 +3613,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "流",
+      "art": "assets/art/cards/water_jet.png",
       "text": "获得 12 点护盾，本回合速度 +2。",
       "effects": [
         {"type": "block", "amount": 12},
@@ -3602,6 +3628,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "弹",
+      "art": "assets/art/cards/warhead.png",
       "damageType": "firepower",
       "text": "造成 5 点火力伤害；根据当前弹头类型追加效果：燃烧弹施加 3 层炙蚀，冷冻弹有 10% 几率冻结 1 回合，电击弹有 20% 几率麻痹 1 回合。每场战斗初始为未加装。",
       "effects": [
@@ -3617,6 +3644,7 @@
       "rarity": "epic",
       "cost": 2,
       "glyph": "激",
+      "art": "assets/art/cards/laser_rocket.png",
       "damageType": "light",
       "text": "先造成 12 点光线伤害，再造成 8 点火力伤害；两段伤害分别结算，可独立触发机体协战。",
       "effects": [
@@ -3632,6 +3660,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "红",
+      "art": "assets/art/cards/red_flash.png",
       "damageType": "light",
       "text": "造成 10 点光线伤害；若攻击前自身耐久比例低于目标，额外施加 1 层装甲破损。",
       "effects": [
@@ -3646,6 +3675,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "特",
+      "art": "assets/art/cards/special_laser.png",
       "damageType": "light",
       "text": "造成 14 点光线伤害；目标拥有装甲破损时，无视护盾。",
       "effects": [
@@ -3660,6 +3690,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "超",
+      "art": "assets/art/cards/supersonic.png",
       "text": "本回合速度 +3；下一张多段攻击卡不受连射命中衰减影响。",
       "effects": [
         {"type": "speed_temp", "amount": 3},
@@ -3674,6 +3705,7 @@
       "rarity": "epic",
       "cost": 3,
       "glyph": "联",
+      "art": "assets/art/cards/rocket_barrage.png",
       "damageType": "firepower",
       "text": "造成 8 点火力伤害，共 4 次；目标倒下时，剩余攻击段自动转向耐久最低的存活敌人，切换目标不重置命中衰减。",
       "effects": [
@@ -3688,6 +3720,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "束",
+      "art": "assets/art/cards/photon_beam.png",
       "damageType": "light",
       "text": "造成 10 点光线伤害；若本回合使用过火力攻击卡，则获得 2 层能源。",
       "effects": [
@@ -3703,6 +3736,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "翻",
+      "art": "assets/art/cards/aerial_flip.png",
       "text": "获得 10 点护盾；下一次受到敌方攻击时有 40% 概率闪避，本回合结束后失效。",
       "effects": [
         {"type": "block", "amount": 10},
@@ -3717,6 +3751,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "热",
+      "art": "assets/art/cards/heat_ray.png",
       "damageType": "light",
       "text": "造成 18 点光线伤害；使目标已有炙蚀层数增加 50%，向下取整，最低 1 层、最高 5 层；目标没有炙蚀时不施加。",
       "effects": [
@@ -3732,6 +3767,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "箱",
+      "art": "assets/art/cards/box_missile.png",
       "damageType": "firepower",
       "text": "对单体造成 9 点火力伤害，共 2 次；若目标处于失衡状态，额外施加 3 层炙蚀。",
       "effects": [
@@ -3747,6 +3783,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "钩",
+      "art": "assets/art/cards/grapple.png",
       "damageType": "physical",
       "text": "造成 8 点物理伤害，使目标失衡 2 回合，自身获得 6 点护盾。",
       "effects": [
@@ -3763,6 +3800,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "群",
+      "art": "assets/art/cards/missile_cluster.png",
       "damageType": "firepower",
       "text": "随机攻击敌人 5 次，每次造成 5 点火力伤害；每段独立选择存活目标，遵循正常连射命中衰减。",
       "effects": [
@@ -3777,6 +3815,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "爆",
+      "art": "assets/art/cards/self_destruct.png",
       "damageType": "physical",
       "exhaust": true,
       "minHp": 11,
@@ -3794,6 +3833,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "离",
+      "art": "assets/art/cards/mac2_separate.png",
       "text": "分离为α号与β号，切换协战效果及专属卡牌。",
       "effects": [
         {"type": "mac2_switch", "form": "separated"}
@@ -3807,6 +3847,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "合",
+      "art": "assets/art/cards/mac2_combine.png",
       "text": "α号与β号重新合体，恢复原有协战及专属卡牌。",
       "effects": [
         {"type": "mac2_switch", "form": "combined"}
@@ -3820,6 +3861,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "激",
+      "art": "assets/art/cards/mac2_laser_missile.png",
       "damageType": "light",
       "text": "对单体造成 12 点光线伤害，共 2 次。",
       "effects": [
@@ -3834,6 +3876,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "广",
+      "art": "assets/art/cards/mac2_wide_strike.png",
       "damageType": "light",
       "text": "对敌方全体造成 14 点光线伤害，单段攻击。",
       "effects": [
@@ -3848,6 +3891,7 @@
       "rarity": "epic",
       "cost": 1,
       "glyph": "引",
+      "art": "assets/art/cards/photon_engine.png",
       "exhaust": true,
       "minFuel": 2,
       "text": "消耗 1 点剩余燃油；本回合速度 +4，抽 3 张牌。剩余燃油不足 2 点时无法使用。",
@@ -3865,6 +3909,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "铀",
+      "art": "assets/art/cards/uranium_load.png",
       "exhaust": true,
       "text": "获得 3 层炮火，强化本场战斗下一次使用的 UN-105X 炸弹；装填效果不可叠加。",
       "effects": [
@@ -3880,6 +3925,7 @@
       "rarity": "epic",
       "cost": 3,
       "glyph": "X",
+      "art": "assets/art/cards/un105x_bomb.png",
       "damageType": "firepower",
       "exhaust": true,
       "text": "对敌方全体造成 22 点火力伤害，施加 3 层炙蚀；完成 MAC 铀燃料装填后，炙蚀提高至 6 层并消耗装填效果。",
@@ -3896,6 +3942,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "棒",
+      "art": "assets/art/cards/ugm_spark_ray.png",
       "damageType": "light",
       "text": "造成 9 点光线伤害。自身耐久低于 65% 时，额外获得 1 层能源。",
       "effects": [
@@ -3911,6 +3958,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "弹",
+      "art": "assets/art/cards/ugm_r1_missile.png",
       "exhaust": true,
       "text": "下一回合开始时，对敌方全体造成 16 点火力伤害。",
       "effects": [
@@ -3925,6 +3973,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "激",
+      "art": "assets/art/cards/ugm_laser_gun.png",
       "damageType": "light",
       "text": "攻击前额外削减目标 4 点护盾，随后造成 8 点光线伤害。",
       "effects": [
@@ -3940,6 +3989,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "焰",
+      "art": "assets/art/cards/ugm_flame_gun.png",
       "damageType": "firepower",
       "text": "造成 6 点火力伤害，施加 2 层炙蚀，移除手牌中 1 张外溢阿米巴。",
       "effects": [
@@ -3956,6 +4006,7 @@
       "rarity": "curse",
       "cost": 1,
       "glyph": "阿",
+      "art": "assets/art/cards/amoeba_overflow.png",
       "exhaust": true,
       "text": "使用后消耗，无其他收益。回合结束时每张仍在手牌中的外溢阿米巴使自身失去 3 点耐久，随后正常进入弃牌堆。",
       "effects": []
@@ -3968,6 +4019,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "析",
+      "art": "assets/art/cards/ugm_monster_analysis.png",
       "text": "对指定敌人施加 2 层装甲破损，自身获得 1 层战术分析。",
       "effects": [
         {"type": "status_enemy", "status": "vulnerable", "amount": 2},
@@ -3982,6 +4034,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "联",
+      "art": "assets/art/cards/silver_eagle_joint.png",
       "damageType": "firepower",
       "text": "对单体造成 11 点火力伤害，共 2 次。",
       "effects": [
@@ -3996,6 +4049,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "术",
+      "art": "assets/art/cards/silver_eagle_tactic.png",
       "text": "获得 12 点护盾。",
       "effects": [
         {"type": "block", "amount": 12}
@@ -4009,6 +4063,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "离",
+      "art": "assets/art/cards/silver_eagle_split.png",
       "text": "分离为α号与β号，切换协战及其余专属卡牌。",
       "effects": [
         {"type": "silver_eagle_switch", "form": "separated"}
@@ -4022,6 +4077,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "诱",
+      "art": "assets/art/cards/silver_eagle_lure.png",
       "text": "对指定敌人施加 1 层装甲破损，并将其标记为诱敌目标。",
       "effects": [
         {"type": "status_enemy", "status": "vulnerable", "amount": 1},
@@ -4036,6 +4092,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "折",
+      "art": "assets/art/cards/silver_eagle_dash.png",
       "damageType": "firepower",
       "text": "造成 18 点火力伤害。攻击诱敌目标时伤害提高至 24 点并无视护盾，随后移除诱敌标记。",
       "effects": [
@@ -4050,6 +4107,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "合",
+      "art": "assets/art/cards/silver_eagle_merge.png",
       "text": "恢复合体形态，切换协战及其余专属卡牌。",
       "effects": [
         {"type": "silver_eagle_switch", "form": "combined"}
@@ -4063,6 +4121,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "修",
+      "art": "assets/art/cards/ugm_mothership_repair.png",
       "exhaust": true,
       "text": "恢复自身 5% 最大耐久，获得 20 点护盾。不恢复燃油。",
       "effects": [
@@ -4215,6 +4274,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "马",
+      "art": "assets/art/cards/marin_burst.png",
       "damageType": "firepower",
       "text": "对指定敌人造成 16 点火力伤害，施加 2 层炙蚀。",
       "effects": [
@@ -4230,6 +4290,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "空",
+      "art": "assets/art/cards/xig_space_laser.png",
       "damageType": "light",
       "text": "对指定敌人造成 18 点光线伤害，无视目标的闪避判定。",
       "effects": [
@@ -4244,6 +4305,7 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "光",
+      "art": "assets/art/cards/xig_light.png",
       "exhaust": true,
       "text": "获得 2 回合光明，抽 1 张牌。",
       "effects": [
@@ -4259,6 +4321,7 @@
       "rarity": "rare",
       "cost": 2,
       "glyph": "恩",
+      "art": "assets/art/cards/entasia_cannon.png",
       "damageType": "light",
       "text": "对指定敌人造成 8 点光线伤害，共 3 次。",
       "effects": [
@@ -4273,10 +4336,106 @@
       "rarity": "rare",
       "cost": 1,
       "glyph": "驾",
+      "art": "assets/art/cards/auto_pilot.png",
       "text": "获得 10 点护盾，抽 1 张牌。",
       "effects": [
         {"type": "block", "amount": 10},
         {"type": "draw", "amount": 1}
+      ]
+    },
+    {
+      "id": "abylock_missile",
+      "name": "阿比洛克导弹",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "阿",
+      "art": "assets/art/cards/abylock_missile.png",
+      "damageType": "firepower",
+      "text": "对指定敌人造成 8 点火力伤害，共 3 次；连射逐次判定命中并正常计算命中衰减，三段全部命中时，对目标施加 2 层炙蚀。非消耗。",
+      "effects": [
+        {"type": "damage", "amount": 8, "times": 3},
+        {"type": "status_enemy", "status": "poison", "amount": 2, "requireAllHits": true, "onlyOriginalTarget": true}
+      ]
+    },
+    {
+      "id": "strike_vanisher",
+      "name": "突击射线",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "突",
+      "art": "assets/art/cards/strike_vanisher.png",
+      "damageType": "light",
+      "text": "对指定敌人造成 24 点光线伤害；自身没有不良状态时，额外对目标施加 2 层装甲破损。非消耗。",
+      "effects": [
+        {"type": "damage", "amount": 24},
+        {"type": "status_enemy", "status": "vulnerable", "amount": 2, "ifSelfNoDebuff": true, "onlyOriginalTarget": true}
+      ]
+    },
+    {
+      "id": "mega_cannon_vanisher",
+      "name": "百万加农突击射线",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 3,
+      "glyph": "百",
+      "art": "assets/art/cards/mega_cannon_vanisher.png",
+      "damageType": "light",
+      "text": "对指定敌人造成 36 点光线伤害；无视目标 50% 的护盾。非消耗。",
+      "effects": [
+        {"type": "damage", "amount": 36, "shieldIgnorePct": 50}
+      ]
+    },
+    {
+      "id": "ultimate_vanisher_charge",
+      "name": "终极射线充能",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "epic",
+      "cost": 1,
+      "glyph": "充",
+      "art": "assets/art/cards/ultimate_vanisher_charge.png",
+      "text": "获得「终极射线充能」状态，抽 2 张牌。充能状态不可叠加，允许跨回合保留，不跨战斗保留，不继承至奥特曼（变身时清除）。非消耗。",
+      "effects": [
+        {"type": "status_self", "status": "ultimate_ray_charge", "amount": 1},
+        {"type": "draw", "amount": 2}
+      ]
+    },
+    {
+      "id": "ultimate_vanisher_shot",
+      "name": "终极射线射击",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "射",
+      "art": "assets/art/cards/ultimate_vanisher_shot.png",
+      "damageType": "light",
+      "text": "对指定敌人造成 30 点光线伤害；自身拥有「终极射线充能」状态时，消耗该状态，将基础伤害提高至 55。非消耗。",
+      "effects": [
+        {"type": "damage", "amount": 30, "boostIfSelfStatus": "ultimate_ray_charge", "boostAmount": 55, "consumeSelfStatus": true}
+      ]
+    },
+    {
+      "id": "hyper_strike_vanisher",
+      "name": "超级突入射击",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 2,
+      "glyph": "超",
+      "art": "assets/art/cards/hyper_strike_vanisher.png",
+      "damageType": "light",
+      "text": "对指定敌人造成 20 点光线伤害，施加 2 层装甲破损、1 回合失衡；自身拥有光明时，额外施加 2 层炙蚀。非消耗。",
+      "effects": [
+        {"type": "damage", "amount": 20},
+        {"type": "status_enemy", "status": "vulnerable", "amount": 2, "onlyOriginalTarget": true},
+        {"type": "status_enemy", "status": "imbalance", "amount": 1, "onlyOriginalTarget": true},
+        {"type": "status_enemy", "status": "poison", "amount": 2, "ifSelfStatus": "light", "onlyOriginalTarget": true}
       ]
     }
   ]

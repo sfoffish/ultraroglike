@@ -1,0 +1,110 @@
+﻿MODE  BASELINE  root=D:\ultraroglike
+INVENTORY max_total=75 actual=75 special=71 loadout_special=3 variants=5 loadout_only=['ultimate_vanisher_charge', 'ultimate_vanisher_shot'] variant_only=['hawk_air_combine', 'tornado_three']
+BASELINE_EXPECTED_EXISTING=11 ACTUAL_EXISTING_VALID=11 PENDING=40 FILE_NOT_WIRED=24 BROKEN=0 INVALID=0
+BASELINE_11_MATCH=yes
+EXISTING abylock_missile size=[375, 200] mode=RGB colors=40 format=PNG bytes=35079 source=card_art_samples/chester/SOURCES.md compare=card_art_samples/chester/compare_abylock_missile.png
+EXISTING delac_cannon size=[375, 200] mode=RGB colors=40 format=PNG bytes=38687 source=NONE compare=NONE
+EXISTING full_salvo size=[375, 200] mode=RGB colors=40 format=PNG bytes=34841 source=NONE compare=NONE
+EXISTING hawk_air_combine size=[375, 200] mode=RGB colors=40 format=PNG bytes=36402 source=NONE compare=NONE
+EXISTING hyper_strike_vanisher size=[375, 200] mode=RGB colors=40 format=PNG bytes=42126 source=card_art_samples/chester/SOURCES.md compare=card_art_samples/chester/compare_hyper_strike_vanisher.png
+EXISTING mega_cannon_vanisher size=[375, 200] mode=RGB colors=40 format=PNG bytes=53791 source=card_art_samples/chester/SOURCES.md compare=card_art_samples/chester/compare_mega_cannon_vanisher.png
+EXISTING strike_vanisher size=[375, 200] mode=RGB colors=40 format=PNG bytes=34883 source=card_art_samples/chester/SOURCES.md compare=card_art_samples/chester/compare_strike_vanisher.png
+EXISTING tornado size=[375, 200] mode=RGB colors=40 format=PNG bytes=49117 source=NONE compare=NONE
+EXISTING tornado_three size=[375, 200] mode=RGB colors=40 format=PNG bytes=41452 source=NONE compare=NONE
+EXISTING ultimate_vanisher_charge size=[375, 200] mode=RGB colors=40 format=PNG bytes=47275 source=card_art_samples/chester/SOURCES.md compare=card_art_samples/chester/compare_ultimate_vanisher_charge.png
+EXISTING ultimate_vanisher_shot size=[375, 200] mode=RGB colors=40 format=PNG bytes=31066 source=card_art_samples/chester/SOURCES.md compare=card_art_samples/chester/compare_ultimate_vanisher_shot.png
+PENDING aerial_flip roles=special mechs=zat_tsubame
+PENDING amoeba_overflow roles=special mechs=ugm_space7
+PENDING auto_pilot roles=special mechs=xig_fighter_ex
+PENDING box_missile roles=special mechs=zat_whale
+PENDING entasia_cannon roles=special mechs=xig_fighter_ex
+PENDING grapple roles=special mechs=zat_whale
+PENDING heat_ray roles=special mechs=zat_condor
+PENDING laser_rocket roles=special mechs=mat_airo2
+PENDING mac2_combine roles=special mechs=mac_2
+PENDING mac2_laser_missile roles=special mechs=mac_2
+PENDING mac2_separate roles=special mechs=mac_2
+PENDING mac2_wide_strike roles=special mechs=mac_2
+PENDING marin_burst roles=special mechs=xig_swordfish
+PENDING missile_cluster roles=special mechs=mac_f106
+PENDING napalm roles=special mechs=mat_jiro
+PENDING photon_beam roles=special mechs=zat_andromeda
+PENDING photon_engine roles=special mechs=mac_1
+PENDING red_flash roles=special mechs=tac_fighter
+PENDING rocket_barrage roles=special mechs=tac_eagle
+PENDING self_destruct roles=special mechs=mac_3
+PENDING silver_eagle_dash roles=special mechs=ugm_silver_eagle
+PENDING silver_eagle_joint roles=special mechs=ugm_silver_eagle
+PENDING silver_eagle_lure roles=special mechs=ugm_silver_eagle
+PENDING silver_eagle_merge roles=special mechs=ugm_silver_eagle
+PENDING silver_eagle_split roles=special mechs=ugm_silver_eagle
+PENDING silver_eagle_tactic roles=special mechs=ugm_silver_eagle
+PENDING special_laser roles=special mechs=tac_airo
+PENDING supersonic roles=special mechs=tac_space
+PENDING ugm_flame_gun roles=special mechs=ugm_space7
+PENDING ugm_laser_gun roles=special mechs=ugm_space7
+PENDING ugm_monster_analysis roles=special mechs=ugm_sky
+PENDING ugm_mothership_repair roles=special mechs=ugm_mothership
+PENDING ugm_r1_missile roles=special mechs=ugm_space7
+PENDING ugm_spark_ray roles=special mechs=ugm_space7
+PENDING un105x_bomb roles=special mechs=mac_1
+PENDING uranium_load roles=special mechs=mac_1
+PENDING warhead roles=special mechs=mat_airo_space
+PENDING water_jet roles=special mechs=mat_airo1
+PENDING xig_light roles=special mechs=xig_adventure
+PENDING xig_space_laser roles=special mechs=xig_phoenix
+UNWIRED exj_freeze roles=special mechs=falcon_exj
+UNWIRED exj_heat roles=special mechs=falcon_exj
+UNWIRED falcon_armament roles=special mechs=falcon1
+UNWIRED gyuvern_cannon roles=special mechs=kurakof
+UNWIRED hawk_alpha_beam roles=special,variant mechs=hawk1,hawk1_alpha,hawk1_kai
+UNWIRED hawk_beta_cannon roles=special,variant mechs=hawk1,hawk1_beta,hawk1_kai
+UNWIRED hawk_emerium roles=special mechs=hawk3
+UNWIRED hawk_gamma_rocket roles=special,variant mechs=hawk1,hawk1_gamma,hawk1_kai
+UNWIRED hawk_high_laser roles=special mechs=hawk1,hawk1_kai
+UNWIRED hawk_missile roles=special mechs=hawk3_kai
+UNWIRED hawk_precision roles=special mechs=hawk2
+UNWIRED hawk_separate roles=special mechs=hawk1,hawk1_kai
+UNWIRED heavy_anesthetic roles=special mechs=mini_vtol
+UNWIRED mars133_hoist roles=special mechs=jet_vtol
+UNWIRED max_cannon roles=special mechs=yagdrasil
+UNWIRED neo_max_cannon roles=special mechs=kurakof
+UNWIRED spark8_cover roles=special mechs=space_vtol
+UNWIRED spark_cannon roles=special mechs=sperio
+UNWIRED sssp_private_car roles=special mechs=sssp_car
+UNWIRED three_body roles=special mechs=eagle
+UNWIRED xio_particle_shot roles=special mechs=xio_alpha,xio_beta
+UNWIRED xio_scan roles=special mechs=xio_alpha,xio_beta,xio_gamma,xio_ultimate
+UNWIRED xio_tactical_strike roles=special mechs=xio_beta,xio_gamma,xio_ultimate
+UNWIRED xio_ultimate_particle roles=special mechs=xio_ultimate
+SOURCES_MD=card_art_samples/chester/SOURCES.md,card_art_samples/guts/SOURCES.md,card_art_samples/hawk/SOURCES.md,card_art_samples/xio-sssp/SOURCES.md existing_covered=6/11 pending_covered=0/40
+UNWIRED_COVERAGE source=24/24 compare=24/24
+SOURCE_GAPS_EXISTING ['delac_cannon', 'full_salvo', 'hawk_air_combine', 'tornado', 'tornado_three']
+COMPARE existing=6/11 pending=0/40
+WROTE_BASELINE_MANIFEST D:\ultraroglike\shots\art-specials\baseline-manifest.json
+WARN  exj_freeze: 文件已存在但 cards.json.art 尚未接线
+WARN  exj_heat: 文件已存在但 cards.json.art 尚未接线
+WARN  falcon_armament: 文件已存在但 cards.json.art 尚未接线
+WARN  gyuvern_cannon: 文件已存在但 cards.json.art 尚未接线
+WARN  hawk_alpha_beam: 文件已存在但 cards.json.art 尚未接线
+WARN  hawk_beta_cannon: 文件已存在但 cards.json.art 尚未接线
+WARN  hawk_emerium: 文件已存在但 cards.json.art 尚未接线
+WARN  hawk_gamma_rocket: 文件已存在但 cards.json.art 尚未接线
+WARN  hawk_high_laser: 文件已存在但 cards.json.art 尚未接线
+WARN  hawk_missile: 文件已存在但 cards.json.art 尚未接线
+WARN  hawk_precision: 文件已存在但 cards.json.art 尚未接线
+WARN  hawk_separate: 文件已存在但 cards.json.art 尚未接线
+WARN  heavy_anesthetic: 文件已存在但 cards.json.art 尚未接线
+WARN  mars133_hoist: 文件已存在但 cards.json.art 尚未接线
+WARN  max_cannon: 文件已存在但 cards.json.art 尚未接线
+WARN  neo_max_cannon: 文件已存在但 cards.json.art 尚未接线
+WARN  spark8_cover: 文件已存在但 cards.json.art 尚未接线
+WARN  spark_cannon: 文件已存在但 cards.json.art 尚未接线
+WARN  sssp_private_car: 文件已存在但 cards.json.art 尚未接线
+WARN  three_body: 文件已存在但 cards.json.art 尚未接线
+WARN  xio_particle_shot: 文件已存在但 cards.json.art 尚未接线
+WARN  xio_scan: 文件已存在但 cards.json.art 尚未接线
+WARN  xio_tactical_strike: 文件已存在但 cards.json.art 尚未接线
+WARN  xio_ultimate_particle: 文件已存在但 cards.json.art 尚未接线
+WARN  已有卡图缺少 SOURCES.md 来源记录：['delac_cannon', 'full_salvo', 'hawk_air_combine', 'tornado', 'tornado_three']
+RESULT PASS  checks failed=0 warnings=25

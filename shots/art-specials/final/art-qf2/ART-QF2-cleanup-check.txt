@@ -1,0 +1,12 @@
+﻿time=2026-12-17 14:00:39
+cards_with_art=122
+assets_png=122
+assets_ref_cardart_dirs=cardart-ugm-unblock
+assets_ref_cardart_files=9
+assets_raw_cardart_entries=0
+tmp_art3try=False
+tools_pycache_files=0
+listeners_17321_9333=0
+recent_chrome_10min=0
+shots_smoke_status=
+note=assets_ref/cardart-ugm-unblock 系 art-3 于 13:59 开始的新一轮并行素材(Laser-Gun.jpg/Space_7.png 等)，不属于本轮 R-1 补漏残留；assets/raw 无 cardart-*。QA 未删除他人 WIP。

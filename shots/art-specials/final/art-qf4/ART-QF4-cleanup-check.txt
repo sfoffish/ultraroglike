@@ -1,0 +1,11 @@
+﻿time=2026-12-17 14:22:33
+cards_with_art=127
+assets_png=127
+assets_ref_cardart_dirs=
+assets_raw_cardart_entries=0
+tmp_art3try=False
+tools_pycache_files=0
+listeners_17321_9333=0
+recent_chrome_10min=0
+shots_smoke_status=
+note=refs/raw/pycache clean at snapshot; no batch dirs; no listeners.

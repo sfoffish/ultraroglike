@@ -1,0 +1,2315 @@
+{
+  "summary": {
+    "total": 75,
+    "completed": 71,
+    "blocked": 4,
+    "new_completed": 60,
+    "existing_retained": 8,
+    "existing_replaced": 3,
+    "allCompletedHaveArt": true,
+    "allBlockedClean": true
+  },
+  "rows": [
+    {
+      "group": "GUTS 第一波（新）",
+      "id": "falcon_armament",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "falcon1"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/falcon_armament.png",
+      "expected_path": "assets/art/cards/falcon_armament.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 37052,
+      "file_sha256": "bc6243ae1165a53a24c5689cbbfdb5853c820152bb45009225a2223aa1515376",
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_falcon_armament.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "GUTS 第一波（新）",
+      "id": "exj_freeze",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "falcon_exj"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/exj_freeze.png",
+      "expected_path": "assets/art/cards/exj_freeze.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 37874,
+      "file_sha256": "3bfddb9d469bea331468f7a16a6633933169a5749844f4001f61e508ea33bc6d",
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_exj_freeze.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "GUTS 第一波（新）",
+      "id": "exj_heat",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "falcon_exj"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/exj_heat.png",
+      "expected_path": "assets/art/cards/exj_heat.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 37893,
+      "file_sha256": "07293f747ac4c977e39f37b297b83418edf13cd6251cd60664bcdbd8450b86d7",
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_exj_heat.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "GUTS 第一波（新）",
+      "id": "max_cannon",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "yagdrasil"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/max_cannon.png",
+      "expected_path": "assets/art/cards/max_cannon.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 31782,
+      "file_sha256": "12578bd385c6da25883dfb55f921fe3c24400eba147c9ea42c6bdc31d0e2974f",
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_max_cannon.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "GUTS 第一波（新）",
+      "id": "spark_cannon",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "sperio"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/spark_cannon.png",
+      "expected_path": "assets/art/cards/spark_cannon.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 34350,
+      "file_sha256": "a4d3911b6f5128279cbd1ccad04feb68d4bf06b7c9d9e59aeb63f9bd491c0269",
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_spark_cannon.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "GUTS 第一波（新）",
+      "id": "three_body",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "eagle"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/three_body.png",
+      "expected_path": "assets/art/cards/three_body.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 43280,
+      "file_sha256": "0950b6d773e94087981c12a018d1a1c53352d5773a159db1da24c240ce16f8b3",
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_three_body.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "GUTS 第一波（新）",
+      "id": "neo_max_cannon",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "kurakof"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/neo_max_cannon.png",
+      "expected_path": "assets/art/cards/neo_max_cannon.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 30498,
+      "file_sha256": "322644c3b339064ac240c19f008a726d676f0167144411994010a5e13d15a733",
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_neo_max_cannon.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "GUTS 第一波（新）",
+      "id": "gyuvern_cannon",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "kurakof"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/gyuvern_cannon.png",
+      "expected_path": "assets/art/cards/gyuvern_cannon.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 32095,
+      "file_sha256": "dd174b56a3a9858f102d894facf603bdcfe220bba991874caf983c9168934316",
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_gyuvern_cannon.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "Hawk 第一波（新）",
+      "id": "hawk_alpha_beam",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "hawk1",
+        "hawk1_alpha",
+        "hawk1_kai"
+      ],
+      "roles": [
+        "special",
+        "variant"
+      ],
+      "art": "assets/art/cards/hawk_alpha_beam.png",
+      "expected_path": "assets/art/cards/hawk_alpha_beam.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 21183,
+      "file_sha256": "633425f79a45039f85aeb0d486ea0ae1a63199edfed9006ce88f6099b6d7643d",
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_alpha_beam.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "Hawk 第一波（新）",
+      "id": "hawk_precision",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "hawk2"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/hawk_precision.png",
+      "expected_path": "assets/art/cards/hawk_precision.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 19927,
+      "file_sha256": "496a93f444146f85e6b51fa699bfb636963afc9753974e4159a9684dc5af2461",
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_precision.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "Hawk 第一波（新）",
+      "id": "hawk_emerium",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "hawk3"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/hawk_emerium.png",
+      "expected_path": "assets/art/cards/hawk_emerium.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 35624,
+      "file_sha256": "a73154dfaa05f1ce82b60c4ca459d668b88a763f6de607fbe865b6c4da29a9b0",
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_emerium.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "Hawk 第一波（新）",
+      "id": "hawk_high_laser",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "hawk1",
+        "hawk1_kai"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/hawk_high_laser.png",
+      "expected_path": "assets/art/cards/hawk_high_laser.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 26118,
+      "file_sha256": "50567824a4edf7317d02248a5e9f3438f234dbd727b7e085345d7160489559a2",
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_high_laser.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "Hawk 第一波（新）",
+      "id": "hawk_separate",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "hawk1",
+        "hawk1_kai"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/hawk_separate.png",
+      "expected_path": "assets/art/cards/hawk_separate.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 30405,
+      "file_sha256": "f275214286d2b16eda317664489a3736690b5c6cd2721ae8b7efb3020e0f4e04",
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_separate.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "Hawk 第一波（新）",
+      "id": "hawk_beta_cannon",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "hawk1",
+        "hawk1_beta",
+        "hawk1_kai"
+      ],
+      "roles": [
+        "special",
+        "variant"
+      ],
+      "art": "assets/art/cards/hawk_beta_cannon.png",
+      "expected_path": "assets/art/cards/hawk_beta_cannon.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 17254,
+      "file_sha256": "a76a0fb882b6ce038cf0ecce45e9f42475a90201da7af0326f5547962c8e5b4c",
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_beta_cannon.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "Hawk 第一波（新）",
+      "id": "hawk_gamma_rocket",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "hawk1",
+        "hawk1_gamma",
+        "hawk1_kai"
+      ],
+      "roles": [
+        "special",
+        "variant"
+      ],
+      "art": "assets/art/cards/hawk_gamma_rocket.png",
+      "expected_path": "assets/art/cards/hawk_gamma_rocket.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 25204,
+      "file_sha256": "94a796f24e2e31469357f9d5c32eb67ed4d9ecfe8f951068fb7e245397c4c4ec",
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_gamma_rocket.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "Hawk 第一波（新）",
+      "id": "hawk_missile",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "hawk3_kai"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/hawk_missile.png",
+      "expected_path": "assets/art/cards/hawk_missile.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 31841,
+      "file_sha256": "ea92b79348f422d089fecd79ee7bab9066dddeff77a89c48f76721ad38d44e69",
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_missile.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "XIO+SSSP 第一波（新）",
+      "id": "xio_scan",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "xio_alpha",
+        "xio_beta",
+        "xio_gamma",
+        "xio_ultimate"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/xio_scan.png",
+      "expected_path": "assets/art/cards/xio_scan.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 40296,
+      "file_sha256": "11476cbccc5c55f097dcf4378cc358f27f68dde5f2ac432a9c2a0555a19392cb",
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_xio_scan.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "XIO+SSSP 第一波（新）",
+      "id": "xio_particle_shot",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "xio_alpha",
+        "xio_beta"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/xio_particle_shot.png",
+      "expected_path": "assets/art/cards/xio_particle_shot.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 22226,
+      "file_sha256": "0000c9e256190bcc8a8aca0d178ad347d130bc1969cce687b303cda5a15b743a",
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_xio_particle_shot.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "XIO+SSSP 第一波（新）",
+      "id": "xio_tactical_strike",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "xio_beta",
+        "xio_gamma",
+        "xio_ultimate"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/xio_tactical_strike.png",
+      "expected_path": "assets/art/cards/xio_tactical_strike.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 31938,
+      "file_sha256": "6a8baed47ae8f32f45c2046ccc601f9f50e17a56cd11a893f2275060d5779224",
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_xio_tactical_strike.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "XIO+SSSP 第一波（新）",
+      "id": "xio_ultimate_particle",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "xio_ultimate"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/xio_ultimate_particle.png",
+      "expected_path": "assets/art/cards/xio_ultimate_particle.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 32975,
+      "file_sha256": "d5ff3cdfa8e36e0f8163c36da69e7d5a5e067a15057c5ee287349db1655252c0",
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_xio_ultimate_particle.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "XIO+SSSP 第一波（新）",
+      "id": "sssp_private_car",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "sssp_car"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/sssp_private_car.png",
+      "expected_path": "assets/art/cards/sssp_private_car.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 31144,
+      "file_sha256": "1be540753fa25c7eea7299d6fb873c918ab4418c35af1b7bead783d741caafa8",
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_sssp_private_car.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "XIO+SSSP 第一波（新）",
+      "id": "heavy_anesthetic",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "mini_vtol"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/heavy_anesthetic.png",
+      "expected_path": "assets/art/cards/heavy_anesthetic.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 25996,
+      "file_sha256": "acc64da66892a278493bc00f070855cca039401c520274e31a1988e8d55a7271",
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_heavy_anesthetic.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "XIO+SSSP 第一波（新）",
+      "id": "mars133_hoist",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "jet_vtol"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/mars133_hoist.png",
+      "expected_path": "assets/art/cards/mars133_hoist.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 30658,
+      "file_sha256": "d40b95859fb823085051c94fd4bde36f3db16189f252c4b0c79688cd394c9187",
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_mars133_hoist.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "XIO+SSSP 第一波（新）",
+      "id": "spark8_cover",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "space_vtol"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/spark8_cover.png",
+      "expected_path": "assets/art/cards/spark8_cover.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 29514,
+      "file_sha256": "6f5ce4c3ab2088f38e866b422c700d099ab082a0e12ccfd83bc40c17a19cbd3d",
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_spark8_cover.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "UGM 第二波",
+      "id": "ugm_spark_ray",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "ugm_space7"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/ugm_spark_ray.png",
+      "expected_path": "assets/art/cards/ugm_spark_ray.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 33839,
+      "file_sha256": "249ced26b7047d02c4bdc6903cedd06530e1e6150e3e1069b4a9e4a5f9468dab",
+      "source_files": [
+        "card_art_samples/ugm/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/ugm/compare_ugm_spark_ray.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "UGM 第二波",
+      "id": "ugm_r1_missile",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "ugm_space7"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/ugm_r1_missile.png",
+      "expected_path": "assets/art/cards/ugm_r1_missile.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 38660,
+      "file_sha256": "be650feb3c2c2e76c14730c6fb258d71913cb6f72becae298da6353c5e29e556",
+      "source_files": [
+        "card_art_samples/ugm/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/ugm/compare_ugm_r1_missile.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "UGM 第二波",
+      "id": "ugm_laser_gun",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "ugm_space7"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/ugm_laser_gun.png",
+      "expected_path": "assets/art/cards/ugm_laser_gun.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 27863,
+      "file_sha256": "769d28f038cff59a33a0c6ad9f3fb9954691ef28aa44c804d63e71b4b79926a5",
+      "source_files": [
+        "card_art_samples/ugm/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/ugm/compare_ugm_laser_gun.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "UGM 第二波",
+      "id": "ugm_flame_gun",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "ugm_space7"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/ugm_flame_gun.png",
+      "expected_path": "assets/art/cards/ugm_flame_gun.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 24975,
+      "file_sha256": "d8a75c0be7b9dd9d33cd1d2451944a5493d21fadf95764dee65a10341b5ea0e9",
+      "source_files": [
+        "card_art_samples/ugm/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/ugm/compare_ugm_flame_gun.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "UGM 第二波",
+      "id": "amoeba_overflow",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "ugm_space7"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/amoeba_overflow.png",
+      "expected_path": "assets/art/cards/amoeba_overflow.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 61638,
+      "file_sha256": "b32daff0c613c542895cf41d631ff061c80abcc08a7ac73531314c03fee25ee9",
+      "source_files": [
+        "card_art_samples/ugm/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/ugm/compare_amoeba_overflow.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "UGM 第二波",
+      "id": "ugm_monster_analysis",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "ugm_sky"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/ugm_monster_analysis.png",
+      "expected_path": "assets/art/cards/ugm_monster_analysis.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 36063,
+      "file_sha256": "d209c35ebb228f4cdc75752259c30794051dcc41875c4d5a92c2c477d80b6153",
+      "source_files": [
+        "card_art_samples/ugm/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/ugm/compare_ugm_monster_analysis.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "UGM 第二波",
+      "id": "silver_eagle_joint",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "ugm_silver_eagle"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/silver_eagle_joint.png",
+      "expected_path": "assets/art/cards/silver_eagle_joint.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 32545,
+      "file_sha256": "387a003a9061684d697f48ecbdd9246c995a7735680fd79924a7a3ff508ef181",
+      "source_files": [
+        "card_art_samples/ugm/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/ugm/compare_silver_eagle_joint.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "UGM 第二波",
+      "id": "silver_eagle_tactic",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "ugm_silver_eagle"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/silver_eagle_tactic.png",
+      "expected_path": "assets/art/cards/silver_eagle_tactic.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 41577,
+      "file_sha256": "e794e92db649b150e7a7ab19b141807e749a16336426211d9ea0ea5e85c91570",
+      "source_files": [
+        "card_art_samples/ugm/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/ugm/compare_silver_eagle_tactic.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "UGM 第二波",
+      "id": "silver_eagle_split",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "ugm_silver_eagle"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/silver_eagle_split.png",
+      "expected_path": "assets/art/cards/silver_eagle_split.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 38893,
+      "file_sha256": "62477f9f642155afd18bbbe90f3e4998fd161d07c8395848e706e956880b4724",
+      "source_files": [
+        "card_art_samples/ugm/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/ugm/compare_silver_eagle_split.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "UGM 第二波",
+      "id": "silver_eagle_lure",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "ugm_silver_eagle"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/silver_eagle_lure.png",
+      "expected_path": "assets/art/cards/silver_eagle_lure.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 35555,
+      "file_sha256": "d3979b7405be343b600485c8d5eb32028cd715728cacb337ef21047799c19a27",
+      "source_files": [
+        "card_art_samples/ugm/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/ugm/compare_silver_eagle_lure.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "UGM 第二波",
+      "id": "silver_eagle_dash",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "ugm_silver_eagle"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/silver_eagle_dash.png",
+      "expected_path": "assets/art/cards/silver_eagle_dash.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 30409,
+      "file_sha256": "bc62da15947b3b376e718aa22ea027b1498f9d74cedb116a61e8315dc8313c06",
+      "source_files": [
+        "card_art_samples/ugm/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/ugm/compare_silver_eagle_dash.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "UGM 第二波",
+      "id": "silver_eagle_merge",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "ugm_silver_eagle"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/silver_eagle_merge.png",
+      "expected_path": "assets/art/cards/silver_eagle_merge.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 41539,
+      "file_sha256": "a9138d37590a0d0a94898f672b18721f9801b12261d135538a832cea4357676b",
+      "source_files": [
+        "card_art_samples/ugm/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/ugm/compare_silver_eagle_merge.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "UGM 第二波",
+      "id": "ugm_mothership_repair",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "ugm_mothership"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/ugm_mothership_repair.png",
+      "expected_path": "assets/art/cards/ugm_mothership_repair.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 44190,
+      "file_sha256": "5aa8af6a2bd803e8c8d946c186155dffc7b3092bcbd6aeab5fbb3c521cadf4ad",
+      "source_files": [
+        "card_art_samples/ugm/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/ugm/compare_ugm_mothership_repair.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAC+XIG 第二波",
+      "id": "missile_cluster",
+      "type": "blocked",
+      "status": "blocked",
+      "blocked": true,
+      "mechs": [
+        "mac_f106"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": null,
+      "expected_path": "assets/art/cards/missile_cluster.png",
+      "source_files": [
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [],
+      "backup": null
+    },
+    {
+      "group": "MAC+XIG 第二波",
+      "id": "self_destruct",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "mac_3"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/self_destruct.png",
+      "expected_path": "assets/art/cards/self_destruct.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 31764,
+      "file_sha256": "ed3300448740fb378757f8dfe9026fb107f4ae46edf8506d73f2da3997d42362",
+      "source_files": [
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mac-xig/compare_self_destruct.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAC+XIG 第二波",
+      "id": "mac2_separate",
+      "type": "blocked",
+      "status": "blocked",
+      "blocked": true,
+      "mechs": [
+        "mac_2"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": null,
+      "expected_path": "assets/art/cards/mac2_separate.png",
+      "source_files": [
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [],
+      "backup": null
+    },
+    {
+      "group": "MAC+XIG 第二波",
+      "id": "mac2_combine",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "mac_2"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/mac2_combine.png",
+      "expected_path": "assets/art/cards/mac2_combine.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 28804,
+      "file_sha256": "f29494c78c8fc9e31d1d359a6cca076827e9e4e43f7554b6344d3753a8bb82dd",
+      "source_files": [
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mac-xig/compare_mac2_combine.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAC+XIG 第二波",
+      "id": "mac2_laser_missile",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "mac_2"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/mac2_laser_missile.png",
+      "expected_path": "assets/art/cards/mac2_laser_missile.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 25114,
+      "file_sha256": "2c2da4a3aadd97656b9be2da63d82731334ad37bedfe77d4b72fd54dff609707",
+      "source_files": [
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mac-xig/compare_mac2_laser_missile.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAC+XIG 第二波",
+      "id": "mac2_wide_strike",
+      "type": "blocked",
+      "status": "blocked",
+      "blocked": true,
+      "mechs": [
+        "mac_2"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": null,
+      "expected_path": "assets/art/cards/mac2_wide_strike.png",
+      "source_files": [
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [],
+      "backup": null
+    },
+    {
+      "group": "MAC+XIG 第二波",
+      "id": "photon_engine",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "mac_1"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/photon_engine.png",
+      "expected_path": "assets/art/cards/photon_engine.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 26014,
+      "file_sha256": "b8246a60751115d5b4bb746906f4feb47be655ec7e034de8c18256dd47f8ed85",
+      "source_files": [
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mac-xig/compare_photon_engine.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAC+XIG 第二波",
+      "id": "uranium_load",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "mac_1"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/uranium_load.png",
+      "expected_path": "assets/art/cards/uranium_load.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 32535,
+      "file_sha256": "4f76b7aff1dfe6cd7354e76161bf15fe6d2e2da5d5adc4994ca6a0c0c9a36fda",
+      "source_files": [
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mac-xig/compare_uranium_load.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAC+XIG 第二波",
+      "id": "un105x_bomb",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "mac_1"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/un105x_bomb.png",
+      "expected_path": "assets/art/cards/un105x_bomb.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 22738,
+      "file_sha256": "b9512cb8f6cdce72b2237d878239156607a46e110d381830067339b7d67db1ef",
+      "source_files": [
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mac-xig/compare_un105x_bomb.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAC+XIG 第二波",
+      "id": "xig_space_laser",
+      "type": "blocked",
+      "status": "blocked",
+      "blocked": true,
+      "mechs": [
+        "xig_phoenix"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": null,
+      "expected_path": "assets/art/cards/xig_space_laser.png",
+      "source_files": [
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [],
+      "backup": null
+    },
+    {
+      "group": "MAC+XIG 第二波",
+      "id": "xig_light",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "xig_adventure"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/xig_light.png",
+      "expected_path": "assets/art/cards/xig_light.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 36802,
+      "file_sha256": "bb65ed49f8bf166dc2eca0f130b0f3eb2477ff4c016ec3a311deeee4780a84ba",
+      "source_files": [
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mac-xig/compare_xig_light.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAC+XIG 第二波",
+      "id": "entasia_cannon",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "xig_fighter_ex"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/entasia_cannon.png",
+      "expected_path": "assets/art/cards/entasia_cannon.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 32034,
+      "file_sha256": "8ebd4ae84d6dbcf7eb96817be2d993dc6ec6d3c13662c2cab3713874bf800910",
+      "source_files": [
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mac-xig/compare_entasia_cannon.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAC+XIG 第二波",
+      "id": "auto_pilot",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "xig_fighter_ex"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/auto_pilot.png",
+      "expected_path": "assets/art/cards/auto_pilot.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 37902,
+      "file_sha256": "ee3705b7173e8ab15e98e9cd6c3bd77c2a517bd326b3bad3b9c2a48c1f4231d5",
+      "source_files": [
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mac-xig/compare_auto_pilot.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAC+XIG 第二波",
+      "id": "marin_burst",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "xig_swordfish"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/marin_burst.png",
+      "expected_path": "assets/art/cards/marin_burst.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 22306,
+      "file_sha256": "0a443d062a485c41361c9dfa6a5f66dab12f05b2a75524dde891a9089ad914ff",
+      "source_files": [
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mac-xig/compare_marin_burst.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAT+TAC+ZAT 第二波",
+      "id": "napalm",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "mat_jiro"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/napalm.png",
+      "expected_path": "assets/art/cards/napalm.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 30167,
+      "file_sha256": "d59c69743d3b8112a86b76e757092c94bd468c8dec556ba6c651bf8b434c2c85",
+      "source_files": [
+        "card_art_samples/mat-tac-zat/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mat-tac-zat/compare_napalm.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAT+TAC+ZAT 第二波",
+      "id": "water_jet",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "mat_airo1"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/water_jet.png",
+      "expected_path": "assets/art/cards/water_jet.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 28744,
+      "file_sha256": "68263f200df96602941fce46e6efe6f8c76bcf9ba634319a929e7ae1ef667649",
+      "source_files": [
+        "card_art_samples/mat-tac-zat/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mat-tac-zat/compare_water_jet.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAT+TAC+ZAT 第二波",
+      "id": "warhead",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "mat_airo_space"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/warhead.png",
+      "expected_path": "assets/art/cards/warhead.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 32032,
+      "file_sha256": "f2eba24f9479db0e06dcaa4ad80e19b113646c328ee9079f8ccca0d60fe5b5a3",
+      "source_files": [
+        "card_art_samples/mat-tac-zat/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mat-tac-zat/compare_warhead.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAT+TAC+ZAT 第二波",
+      "id": "laser_rocket",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "mat_airo2"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/laser_rocket.png",
+      "expected_path": "assets/art/cards/laser_rocket.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 24727,
+      "file_sha256": "c9d2507948df5159c544cb9dcf5b30523a27b9b3c06347c96c2b23d27c190ca9",
+      "source_files": [
+        "card_art_samples/mat-tac-zat/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mat-tac-zat/compare_laser_rocket.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAT+TAC+ZAT 第二波",
+      "id": "red_flash",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "tac_fighter"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/red_flash.png",
+      "expected_path": "assets/art/cards/red_flash.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 19498,
+      "file_sha256": "1689fbebd31b585ae20c559fbee1b4ec76a6f524726b04006c99ffd91aa7ec11",
+      "source_files": [
+        "card_art_samples/mat-tac-zat/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mat-tac-zat/compare_red_flash.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAT+TAC+ZAT 第二波",
+      "id": "special_laser",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "tac_airo"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/special_laser.png",
+      "expected_path": "assets/art/cards/special_laser.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 24766,
+      "file_sha256": "603f737bf59987bc720893449e7d3f2af3757b480711b695f3382fef4fa3a11d",
+      "source_files": [
+        "card_art_samples/mat-tac-zat/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mat-tac-zat/compare_special_laser.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAT+TAC+ZAT 第二波",
+      "id": "supersonic",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "tac_space"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/supersonic.png",
+      "expected_path": "assets/art/cards/supersonic.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 33376,
+      "file_sha256": "bcb4b834e46b9be65c684de249ad2757b30eb006d32738fe4a56bbe22d97f512",
+      "source_files": [
+        "card_art_samples/mat-tac-zat/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mat-tac-zat/compare_supersonic.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAT+TAC+ZAT 第二波",
+      "id": "rocket_barrage",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "tac_eagle"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/rocket_barrage.png",
+      "expected_path": "assets/art/cards/rocket_barrage.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 29052,
+      "file_sha256": "acc38b14b8c4a7e80ffa68b5538f941e6471b8d45b54dbbc7c4642e0d8386d32",
+      "source_files": [
+        "card_art_samples/mat-tac-zat/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mat-tac-zat/compare_rocket_barrage.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAT+TAC+ZAT 第二波",
+      "id": "photon_beam",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "zat_andromeda"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/photon_beam.png",
+      "expected_path": "assets/art/cards/photon_beam.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 46266,
+      "file_sha256": "3541dc9a51e32c687e2cf3ca4d50bf63abd71ec5dc23eb0ec8a0b00017e7aa0a",
+      "source_files": [
+        "card_art_samples/mat-tac-zat/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mat-tac-zat/compare_photon_beam.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAT+TAC+ZAT 第二波",
+      "id": "aerial_flip",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "zat_tsubame"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/aerial_flip.png",
+      "expected_path": "assets/art/cards/aerial_flip.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 48912,
+      "file_sha256": "00ba0614c008dfb8cb4399751c7706786fdd1f1769e63d74fab01588e3bfce27",
+      "source_files": [
+        "card_art_samples/mat-tac-zat/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mat-tac-zat/compare_aerial_flip.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAT+TAC+ZAT 第二波",
+      "id": "heat_ray",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "zat_condor"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/heat_ray.png",
+      "expected_path": "assets/art/cards/heat_ray.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 25797,
+      "file_sha256": "e7963f391c9e0027b7c82991181217d91602d318b27b4c8556f59b7a5cd8f0bd",
+      "source_files": [
+        "card_art_samples/mat-tac-zat/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mat-tac-zat/compare_heat_ray.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAT+TAC+ZAT 第二波",
+      "id": "box_missile",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "zat_whale"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/box_missile.png",
+      "expected_path": "assets/art/cards/box_missile.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 26972,
+      "file_sha256": "d0f674326224898468ba880d02fd6db5c2af2bd46f198ca612806cf93e25a7b1",
+      "source_files": [
+        "card_art_samples/mat-tac-zat/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mat-tac-zat/compare_box_missile.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "MAT+TAC+ZAT 第二波",
+      "id": "grapple",
+      "type": "新图",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "zat_whale"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/grapple.png",
+      "expected_path": "assets/art/cards/grapple.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 38873,
+      "file_sha256": "9ea6abd258b223ccc7aa21ec4036a7188b59da093cdc35906559131087aea83a",
+      "source_files": [
+        "card_art_samples/mat-tac-zat/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/mat-tac-zat/compare_grapple.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "legacy-guts（既有 4）",
+      "id": "delac_cannon",
+      "type": "既有保留",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "falcon2"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/delac_cannon.png",
+      "expected_path": "assets/art/cards/delac_cannon.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 38687,
+      "file_sha256": "bf9849e6bd1b84a5928a9a25439e381cf89c4f9b3aeba9e5362b59472c990089",
+      "source_files": [
+        "card_art_samples/legacy-guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/legacy-guts/compare_delac_cannon.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "legacy-guts（既有 4）",
+      "id": "full_salvo",
+      "type": "既有保留",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "yagdrasil"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/full_salvo.png",
+      "expected_path": "assets/art/cards/full_salvo.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 34841,
+      "file_sha256": "fa5457ba3cff193ff81ba715ea61f8000da31dd55346f9719b56071f9f9b80a1",
+      "source_files": [
+        "card_art_samples/legacy-guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/legacy-guts/compare_full_salvo.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "legacy-guts（既有 4）",
+      "id": "tornado",
+      "type": "授权替换",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "eagle"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/tornado.png",
+      "expected_path": "assets/art/cards/tornado.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 33615,
+      "file_sha256": "a9fe6b7ff891075d388cbb5869d94075415fbb0b4ae630a65c70b2fd2e24b356",
+      "source_files": [
+        "card_art_samples/legacy-guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/legacy-guts/compare_tornado.png"
+      ],
+      "backup": "card_art_samples/legacy-guts/legacy_tornado.png"
+    },
+    {
+      "group": "legacy-guts（既有 4）",
+      "id": "tornado_three",
+      "type": "授权替换",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "eagle"
+      ],
+      "roles": [
+        "variant"
+      ],
+      "art": "assets/art/cards/tornado_three.png",
+      "expected_path": "assets/art/cards/tornado_three.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 36962,
+      "file_sha256": "5cb64fdf95ebfc00cd37e38a5cc97b848ac6e4316f1d2badf6988ff901e13326",
+      "source_files": [
+        "card_art_samples/legacy-guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/legacy-guts/compare_tornado_three.png"
+      ],
+      "backup": "card_art_samples/legacy-guts/legacy_tornado_three.png"
+    },
+    {
+      "group": "Chester（既有 6）",
+      "id": "abylock_missile",
+      "type": "既有保留",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "chester_assault"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/abylock_missile.png",
+      "expected_path": "assets/art/cards/abylock_missile.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 35079,
+      "file_sha256": "d6418dc10b6d49406503311a2ee854267a4bb4274f51018891916050231417ce",
+      "source_files": [
+        "card_art_samples/chester/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/chester/compare_abylock_missile.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "Chester（既有 6）",
+      "id": "strike_vanisher",
+      "type": "既有保留",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "chester_combine"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/strike_vanisher.png",
+      "expected_path": "assets/art/cards/strike_vanisher.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 34883,
+      "file_sha256": "7e6688063ab4440a50c646961f32a6d10b726f3cec39e4cc6c1c759c89f3aa5d",
+      "source_files": [
+        "card_art_samples/chester/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/chester/compare_strike_vanisher.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "Chester（既有 6）",
+      "id": "mega_cannon_vanisher",
+      "type": "既有保留",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "chester_mega_cannon"
+      ],
+      "roles": [
+        "special"
+      ],
+      "art": "assets/art/cards/mega_cannon_vanisher.png",
+      "expected_path": "assets/art/cards/mega_cannon_vanisher.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 53791,
+      "file_sha256": "23d9faa7f03952b4659219efd75d9f125d9306df75425497e5ad8751418bc38e",
+      "source_files": [
+        "card_art_samples/chester/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/chester/compare_mega_cannon_vanisher.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "Chester（既有 6）",
+      "id": "ultimate_vanisher_charge",
+      "type": "既有保留",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "chester_hyper_strike"
+      ],
+      "roles": [
+        "loadout:himeya_jun"
+      ],
+      "art": "assets/art/cards/ultimate_vanisher_charge.png",
+      "expected_path": "assets/art/cards/ultimate_vanisher_charge.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 47275,
+      "file_sha256": "ce132215f8580aed05a2788f6ce8ec146edb4329ce77e5d121c66e4e38c02607",
+      "source_files": [
+        "card_art_samples/chester/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/chester/compare_ultimate_vanisher_charge.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "Chester（既有 6）",
+      "id": "ultimate_vanisher_shot",
+      "type": "既有保留",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "chester_hyper_strike"
+      ],
+      "roles": [
+        "loadout:himeya_jun"
+      ],
+      "art": "assets/art/cards/ultimate_vanisher_shot.png",
+      "expected_path": "assets/art/cards/ultimate_vanisher_shot.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 31066,
+      "file_sha256": "4ab46b9600d7f5aa232b65d40ced06431bbcf3700e5ea7a278d072a921e1a125",
+      "source_files": [
+        "card_art_samples/chester/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/chester/compare_ultimate_vanisher_shot.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "Chester（既有 6）",
+      "id": "hyper_strike_vanisher",
+      "type": "既有保留",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "chester_hyper_strike"
+      ],
+      "roles": [
+        "loadout:chigusa_ren",
+        "special"
+      ],
+      "art": "assets/art/cards/hyper_strike_vanisher.png",
+      "expected_path": "assets/art/cards/hyper_strike_vanisher.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 42126,
+      "file_sha256": "f6521392415798a265a9639fc235514c2997e1faf8c97ff4b02f5c09b256baf2",
+      "source_files": [
+        "card_art_samples/chester/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/chester/compare_hyper_strike_vanisher.png"
+      ],
+      "backup": null
+    },
+    {
+      "group": "Hawk 既有/授权重做",
+      "id": "hawk_air_combine",
+      "type": "授权替换",
+      "status": "existing",
+      "blocked": false,
+      "mechs": [
+        "hawk1",
+        "hawk1_kai"
+      ],
+      "roles": [
+        "variant"
+      ],
+      "art": "assets/art/cards/hawk_air_combine.png",
+      "expected_path": "assets/art/cards/hawk_air_combine.png",
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "bytes": 30259,
+      "file_sha256": "1a81137cf3a1e853778b25cd01f5609aa2b27d212d32dccdfed6dcaf04c8745f",
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md",
+        "card_art_samples/mac-xig/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_air_combine.png"
+      ],
+      "backup": "card_art_samples/hawk/legacy_hawk_air_combine.png"
+    }
+  ]
+}

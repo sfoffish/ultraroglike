@@ -1,6 +1,6 @@
 # 项目知识库（归档版）
 
-最后更新：2026-12-16（矢的猛 / 爱迪、高山我梦 XIG 机体与六位羁绊、阿米巴侵蚀、银色雄鹰、在途 R-1 导弹、异生兽词条）。
+最后更新：2026-12-17（姬矢准 / 千树怜：四阶切斯特机体、6 张专属卡、12 条羁绊与卡图，角色仍锁定；此前：矢的猛 / 爱迪、高山我梦 XIG 机体与六位羁绊、阿米巴侵蚀、银色雄鹰、在途 R-1 导弹、异生兽词条）。
 
 ## 1. 战斗流程
 
@@ -139,7 +139,7 @@
 ### 早田进（hayata）
 - 600 光粒子解锁（`locked=false`、`ultra="ultraman"`），开局机体科特队专用车。
 - 机体分线（T1→T4）：科特队专用车 → 小型威托 → 喷气威托 → 宇宙威托；美术 `assets/art/sssp_car.png` 等，全部由原著商品图换背景得到。
-- 协战：`barrier` 每场挡第一下（`battle.barrierUsed`）/ `anesthesia` 开场全体 3 伤 +15% 眩晕 / `mars133` 多段卡每段 25% 追击 4 物理 / `torpedo` 单卡 >25 伤给 3 炮火。
+- 协战：`barrier` 每场挡第一下（`battle.barrierUsed`）/ `anesthesia` 开场全体 3 伤 +15% 眩晕 / `mars133` 多段卡每段 5% 追击 4 物理 / `torpedo` 单卡 >25 伤给 3 炮火。
 - 特有卡：私车公用（1 费，光明 2 回合）/ 强效麻醉弹（2 费，眩晕 2）/ 吊装（1 费，2×4 物理，35% 得力量）/ 火花8号掩护（2 费，11+炮火×2 火力，走 `damage_salvo`）。
 - 注意：把 `mechId` 固定成 `falcon1` 的旧测试是因为这些测试原本在无机体回退下写的，改早田机体后要显式指定。
 
@@ -169,8 +169,8 @@
 - 蓄力（`crit_up`）现在每回合降低 10 点（`decayStatuses` 单独处理，不再是 -1 层），30% 蓄力约持续 3 回合。
 - 8 台机体暂时没有立绘（`art` 为空，图鉴显示 T# 占位），需要单独出图。
 
-### 制作中的八位人间体（被动已入库，机体 / 羁绊未做）
-这八位仍是 `locked: true`（界面「内容制作中」），但 `protagonists[].passives` 与 `passiveInfo` 已经补齐，图鉴能看到五条被动：
+### 制作中的八位人间体（六位机体 / 羁绊未做；姬矢准 / 千树怜已补切斯特机体与羁绊但仍锁定）
+这八位仍是 `locked: true`（界面「内容制作中」），`protagonists[].passives` 与 `passiveInfo` 已经补齐，图鉴能看到五条被动。其中姬矢准 / 千树怜已补四阶切斯特机体、6 张专属卡、12 条羁绊与卡图，但仍保持 `locked:true / enabled:false / lockNote:"内容制作中"`，没有奈克瑟斯模板 / 卡池，也没有招募事件；其余六位机体 / 羁绊仍未做。
 
 - 姬矢准 `himeya_jun`：战地摄像 `war_camera` / 疗伤的石之翼 `stone_wing` / 与宿命战斗 `fight_fate` / 绝不放弃希望 `hope_power` / 光是纽带 `light_bond`。
 - 千树怜 `chigusa_ren`：普罗米修斯之子 `prometheus_son` / 生命的倒计时 `life_countdown` / 竭尽全力的呐喊 `desperate_cry` / 星空之鸟欲渡大洋 `star_bird` / 拉斐尔 `raphael`。
@@ -183,7 +183,7 @@
 
 实现钩子（都在 `battle.js` / `run.js`）：
 - `applyTurnStartPassives(first)`：战地摄像、与宿命战斗、亲手抓住未来、我也是麦克斯、竭尽全力的呐喊、未来的每一天；机体阶段与奥特曼阶段各调一次。
-- `stoneWingHeal` 在 `endTurn` 结算（`blockGainedThisTurn === 0` 才回血）；`countdownActive()` = `refueling` 或奥特曼 `turnsLeft <= 1`，`life_countdown` 在 `dealDamage` / `tickPoison` 里翻倍，`raphael` 同条件直接免伤。
+- `stoneWingHeal` 在 `endTurn` 结算（`blockGainedThisTurn === 0` 才回血）；`countdownActive()` 只服务 `life_countdown`：机体 `fuel === 1` 或奥特曼 `turnsLeft <= 1`，在 `dealDamage` / `tickPoison` 里翻倍。`raphael` 现在是无条件防御被动：光线伤害直接免疫，受到的物理 / 火力伤害按 50% 结算（`dealDamage`）。敌方招式在 `enemyAct` 中把 `enemyMoveType(m)` 的 `dtype` 传给 `dealDamage`，否则敌人的光线 / 火力招式会被当成物理伤害而绕过这类类型被动（同时修正「家人并不是弱点」对敌方火力招式的判定）。
 - `tryUltraRevive`：耐久归零时先于「母亲的相片 / 绝不会逃避」结算；`light_bond` 每消耗 1 回合回 35%，`turayga_gun` 消耗 1 回合回 10% 并把 `companion_thoughts` 排进 `bonusHand`，在下一回合抽完牌后由 `flushBonusHand` 塞进手牌（`temp: true`，不进牌堆）。
 - `Run.critBonusShared` 吃 `hope_power`；`Run.addBond` / `unlockBondAbility` 接 `young_ally`（回 5% 耐久）与 `director_duty`（33% 免费进阶，`lastBondNote` 给事件结算文案用）；`Run.rewardFor` 接 `someday`（经费 ×1.2）。
 - 新卡：`max_galaxy_charge`、`final_meteor`（效果类型 `final_meteor`，关底 + 第三 / 四幕判定在 `applyEffects`）、`companion_thoughts`。
@@ -195,7 +195,7 @@
 
 ### 夜袭队机体：燃料耗尽变身与奥特曼耐久继承（2026-12-16）
 
-这套机制绑定**机体**，不绑定人间体：`mechs[].fuelTransform = true` 的机体在燃油耗尽时直接变身为当前奥特曼，不进入补给回合；只要机体耐久未归零，变身次数不限，也不会被当作道中坠机强制结束本局（`forcedTransform` 保持 `false`）。当前 `data/config.json` 里还没有真正的夜袭队机体，测试里用 `withRaidMech` 临时挂一台验证；夜袭队机体入库时给对应机体补上 `fuelTransform`（可选 `fuelTransformPrompt`）即可。
+这套机制绑定**机体**，不绑定人间体：`mechs[].fuelTransform = true` 的机体在燃油耗尽时直接变身为当前奥特曼，不进入补给回合；只要机体耐久未归零，变身次数不限，也不会被当作道中坠机强制结束本局（`forcedTransform` 保持 `false`）。现已有四阶切斯特机体均配置 `fuelTransform: true`（见下节）；测试里仍保留 `withRaidMech` 临时挂通用测试机体验证引擎绑定规则。
 
 - 触发点在 `Battle.beginPlayerTurn` 的 `fuel <= 0` 分支最前面：`this.fuelTransform` 为真时直接 `transform()` 并 `return`，优先于最终战的「两个生命 / 大山一树」判断和普通补给回合。即使是非最终关卡，也直接变身。
 - `Run.fuelTransform` 读当前机体的标记；`Run.ultraHp` 保存奥特曼耐久，写入 `Run.toJSON / fromJSON`（旧存档没有该字段时为 `null`）。
@@ -203,6 +203,33 @@
 - 提示文案优先级：`protagonists[].transformPrompt`（姬矢准 / 千树怜：`夜袭队的支援达到极限，你拔出了进化信赖者。`）→ `mechs[].fuelTransformPrompt` → 默认 `夜袭队的支援到达极限，你果断变身。`（自定义主角驾驶夜袭队机体走这条）。`Battle.transform()` 把它写进日志与 `fx.transform.prompt`，`main.js` 的变身横幅字幕直接用 `e.prompt`，不再显示「坠机」文案；`vehicleDown()` 在有提示文案时也不再写坠机日志。
 - 提示文本按用户原话区分：「达到」用于姬矢准 / 千树怜，「到达」用于自定义主角。
 - 测试：`tests/engine.test.mjs` 新增四条（`withRaidMech` 临时注册测试机体，测完移除）。
+
+### 姬矢准 / 千树怜：四阶切斯特与 12 条羁绊（2026-12-17；角色仍锁定）
+
+姬矢准 `himeya_jun` / 千树怜 `chigusa_ren` 已补四阶切斯特机体、6 张专属卡、12 条羁绊与六张卡图，但 `locked:true / enabled:false / lockNote:"内容制作中"` 均未改：没有奈克瑟斯红 / 蓝青年模板与卡池、`ultraList` 仍未注册、不新增招募事件；变身 / 耐久继承 / 最终 Boss 回满 / 胜利治疗在测试中用内存替身模板验证，不能当作正式可玩。
+
+- 机体（`data/config.json` 的 `mechs`，两人 `protagonists[].mechs` 都列这四台；均 `fuelTransform:true`、`draw:5`，无 `art` 仅 glyph）：
+  - T1 `chester_assault`（耐久 155 / 能量 3 / 抽 5 / 燃油 3，协战 `chester_meta_field`：每回合首次攻击卡命中异生兽追加 5 火伤）
+  - T2 `chester_combine`（180 / 3 / 5 / 3，协战 `chester_memory_clear`：回合开始随机清除自身一种不良状态全部层数 / 持续回合，先于冻结惩罚与硬控判定）
+  - T3 `chester_mega_cannon`（205 / 4 / 5 / 4，协战 `chester_precog`：抽牌 + 补牌结束后随机使一张当前费用≥2的攻击卡本回合费用 -1）
+  - T4 `chester_hyper_strike`（230 / 4 / 5 / 4，协战 `chester_cheer`：剩余燃油=1 时攻击卡伤害 Math.round(+20%)；机体阶段胜利恢复奈克瑟斯 3% 最大耐久，两人共用）
+- T4 用 `chester_hyper_strike.loadouts[protagonistId]` 区分 `deck` / `special`：`himeya_jun` 版专属 `ultimate_vanisher_charge`、`ultimate_vanisher_shot`（初始卡组含各 1 张）；`chigusa_ren` 版专属 `hyper_strike_vanisher`（初始卡组 2 张）；顶层 `deck` / `special` 保留千树怜版完整 fallback。`data.js` 的 `mechFor(db, mechId, protagonistId)` 合并 loadout（不修改原配置），`Run.mech` / `deck` / `fromJSON` 缺省回退 / `supplyOptions` 封禁列表均按当前主角解析；`validate` 校验各 loadout 的 deck / special 卡 id。
+- 六张专属卡（均 `mode:"vehicle"`、非消耗；`assets/art/cards/<id>.png`）：
+  - `abylock_missile` 阿比洛克导弹：2 费、8×3 火力；仅当本卡全部攻击段命中原始目标（目标仍存活）时施加 2 层炙蚀（`requireAllHits` / `onlyOriginalTarget`）。
+  - `strike_vanisher` 突击射线：2 费、24 光线；自身无 debuff 时施加 2 层装甲破损（`ifSelfNoDebuff`）。
+  - `mega_cannon_vanisher` 百万加农突击射线：3 费、36 光线；无视目标当前护盾的 50%（`shieldIgnorePct:50`，有效吸收上限 `block - floor(block*pct/100)`）。
+  - `ultimate_vanisher_charge` 终极射线充能：1 费技能；获得 `ultimate_ray_charge`、抽 2 张。
+  - `ultimate_vanisher_shot` 终极射线射击：3 费、基础 30 光线；有充能时消耗并把基础伤害提高到 55（`boostIfSelfStatus` / `boostAmount` / `consumeSelfStatus`）。
+  - `hyper_strike_vanisher` 超级突入射击：2 费、20 光线；施加 2 层装甲破损 + 1 回合失衡，自身有光明时额外 2 层炙蚀（`ifSelfStatus:"light"`）。
+- 状态 `ultimate_ray_charge`（终极射线充能）：`config.statuses` 中 `type:"buff"`、`decay:false`、`maxStacks:1`、`clearOnTransform:true`；不进 `decayStatuses`，只存 `Battle` 机体侧，不写 Run 存档；`addStatus` 已支持 `maxStacks` 上限；`transform()` 的 `carried` 按 `clearOnTransform` 排除，故跨回合保留、不跨战斗、变身清除；不属于 debuff，T2 / 普通净化不清。
+- 12 条羁绊（均 `trigger:"passive"`、`effects:[]`；普通 + 进阶同时生效，不要求人间体被动解锁；未限定阶段者两阶段生效）：
+  - 千树怜：`chigusa_nonomiya`（成功清除自身 debuff 给 6 护盾，每种一次，T2 / 卡牌 / 效果清除走统一 `clearDebuffByKey` → `notifyDebuffCleared`；HP<40% 本次护盾 +25%）、`chigusa_komon`（按实际新增光明的持续回合累计，每 4 回合给 1 层能源；奥特曼阶段胜利后回 4% 奈克瑟斯耐久）、`chigusa_nagi`（HP<50% 整次敌方攻击 +10% 闪避；最后燃油回合或奈克瑟斯最后持续回合每次攻击卡命中回 1）、`chigusa_kirazawa`（成功受 debuff 每回合首次 +1 战术分析；有光且命中 ≥2 种 debuff 敌人每卡首次 +3）、`chigusa_umimoto`（胜利快照 <50% 回 2%；解锁进阶后每 3 胜回 6%，记入 `bondProgress.chigusa_umimoto.victories`）、`chigusa_mizuhara`（异生兽兑现 pending 强化时给 1 战术分析、每敌实例一次；有光时新受 debuff 数值 -1，减到 0 不算成功施加）。
+  - 姬矢准：`himeya_sera`（每 3 次暴击 +1 战术分析；奈克瑟斯战斗实际治疗 >0 时额外获得 `floor(实际恢复量×50%)` 护盾）、`himeya_komon`（每 5 张光线攻击卡给当前 actor 1 回合光明；HP<30% 每回合开始 +1 力量 / +1 能源）、`himeya_nagi`（攻击卡未命中每漏一段 / 目标 +1 锐视，每回合最多 2 次；每回合首次暴击 +8 护盾）、`himeya_kirazawa`（仅奥特曼阶段敌方攻击命中奈克瑟斯，每 3 次 +1 战术分析；每回合首次命中带盾敌人该 hit 无视 25% 护盾，可与卡牌 `shieldIgnorePct` 相加封顶 100%）、`himeya_sakuta`（进入休整节点回 5% 奈克瑟斯耐久；完整回合末未损失 HP 回当前 actor 1% 最大耐久，与石之翼可同回合触发）、`himeya_negoro`（击杀新种类敌人记 `bondProgress.himeya_negoro.species`，每 2 种 +15 经费；命中带力量 / 能源 / 炮火的敌人每卡首次 +5）。
+- 命中 / 结算口径：攻击卡伤害段未被闪避并进入 `dealDamage` 即算命中（护盾全吸收、拉斐尔免疫等降为 0 也算；自伤 / 持续伤害 / 被闪避不算）；协战 / 羁绊的额外伤害（如 T1 的 `assistBonus` 追伤、千树吉良与根来的 `bond:true` 追伤）不算新命中且不递归；每回合上限用跨变身单调的 `playerTurns`，每卡标记（`bondTriggeredThisCard`）在 `playCard` 开始重置；塞拉暴击、孤门光线卡 / 光明累计、姬矢吉良敌方命中为 Battle 内计数（跨变身保留、每战清零、不存档）。
+- 恢复与存档：`Run.healUltraPct(percent)` 只改 `run.ultraHp`（null 返回 0 且保持 null；按 `run.tigaMaxHp` 取 `max(1,floor(...))` 并封顶；不触发战斗内 `heal` / 塞拉护盾）；`finish()` 同步 `vehicleHp` / `ultraHp` 后按治疗前快照依序：T4 机体阶段胜利 3% → 千树孤门进阶奥特曼阶段胜利 4% → 千树海本普通 <50% 2%，并用 `finishSettled` 防重复结算；`Run.recordVictory()` 接海本进阶胜场；`Run.travel()` 到 `rest` 节点接佐久田普通 5%；佐久田进阶在完整回合（含敌方阶段）末尾、下一回合 `beginPlayerTurn` 前结算，追踪 `dealDamage` / `tickPoison` / `applyDirectLoss` / `lose_hp` 等 HP 损失，治疗回满不抵消。`Run.bondProgress` 随 `toJSON` / `fromJSON` 存档并归一化（旧档缺省 `{}`、不升级 `SAVE_VERSION`）。
+- 当前欠账：两位角色仍锁定、不能选人 / 试用；无奈克瑟斯红 / 蓝青年模板与卡池，`ultraList` 未改；正式敌人仍无 `异生兽` 标签（T1 协战与水原普通只用测试 fixture 验证）；四阶切斯特无机身立绘（仅六张专属卡图，图鉴按 glyph）；平衡仅来自 `--allow-locked --standin-ultra ultraman` 的替身相对结论（Q1 显示 `himeya_jun` T4 低于 T3、两人同阶有明显差距，主因保留被动差异与替身 / AI 限制；未改数据或阈值），正式平衡待模板与后续决策。
+- 测试 / 验收入口：`tests/chester-data-check.mjs`、`tests/chester-art-check.py`、`tests/chester-acceptance.mjs`、`tests/chester-smoke.mjs`；平衡 `tests/balance.mjs --allow-locked --standin-ultra ultraman`；证据在 `shots/chester/`（含 Q0 / Q1 截图与日志）。独立验收结论：功能全过、平衡部分通过。
+- 美术 / 工具：六张卡图 `assets/art/cards/<六ID>.png`（375×200 / 40 色，来源为 2024 官方商品图 + 合成光效）、取样 `card_art_samples/chester/`、工具 `tools/chester-card-*.{py,mjs}`；参考图已清理。
 
 ### 礼堂光 & 翔（银河 / 维克特利：机制已接，机体与羁绊未做）
 `locked: true`，但 `config.ginga`、卡组与五条被动都已入库，`protagonists[].ultra = ginga`。
@@ -337,6 +364,16 @@
 - 2026-12-15 XIO 四机：`xio_musketty.png`（XIO 火枪手，雷云）、`sky_musketty.png`（空战马斯凯迪，高空云海）、`space_musketty.png`（宇宙玛斯凯迪号，星云）、`land_musketty.png`（陆上玛斯凯迪号，黄昏废土）。主体使用 Fandom 的官方透明背景机体图（`XiO_Musketeee.png` / `SkyMuskety.png` / `SpaceMuskety.png` / `LandMuskety.png`），背景由 `fx_zimage_api.json` 生成，再以 Pillow 合成到 375×200；未重绘机体造型。
 - 卡牌图像（2026-12-15）：`cards.json` 可选 `art`，图片在 `assets/art/cards/<id>.png`（375×200 / 40 色）；`cardView` 透传，`cardEl` 在 `.card .cart` 显示，缺图/加载失败回退 `glyph`。3 张特有卡（飞燕二号 / 雅格迪斯号 / 胜利神鹰号）用对应机体/武装官方参考；55 张非特有、非奥特曼的机体常规卡按用户要求只画武器/装备/效果，不画机体/角色。对照：`card_art_samples/regular_contact_1.png`、`regular_contact_2.png`。
 - 官方图优先，禁止自由设计造型；亚种按官方形态取图。
+
+### 全机体特有卡卡图（2026-12-17）
+
+- 范围与结果：`mechs[].special`、`loadouts[*].special`、`variants[].id` 去重共 75 张。**75/75 完成**（64 张新图 + 11 张既有；**0 blocked**；QA 最终验收通过）：已有 11 张保留（3 张按官方参考重做：`hawk_air_combine`、`tornado`、`tornado_three`；6 张切斯特既有卡保留；旧 GUTS 的 `delac_cannon`、`full_salvo` 保留旧图并补来源）；新增 64 张（GUTS 8、Hawk 8、XIO+SSSP 8、UGM 13、MAC+XIG 14、MAT+TAC+ZAT 13；UGM 13/13、MAC+XIG 14/14）。全仓 `cards.json.art` 128 张卡图（`assets/art/cards/` 128 个 PNG）。
+- UGM 线 13/13 完成，含 5 张补漏：`ugm_spark_ray`（官方 Space 7 剧照 + 程序电光）、`amoeba_overflow`（官方阿米巴剧照 + 程序污染表现）、`ugm_r1_missile`（UGM 页面官方 R-1 导弹剧照）、`ugm_laser_gun`/`ugm_flame_gun`（UGM 页面官方低清 Riser Gun 道具照 `File:Laser-Gun.jpg`，250×188 + 程序演出；lead 接受“官方低清道具照”口径，compare 已明示）。
+- 此前解 block 3 张（遗留口径保留）：`mac2_separate`/`mac2_wide_strike` 取自 Fandom 收录官方旧刊 MAC 页书页扫描 `File:MAC_III.jpg`/`File:MAC_IV.jpg` 的 α/β 分离形态（**原刊名/年份/版权未能确认**；已排除 2023《ウルトラメカ大全》、2024 写真集、同人 GK 与合体拆解；扫描分辨率有限）；`xig_space_laser` 取 Fandom `File:GUARD 7.png` 官方 G.U.A.R.D. 对空间激光卫星剧照（**画面主体为官方卫星系统、非 Phoenix 机体**；卡名对应系统，持有者仍 `xig_phoenix`，口径已披露）。
+- `missile_cluster`（最后一张）：使用用户 2026-12-17 提供并确认“这个就是f106”的官方参考图（378×284、三架红色 F-106 编队，sha256 `16c67509…`；证据副本 `card_art_samples/mac-xig/user_f106_reference.png`，SOURCES §13）；整幅原图裁切/保守放大，未重绘、未补造机体；导弹轨迹/尾焰/着弹爆点/锁定环为程序演出（**非官方导弹造型**，未画弹体结构）；原图低清口径已披露（单机偏软、身份依据为用户确认）。
+- 来源口径：造型全部来自官方本体（官方商品/设定/剧照；XIO 透明官方 CG 渲染经 Fandom；SSSP/MAC/Hawk 等为官方商品图/模型；MAT/TAC/ZAT 为官方剧照/商品；UGM 为官方剧照/HMA/Fujimi），不做 AI 重绘/自由设计；光效/背景为程序合成。各批 `SOURCES.md`、`compare_<id>.png` 在 `card_art_samples/<batch>/`（`chester`、`guts`、`hawk`、`legacy-guts`、`xio-sssp`、`ugm`、`mac-xig`、`mat-tac-zat`）。
+- 验收：QA ART-QF5 最终全量验收通过“美术通过、**75/75 完成**（64 新 + 11 既有）、0 blocked”；门禁 `mech-special-art-check.py --final` **exit 0 / complete=true / existing=75 / pending=0**；回归 engine 407/407、engine+update+scenario 437/437、backup 15/15、daily 8/8、chester-data-check 299/299、`tests/browser-smoke.mjs` 通过；128/128 卡图 HTTP 200。证据：`shots/art-specials/final/ART-QF5-final-report.md`、`full-inventory.md`、`mech-special-art-final.txt`、`ART-QF5-*.txt`。
+- 已知旧问题（只记录，未修改）：`delac_cannon` 卡名“德拉克炮”与官方归属/GUTS Wing 2 的德克萨斯光束不符；`assets/art_hd/sperio.png` 旧立绘与官方 SGM-09 不符（新卡 `spark_cannon` 用官方商品照）；`yagdrasil` 与官方 Artdessei 命名差异；Hawk 一号改/三号改无独立官方造型；`dist/` 未重建。
 
 ## 7. UI 与移动端
 

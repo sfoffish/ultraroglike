@@ -1,0 +1,18 @@
+﻿地图滚动: {"ok":true,"desired":1422,"before":1422,"during":1422,"after":1422,"auto":1542}
+流程节点: supply → supply → supply → supply → supply → supply
+开局: {"screen":"map","bonds":1,"vehicleHp":140,"budget":0,"deck":11}
+羁绊一览: {"title":"羁绊一览","cards":6,"poolSize":6,"owned":1,"badges":1,"ownedFirst":true}
+自选人间体羁绊: {"screen":"map","draft":["rena"],"bonds":["rena"],"maxBonds":6,"cards":75,"poolSize":75,"owned":1,"badges":1,"ownedFirst":true,"head":"已招募 1 / 6 位 · 自定义人间体不限出身 · 新羁绊只能在事件中招募","mapCount":"1 / 6"}
+DOM 交互: {"played":true,"fuelBefore":3,"fuelAfter":2,"turn":2}
+动画顺序: {"leftover":0,"busy":false,"renderAt":775,"lastPopupAt":357,"lastPopup":"popup  -1 [超古代基因]","enemyMoves":1}
+战斗结算: {"screen":"reward","phase":null,"vehicleHp":122,"budget":80}
+强化: {"before":0,"after":1,"fuelMax":4,"aim":1,"crit":30,"screen":"upgrade"}
+中途: {"screen":"supply","floors":2,"battles":1,"hp":122,"budget":899,"bonds":1}
+存档: {"meta":true,"screen":"map","budget":899,"loadedBudget":899,"hp":122,"loadedHp":122,"act":0}
+道中变身: {"ok":true,"phase":"tiga","forced":true,"won":"won","rescueScreen":"rescue","maxHp":140,"hpAfterReturn":70,"afterScreen":"reward","secondReturn":false,"rescueUsed":true}
+最终战: {"screen":"battle","phase":"tiga","form":"multi","hp":280,"turns":4,"hand":4}
+形态: {"ok":true,"form":"sky","hand":["t_air_chop","t_form_power_2","t_lampart","t_air_chop"]}
+✔ 无运行时报错
+✔ 冒烟测试通过
+
+ART_URL_CHECK={"total":127,"ok":127,"bad":[],"bytes":4781293}

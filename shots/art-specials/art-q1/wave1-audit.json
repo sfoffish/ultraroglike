@@ -1,0 +1,728 @@
+{
+  "wave1_count": 24,
+  "all_images_ok": true,
+  "all_source_covered": true,
+  "all_compare_present": true,
+  "all_art_unwired": true,
+  "batches": {
+    "guts": {
+      "count": 8,
+      "images_ok": 8,
+      "source_covered": 8,
+      "compare_present": 8
+    },
+    "hawk": {
+      "count": 8,
+      "images_ok": 8,
+      "source_covered": 8,
+      "compare_present": 8
+    },
+    "xio-sssp": {
+      "count": 8,
+      "images_ok": 8,
+      "source_covered": 8,
+      "compare_present": 8
+    }
+  },
+  "existing_11_manifest_mismatches": [],
+  "file_not_wired": 24,
+  "pending": 40,
+  "rows": [
+    {
+      "batch": "guts",
+      "id": "falcon_armament",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        80.57,
+        66.03,
+        48.06
+      ],
+      "dominant": 0.0528,
+      "bytes": 37052,
+      "file_sha256": "bc6243ae1165a53a24c5689cbbfdb5853c820152bb45009225a2223aa1515376",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_falcon_armament.png"
+      ]
+    },
+    {
+      "batch": "guts",
+      "id": "exj_freeze",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        68.57,
+        62.46,
+        62.63
+      ],
+      "dominant": 0.0454,
+      "bytes": 37874,
+      "file_sha256": "3bfddb9d469bea331468f7a16a6633933169a5749844f4001f61e508ea33bc6d",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_exj_freeze.png"
+      ]
+    },
+    {
+      "batch": "guts",
+      "id": "exj_heat",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        71.95,
+        68.55,
+        68.06
+      ],
+      "dominant": 0.0416,
+      "bytes": 37893,
+      "file_sha256": "07293f747ac4c977e39f37b297b83418edf13cd6251cd60664bcdbd8450b86d7",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_exj_heat.png"
+      ]
+    },
+    {
+      "batch": "guts",
+      "id": "max_cannon",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        87.55,
+        90.25,
+        91.19
+      ],
+      "dominant": 0.2067,
+      "bytes": 31782,
+      "file_sha256": "12578bd385c6da25883dfb55f921fe3c24400eba147c9ea42c6bdc31d0e2974f",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_max_cannon.png"
+      ]
+    },
+    {
+      "batch": "guts",
+      "id": "spark_cannon",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        82.85,
+        80.88,
+        82.99
+      ],
+      "dominant": 0.0767,
+      "bytes": 34350,
+      "file_sha256": "a4d3911b6f5128279cbd1ccad04feb68d4bf06b7c9d9e59aeb63f9bd491c0269",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_spark_cannon.png"
+      ]
+    },
+    {
+      "batch": "guts",
+      "id": "three_body",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        60.49,
+        54.79,
+        53.72
+      ],
+      "dominant": 0.0657,
+      "bytes": 43280,
+      "file_sha256": "0950b6d773e94087981c12a018d1a1c53352d5773a159db1da24c240ce16f8b3",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_three_body.png"
+      ]
+    },
+    {
+      "batch": "guts",
+      "id": "neo_max_cannon",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        92.87,
+        95.82,
+        98.31
+      ],
+      "dominant": 0.1428,
+      "bytes": 30498,
+      "file_sha256": "322644c3b339064ac240c19f008a726d676f0167144411994010a5e13d15a733",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_neo_max_cannon.png"
+      ]
+    },
+    {
+      "batch": "guts",
+      "id": "gyuvern_cannon",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        96.18,
+        95.84,
+        96.57
+      ],
+      "dominant": 0.1521,
+      "bytes": 32095,
+      "file_sha256": "dd174b56a3a9858f102d894facf603bdcfe220bba991874caf983c9168934316",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/guts/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/guts/compare_gyuvern_cannon.png"
+      ]
+    },
+    {
+      "batch": "hawk",
+      "id": "hawk_alpha_beam",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        51.37,
+        51.64,
+        51.05
+      ],
+      "dominant": 0.0398,
+      "bytes": 21183,
+      "file_sha256": "633425f79a45039f85aeb0d486ea0ae1a63199edfed9006ce88f6099b6d7643d",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_alpha_beam.png"
+      ]
+    },
+    {
+      "batch": "hawk",
+      "id": "hawk_precision",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        54.51,
+        54.51,
+        52.78
+      ],
+      "dominant": 0.0429,
+      "bytes": 19927,
+      "file_sha256": "496a93f444146f85e6b51fa699bfb636963afc9753974e4159a9684dc5af2461",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_precision.png"
+      ]
+    },
+    {
+      "batch": "hawk",
+      "id": "hawk_emerium",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        49.34,
+        51.66,
+        46.79
+      ],
+      "dominant": 0.041,
+      "bytes": 35624,
+      "file_sha256": "a73154dfaa05f1ce82b60c4ca459d668b88a763f6de607fbe865b6c4da29a9b0",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_emerium.png"
+      ]
+    },
+    {
+      "batch": "hawk",
+      "id": "hawk_high_laser",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        71.15,
+        66.52,
+        60.84
+      ],
+      "dominant": 0.0436,
+      "bytes": 26118,
+      "file_sha256": "50567824a4edf7317d02248a5e9f3438f234dbd727b7e085345d7160489559a2",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_high_laser.png"
+      ]
+    },
+    {
+      "batch": "hawk",
+      "id": "hawk_separate",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        67.02,
+        61.92,
+        57.18
+      ],
+      "dominant": 0.0534,
+      "bytes": 30405,
+      "file_sha256": "f275214286d2b16eda317664489a3736690b5c6cd2721ae8b7efb3020e0f4e04",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_separate.png"
+      ]
+    },
+    {
+      "batch": "hawk",
+      "id": "hawk_beta_cannon",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        79.65,
+        73.09,
+        62.9
+      ],
+      "dominant": 0.0435,
+      "bytes": 17254,
+      "file_sha256": "a76a0fb882b6ce038cf0ecce45e9f42475a90201da7af0326f5547962c8e5b4c",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_beta_cannon.png"
+      ]
+    },
+    {
+      "batch": "hawk",
+      "id": "hawk_gamma_rocket",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        70.86,
+        65.44,
+        51.29
+      ],
+      "dominant": 0.0414,
+      "bytes": 25204,
+      "file_sha256": "94a796f24e2e31469357f9d5c32eb67ed4d9ecfe8f951068fb7e245397c4c4ec",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_gamma_rocket.png"
+      ]
+    },
+    {
+      "batch": "hawk",
+      "id": "hawk_missile",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        61.33,
+        62.1,
+        45.85
+      ],
+      "dominant": 0.0397,
+      "bytes": 31841,
+      "file_sha256": "ea92b79348f422d089fecd79ee7bab9066dddeff77a89c48f76721ad38d44e69",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/hawk/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/hawk/compare_hawk_missile.png"
+      ]
+    },
+    {
+      "batch": "xio-sssp",
+      "id": "xio_scan",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        43.78,
+        57.09,
+        65.31
+      ],
+      "dominant": 0.0457,
+      "bytes": 40296,
+      "file_sha256": "11476cbccc5c55f097dcf4378cc358f27f68dde5f2ac432a9c2a0555a19392cb",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_xio_scan.png"
+      ]
+    },
+    {
+      "batch": "xio-sssp",
+      "id": "xio_particle_shot",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        69.61,
+        68.81,
+        69.66
+      ],
+      "dominant": 0.0581,
+      "bytes": 22226,
+      "file_sha256": "0000c9e256190bcc8a8aca0d178ad347d130bc1969cce687b303cda5a15b743a",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_xio_particle_shot.png"
+      ]
+    },
+    {
+      "batch": "xio-sssp",
+      "id": "xio_tactical_strike",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        54.92,
+        56.76,
+        59.33
+      ],
+      "dominant": 0.0402,
+      "bytes": 31938,
+      "file_sha256": "6a8baed47ae8f32f45c2046ccc601f9f50e17a56cd11a893f2275060d5779224",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_xio_tactical_strike.png"
+      ]
+    },
+    {
+      "batch": "xio-sssp",
+      "id": "xio_ultimate_particle",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        71.65,
+        72.03,
+        69.44
+      ],
+      "dominant": 0.0471,
+      "bytes": 32975,
+      "file_sha256": "d5ff3cdfa8e36e0f8163c36da69e7d5a5e067a15057c5ee287349db1655252c0",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_xio_ultimate_particle.png"
+      ]
+    },
+    {
+      "batch": "xio-sssp",
+      "id": "sssp_private_car",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        62.65,
+        62.57,
+        61.27
+      ],
+      "dominant": 0.0449,
+      "bytes": 31144,
+      "file_sha256": "1be540753fa25c7eea7299d6fb873c918ab4418c35af1b7bead783d741caafa8",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_sssp_private_car.png"
+      ]
+    },
+    {
+      "batch": "xio-sssp",
+      "id": "heavy_anesthetic",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        59.19,
+        65.21,
+        58.32
+      ],
+      "dominant": 0.0477,
+      "bytes": 25996,
+      "file_sha256": "acc64da66892a278493bc00f070855cca039401c520274e31a1988e8d55a7271",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_heavy_anesthetic.png"
+      ]
+    },
+    {
+      "batch": "xio-sssp",
+      "id": "mars133_hoist",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        66.87,
+        60.94,
+        52.42
+      ],
+      "dominant": 0.0374,
+      "bytes": 30658,
+      "file_sha256": "d40b95859fb823085051c94fd4bde36f3db16189f252c4b0c79688cd394c9187",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_mars133_hoist.png"
+      ]
+    },
+    {
+      "batch": "xio-sssp",
+      "id": "spark8_cover",
+      "status": "file_not_wired",
+      "image_ok": true,
+      "errors": [],
+      "size": [
+        375,
+        200
+      ],
+      "mode": "RGB",
+      "colors": 40,
+      "format": "PNG",
+      "stddev": [
+        79.77,
+        72.45,
+        63.83
+      ],
+      "dominant": 0.0484,
+      "bytes": 29514,
+      "file_sha256": "6f5ce4c3ab2088f38e866b422c700d099ab082a0e12ccfd83bc40c17a19cbd3d",
+      "art_field": null,
+      "source_files": [
+        "card_art_samples/xio-sssp/SOURCES.md"
+      ],
+      "compare_files": [
+        "card_art_samples/xio-sssp/compare_spark8_cover.png"
+      ]
+    }
+  ]
+}

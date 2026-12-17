@@ -1,8 +1,8 @@
 {
   "version": 2,
   "title": "光之羁绊",
-  "subtitle": "飞燕与光 · 文字爬塔",
-  "tagline": "那一年，我们都变成了光",
+  "subtitle": "人类与光 · 文字爬塔",
+  "tagline": "怪兽频发期到来了，凭借人类的力量保护这个世界！",
   "protagonists": [
     {
       "id": "custom",
@@ -11,7 +11,7 @@
       "glyph": "自",
       "device": "变身器",
       "ultraman": "",
-      "desc": "由你自己取名、自己挑一位奥特曼。羁绊完全随机，谁都可能出现在你的队伍里，最多 6 位。",
+      "desc": "由你自己取名、自己挑一位变身的奥特曼。羁绊完全随机，谁都可能出现在你的队伍里，最多 6 位。",
       "enabled": false,
       "locked": false,
       "unlocked": true,
@@ -253,7 +253,7 @@
       "glyph": "光",
       "device": "奥特徽章",
       "ultraman": "泰罗奥特曼",
-      "desc": "航行归来的旅行家，最爱的事情是妈妈，拳击还有大吃大喝，偶尔会展现出小孩子的一面。",
+      "desc": "航行归来的旅行家，最爱的事情是想妈，拳击还有大吃大喝，偶尔会展现出小孩子的一面。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -324,7 +324,7 @@
       "device": "电光棒",
       "ultraman": "爱迪奥特曼",
       "ultra": "eighty",
-      "desc": "中学老师，白天教书，晚上教怪兽什么叫光。",
+      "desc": "中学老师，白天教书，晚上打怪兽，每天24小时连轴转，奥特战士永远不休息。",
       "enabled": false,
       "locked": false,
       "unlockCost": 600,
@@ -395,7 +395,7 @@
       "device": "蓝宝锥/蓝宝镯",
       "ultraman": "盖亚奥特曼/阿古茹奥特曼",
       "ultra": "gaia",
-      "desc": "一个相信科学能救地球，一个被地球的声音骗过。两道光照亮同一片天空。",
+      "desc": "炼金之星的两位年轻天才，得到了大地与海洋的力量，两道光照亮同一片天空。",
       "enabled": false,
       "locked": false,
       "unlockCost": 600,
@@ -429,7 +429,7 @@
       "glyph": "武",
       "device": "勇气之棒",
       "ultraman": "高斯奥特曼",
-      "desc": "相信怪兽也能成为朋友的男人。",
+      "desc": "小时候曾经与奥特曼相遇，长大后相信怪兽也能成为朋友的男子。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -460,7 +460,7 @@
       "device": "进化信赖者",
       "ultraman": "奈克瑟斯奥特曼（红色青年）",
       "transformPrompt": "夜袭队的支援达到极限，你拔出了进化信赖者。",
-      "desc": "战地摄影师，快门按下的每一张都是别人最后的照片。",
+      "desc": "战地摄影师，因为拍下了重要的人遗照后郁郁寡欢因此退出行业。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -479,7 +479,12 @@
         320,
         480
       ],
-      "mechs": [],
+      "mechs": [
+        "chester_assault",
+        "chester_combine",
+        "chester_mega_cannon",
+        "chester_hyper_strike"
+      ],
       "art": "assets/art/himeya_jun.png",
       "banner": ""
     },
@@ -491,7 +496,7 @@
       "device": "进化信赖者",
       "ultraman": "奈克瑟斯奥特曼（蓝色青年）",
       "transformPrompt": "夜袭队的支援达到极限，你拔出了进化信赖者。",
-      "desc": "蓝色青年形态的适能者，命比谁都短，光比谁都亮。",
+      "desc": "蓝色青年形态的适能者，因为生命正在倒计时，所以不顾自身地守护别人生命。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -510,7 +515,12 @@
         320,
         480
       ],
-      "mechs": [],
+      "mechs": [
+        "chester_assault",
+        "chester_combine",
+        "chester_mega_cannon",
+        "chester_hyper_strike"
+      ],
       "art": "assets/art/chigusa_ren.png",
       "banner": ""
     },
@@ -521,7 +531,7 @@
       "glyph": "快",
       "device": "麦克斯火花",
       "ultraman": "麦克斯奥特曼",
-      "desc": "既是平凡的青年，也是一个战胜了命运的人。",
+      "desc": "既是平凡的青年，也是一个抓住了自己未来之人。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -551,7 +561,7 @@
       "glyph": "未",
       "device": "梦比优斯气息",
       "ultraman": "梦比优斯奥特曼",
-      "desc": "从光之国来的新人，先学会了怎么当人类。",
+      "desc": "从光之国来的新人，在地球构筑了宝贵的羁绊。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -581,7 +591,7 @@
       "glyph": "迫",
       "device": "佐菲之光",
       "ultraman": "佐菲",
-      "desc": "GUYS 日本分部的队长，总端着咖啡，把每一次出击都当成最后一次。",
+      "desc": "GUYS 日本分部的队长，总端着咖啡，只因与奥特曼的相见，战斗在第一线。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -618,7 +628,7 @@
         "fuel": "饵食",
         "firepower": "膂力"
       },
-      "desc": "全名雷蒙，大家都叫他雷。他不是人间体，也不变身——雷奥尼克斯的血让他能与怪兽共鸣，用战斗仪把怪兽拉上战场替他作战。",
+      "desc": "全名雷蒙，大家都叫他雷。他不是人间体，也不变身——雷奥尼克斯的血让他能与怪兽共鸣，用战斗仪把怪兽唤来战场替他作战。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -678,7 +688,7 @@
       "glyph": "建",
       "device": "闪光棱镜",
       "ultraman": "帕瓦特奥特曼",
-      "desc": "W.I.N.R. 的队员。与帕瓦特共用一条命，所以每次都冲在最前面——他不知道自己还能死几次。",
+      "desc": "W.I.N.R.的队员。与帕瓦特共用一条命，他们都不知道帕瓦特受到的伤害会连带给他。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -709,7 +719,7 @@
       "device": "银河火花/维克特利圣枪",
       "ultraman": "银河奥特曼/维克特利奥特曼",
       "ultra": "ginga",
-      "desc": "一个从山里跑出来的少年，和一个守在地下神殿的战士。",
+      "desc": "一个从环游世界的少年，一个守护神殿的战士，为同一颗星球而战。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -732,7 +742,7 @@
       "glyph": "地",
       "device": "艾克斯终端",
       "ultraman": "艾克斯奥特曼",
-      "desc": "把奥特曼当数据研究的科学家，后来自己成了那条数据。",
+      "desc": "因为父母失踪而投身研究的年轻研究天才，最喜欢的怪兽是哥莫拉。",
       "enabled": false,
       "locked": false,
       "unlockCost": 600,
@@ -767,7 +777,7 @@
       "glyph": "凯",
       "device": "欧布圆环",
       "ultraman": "欧布奥特曼",
-      "desc": "在银河里流浪的旅人，借光而行，也借别人的力量。",
+      "desc": "在银河里流浪的候鸟，借光而行。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -797,7 +807,7 @@
       "glyph": "陆",
       "device": "捷德升华器",
       "ultraman": "捷德奥特曼",
-      "desc": "贝利亚的儿子，选择做与父亲相反的事。",
+      "desc": "虽然是贝利亚的儿子，却选择了做与父亲相反的事。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -857,7 +867,7 @@
       "glyph": "活",
       "device": "罗布回旋闪光",
       "ultraman": "罗索奥特曼/布鲁奥特曼",
-      "desc": "兄弟俩，一个稳重一个跳脱，凑在一起才是奥特曼。",
+      "desc": "兄弟俩，一个稳重一个跳脱，都是守护重要之物的心没有丝毫区别。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -977,7 +987,7 @@
       "glyph": "奏",
       "device": "德凯升华器",
       "ultraman": "德凯奥特曼",
-      "desc": "卖宇宙烧的年轻人，胃口和勇气一样大。",
+      "desc": "卖宇宙煎饼的年轻人，梦想是把煎饼店开向全宇宙，虽然现在有些迷茫，但是凭勇气可以挑战一切未知。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -1084,7 +1094,7 @@
       "glyph": "息",
       "device": "提欧星晶",
       "ultraman": "提欧奥特曼",
-      "desc": "从行星 H12 来的宇宙人，在明心大学兽医学部读三年级。抓着提欧星晶、想护住眼前那条命的时候，他会变成那道蓝色的光。",
+      "desc": "因为行星H12破灭逃难来地球的宇宙人，在明心大学兽医学部读三年级。想守护眼前的性命时，他高举那块蓝色的星晶。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -1144,7 +1154,7 @@
       "glyph": "朝",
       "device": "闪光牙刷",
       "ultraman": "哉阿斯奥特曼",
-      "desc": "来自 Z95 星云的哉阿斯，拟态成这个 24 岁的青年，在伪装成加油站的 MYDO 当见习队员。重度洁癖，遇到脏东西先躲，脏到不能忍了才想起自己是光。",
+      "desc": "来自 Z95 星云的哉阿斯，拟态成这个 24 岁的青年，在伪装成加油站的 MYDO 当见习队员。重度洁癖，沾到脏东西会当场崩溃。",
       "enabled": false,
       "locked": true,
       "lockNote": "内容制作中",
@@ -1291,7 +1301,7 @@
     },
     "mat_salute": {
       "name": "向勇敢的MAT战士致敬",
-      "desc": "燃油将尽，或奥特曼最后一个回合时，所有卡牌费用降为 1。"
+      "desc": "燃油最后一格，或奥特曼最后一个回合时，所有卡牌费用降为 1。"
     },
     "become_ultraman": {
       "name": "快变成奥特曼",
@@ -1455,7 +1465,7 @@
     },
     "life_countdown": {
       "name": "生命的倒计时",
-      "desc": "机体修整或奥特曼处于最后一回合时，受到的伤害翻倍；其他时候造成的物理伤害 +5。"
+      "desc": "机体燃油只剩 1 格或奥特曼处于最后一回合时，受到的伤害翻倍；其他时候造成的物理伤害 +5。"
     },
     "desperate_cry": {
       "name": "竭尽全力的呐喊",
@@ -1467,7 +1477,7 @@
     },
     "raphael": {
       "name": "拉斐尔",
-      "desc": "机体修整或奥特曼处于最后一回合时，不会受到伤害。"
+      "desc": "受到的光线伤害免疫；受到的物理与火力伤害下降 50%。"
     },
     "young_ally": {
       "name": "共同作战的青年",
@@ -1603,7 +1613,7 @@
     },
     "toward_our_dream": {
       "name": "向着我们的梦想",
-      "desc": "银河登场时即为银河斯特利姆（该形态能量上限 +1）。"
+      "desc": "银河登场时即为银河斯特利姆。"
     },
     "beyond_yesterday": {
       "name": "不断超越昨天的自己",
@@ -1650,7 +1660,7 @@
       "desc": "奥特曼形态下切换形态后，下一张攻击卡的每次伤害 + 已解锁进阶能力的羁绊人数。"
     },
     "test_tube_hero": {
-      "name": "试管英雄",
+      "name": "帝国的太子",
       "desc": "最大耐久 +10%，基础暴击率 +5%。"
     },
     "cant_just_stand_by": {
@@ -1742,7 +1752,7 @@
       "desc": "每场战斗首次光线攻击命中后，给予目标 2 层「装甲破损」。"
     },
     "needle_of_universe": {
-      "name": "宇宙的针",
+      "name": "宇宙之针",
       "desc": "战斗开始时获得 4 层「锐视」；暴击时获得 1 层力量，每回合最多触发 3 次。"
     },
     "last_hero": {
@@ -1786,7 +1796,7 @@
       "desc": "每次完成燃油补给后，获得 3 层力量、3 层能源、3 层炮火。"
     },
     "shine_shine": {
-      "name": "闪耀吧，闪耀吧",
+      "name": "闪耀吧闪耀吧",
       "desc": "你的道中变身次数额外加一。"
     },
     "believe_first": {
@@ -1818,7 +1828,7 @@
       "desc": "每场战斗第一张攻击卡必定暴击。"
     },
     "firdran": {
-      "name": "法多兰",
+      "name": "法多兰装甲",
       "desc": "每场战斗第一次有敌方伤害被护盾完全吸收时，判定 10 次，每次 50% 几率赋予攻击者 1 层炙蚀。"
     },
     "together_with_blazar": {
@@ -1846,7 +1856,7 @@
       "desc": "自身没有减益状态时，攻击卡每段伤害 +2。"
     },
     "believe_own_strength": {
-      "name": "你已经可以相信自己的力量了",
+      "name": "相信自己的力量",
       "desc": "变身时解除自身所有减益状态；每因此解除 1 种，获得 1 回合「光明」。"
     },
     "friends_power": {
@@ -2272,7 +2282,7 @@
       "assist": {
         "id": "mars133",
         "name": "火星133辅助射击",
-        "desc": "使用多段攻击卡时，每段攻击有 25% 几率触发火星133追击，造成 4 点物理伤害。"
+        "desc": "使用多段攻击卡时，每段攻击有 5% 几率触发火星133追击，造成 4 点物理伤害。"
       },
       "art": "assets/art/jet_vtol.png"
     },
@@ -3546,6 +3556,171 @@
         "name": "人工智能帕尔",
         "desc": "每回合首次使用技能卡后，下一张攻击卡的多段攻击命中率衰减降低 10 个百分点；该攻击卡结算后效果移除，回合结束清除未使用的效果。"
       }
+    },
+    {
+      "id": "chester_assault",
+      "name": "突击型切斯特",
+      "tier": 1,
+      "maxHp": 155,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "fuelTransform": true,
+      "glyph": "切",
+      "desc": "夜袭队的主力战机，燃油耗尽时直接变身为光之巨人，不进入补给回合。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "abylock_missile"
+      ],
+      "special": [
+        "abylock_missile"
+      ],
+      "assist": {
+        "id": "chester_meta_field",
+        "name": "突入美塔领域",
+        "desc": "每回合首次攻击命中异生兽时，额外造成 5 点火力伤害（每回合最多触发一次；追加伤害不递归触发协战）。"
+      }
+    },
+    {
+      "id": "chester_combine",
+      "name": "突击型切斯特·合体",
+      "tier": 2,
+      "maxHp": 180,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "fuelTransform": true,
+      "glyph": "合",
+      "desc": "突击型切斯特的合体形态，燃油耗尽时直接变身为光之巨人。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "strike_vanisher",
+        "strike_vanisher"
+      ],
+      "special": [
+        "strike_vanisher"
+      ],
+      "assist": {
+        "id": "chester_memory_clear",
+        "name": "记忆警察影响消除",
+        "desc": "每回合开始时，随机清除自身一种不良状态的全部层数或剩余持续回合（包括眩晕、冰冻、麻痹、石化等硬控，在硬控行动限制判定前结算）；没有不良状态时不触发。"
+      }
+    },
+    {
+      "id": "chester_mega_cannon",
+      "name": "百万加农炮切斯特",
+      "tier": 3,
+      "maxHp": 205,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "fuelTransform": true,
+      "glyph": "百",
+      "desc": "装备百万加农炮的切斯特，燃油耗尽时直接变身为光之巨人。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "mega_cannon_vanisher",
+        "mega_cannon_vanisher"
+      ],
+      "special": [
+        "mega_cannon_vanisher"
+      ],
+      "assist": {
+        "id": "chester_precog",
+        "name": "预知者战术指导",
+        "desc": "每回合抽牌结束后，随机选择手牌中一张当前费用不低于 2 的攻击卡，使其本回合费用降低 1 点；减费效果仅持续至本回合结束。"
+      }
+    },
+    {
+      "id": "chester_hyper_strike",
+      "name": "超高音速强击型切斯特",
+      "tier": 4,
+      "maxHp": 230,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "fuelTransform": true,
+      "glyph": "强",
+      "desc": "超高音速强击型切斯特；专属卡组与初始卡组随适能者（姬矢准 / 千树怜）变化。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "hyper_strike_vanisher",
+        "hyper_strike_vanisher"
+      ],
+      "special": [
+        "hyper_strike_vanisher"
+      ],
+      "loadouts": {
+        "himeya_jun": {
+          "deck": [
+            "vulcan",
+            "vulcan",
+            "evade",
+            "evade",
+            "laser",
+            "laser",
+            "missile",
+            "missile",
+            "ultimate_vanisher_charge",
+            "ultimate_vanisher_shot"
+          ],
+          "special": [
+            "ultimate_vanisher_charge",
+            "ultimate_vanisher_shot"
+          ]
+        },
+        "chigusa_ren": {
+          "deck": [
+            "vulcan",
+            "vulcan",
+            "evade",
+            "evade",
+            "laser",
+            "laser",
+            "missile",
+            "missile",
+            "hyper_strike_vanisher",
+            "hyper_strike_vanisher"
+          ],
+          "special": [
+            "hyper_strike_vanisher"
+          ]
+        }
+      },
+      "assist": {
+        "id": "chester_cheer",
+        "name": "加油！",
+        "desc": "机体剩余燃油为 1 时，攻击卡造成的伤害提高 20%；在机体阶段取得战斗胜利时，恢复奈克瑟斯 3% 最大耐久。"
+      }
     }
   ],
   "mechCosts": [
@@ -4400,6 +4575,16 @@
       "type": "debuff",
       "decay": true,
       "desc": "本回合攻击时会把矛头转向同伴，1 回合。"
+    },
+    "ultimate_ray_charge": {
+      "name": "终极射线充能",
+      "glyph": "充",
+      "color": "#e8d48a",
+      "type": "buff",
+      "decay": false,
+      "maxStacks": 1,
+      "clearOnTransform": true,
+      "desc": "终极射线射击的基础伤害提高至 55，使用后消耗；不可叠加、跨回合保留、不跨战斗、变身时清除。"
     }
   },
   "map": {

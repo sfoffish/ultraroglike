@@ -1,0 +1,420 @@
+[
+  {
+    "file": "hard-chigusa_ren-T4",
+    "diff": "hard",
+    "host": "chigusa_ren",
+    "mech": "chester_hyper_strike",
+    "passives": [
+      "prometheus_son"
+    ],
+    "N": 120,
+    "seed": 1000,
+    "clears": [
+      100,
+      100,
+      99.2,
+      55.8
+    ],
+    "victory": 55.8,
+    "endings": {
+      "victory": 67,
+      "time": 46,
+      "event": 1,
+      "crash": 6
+    },
+    "forced": 0,
+    "forcedWins": 0,
+    "ultraEntries": 201,
+    "ultraWins": 155,
+    "ultraHealed": 15347,
+    "avgLight": 351.2,
+    "avgFloors": 48.7,
+    "e3_final": {
+      "battles": 120,
+      "wins": 119,
+      "rate": 99.2
+    },
+    "e4_final": {
+      "battles": 112,
+      "wins": 67,
+      "rate": 59.8
+    },
+    "standin": {
+      "host": "chigusa_ren",
+      "ultraKey": "ultraman",
+      "note": "测试替身模拟，不代表奈克瑟斯正式强度；仅内存替换 ultra 模板，正式数据/锁定/星评/starNote 未改动"
+    }
+  },
+  {
+    "file": "hard-himeya_jun-T4",
+    "diff": "hard",
+    "host": "himeya_jun",
+    "mech": "chester_hyper_strike",
+    "passives": [
+      "war_camera"
+    ],
+    "N": 120,
+    "seed": 1000,
+    "clears": [
+      87.5,
+      79.2,
+      59.2,
+      5.8
+    ],
+    "victory": 5.8,
+    "endings": {
+      "time": 72,
+      "victory": 7,
+      "forced_time": 2,
+      "crash": 23,
+      "legacy_exit": 14,
+      "event": 2
+    },
+    "forced": 16,
+    "forcedWins": 14,
+    "ultraEntries": 944,
+    "ultraWins": 870,
+    "ultraHealed": 25926,
+    "avgLight": 268.9,
+    "avgFloors": 38.9,
+    "e3_final": {
+      "battles": 85,
+      "wins": 71,
+      "rate": 83.5
+    },
+    "e4_final": {
+      "battles": 47,
+      "wins": 7,
+      "rate": 14.9
+    },
+    "standin": {
+      "host": "himeya_jun",
+      "ultraKey": "ultraman",
+      "note": "测试替身模拟，不代表奈克瑟斯正式强度；仅内存替换 ultra 模板，正式数据/锁定/星评/starNote 未改动"
+    }
+  },
+  {
+    "file": "normal-chigusa_ren-T1",
+    "diff": "normal",
+    "host": "chigusa_ren",
+    "mech": "chester_assault",
+    "passives": [
+      "prometheus_son"
+    ],
+    "N": 120,
+    "seed": 1000,
+    "clears": [
+      65,
+      40,
+      9.2
+    ],
+    "victory": 9.2,
+    "endings": {
+      "time": 74,
+      "legacy_exit": 33,
+      "victory": 11,
+      "forced_time": 1,
+      "event": 1
+    },
+    "forced": 34,
+    "forcedWins": 33,
+    "ultraEntries": 1210,
+    "ultraWins": 1135,
+    "ultraHealed": 206,
+    "avgLight": 164.1,
+    "avgFloors": 25.5,
+    "e3_final": {
+      "battles": 38,
+      "wins": 11,
+      "rate": 28.9
+    },
+    "e4_final": null,
+    "standin": {
+      "host": "chigusa_ren",
+      "ultraKey": "ultraman",
+      "note": "测试替身模拟，不代表奈克瑟斯正式强度；仅内存替换 ultra 模板，正式数据/锁定/星评/starNote 未改动"
+    }
+  },
+  {
+    "file": "normal-chigusa_ren-T2",
+    "diff": "normal",
+    "host": "chigusa_ren",
+    "mech": "chester_combine",
+    "passives": [
+      "prometheus_son"
+    ],
+    "N": 120,
+    "seed": 1000,
+    "clears": [
+      90.8,
+      89.2,
+      80.8
+    ],
+    "victory": 80.8,
+    "endings": {
+      "victory": 97,
+      "time": 22,
+      "legacy_exit": 1
+    },
+    "forced": 1,
+    "forcedWins": 1,
+    "ultraEntries": 567,
+    "ultraWins": 545,
+    "ultraHealed": 36,
+    "avgLight": 251.2,
+    "avgFloors": 36.8,
+    "e3_final": {
+      "battles": 107,
+      "wins": 97,
+      "rate": 90.7
+    },
+    "e4_final": null,
+    "standin": {
+      "host": "chigusa_ren",
+      "ultraKey": "ultraman",
+      "note": "测试替身模拟，不代表奈克瑟斯正式强度；仅内存替换 ultra 模板，正式数据/锁定/星评/starNote 未改动"
+    }
+  },
+  {
+    "file": "normal-chigusa_ren-T3",
+    "diff": "normal",
+    "host": "chigusa_ren",
+    "mech": "chester_mega_cannon",
+    "passives": [
+      "prometheus_son"
+    ],
+    "N": 120,
+    "seed": 1000,
+    "clears": [
+      100,
+      100,
+      100
+    ],
+    "victory": 100,
+    "endings": {
+      "victory": 120
+    },
+    "forced": 0,
+    "forcedWins": 0,
+    "ultraEntries": 91,
+    "ultraWins": 91,
+    "ultraHealed": 0,
+    "avgLight": 278.5,
+    "avgFloors": 40,
+    "e3_final": {
+      "battles": 120,
+      "wins": 120,
+      "rate": 100
+    },
+    "e4_final": null,
+    "standin": {
+      "host": "chigusa_ren",
+      "ultraKey": "ultraman",
+      "note": "测试替身模拟，不代表奈克瑟斯正式强度；仅内存替换 ultra 模板，正式数据/锁定/星评/starNote 未改动"
+    }
+  },
+  {
+    "file": "normal-chigusa_ren-T4",
+    "diff": "normal",
+    "host": "chigusa_ren",
+    "mech": "chester_hyper_strike",
+    "passives": [
+      "prometheus_son"
+    ],
+    "N": 120,
+    "seed": 1000,
+    "clears": [
+      100,
+      100,
+      99.2
+    ],
+    "victory": 99.2,
+    "endings": {
+      "victory": 119,
+      "time": 1
+    },
+    "forced": 0,
+    "forcedWins": 0,
+    "ultraEntries": 93,
+    "ultraWins": 92,
+    "ultraHealed": 11023,
+    "avgLight": 279.6,
+    "avgFloors": 40,
+    "e3_final": {
+      "battles": 120,
+      "wins": 119,
+      "rate": 99.2
+    },
+    "e4_final": null,
+    "standin": {
+      "host": "chigusa_ren",
+      "ultraKey": "ultraman",
+      "note": "测试替身模拟，不代表奈克瑟斯正式强度；仅内存替换 ultra 模板，正式数据/锁定/星评/starNote 未改动"
+    }
+  },
+  {
+    "file": "normal-himeya_jun-T1",
+    "diff": "normal",
+    "host": "himeya_jun",
+    "mech": "chester_assault",
+    "passives": [
+      "war_camera"
+    ],
+    "N": 120,
+    "seed": 1000,
+    "clears": [
+      79.2,
+      50,
+      20
+    ],
+    "victory": 20,
+    "endings": {
+      "event": 3,
+      "time": 53,
+      "legacy_exit": 37,
+      "victory": 24,
+      "forced_time": 3
+    },
+    "forced": 40,
+    "forcedWins": 37,
+    "ultraEntries": 1317,
+    "ultraWins": 1261,
+    "ultraHealed": 1193,
+    "avgLight": 183.8,
+    "avgFloors": 28.4,
+    "e3_final": {
+      "battles": 44,
+      "wins": 24,
+      "rate": 54.5
+    },
+    "e4_final": null,
+    "standin": {
+      "host": "himeya_jun",
+      "ultraKey": "ultraman",
+      "note": "测试替身模拟，不代表奈克瑟斯正式强度；仅内存替换 ultra 模板，正式数据/锁定/星评/starNote 未改动"
+    }
+  },
+  {
+    "file": "normal-himeya_jun-T2",
+    "diff": "normal",
+    "host": "himeya_jun",
+    "mech": "chester_combine",
+    "passives": [
+      "war_camera"
+    ],
+    "N": 120,
+    "seed": 1000,
+    "clears": [
+      90.8,
+      88.3,
+      85
+    ],
+    "victory": 85,
+    "endings": {
+      "victory": 102,
+      "legacy_exit": 3,
+      "time": 14,
+      "event": 1
+    },
+    "forced": 3,
+    "forcedWins": 3,
+    "ultraEntries": 506,
+    "ultraWins": 492,
+    "ultraHealed": 4626,
+    "avgLight": 252.3,
+    "avgFloors": 36.7,
+    "e3_final": {
+      "battles": 106,
+      "wins": 102,
+      "rate": 96.2
+    },
+    "e4_final": null,
+    "standin": {
+      "host": "himeya_jun",
+      "ultraKey": "ultraman",
+      "note": "测试替身模拟，不代表奈克瑟斯正式强度；仅内存替换 ultra 模板，正式数据/锁定/星评/starNote 未改动"
+    }
+  },
+  {
+    "file": "normal-himeya_jun-T3",
+    "diff": "normal",
+    "host": "himeya_jun",
+    "mech": "chester_mega_cannon",
+    "passives": [
+      "war_camera"
+    ],
+    "N": 120,
+    "seed": 1000,
+    "clears": [
+      99.2,
+      99.2,
+      98.3
+    ],
+    "victory": 98.3,
+    "endings": {
+      "victory": 118,
+      "legacy_exit": 1,
+      "time": 1
+    },
+    "forced": 1,
+    "forcedWins": 1,
+    "ultraEntries": 65,
+    "ultraWins": 64,
+    "ultraHealed": 1199,
+    "avgLight": 276.6,
+    "avgFloors": 39.7,
+    "e3_final": {
+      "battles": 118,
+      "wins": 118,
+      "rate": 100
+    },
+    "e4_final": null,
+    "standin": {
+      "host": "himeya_jun",
+      "ultraKey": "ultraman",
+      "note": "测试替身模拟，不代表奈克瑟斯正式强度；仅内存替换 ultra 模板，正式数据/锁定/星评/starNote 未改动"
+    }
+  },
+  {
+    "file": "normal-himeya_jun-T4",
+    "diff": "normal",
+    "host": "himeya_jun",
+    "mech": "chester_hyper_strike",
+    "passives": [
+      "war_camera"
+    ],
+    "N": 120,
+    "seed": 1000,
+    "clears": [
+      87.5,
+      79.2,
+      59.2
+    ],
+    "victory": 59.2,
+    "endings": {
+      "victory": 71,
+      "time": 32,
+      "forced_time": 2,
+      "legacy_exit": 14,
+      "event": 1
+    },
+    "forced": 16,
+    "forcedWins": 14,
+    "ultraEntries": 872,
+    "ultraWins": 838,
+    "ultraHealed": 21140,
+    "avgLight": 234.7,
+    "avgFloors": 34.5,
+    "e3_final": {
+      "battles": 85,
+      "wins": 71,
+      "rate": 83.5
+    },
+    "e4_final": null,
+    "standin": {
+      "host": "himeya_jun",
+      "ultraKey": "ultraman",
+      "note": "测试替身模拟，不代表奈克瑟斯正式强度；仅内存替换 ultra 模板，正式数据/锁定/星评/starNote 未改动"
+    }
+  }
+]

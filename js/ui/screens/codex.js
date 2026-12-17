@@ -1,7 +1,7 @@
 // 图鉴：人间体 / 奥特曼 / 机体 / 怪兽。开局界面进入，纯查看，不改任何状态。
 import { h } from '../dom.js';
 import { cardEl } from '../components.js';
-import { FORM_NAME, FORM_COLOR, ultraByName, mechVariants, SILVER_EAGLE_CARD_SWAP } from '../../core/data.js';
+import { FORM_NAME, FORM_COLOR, ultraByName, mechFor, mechVariants, SILVER_EAGLE_CARD_SWAP } from '../../core/data.js';
 import { unlockedPassives, protagonistUnlocked, mechList, ownedMechIds } from '../../core/meta.js';
 
 const TABS = [
@@ -210,7 +210,8 @@ function hostDetail(app, id) {
   const info = db.config.passiveInfo || {};
   const owned = new Set(unlockedPassives(meta, db, id));
   const mechs = mechList(db, id);
-  const ownedMechs = ownedMechIds(meta, db, id);
+  // 锁定角色尚未开放，不能把“首机默认拥有”画成已拥有的机体进度。
+  const ownedMechs = p.locked ? [] : ownedMechIds(meta, db, id);
   const bonds = db.bondList.filter((b) => (b.protagonist || 'daigo') === id);
 
   return h(
@@ -231,7 +232,16 @@ function hostDetail(app, id) {
     statRow([
       [p.summon ? '道具' : '变身器', p.device || '变身器'],
       ['变身后', p.custom ? '出击时选择' : p.ultraman || '奥特曼'],
-      ['可用机体', p.custom ? '自由选择' : mechs.length ? `${ownedMechs.length} / ${mechs.length} 台` : '内容制作中'],
+      [
+        '可用机体',
+        p.custom
+          ? '自由选择'
+          : mechs.length
+            ? p.locked
+              ? `${mechs.length} 台 · 未开放`
+              : `${ownedMechs.length} / ${mechs.length} 台`
+            : '内容制作中',
+      ],
     ]),
     section(
       '被动',
@@ -377,10 +387,28 @@ function ultraDetail(app, id) {
   );
 }
 
+// 共用机体（如 T4 切斯特）按适能者展示各自的专属卡与初始卡组。
+function mechLoadoutSection(app, m, protagonistId) {
+  const db = app.db;
+  const view = mechFor(db, m.id, protagonistId);
+  const host = (db.config.protagonists || []).find((p) => p.id === protagonistId);
+  const special = (view.special || []).map((sid) => db.cards.get(sid)?.name || sid);
+  return section(
+    `${host?.name || protagonistId}版`,
+    h(
+      'div',
+      { class: 'hint', style: { margin: '-3px 0 10px' } },
+      special.length ? `专属卡：${special.join(' / ')}` : '专属卡：无'
+    ),
+    cardGrid(app, view.deck)
+  );
+}
+
 function mechDetail(app, id) {
   const db = app.db;
   const m = (db.config.mechs || []).find((x) => x.id === id);
   if (!m) return h('p', { class: 'hint' }, '没有这台机体。');
+  const loadouts = Object.entries(m.loadouts || {});
   const special = (m.special || []).map((sid) => db.cards.get(sid)?.name || sid);
   const variants = mechVariants(db, m);
   return h(
@@ -409,7 +437,9 @@ function mechDetail(app, id) {
       ['每回合抽牌', m.draw],
       ['燃油', m.fuelBase],
     ]),
-    special.length ? section('特有卡', h('div', { class: 'codex-tags' }, ...special.map((s) => h('span', { class: 'codex-tag' }, s)))) : null,
+    !loadouts.length && special.length
+      ? section('特有卡', h('div', { class: 'codex-tags' }, ...special.map((s) => h('span', { class: 'codex-tag' }, s))))
+      : null,
     m.erosion
       ? section(
           `固有机制 · ${m.erosion.name || '阿米巴侵蚀'}`,
@@ -475,7 +505,9 @@ function mechDetail(app, id) {
           )
         )
       : null,
-    section('卡槽', cardGrid(app, m.deck))
+    ...(loadouts.length
+      ? loadouts.map(([protagonistId]) => mechLoadoutSection(app, m, protagonistId))
+      : [section('卡槽', cardGrid(app, m.deck))])
   );
 }
 

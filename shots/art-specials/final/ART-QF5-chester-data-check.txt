@@ -1,0 +1,307 @@
+﻿PASS  基线提交可读（7516432）
+PASS  data/ 仅改动 config.json、cards.json、bonds.json
+PASS  data/ 无新增未跟踪文件
+PASS  data/events.json 相对基线无改动
+PASS  data/enemies.json 相对基线无改动
+PASS  data/encounters.json 相对基线无改动
+PASS  data/scenarios.json 相对基线无改动
+PASS  data/acts.json 相对基线无改动
+PASS  未开放的剧本 freeHosts 不含两位锁定角色
+PASS  机体总数 = 52
+PASS  卡牌总数 = 247
+PASS  羁绊总数 = 75
+PASS  buildDatabase 无校验警告
+PASS  卡牌 id 唯一
+PASS  机体 id 唯一
+PASS  羁绊 id 唯一
+PASS  主角 id 唯一
+PASS  事件总数保持基线（无新增事件）
+PASS  主角数量与顺序与基线一致
+PASS  ultraList 仍为基线 8 个模板（名称/顺序）
+PASS  config 无 nexus 模板 key
+PASS  既有 8 个奥特曼模板未被改动
+PASS  主角 ultra 引用均存在
+PASS  himeya_jun 仍 locked:true
+PASS  himeya_jun 仍 enabled:false
+PASS  himeya_jun lockNote 仍为「内容制作中」
+PASS  himeya_jun 无 ultra 字段（不写入正式配置）
+PASS  himeya_jun mechs 顺序为 T1–T4 切斯特
+PASS  himeya_jun 五项被动及顺序与契约一致
+PASS  himeya_jun 五项被动与基线一致
+PASS  himeya_jun passiveCosts 未变
+PASS  himeya_jun unlockCost 仍为 600（与基线一致）
+PASS  himeya_jun.name 与基线一致
+PASS  himeya_jun.title 与基线一致
+PASS  himeya_jun.glyph 与基线一致
+PASS  himeya_jun.device 与基线一致
+PASS  himeya_jun.ultraman 与基线一致
+PASS  himeya_jun.transformPrompt 与基线一致
+PASS  himeya_jun.art 与基线一致
+PASS  chigusa_ren 仍 locked:true
+PASS  chigusa_ren 仍 enabled:false
+PASS  chigusa_ren lockNote 仍为「内容制作中」
+PASS  chigusa_ren 无 ultra 字段（不写入正式配置）
+PASS  chigusa_ren mechs 顺序为 T1–T4 切斯特
+PASS  chigusa_ren 五项被动及顺序与契约一致
+PASS  chigusa_ren 五项被动与基线一致
+PASS  chigusa_ren passiveCosts 未变
+PASS  chigusa_ren unlockCost 仍为 600（与基线一致）
+PASS  chigusa_ren.name 与基线一致
+PASS  chigusa_ren.title 与基线一致
+PASS  chigusa_ren.glyph 与基线一致
+PASS  chigusa_ren.device 与基线一致
+PASS  chigusa_ren.ultraman 与基线一致
+PASS  chigusa_ren.transformPrompt 与基线一致
+PASS  chigusa_ren.art 与基线一致
+PASS  其他主角（及两位宿主除 desc/mechs 外）功能字段未变
+INFO  既有主角 desc WIP 文案改动（保留，不判失败）：custom, higashi_kotaro, yamato_takeshi, takayama_fujimiya, haruno_musashi, himeya_jun, chigusa_ren, toma_kaito, hibi_mirai, sakomizu_shingo, reimon, kenichi_cain, ginga_sho, daichi, hong_kai, asakura_riku, minato_katsumi_ishami, asumi_kanata, mitsuishi_ibuki, asahi_katsuto
+PASS  life_countdown WIP 名称保留
+PASS  life_countdown WIP 文案保留（非基线旧文案）
+PASS  raphael WIP 名称保留
+PASS  raphael WIP 文案保留（非基线旧文案）
+PASS  passiveInfo 键集合未新增/删除（只允许既有条目文本 WIP 改动）
+PASS  passiveInfo 既有条目仅允许 name/desc 文本改动（外部 WIP；功能字段不变）
+PASS  切斯特 WIP 的 life_countdown / raphael 在 passiveInfo 改动清单中
+INFO  passiveInfo WIP 文案改动（外部并行改动，保留，不判失败；切斯特要求保留的 2 项在内）：believe_own_strength, firdran, life_countdown, mat_salute, needle_of_universe, raphael, shine_shine, test_tube_hero, toward_our_dream
+PASS  新增切斯特机体恰为 4 台
+PASS  机体 chester_assault 存在
+PASS  chester_assault 名称/阶级/耐久/能量/抽牌/燃油/布尔标记
+PASS  chester_assault 无 art 字段（本轮无机身立绘）
+PASS  chester_assault deck 与契约精确一致
+PASS  chester_assault special 与契约精确一致
+PASS  chester_assault special 均在 deck 中
+PASS  chester_assault desc/assist 文案齐全
+PASS  chester_assault deck/special 引用有效
+PASS  机体 chester_combine 存在
+PASS  chester_combine 名称/阶级/耐久/能量/抽牌/燃油/布尔标记
+PASS  chester_combine 无 art 字段（本轮无机身立绘）
+PASS  chester_combine deck 与契约精确一致
+PASS  chester_combine special 与契约精确一致
+PASS  chester_combine special 均在 deck 中
+PASS  chester_combine desc/assist 文案齐全
+PASS  chester_combine deck/special 引用有效
+PASS  机体 chester_mega_cannon 存在
+PASS  chester_mega_cannon 名称/阶级/耐久/能量/抽牌/燃油/布尔标记
+PASS  chester_mega_cannon 无 art 字段（本轮无机身立绘）
+PASS  chester_mega_cannon deck 与契约精确一致
+PASS  chester_mega_cannon special 与契约精确一致
+PASS  chester_mega_cannon special 均在 deck 中
+PASS  chester_mega_cannon desc/assist 文案齐全
+PASS  chester_mega_cannon deck/special 引用有效
+PASS  机体 chester_hyper_strike 存在
+PASS  chester_hyper_strike 名称/阶级/耐久/能量/抽牌/燃油/布尔标记
+PASS  chester_hyper_strike 无 art 字段（本轮无机身立绘）
+PASS  chester_hyper_strike deck 与契约精确一致
+PASS  chester_hyper_strike special 与契约精确一致
+PASS  chester_hyper_strike special 均在 deck 中
+PASS  chester_hyper_strike desc/assist 文案齐全
+PASS  chester_hyper_strike deck/special 引用有效
+PASS  T1–T3 不带 loadouts（仅 T4 共用机体配置 loadouts）
+PASS  T4 loadouts 恰为 himeya_jun / chigusa_ren
+PASS  T4 顶层 base deck = 千树怜版
+PASS  T4 顶层 base special = 千树怜版
+PASS  T4 loadouts.himeya_jun.deck 精确匹配
+PASS  T4 loadouts.himeya_jun.special 精确匹配
+PASS  T4 loadouts.himeya_jun special 均在 loadout deck 中
+PASS  T4 loadouts.himeya_jun 卡牌引用有效
+PASS  mechFor(T4, himeya_jun) 合并 loadout 正确
+PASS  T4 loadouts.chigusa_ren.deck 精确匹配
+PASS  T4 loadouts.chigusa_ren.special 精确匹配
+PASS  T4 loadouts.chigusa_ren special 均在 loadout deck 中
+PASS  T4 loadouts.chigusa_ren 卡牌引用有效
+PASS  mechFor(T4, chigusa_ren) 合并 loadout 正确
+PASS  既有 48 台机体仅允许已知外部 WIP 改动（BAL2-Q jet_vtol.assist）
+PASS  mechCosts 与基线一致
+PASS  ultimate_ray_charge 状态字段与契约一致
+PASS  既有状态未被改动
+PASS  新增卡牌恰为契约六张
+PASS  既有 241 张卡牌除 art 接线外仅 4 张已知外部 WIP 数值卡与基线不同
+PASS  新卡 abylock_missile 存在且唯一
+PASS  abylock_missile 名称/mode/type/cost/damageType
+PASS  abylock_missile 非消耗（不写 exhaust）
+PASS  abylock_missile effects 与契约精确一致
+PASS  abylock_missile art 路径
+PASS  abylock_missile art 文件存在且非空
+PASS  abylock_missile glyph/rarity/text 字段齐全
+PASS  abylock_missile text 覆盖需求限制与关键数值
+PASS  新卡 strike_vanisher 存在且唯一
+PASS  strike_vanisher 名称/mode/type/cost/damageType
+PASS  strike_vanisher 非消耗（不写 exhaust）
+PASS  strike_vanisher effects 与契约精确一致
+PASS  strike_vanisher art 路径
+PASS  strike_vanisher art 文件存在且非空
+PASS  strike_vanisher glyph/rarity/text 字段齐全
+PASS  strike_vanisher text 覆盖需求限制与关键数值
+PASS  新卡 mega_cannon_vanisher 存在且唯一
+PASS  mega_cannon_vanisher 名称/mode/type/cost/damageType
+PASS  mega_cannon_vanisher 非消耗（不写 exhaust）
+PASS  mega_cannon_vanisher effects 与契约精确一致
+PASS  mega_cannon_vanisher art 路径
+PASS  mega_cannon_vanisher art 文件存在且非空
+PASS  mega_cannon_vanisher glyph/rarity/text 字段齐全
+PASS  mega_cannon_vanisher text 覆盖需求限制与关键数值
+PASS  新卡 ultimate_vanisher_charge 存在且唯一
+PASS  ultimate_vanisher_charge 名称/mode/type/cost/damageType
+PASS  ultimate_vanisher_charge 非消耗（不写 exhaust）
+PASS  ultimate_vanisher_charge effects 与契约精确一致
+PASS  ultimate_vanisher_charge art 路径
+PASS  ultimate_vanisher_charge art 文件存在且非空
+PASS  ultimate_vanisher_charge glyph/rarity/text 字段齐全
+PASS  ultimate_vanisher_charge text 覆盖需求限制与关键数值
+PASS  新卡 ultimate_vanisher_shot 存在且唯一
+PASS  ultimate_vanisher_shot 名称/mode/type/cost/damageType
+PASS  ultimate_vanisher_shot 非消耗（不写 exhaust）
+PASS  ultimate_vanisher_shot effects 与契约精确一致
+PASS  ultimate_vanisher_shot art 路径
+PASS  ultimate_vanisher_shot art 文件存在且非空
+PASS  ultimate_vanisher_shot glyph/rarity/text 字段齐全
+PASS  ultimate_vanisher_shot text 覆盖需求限制与关键数值
+PASS  新卡 hyper_strike_vanisher 存在且唯一
+PASS  hyper_strike_vanisher 名称/mode/type/cost/damageType
+PASS  hyper_strike_vanisher 非消耗（不写 exhaust）
+PASS  hyper_strike_vanisher effects 与契约精确一致
+PASS  hyper_strike_vanisher art 路径
+PASS  hyper_strike_vanisher art 文件存在且非空
+PASS  hyper_strike_vanisher glyph/rarity/text 字段齐全
+PASS  hyper_strike_vanisher text 覆盖需求限制与关键数值
+PASS  cards.json.art 全部解析到非空文件
+INFO  带 art 字段的卡牌 128 张；assets/art/cards 下 PNG 128 个
+PASS  带 art 的卡牌数 = 128（ART-QF5：64 基线 + 64 新接线；0 blocked）
+PASS  KNOWN_EFFECTS 可解析
+PASS  KNOWN_EFFECTS 与基线完全一致（未擅自新增 type）
+PASS  六张新卡未使用 KNOWN_EFFECTS 之外的 type
+PASS  新增羁绊恰为契约 12 条
+PASS  既有 63 条羁绊未被删除/替换
+PASS  羁绊 chigusa_nonomiya 存在
+PASS  chigusa_nonomiya 归属 chigusa_ren
+PASS  chigusa_nonomiya trigger=passive
+PASS  chigusa_nonomiya effects=[]（由引擎钩子实现）
+PASS  chigusa_nonomiya abilityEffects=[]
+PASS  chigusa_nonomiya name/glyph/role/desc/abilityName/abilityDesc 齐全
+PASS  chigusa_nonomiya 名称沿用「人物·普通能力名」
+PASS  chigusa_nonomiya 进阶标题与需求精确一致
+PASS  chigusa_nonomiya 普通 desc 覆盖需求关键内容
+PASS  chigusa_nonomiya 进阶 abilityDesc 覆盖需求关键内容
+PASS  羁绊 chigusa_komon 存在
+PASS  chigusa_komon 归属 chigusa_ren
+PASS  chigusa_komon trigger=passive
+PASS  chigusa_komon effects=[]（由引擎钩子实现）
+PASS  chigusa_komon abilityEffects=[]
+PASS  chigusa_komon name/glyph/role/desc/abilityName/abilityDesc 齐全
+PASS  chigusa_komon 名称沿用「人物·普通能力名」
+PASS  chigusa_komon 进阶标题与需求精确一致
+PASS  chigusa_komon 普通 desc 覆盖需求关键内容
+PASS  chigusa_komon 进阶 abilityDesc 覆盖需求关键内容
+PASS  羁绊 chigusa_nagi 存在
+PASS  chigusa_nagi 归属 chigusa_ren
+PASS  chigusa_nagi trigger=passive
+PASS  chigusa_nagi effects=[]（由引擎钩子实现）
+PASS  chigusa_nagi abilityEffects=[]
+PASS  chigusa_nagi name/glyph/role/desc/abilityName/abilityDesc 齐全
+PASS  chigusa_nagi 名称沿用「人物·普通能力名」
+PASS  chigusa_nagi 进阶标题与需求精确一致
+PASS  chigusa_nagi 普通 desc 覆盖需求关键内容
+PASS  chigusa_nagi 进阶 abilityDesc 覆盖需求关键内容
+PASS  羁绊 chigusa_kirazawa 存在
+PASS  chigusa_kirazawa 归属 chigusa_ren
+PASS  chigusa_kirazawa trigger=passive
+PASS  chigusa_kirazawa effects=[]（由引擎钩子实现）
+PASS  chigusa_kirazawa abilityEffects=[]
+PASS  chigusa_kirazawa name/glyph/role/desc/abilityName/abilityDesc 齐全
+PASS  chigusa_kirazawa 名称沿用「人物·普通能力名」
+PASS  chigusa_kirazawa 进阶标题与需求精确一致
+PASS  chigusa_kirazawa 普通 desc 覆盖需求关键内容
+PASS  chigusa_kirazawa 进阶 abilityDesc 覆盖需求关键内容
+PASS  羁绊 chigusa_umimoto 存在
+PASS  chigusa_umimoto 归属 chigusa_ren
+PASS  chigusa_umimoto trigger=passive
+PASS  chigusa_umimoto effects=[]（由引擎钩子实现）
+PASS  chigusa_umimoto abilityEffects=[]
+PASS  chigusa_umimoto name/glyph/role/desc/abilityName/abilityDesc 齐全
+PASS  chigusa_umimoto 名称沿用「人物·普通能力名」
+PASS  chigusa_umimoto 进阶标题与需求精确一致
+PASS  chigusa_umimoto 普通 desc 覆盖需求关键内容
+PASS  chigusa_umimoto 进阶 abilityDesc 覆盖需求关键内容
+PASS  羁绊 chigusa_mizuhara 存在
+PASS  chigusa_mizuhara 归属 chigusa_ren
+PASS  chigusa_mizuhara trigger=passive
+PASS  chigusa_mizuhara effects=[]（由引擎钩子实现）
+PASS  chigusa_mizuhara abilityEffects=[]
+PASS  chigusa_mizuhara name/glyph/role/desc/abilityName/abilityDesc 齐全
+PASS  chigusa_mizuhara 名称沿用「人物·普通能力名」
+PASS  chigusa_mizuhara 进阶标题与需求精确一致
+PASS  chigusa_mizuhara 普通 desc 覆盖需求关键内容
+PASS  chigusa_mizuhara 进阶 abilityDesc 覆盖需求关键内容
+PASS  羁绊 himeya_sera 存在
+PASS  himeya_sera 归属 himeya_jun
+PASS  himeya_sera trigger=passive
+PASS  himeya_sera effects=[]（由引擎钩子实现）
+PASS  himeya_sera abilityEffects=[]
+PASS  himeya_sera name/glyph/role/desc/abilityName/abilityDesc 齐全
+PASS  himeya_sera 名称沿用「人物·普通能力名」
+PASS  himeya_sera 进阶标题与需求精确一致
+PASS  himeya_sera 普通 desc 覆盖需求关键内容
+PASS  himeya_sera 进阶 abilityDesc 覆盖需求关键内容
+PASS  羁绊 himeya_komon 存在
+PASS  himeya_komon 归属 himeya_jun
+PASS  himeya_komon trigger=passive
+PASS  himeya_komon effects=[]（由引擎钩子实现）
+PASS  himeya_komon abilityEffects=[]
+PASS  himeya_komon name/glyph/role/desc/abilityName/abilityDesc 齐全
+PASS  himeya_komon 名称沿用「人物·普通能力名」
+PASS  himeya_komon 进阶标题与需求精确一致
+PASS  himeya_komon 普通 desc 覆盖需求关键内容
+PASS  himeya_komon 进阶 abilityDesc 覆盖需求关键内容
+PASS  羁绊 himeya_nagi 存在
+PASS  himeya_nagi 归属 himeya_jun
+PASS  himeya_nagi trigger=passive
+PASS  himeya_nagi effects=[]（由引擎钩子实现）
+PASS  himeya_nagi abilityEffects=[]
+PASS  himeya_nagi name/glyph/role/desc/abilityName/abilityDesc 齐全
+PASS  himeya_nagi 名称沿用「人物·普通能力名」
+PASS  himeya_nagi 进阶标题与需求精确一致
+PASS  himeya_nagi 普通 desc 覆盖需求关键内容
+PASS  himeya_nagi 进阶 abilityDesc 覆盖需求关键内容
+PASS  羁绊 himeya_kirazawa 存在
+PASS  himeya_kirazawa 归属 himeya_jun
+PASS  himeya_kirazawa trigger=passive
+PASS  himeya_kirazawa effects=[]（由引擎钩子实现）
+PASS  himeya_kirazawa abilityEffects=[]
+PASS  himeya_kirazawa name/glyph/role/desc/abilityName/abilityDesc 齐全
+PASS  himeya_kirazawa 名称沿用「人物·普通能力名」
+PASS  himeya_kirazawa 进阶标题与需求精确一致
+PASS  himeya_kirazawa 普通 desc 覆盖需求关键内容
+PASS  himeya_kirazawa 进阶 abilityDesc 覆盖需求关键内容
+PASS  羁绊 himeya_sakuta 存在
+PASS  himeya_sakuta 归属 himeya_jun
+PASS  himeya_sakuta trigger=passive
+PASS  himeya_sakuta effects=[]（由引擎钩子实现）
+PASS  himeya_sakuta abilityEffects=[]
+PASS  himeya_sakuta name/glyph/role/desc/abilityName/abilityDesc 齐全
+PASS  himeya_sakuta 名称沿用「人物·普通能力名」
+PASS  himeya_sakuta 进阶标题与需求精确一致
+PASS  himeya_sakuta 普通 desc 覆盖需求关键内容
+PASS  himeya_sakuta 进阶 abilityDesc 覆盖需求关键内容
+PASS  羁绊 himeya_negoro 存在
+PASS  himeya_negoro 归属 himeya_jun
+PASS  himeya_negoro trigger=passive
+PASS  himeya_negoro effects=[]（由引擎钩子实现）
+PASS  himeya_negoro abilityEffects=[]
+PASS  himeya_negoro name/glyph/role/desc/abilityName/abilityDesc 齐全
+PASS  himeya_negoro 名称沿用「人物·普通能力名」
+PASS  himeya_negoro 进阶标题与需求精确一致
+PASS  himeya_negoro 普通 desc 覆盖需求关键内容
+PASS  himeya_negoro 进阶 abilityDesc 覆盖需求关键内容
+PASS  千树怜专属羁绊恰为 6 条
+PASS  姬矢准专属羁绊恰为 6 条
+PASS  新增羁绊 name 互不重复（同名人物用独立名称/ID）
+PASS  同名人物 孤门一辉 在两人配置中使用独立 ID 与独立效果
+PASS  同名人物 西条凪 在两人配置中使用独立 ID 与独立效果
+PASS  同名人物 吉良泽优 在两人配置中使用独立 ID 与独立效果
+PASS  既有羁绊除文案外功能字段未被改动
+INFO  既有羁绊 WIP 文案改动（保留，不判失败）6 条：rena, shinjoh, iruma, munakata, horii, yazumi
+PASS  无新增切斯特招募事件引用新羁绊（本轮不新增事件）
+
+SUMMARY checks=299 passed=299 failed=0
+RESULT PASS: 数据/接线静态审计全部通过
+

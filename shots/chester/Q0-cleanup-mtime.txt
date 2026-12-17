@@ -1,0 +1,9 @@
+﻿CHESTER-Q0 清理补充证据（QA，只读检查）
+检查时间：2026-12-17 02:26:49
+assets/ref/chester 存在：False
+assets/ref 文件总数：0
+assets/raw 文件总数（历史文件）：292
+assets/raw 中 LastWriteTime >= 2026-12-17 00:00:00 的文件数：0
+assets/raw 最新文件：assets\raw\demogorgon_hangar.png @ 2026-12-13 21:58:08
+.tmp 中 >= 2026-12-17 的文件数：0
+结论：未发现本次切斯特美术中间稿/参考图残留；既有历史文件未被误报。

@@ -84,6 +84,14 @@ function validate(db) {
   for (const m of db.config.mechs || []) {
     for (const id of m.deck || []) if (!db.cards.has(id)) warn(`机体 ${m.id} 牌组缺少卡牌：${id}`);
     for (const id of m.special || []) if (!db.cards.has(id)) warn(`机体 ${m.id} 的特有卡不存在：${id}`);
+    for (const [protagonistId, loadout] of Object.entries(m.loadouts || {})) {
+      for (const id of loadout?.deck || []) {
+        if (!db.cards.has(id)) warn(`机体 ${m.id} 的 ${protagonistId} 牌组缺少卡牌：${id}`);
+      }
+      for (const id of loadout?.special || []) {
+        if (!db.cards.has(id)) warn(`机体 ${m.id} 的 ${protagonistId} 特有卡不存在：${id}`);
+      }
+    }
     for (const v of m.variants || []) {
       if (!db.cards.has(v.id)) warn(`机体 ${m.id} 的形态卡不存在：${v.id}`);
       if (v.from && !db.cards.has(v.from)) warn(`机体 ${m.id} 的形态卡 ${v.id} 指向的替换目标不存在：${v.from}`);
@@ -190,6 +198,15 @@ export function ultraFor(db, protagonistId) {
 
 export function ultraByName(db, name) {
   return ultraList(db).find((u) => u.name === name) || null;
+}
+
+// 当前主角可用的机体定义：若机体配置了 loadouts[protagonistId]，合并对应 deck / special。
+// 返回浅拷贝，不修改 db 中的原始配置；未配置 loadout 时返回原定义。
+export function mechFor(db, mechId, protagonistId) {
+  const found = (db?.config?.mechs || []).find((m) => m.id === mechId);
+  if (!found) return null;
+  const loadout = protagonistId != null ? found.loadouts?.[protagonistId] : null;
+  return loadout ? { ...found, ...loadout } : found;
 }
 
 export function statusName(db, key) {

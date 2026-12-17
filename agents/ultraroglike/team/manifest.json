@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "project": "ultraroglike",
+  "workingDirectory": "D:/ultraroglike",
+  "mode": "lead-dispatcher",
+  "root": {
+    "name": "lead",
+    "preset": "roles/lead.md"
+  },
+  "sourcesOfTruth": [
+    "../agent.md",
+    "../knowledge.md",
+    "role presets and current repository files"
+  ],
+  "roles": [
+    {
+      "name": "engine",
+      "title": "规则引擎专员",
+      "preset": "roles/engine.md",
+      "owns": ["js/core/**"],
+      "triggers": ["rules", "battle-formula", "status", "effect-type", "save", "meta-progress", "map", "daily", "backup", "update"]
+    },
+    {
+      "name": "content",
+      "title": "内容与平衡专员",
+      "preset": "roles/content.md",
+      "owns": ["data/**"],
+      "triggers": ["cards", "enemies", "mechs", "protagonists", "bonds", "events", "acts", "scenarios", "numeric-balance"]
+    },
+    {
+      "name": "frontend",
+      "title": "界面与交互专员",
+      "preset": "roles/frontend.md",
+      "owns": ["index.html", "css/**", "js/main.js", "js/ui/**", "js/ui-scale.js"],
+      "triggers": ["ui", "screen", "css", "mobile", "interaction", "animation", "app-flow"]
+    },
+    {
+      "name": "art",
+      "title": "美术管线专员",
+      "preset": "roles/art.md",
+      "owns": ["assets/**", "workflows/**", "image tools", "card_art_samples/**"],
+      "triggers": ["art", "reference-image", "comfyui", "image-edit", "pixelize", "card-art"]
+    },
+    {
+      "name": "qa",
+      "title": "测试与验收专员",
+      "preset": "roles/qa.md",
+      "owns": ["tests/**", "shots/**"],
+      "triggers": ["test", "regression", "smoke", "balance-verification", "acceptance", "release-gate"]
+    },
+    {
+      "name": "release",
+      "title": "构建与发布专员",
+      "preset": "roles/release.md",
+      "owns": ["android/**", "tools/release.ps1", "tools/build-web*", "dist/**", "release/**", ".github/workflows/**", "version files", "deployment files"],
+      "triggers": ["build", "apk", "deploy", "release", "version", "git-push", "ci", "comfy-build"]
+    }
+  ],
+  "routing": [
+    {"work": "rules/formula/status/effect/save/meta/map", "owner": "engine"},
+    {"work": "content data/numeric balance", "owner": "content"},
+    {"work": "ui/css/mobile/app flow", "owner": "frontend"},
+    {"work": "source art/image pipeline", "owner": "art"},
+    {"work": "tests/acceptance", "owner": "qa"},
+    {"work": "build/apk/deploy/git/ci", "owner": "release"}
+  ],
+  "hardGates": [
+    "At least node --test tests/engine.test.mjs after every behavioral change",
+    "UI/flow changes also require browser smoke on port 17321",
+    "Balance changes require balance simulation rerun",
+    "Multi-domain changes require independent qa acceptance before release",
+    "No secrets, credentials, tokens, or private keystore contents in reports or commits"
+  ]
+}

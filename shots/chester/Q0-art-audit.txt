@@ -1,0 +1,121 @@
+﻿PASS  abylock_missile 最终文件存在
+PASS  abylock_missile 文件非空
+PASS  abylock_missile PNG 可解码
+PASS  abylock_missile 格式为 PNG
+PASS  abylock_missile 尺寸 375×200
+PASS  abylock_missile 模式 RGB（无透明通道）
+PASS  abylock_missile 非透明
+PASS  abylock_missile 精确 40 色
+PASS  abylock_missile 非空白（颜色与亮度有变化）
+PASS  abylock_missile 非纯色底（主色占比 < 98%）
+INFO  abylock_missile: (375, 200) RGB colors=40 bytes=35079 stddev=[63.3, 59.3, 56.6] dominant=0.044
+PASS  strike_vanisher 最终文件存在
+PASS  strike_vanisher 文件非空
+PASS  strike_vanisher PNG 可解码
+PASS  strike_vanisher 格式为 PNG
+PASS  strike_vanisher 尺寸 375×200
+PASS  strike_vanisher 模式 RGB（无透明通道）
+PASS  strike_vanisher 非透明
+PASS  strike_vanisher 精确 40 色
+PASS  strike_vanisher 非空白（颜色与亮度有变化）
+PASS  strike_vanisher 非纯色底（主色占比 < 98%）
+INFO  strike_vanisher: (375, 200) RGB colors=40 bytes=34883 stddev=[73.1, 76.9, 82.7] dominant=0.067
+PASS  mega_cannon_vanisher 最终文件存在
+PASS  mega_cannon_vanisher 文件非空
+PASS  mega_cannon_vanisher PNG 可解码
+PASS  mega_cannon_vanisher 格式为 PNG
+PASS  mega_cannon_vanisher 尺寸 375×200
+PASS  mega_cannon_vanisher 模式 RGB（无透明通道）
+PASS  mega_cannon_vanisher 非透明
+PASS  mega_cannon_vanisher 精确 40 色
+PASS  mega_cannon_vanisher 非空白（颜色与亮度有变化）
+PASS  mega_cannon_vanisher 非纯色底（主色占比 < 98%）
+INFO  mega_cannon_vanisher: (375, 200) RGB colors=40 bytes=53791 stddev=[80.8, 75.9, 73.0] dominant=0.083
+PASS  ultimate_vanisher_charge 最终文件存在
+PASS  ultimate_vanisher_charge 文件非空
+PASS  ultimate_vanisher_charge PNG 可解码
+PASS  ultimate_vanisher_charge 格式为 PNG
+PASS  ultimate_vanisher_charge 尺寸 375×200
+PASS  ultimate_vanisher_charge 模式 RGB（无透明通道）
+PASS  ultimate_vanisher_charge 非透明
+PASS  ultimate_vanisher_charge 精确 40 色
+PASS  ultimate_vanisher_charge 非空白（颜色与亮度有变化）
+PASS  ultimate_vanisher_charge 非纯色底（主色占比 < 98%）
+INFO  ultimate_vanisher_charge: (375, 200) RGB colors=40 bytes=47275 stddev=[62.9, 65.6, 69.0] dominant=0.046
+PASS  ultimate_vanisher_shot 最终文件存在
+PASS  ultimate_vanisher_shot 文件非空
+PASS  ultimate_vanisher_shot PNG 可解码
+PASS  ultimate_vanisher_shot 格式为 PNG
+PASS  ultimate_vanisher_shot 尺寸 375×200
+PASS  ultimate_vanisher_shot 模式 RGB（无透明通道）
+PASS  ultimate_vanisher_shot 非透明
+PASS  ultimate_vanisher_shot 精确 40 色
+PASS  ultimate_vanisher_shot 非空白（颜色与亮度有变化）
+PASS  ultimate_vanisher_shot 非纯色底（主色占比 < 98%）
+INFO  ultimate_vanisher_shot: (375, 200) RGB colors=40 bytes=31066 stddev=[91.4, 94.6, 96.5] dominant=0.117
+PASS  hyper_strike_vanisher 最终文件存在
+PASS  hyper_strike_vanisher 文件非空
+PASS  hyper_strike_vanisher PNG 可解码
+PASS  hyper_strike_vanisher 格式为 PNG
+PASS  hyper_strike_vanisher 尺寸 375×200
+PASS  hyper_strike_vanisher 模式 RGB（无透明通道）
+PASS  hyper_strike_vanisher 非透明
+PASS  hyper_strike_vanisher 精确 40 色
+PASS  hyper_strike_vanisher 非空白（颜色与亮度有变化）
+PASS  hyper_strike_vanisher 非纯色底（主色占比 < 98%）
+INFO  hyper_strike_vanisher: (375, 200) RGB colors=40 bytes=42126 stddev=[77.6, 77.5, 77.3] dominant=0.066
+PASS  六张最终卡图像素内容互不重复
+PASS  data/cards.json 可解析
+PASS  cards.json 含新卡 abylock_missile
+PASS  abylock_missile.art 指向固定路径 assets/art/cards/abylock_missile.png
+PASS  cards.json 含新卡 strike_vanisher
+PASS  strike_vanisher.art 指向固定路径 assets/art/cards/strike_vanisher.png
+PASS  cards.json 含新卡 mega_cannon_vanisher
+PASS  mega_cannon_vanisher.art 指向固定路径 assets/art/cards/mega_cannon_vanisher.png
+PASS  cards.json 含新卡 ultimate_vanisher_charge
+PASS  ultimate_vanisher_charge.art 指向固定路径 assets/art/cards/ultimate_vanisher_charge.png
+PASS  cards.json 含新卡 ultimate_vanisher_shot
+PASS  ultimate_vanisher_shot.art 指向固定路径 assets/art/cards/ultimate_vanisher_shot.png
+PASS  cards.json 含新卡 hyper_strike_vanisher
+PASS  hyper_strike_vanisher.art 指向固定路径 assets/art/cards/hyper_strike_vanisher.png
+PASS  cards.json 中全部 art 引用解析到非空文件
+PASS  带 art 的卡牌数 = 64
+INFO  带 art 的卡牌 64 张；全部 art 引用 OK
+PASS  自检目录 card_art_samples/chester 存在
+PASS  SOURCES.md 存在且非空
+PASS  SOURCES.md 记录最终路径 abylock_missile
+PASS  SOURCES.md 记录对比表 abylock_missile
+PASS  SOURCES.md 记录最终路径 strike_vanisher
+PASS  SOURCES.md 记录对比表 strike_vanisher
+PASS  SOURCES.md 记录最终路径 mega_cannon_vanisher
+PASS  SOURCES.md 记录对比表 mega_cannon_vanisher
+PASS  SOURCES.md 记录最终路径 ultimate_vanisher_charge
+PASS  SOURCES.md 记录对比表 ultimate_vanisher_charge
+PASS  SOURCES.md 记录最终路径 ultimate_vanisher_shot
+PASS  SOURCES.md 记录对比表 ultimate_vanisher_shot
+PASS  SOURCES.md 记录最终路径 hyper_strike_vanisher
+PASS  SOURCES.md 记录对比表 hyper_strike_vanisher
+PASS  SOURCES.md 记录官方来源链接
+PASS  自检对比表 compare_abylock_missile.png 存在
+PASS  自检对比表 compare_abylock_missile.png 可解码
+PASS  自检对比表 compare_strike_vanisher.png 存在
+PASS  自检对比表 compare_strike_vanisher.png 可解码
+PASS  自检对比表 compare_mega_cannon_vanisher.png 存在
+PASS  自检对比表 compare_mega_cannon_vanisher.png 可解码
+PASS  自检对比表 compare_ultimate_vanisher_charge.png 存在
+PASS  自检对比表 compare_ultimate_vanisher_charge.png 可解码
+PASS  自检对比表 compare_ultimate_vanisher_shot.png 存在
+PASS  自检对比表 compare_ultimate_vanisher_shot.png 可解码
+PASS  自检对比表 compare_hyper_strike_vanisher.png 存在
+PASS  自检对比表 compare_hyper_strike_vanisher.png 可解码
+PASS  自检总览 batch_contact_sheet.png 存在
+PASS  自检总览 batch_contact_sheet.png 可解码
+PASS  assets/ref/chester 已删除
+PASS  assets/ref 下无切斯特任务相关残留文件
+INFO  assets/ref 历史文件数=0
+PASS  assets/raw 中无切斯特任务相关中间稿
+INFO  assets/raw 历史文件数=292（不误报非切斯特历史文件）
+INFO  保留的工具脚本（art 所有）：chester-card-art.py, chester-card-bg.mjs, chester-card-sheets.py
+
+SUMMARY checks=108 passed=108 failed=0
+RESULT PASS: 美术静态审计全部通过

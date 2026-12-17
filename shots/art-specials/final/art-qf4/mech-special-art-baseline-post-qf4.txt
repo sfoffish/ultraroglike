@@ -1,0 +1,85 @@
+﻿MODE  BASELINE  root=D:\ultraroglike
+INVENTORY max_total=75 actual=75 special=71 loadout_special=3 variants=5 loadout_only=['ultimate_vanisher_charge', 'ultimate_vanisher_shot'] variant_only=['hawk_air_combine', 'tornado_three']
+BASELINE_EXPECTED_EXISTING=11 ACTUAL_EXISTING_VALID=74 PENDING=0 FILE_NOT_WIRED=0 BROKEN=0 INVALID=0 EXPECTED_BLOCKED=1 BLOCKED_ANOMALIES=0
+BASELINE_11_MATCH=yes
+EXISTING abylock_missile size=[375, 200] mode=RGB colors=40 format=PNG bytes=35079 source=card_art_samples/chester/SOURCES.md compare=card_art_samples/chester/compare_abylock_missile.png
+EXISTING aerial_flip size=[375, 200] mode=RGB colors=40 format=PNG bytes=48912 source=card_art_samples/mat-tac-zat/SOURCES.md compare=card_art_samples/mat-tac-zat/compare_aerial_flip.png
+EXISTING amoeba_overflow size=[375, 200] mode=RGB colors=40 format=PNG bytes=61638 source=card_art_samples/ugm/SOURCES.md compare=card_art_samples/ugm/compare_amoeba_overflow.png
+EXISTING auto_pilot size=[375, 200] mode=RGB colors=40 format=PNG bytes=37902 source=card_art_samples/mac-xig/SOURCES.md compare=card_art_samples/mac-xig/compare_auto_pilot.png
+EXISTING box_missile size=[375, 200] mode=RGB colors=40 format=PNG bytes=26972 source=card_art_samples/mat-tac-zat/SOURCES.md compare=card_art_samples/mat-tac-zat/compare_box_missile.png
+EXISTING delac_cannon size=[375, 200] mode=RGB colors=40 format=PNG bytes=38687 source=card_art_samples/legacy-guts/SOURCES.md compare=card_art_samples/legacy-guts/compare_delac_cannon.png
+EXISTING entasia_cannon size=[375, 200] mode=RGB colors=40 format=PNG bytes=32034 source=card_art_samples/mac-xig/SOURCES.md compare=card_art_samples/mac-xig/compare_entasia_cannon.png
+EXISTING exj_freeze size=[375, 200] mode=RGB colors=40 format=PNG bytes=37874 source=card_art_samples/guts/SOURCES.md compare=card_art_samples/guts/compare_exj_freeze.png
+EXISTING exj_heat size=[375, 200] mode=RGB colors=40 format=PNG bytes=37893 source=card_art_samples/guts/SOURCES.md compare=card_art_samples/guts/compare_exj_heat.png
+EXISTING falcon_armament size=[375, 200] mode=RGB colors=40 format=PNG bytes=37052 source=card_art_samples/guts/SOURCES.md compare=card_art_samples/guts/compare_falcon_armament.png
+EXISTING full_salvo size=[375, 200] mode=RGB colors=40 format=PNG bytes=34841 source=card_art_samples/legacy-guts/SOURCES.md compare=card_art_samples/legacy-guts/compare_full_salvo.png
+EXISTING grapple size=[375, 200] mode=RGB colors=40 format=PNG bytes=38873 source=card_art_samples/mat-tac-zat/SOURCES.md compare=card_art_samples/mat-tac-zat/compare_grapple.png
+EXISTING gyuvern_cannon size=[375, 200] mode=RGB colors=40 format=PNG bytes=32095 source=card_art_samples/guts/SOURCES.md compare=card_art_samples/guts/compare_gyuvern_cannon.png
+EXISTING hawk_air_combine size=[375, 200] mode=RGB colors=40 format=PNG bytes=30259 source=card_art_samples/hawk/SOURCES.md,card_art_samples/mac-xig/SOURCES.md compare=card_art_samples/hawk/compare_hawk_air_combine.png
+EXISTING hawk_alpha_beam size=[375, 200] mode=RGB colors=40 format=PNG bytes=21183 source=card_art_samples/hawk/SOURCES.md compare=card_art_samples/hawk/compare_hawk_alpha_beam.png
+EXISTING hawk_beta_cannon size=[375, 200] mode=RGB colors=40 format=PNG bytes=17254 source=card_art_samples/hawk/SOURCES.md compare=card_art_samples/hawk/compare_hawk_beta_cannon.png
+EXISTING hawk_emerium size=[375, 200] mode=RGB colors=40 format=PNG bytes=35624 source=card_art_samples/hawk/SOURCES.md compare=card_art_samples/hawk/compare_hawk_emerium.png
+EXISTING hawk_gamma_rocket size=[375, 200] mode=RGB colors=40 format=PNG bytes=25204 source=card_art_samples/hawk/SOURCES.md compare=card_art_samples/hawk/compare_hawk_gamma_rocket.png
+EXISTING hawk_high_laser size=[375, 200] mode=RGB colors=40 format=PNG bytes=26118 source=card_art_samples/hawk/SOURCES.md compare=card_art_samples/hawk/compare_hawk_high_laser.png
+EXISTING hawk_missile size=[375, 200] mode=RGB colors=40 format=PNG bytes=31841 source=card_art_samples/hawk/SOURCES.md compare=card_art_samples/hawk/compare_hawk_missile.png
+EXISTING hawk_precision size=[375, 200] mode=RGB colors=40 format=PNG bytes=19927 source=card_art_samples/hawk/SOURCES.md compare=card_art_samples/hawk/compare_hawk_precision.png
+EXISTING hawk_separate size=[375, 200] mode=RGB colors=40 format=PNG bytes=30405 source=card_art_samples/hawk/SOURCES.md compare=card_art_samples/hawk/compare_hawk_separate.png
+EXISTING heat_ray size=[375, 200] mode=RGB colors=40 format=PNG bytes=25797 source=card_art_samples/mat-tac-zat/SOURCES.md compare=card_art_samples/mat-tac-zat/compare_heat_ray.png
+EXISTING heavy_anesthetic size=[375, 200] mode=RGB colors=40 format=PNG bytes=25996 source=card_art_samples/xio-sssp/SOURCES.md compare=card_art_samples/xio-sssp/compare_heavy_anesthetic.png
+EXISTING hyper_strike_vanisher size=[375, 200] mode=RGB colors=40 format=PNG bytes=42126 source=card_art_samples/chester/SOURCES.md compare=card_art_samples/chester/compare_hyper_strike_vanisher.png
+EXISTING laser_rocket size=[375, 200] mode=RGB colors=40 format=PNG bytes=24727 source=card_art_samples/mat-tac-zat/SOURCES.md compare=card_art_samples/mat-tac-zat/compare_laser_rocket.png
+EXISTING mac2_combine size=[375, 200] mode=RGB colors=40 format=PNG bytes=28804 source=card_art_samples/mac-xig/SOURCES.md compare=card_art_samples/mac-xig/compare_mac2_combine.png
+EXISTING mac2_laser_missile size=[375, 200] mode=RGB colors=40 format=PNG bytes=25114 source=card_art_samples/mac-xig/SOURCES.md compare=card_art_samples/mac-xig/compare_mac2_laser_missile.png
+EXISTING mac2_separate size=[375, 200] mode=RGB colors=40 format=PNG bytes=27756 source=card_art_samples/mac-xig/SOURCES.md compare=card_art_samples/mac-xig/compare_mac2_separate.png
+EXISTING mac2_wide_strike size=[375, 200] mode=RGB colors=40 format=PNG bytes=27056 source=card_art_samples/mac-xig/SOURCES.md compare=card_art_samples/mac-xig/compare_mac2_wide_strike.png
+EXISTING marin_burst size=[375, 200] mode=RGB colors=40 format=PNG bytes=22306 source=card_art_samples/mac-xig/SOURCES.md compare=card_art_samples/mac-xig/compare_marin_burst.png
+EXISTING mars133_hoist size=[375, 200] mode=RGB colors=40 format=PNG bytes=30658 source=card_art_samples/xio-sssp/SOURCES.md compare=card_art_samples/xio-sssp/compare_mars133_hoist.png
+EXISTING max_cannon size=[375, 200] mode=RGB colors=40 format=PNG bytes=31782 source=card_art_samples/guts/SOURCES.md compare=card_art_samples/guts/compare_max_cannon.png
+EXISTING mega_cannon_vanisher size=[375, 200] mode=RGB colors=40 format=PNG bytes=53791 source=card_art_samples/chester/SOURCES.md compare=card_art_samples/chester/compare_mega_cannon_vanisher.png
+EXISTING napalm size=[375, 200] mode=RGB colors=40 format=PNG bytes=30167 source=card_art_samples/mat-tac-zat/SOURCES.md compare=card_art_samples/mat-tac-zat/compare_napalm.png
+EXISTING neo_max_cannon size=[375, 200] mode=RGB colors=40 format=PNG bytes=30498 source=card_art_samples/guts/SOURCES.md compare=card_art_samples/guts/compare_neo_max_cannon.png
+EXISTING photon_beam size=[375, 200] mode=RGB colors=40 format=PNG bytes=46266 source=card_art_samples/mat-tac-zat/SOURCES.md compare=card_art_samples/mat-tac-zat/compare_photon_beam.png
+EXISTING photon_engine size=[375, 200] mode=RGB colors=40 format=PNG bytes=26014 source=card_art_samples/mac-xig/SOURCES.md compare=card_art_samples/mac-xig/compare_photon_engine.png
+EXISTING red_flash size=[375, 200] mode=RGB colors=40 format=PNG bytes=19498 source=card_art_samples/mat-tac-zat/SOURCES.md compare=card_art_samples/mat-tac-zat/compare_red_flash.png
+EXISTING rocket_barrage size=[375, 200] mode=RGB colors=40 format=PNG bytes=29052 source=card_art_samples/mat-tac-zat/SOURCES.md compare=card_art_samples/mat-tac-zat/compare_rocket_barrage.png
+EXISTING self_destruct size=[375, 200] mode=RGB colors=40 format=PNG bytes=31764 source=card_art_samples/mac-xig/SOURCES.md compare=card_art_samples/mac-xig/compare_self_destruct.png
+EXISTING silver_eagle_dash size=[375, 200] mode=RGB colors=40 format=PNG bytes=30409 source=card_art_samples/ugm/SOURCES.md compare=card_art_samples/ugm/compare_silver_eagle_dash.png
+EXISTING silver_eagle_joint size=[375, 200] mode=RGB colors=40 format=PNG bytes=32545 source=card_art_samples/ugm/SOURCES.md compare=card_art_samples/ugm/compare_silver_eagle_joint.png
+EXISTING silver_eagle_lure size=[375, 200] mode=RGB colors=40 format=PNG bytes=35555 source=card_art_samples/ugm/SOURCES.md compare=card_art_samples/ugm/compare_silver_eagle_lure.png
+EXISTING silver_eagle_merge size=[375, 200] mode=RGB colors=40 format=PNG bytes=41539 source=card_art_samples/ugm/SOURCES.md compare=card_art_samples/ugm/compare_silver_eagle_merge.png
+EXISTING silver_eagle_split size=[375, 200] mode=RGB colors=40 format=PNG bytes=38893 source=card_art_samples/ugm/SOURCES.md compare=card_art_samples/ugm/compare_silver_eagle_split.png
+EXISTING silver_eagle_tactic size=[375, 200] mode=RGB colors=40 format=PNG bytes=41577 source=card_art_samples/ugm/SOURCES.md compare=card_art_samples/ugm/compare_silver_eagle_tactic.png
+EXISTING spark8_cover size=[375, 200] mode=RGB colors=40 format=PNG bytes=29514 source=card_art_samples/xio-sssp/SOURCES.md compare=card_art_samples/xio-sssp/compare_spark8_cover.png
+EXISTING spark_cannon size=[375, 200] mode=RGB colors=40 format=PNG bytes=34350 source=card_art_samples/guts/SOURCES.md compare=card_art_samples/guts/compare_spark_cannon.png
+EXISTING special_laser size=[375, 200] mode=RGB colors=40 format=PNG bytes=24766 source=card_art_samples/mat-tac-zat/SOURCES.md compare=card_art_samples/mat-tac-zat/compare_special_laser.png
+EXISTING sssp_private_car size=[375, 200] mode=RGB colors=40 format=PNG bytes=31144 source=card_art_samples/xio-sssp/SOURCES.md compare=card_art_samples/xio-sssp/compare_sssp_private_car.png
+EXISTING strike_vanisher size=[375, 200] mode=RGB colors=40 format=PNG bytes=34883 source=card_art_samples/chester/SOURCES.md compare=card_art_samples/chester/compare_strike_vanisher.png
+EXISTING supersonic size=[375, 200] mode=RGB colors=40 format=PNG bytes=33376 source=card_art_samples/mat-tac-zat/SOURCES.md compare=card_art_samples/mat-tac-zat/compare_supersonic.png
+EXISTING three_body size=[375, 200] mode=RGB colors=40 format=PNG bytes=43280 source=card_art_samples/guts/SOURCES.md compare=card_art_samples/guts/compare_three_body.png
+EXISTING tornado size=[375, 200] mode=RGB colors=40 format=PNG bytes=33615 source=card_art_samples/legacy-guts/SOURCES.md compare=card_art_samples/legacy-guts/compare_tornado.png
+EXISTING tornado_three size=[375, 200] mode=RGB colors=40 format=PNG bytes=36962 source=card_art_samples/legacy-guts/SOURCES.md compare=card_art_samples/legacy-guts/compare_tornado_three.png
+EXISTING ugm_flame_gun size=[375, 200] mode=RGB colors=40 format=PNG bytes=24975 source=card_art_samples/ugm/SOURCES.md compare=card_art_samples/ugm/compare_ugm_flame_gun.png
+EXISTING ugm_laser_gun size=[375, 200] mode=RGB colors=40 format=PNG bytes=27863 source=card_art_samples/ugm/SOURCES.md compare=card_art_samples/ugm/compare_ugm_laser_gun.png
+EXISTING ugm_monster_analysis size=[375, 200] mode=RGB colors=40 format=PNG bytes=36063 source=card_art_samples/ugm/SOURCES.md compare=card_art_samples/ugm/compare_ugm_monster_analysis.png
+EXISTING ugm_mothership_repair size=[375, 200] mode=RGB colors=40 format=PNG bytes=44190 source=card_art_samples/ugm/SOURCES.md compare=card_art_samples/ugm/compare_ugm_mothership_repair.png
+EXISTING ugm_r1_missile size=[375, 200] mode=RGB colors=40 format=PNG bytes=38660 source=card_art_samples/ugm/SOURCES.md compare=card_art_samples/ugm/compare_ugm_r1_missile.png
+EXISTING ugm_spark_ray size=[375, 200] mode=RGB colors=40 format=PNG bytes=33839 source=card_art_samples/ugm/SOURCES.md compare=card_art_samples/ugm/compare_ugm_spark_ray.png
+EXISTING ultimate_vanisher_charge size=[375, 200] mode=RGB colors=40 format=PNG bytes=47275 source=card_art_samples/chester/SOURCES.md compare=card_art_samples/chester/compare_ultimate_vanisher_charge.png
+EXISTING ultimate_vanisher_shot size=[375, 200] mode=RGB colors=40 format=PNG bytes=31066 source=card_art_samples/chester/SOURCES.md compare=card_art_samples/chester/compare_ultimate_vanisher_shot.png
+EXISTING un105x_bomb size=[375, 200] mode=RGB colors=40 format=PNG bytes=22738 source=card_art_samples/mac-xig/SOURCES.md compare=card_art_samples/mac-xig/compare_un105x_bomb.png
+EXISTING uranium_load size=[375, 200] mode=RGB colors=40 format=PNG bytes=32535 source=card_art_samples/mac-xig/SOURCES.md compare=card_art_samples/mac-xig/compare_uranium_load.png
+EXISTING warhead size=[375, 200] mode=RGB colors=40 format=PNG bytes=32032 source=card_art_samples/mat-tac-zat/SOURCES.md compare=card_art_samples/mat-tac-zat/compare_warhead.png
+EXISTING water_jet size=[375, 200] mode=RGB colors=40 format=PNG bytes=28744 source=card_art_samples/mat-tac-zat/SOURCES.md compare=card_art_samples/mat-tac-zat/compare_water_jet.png
+EXISTING xig_light size=[375, 200] mode=RGB colors=40 format=PNG bytes=36802 source=card_art_samples/mac-xig/SOURCES.md compare=card_art_samples/mac-xig/compare_xig_light.png
+EXISTING xig_space_laser size=[375, 200] mode=RGB colors=40 format=PNG bytes=32943 source=card_art_samples/mac-xig/SOURCES.md compare=card_art_samples/mac-xig/compare_xig_space_laser.png
+EXISTING xio_particle_shot size=[375, 200] mode=RGB colors=40 format=PNG bytes=22226 source=card_art_samples/xio-sssp/SOURCES.md compare=card_art_samples/xio-sssp/compare_xio_particle_shot.png
+EXISTING xio_scan size=[375, 200] mode=RGB colors=40 format=PNG bytes=40296 source=card_art_samples/xio-sssp/SOURCES.md compare=card_art_samples/xio-sssp/compare_xio_scan.png
+EXISTING xio_tactical_strike size=[375, 200] mode=RGB colors=40 format=PNG bytes=31938 source=card_art_samples/xio-sssp/SOURCES.md compare=card_art_samples/xio-sssp/compare_xio_tactical_strike.png
+EXISTING xio_ultimate_particle size=[375, 200] mode=RGB colors=40 format=PNG bytes=32975 source=card_art_samples/xio-sssp/SOURCES.md compare=card_art_samples/xio-sssp/compare_xio_ultimate_particle.png
+EXPECTED_BLOCKED missile_cluster roles=special mechs=mac_f106
+SOURCES_MD=card_art_samples/chester/SOURCES.md,card_art_samples/guts/SOURCES.md,card_art_samples/hawk/SOURCES.md,card_art_samples/legacy-guts/SOURCES.md,card_art_samples/mac-xig/SOURCES.md,card_art_samples/mat-tac-zat/SOURCES.md,card_art_samples/ugm/SOURCES.md,card_art_samples/xio-sssp/SOURCES.md existing_covered=74/74 pending_covered=0/0
+COMPARE existing=74/74 pending=0/0
+BASELINE_MANIFEST mismatches=[]
+NOTE  已有合法卡图但不在基线 11 清单中：['aerial_flip', 'amoeba_overflow', 'auto_pilot', 'box_missile', 'entasia_cannon', 'exj_freeze', 'exj_heat', 'falcon_armament', 'grapple', 'gyuvern_cannon', 'hawk_alpha_beam', 'hawk_beta_cannon', 'hawk_emerium', 'hawk_gamma_rocket', 'hawk_high_laser', 'hawk_missile', 'hawk_precision', 'hawk_separate', 'heat_ray', 'heavy_anesthetic', 'laser_rocket', 'mac2_combine', 'mac2_laser_missile', 'mac2_separate', 'mac2_wide_strike', 'marin_burst', 'mars133_hoist', 'max_cannon', 'napalm', 'neo_max_cannon', 'photon_beam', 'photon_engine', 'red_flash', 'rocket_barrage', 'self_destruct', 'silver_eagle_dash', 'silver_eagle_joint', 'silver_eagle_lure', 'silver_eagle_merge', 'silver_eagle_split', 'silver_eagle_tactic', 'spark8_cover', 'spark_cannon', 'special_laser', 'sssp_private_car', 'supersonic', 'three_body', 'ugm_flame_gun', 'ugm_laser_gun', 'ugm_monster_analysis', 'ugm_mothership_repair', 'ugm_r1_missile', 'ugm_spark_ray', 'un105x_bomb', 'uranium_load', 'warhead', 'water_jet', 'xig_light', 'xig_space_laser', 'xio_particle_shot', 'xio_scan', 'xio_tactical_strike', 'xio_ultimate_particle']
+NONBLOCKED_FAILURES=0 BLOCKED_ANOMALIES=0 EXPECTED_BLOCKED=1 WARNINGS=0
+RESULT PASS  complete=False all_nonblocked_ok=True

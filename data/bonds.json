@@ -5,7 +5,7 @@
       "name": "七濑丽娜·白雪号尖锋弹",
       "glyph": "丽",
       "role": "GUTS 王牌飞行员",
-      "desc": "战斗开始时，白雪号锁定速度最快的敌人，造成 10 点羁绊伤害并使其失衡 3 回合（速度 -1）。",
+      "desc": "战斗开始时，造成 10 点羁绊伤害并使敌方单体失衡 3 回合（速度 -1）。",
       "trigger": "combat_start",
       "effects": [
         {
@@ -24,7 +24,7 @@
       "name": "新城哲夫·改用手动操作",
       "glyph": "城",
       "role": "GUTS 射击手",
-      "desc": "载具改由新城手动操作，速度 +1（连射命中衰减降低 6%）。",
+      "desc": "载具速度 +1。",
       "trigger": "passive",
       "effects": [
         {
@@ -41,7 +41,7 @@
       "name": "居间惠·雅格迪斯号庇护",
       "glyph": "惠",
       "role": "GUTS 队长",
-      "desc": "战斗开始时，雅格迪斯号展开庇护，获得 2 层护盾强化（获得护盾时每层 +1）。",
+      "desc": "战斗开始时，获得 2 层护盾强化（获得护盾时每层 +1）。",
       "trigger": "combat_start",
       "effects": [
         {
@@ -59,7 +59,7 @@
       "name": "宗方诚一·飞燕EX号冷热光束",
       "glyph": "宗",
       "role": "GUTS 副队长",
-      "desc": "战斗开始时，飞燕EX号发射冷热光束，对所有敌人造成 5 点羁绊伤害；30% 几率附带 1 层装甲破损，15% 几率冻结 1 回合。",
+      "desc": "战斗开始时，对所有敌人造成 5 点羁绊伤害；30% 几率附带 1 层装甲破损，15% 几率冻结 1 回合。",
       "trigger": "combat_start",
       "effects": [
         {
@@ -80,7 +80,7 @@
         }
       ],
       "abilityName": "普通市民的感谢之意",
-      "abilityDesc": "战机与迪迦攻击时，30% 获得 1 回合光明（攻击无视防御）。",
+      "abilityDesc": "战机与奥特曼攻击时，30% 获得 1 回合光明（攻击无视防御）。",
       "protagonist": "daigo"
     },
     {
@@ -88,7 +88,7 @@
       "name": "崛井正美·能源系统改造",
       "glyph": "井",
       "role": "GUTS 技术专家",
-      "desc": "能源系统改造完成，燃油续航 +1 回合。",
+      "desc": "燃油续航 +1 回合。",
       "trigger": "passive",
       "effects": [
         {
@@ -115,7 +115,7 @@
         }
       ],
       "abilityName": "我怎么可能不怕死呢",
-      "abilityDesc": "战机燃油耗尽或迪迦最后一回合时，伤害翻倍。",
+      "abilityDesc": "战机燃油还有一格或迪迦最后一回合时，伤害翻倍。",
       "protagonist": "daigo"
     },
     {
@@ -938,6 +938,162 @@
       "abilityName": "只要我们永远不放弃努力",
       "abilityDesc": "每连续 3 个自身回合均使用过攻击卡，获得 1 层力量，随后重新计数（每回合最多累计 1 次；中间有回合未使用攻击卡则清零；不要求攻击命中）。",
       "protagonist": "takayama_fujimiya"
+    },
+    {
+      "id": "chigusa_nonomiya",
+      "name": "野野宫瑞生·我想保护你们",
+      "glyph": "瑞",
+      "role": "记忆警察（MP）队员",
+      "desc": "每次成功清除自身一种不良状态，获得 6 点护盾。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "现在，我只想保护怜",
+      "abilityDesc": "自身耐久低于 40% 时，获得的护盾提高 25%。",
+      "protagonist": "chigusa_ren"
+    },
+    {
+      "id": "chigusa_komon",
+      "name": "孤门一辉·光或许是人们托付的希望",
+      "glyph": "孤",
+      "role": "夜袭队队员",
+      "desc": "每累计获得 4 回合光明，获得 1 层能源。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "怜会活下来的",
+      "abilityDesc": "奈克瑟斯取得战斗胜利后，恢复 4% 最大耐久。",
+      "protagonist": "chigusa_ren"
+    },
+    {
+      "id": "chigusa_nagi",
+      "name": "西条凪·强迫回避",
+      "glyph": "凪",
+      "role": "夜袭队副队长",
+      "desc": "自身耐久低于 50% 时，闪避率提高 10 个百分点。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "为了活下去而战斗吧，就算没有明天",
+      "abilityDesc": "机体最后一个燃油回合或奈克瑟斯最后一个持续回合，攻击卡每次成功命中敌人，恢复自身 1 点耐久。",
+      "protagonist": "chigusa_ren"
+    },
+    {
+      "id": "chigusa_kirazawa",
+      "name": "吉良泽优·不自由的鸟",
+      "glyph": "优",
+      "role": "TLT 作战参谋「预知者」",
+      "desc": "自身每次成功受到不良状态影响时，获得 1 层战术分析，每回合最多触发一次；被免疫或抵抗的不良状态不触发。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "怜，相信光！",
+      "abilityDesc": "自身拥有光明时，攻击命中拥有至少两种不良状态的敌人，额外造成 3 点伤害；每张攻击卡最多触发一次。",
+      "protagonist": "chigusa_ren"
+    },
+    {
+      "id": "chigusa_umimoto",
+      "name": "海本隼人·暗处的保护者",
+      "glyph": "海",
+      "role": "TLT 北美本部研究员·超能力者",
+      "desc": "每场战斗胜利后，若奈克瑟斯剩余耐久低于 50%，恢复其 2% 最大耐久。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "被默许的研究",
+      "abilityDesc": "每累计取得 3 场战斗胜利，恢复奈克瑟斯 6% 最大耐久；计数跨战斗保留。",
+      "protagonist": "chigusa_ren"
+    },
+    {
+      "id": "chigusa_mizuhara",
+      "name": "水原沙罗·被禁止的研究",
+      "glyph": "沙",
+      "role": "TLT 北美本部检查官",
+      "desc": "异生兽通过异生兽词条获得累计死亡层数带来的强化时，玩家获得 1 层战术分析；每只异生兽最多触发一次，不按获得的强化层数重复触发。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "想要跨越恐惧所需要的情感，并不是憎恨",
+      "abilityDesc": "自身拥有光明时，新受到的不良状态层数或持续回合减少 1，最低为 0；减少至 0 时视为未成功施加，不触发受到不良状态的相关效果。",
+      "protagonist": "chigusa_ren"
+    },
+    {
+      "id": "himeya_sera",
+      "name": "塞拉·拍到好看的照片了吗",
+      "glyph": "塞",
+      "role": "摄影师",
+      "desc": "每累计触发 3 次暴击，获得 1 层战术分析；多段攻击的暴击独立计数。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "这份力量并不是惩罚",
+      "abilityDesc": "奈克瑟斯每次在战斗中恢复耐久时，额外获得实际恢复量 50% 的护盾，向下取整。",
+      "protagonist": "himeya_jun"
+    },
+    {
+      "id": "himeya_komon",
+      "name": "孤门一辉·寻找光的意义",
+      "glyph": "孤",
+      "role": "夜袭队队员",
+      "desc": "每累计使用 5 张光线攻击卡，获得 1 回合光明；按卡牌使用次数计数，不按攻击段数计数。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "不要放弃",
+      "abilityDesc": "自身耐久低于 30% 时，每回合开始获得 1 层力量、1 层能源。",
+      "protagonist": "himeya_jun"
+    },
+    {
+      "id": "himeya_nagi",
+      "name": "西条凪·眼前所见未必就是真相",
+      "glyph": "凪",
+      "role": "夜袭队副队长",
+      "desc": "攻击未命中时，获得 1 层锐视，每回合最多触发 2 次。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "或许姬矢真的值得信任",
+      "abilityDesc": "每回合首次成功暴击时，获得 8 点护盾。",
+      "protagonist": "himeya_jun"
+    },
+    {
+      "id": "himeya_kirazawa",
+      "name": "吉良泽优·攻击奥特曼",
+      "glyph": "优",
+      "role": "TLT 作战参谋「预知者」",
+      "desc": "奈克瑟斯每累计受到 3 次敌方攻击命中，获得 1 层战术分析；自身损血及持续状态伤害不计入。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "给你一个忠告",
+      "abilityDesc": "每回合首次攻击拥有护盾的敌人时，无视其 25% 的护盾；仅作用于该次命中的伤害结算。",
+      "protagonist": "himeya_jun"
+    },
+    {
+      "id": "himeya_sakuta",
+      "name": "佐久田惠·安心休息的地方",
+      "glyph": "惠",
+      "role": "《东都日报》记者",
+      "desc": "每次进入休整节点，额外恢复奈克瑟斯 5% 最大耐久。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "不要一直责怪自己",
+      "abilityDesc": "每回合结束时，若自身本回合没有损失耐久，恢复 1% 最大耐久；独立于「疗伤的石之翼」结算，两者满足条件时可以同时触发。",
+      "protagonist": "himeya_jun"
+    },
+    {
+      "id": "himeya_negoro",
+      "name": "根来甚藏·传递真相",
+      "glyph": "根",
+      "role": "自由记者",
+      "desc": "每累计击杀 2 种此前未计入过该羁绊的敌人，获得 15 点经费；按敌人基础 ID 区分种类，记录与计数跨战斗保留。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "你在和什么东西战斗",
+      "abilityDesc": "攻击命中拥有力量、能源或炮火的敌人时，额外造成 5 点伤害；每张攻击卡最多触发一次。",
+      "protagonist": "himeya_jun"
     }
   ]
 }

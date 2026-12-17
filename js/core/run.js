@@ -1,7 +1,7 @@
 // 一局游戏的状态：飞燕一号、人间体强化、羁绊、经费、地图进度、存档。
 import { Rng, randomSeed, hashSeed } from './rng.js';
 import { generateActMap } from './mapgen.js';
-import { rollBudget, ultraFor, ultraByName, SILVER_EAGLE_CARD_SWAP } from './data.js';
+import { rollBudget, ultraFor, ultraByName, mechFor, SILVER_EAGLE_CARD_SWAP } from './data.js';
 
 const SAVE_VERSION = 2;
 const MAC2_CARD_SWAP = {
@@ -59,6 +59,8 @@ export class Run {
     this.ultraHp = null;
     // 异生兽：本局中已死亡、但还没在下一只异生兽登场时兑现的层数。
     this.spaceBeastPending = 0;
+    // 跨战斗保留的羁绊进度（海本胜场、根来已记录敌人种类等）；随 Run 存档。
+    this.bondProgress = {};
     const mech = this.mech;
     this.vehicleMaxHp = mech.maxHp;
     this.testTubeMaxHpApplied = 0;
@@ -108,8 +110,7 @@ export class Run {
 
   // 当前机体定义（飞燕一号 / 二号 / EX-J / 雅格迪斯号）。缺配置时回退到 config.vehicle。
   get mech() {
-    const list = this.db.config.mechs || [];
-    const found = list.find((m) => m.id === this.mechId);
+    const found = mechFor(this.db, this.mechId, this.protagonist);
     if (found) return this.mechAlias ? { ...found, name: this.mechAlias } : found;
     const v = this.db.config.vehicle;
     const fallback = {
@@ -510,6 +511,10 @@ export class Run {
     this.current = id;
     this.path.push(id);
     this.stats.floors++;
+    // 姬矢准·佐久田惠（普通）：每次进入休整节点，额外恢复奈克瑟斯 5% 最大耐久。
+    if (this.currentNode?.type === 'rest' && (this.bonds || []).includes('himeya_sakuta')) {
+      this.healUltraPct(5);
+    }
     return true;
   }
 
@@ -553,10 +558,18 @@ export class Run {
 
   // 道中补给：本机自带牌 + 通用补给牌，抽 5 张；绝不掺别的机体特有卡
   supplyOptions(rng = this.rng, count = 5, exclude = []) {
+    // 封禁其他机体（以及同一机体其他主角 loadout）的特有卡；当前主角可用 loadout 的特有卡保留。
+    const activeSpecial = new Set(this.mech.special || []);
     const banned = new Set();
     for (const m of this.db.config.mechs || []) {
-      if (m.id === this.mechId) continue;
-      for (const id of m.special || []) banned.add(id);
+      const special = new Set(m.special || []);
+      for (const loadout of Object.values(m.loadouts || {})) {
+        for (const id of loadout?.special || []) special.add(id);
+      }
+      for (const id of special) {
+        if (m.id === this.mechId && activeSpecial.has(id)) continue;
+        banned.add(id);
+      }
     }
     const skip = new Set(exclude || []);
     const pool = [];
@@ -624,6 +637,20 @@ export class Run {
     if (this.vehicleHp <= 0) this.defeated = true;
   }
 
+  // 战斗外 / 胜利结算后治疗奈克瑟斯：只改 run.ultraHp，不触发战斗内 heal / 塞拉护盾等联动。
+  // ultraHp 尚未初始化时视为满耐久：返回 0 且保持 null。
+  healUltraPct(percent) {
+    if (this.ultraHp == null) return 0;
+    const pct = Number(percent) || 0;
+    if (pct <= 0) return 0;
+    const max = this.tigaMaxHp;
+    const amount = Math.max(1, Math.floor((max * pct) / 100));
+    const before = this.ultraHp;
+    if (before >= max) return 0;
+    this.ultraHp = Math.min(max, before + amount);
+    return Math.max(0, this.ultraHp - before);
+  }
+
   // 雷蒙：一局中每战胜一位对手，耐久上限 +5；6 / 10 / 15 胜触发额外成长。
   recordVictory() {
     if (!this.stats) this.stats = {};
@@ -651,6 +678,17 @@ export class Run {
       }
     }
     if (wins === 15 && has('scar_on_heart')) this.addBudget(400);
+    // 千树怜·海本隼人（进阶）：解锁进阶后累计胜场，每 3 场恢复奈克瑟斯 6% 最大耐久。
+    if ((this.bonds || []).includes('chigusa_umimoto') && (this.bondAbilities || []).includes('chigusa_umimoto')) {
+      if (!this.bondProgress || typeof this.bondProgress !== 'object') this.bondProgress = {};
+      const rec =
+        this.bondProgress.chigusa_umimoto && typeof this.bondProgress.chigusa_umimoto === 'object'
+          ? this.bondProgress.chigusa_umimoto
+          : (this.bondProgress.chigusa_umimoto = { victories: 0 });
+      const prev = Number.isFinite(rec.victories) && rec.victories >= 0 ? Math.floor(rec.victories) : 0;
+      rec.victories = prev + 1;
+      if (rec.victories % 3 === 0) this.healUltraPct(6);
+    }
     this.syncBondMaxHp();
     return wins;
   }
@@ -713,6 +751,7 @@ export class Run {
       rescueCount: this.rescueCount,
       ultraHp: this.ultraHp,
       spaceBeastPending: this.spaceBeastPending,
+      bondProgress: this.bondProgress,
       finalPrepped: this.finalPrepped,
       budget: this.budget,
       vehicleUp: this.vehicleUp,
@@ -781,6 +820,7 @@ export class Run {
     run.spaceBeastPending = Number.isFinite(data.spaceBeastPending)
       ? Math.max(0, Math.floor(data.spaceBeastPending))
       : 0;
+    run.bondProgress = normalizeBondProgress(data.bondProgress);
     run.finalPrepped = !!data.finalPrepped;
     run.vehicleMaxHp = data.vehicleMaxHp || run.mech.maxHp;
     run.testTubeMaxHpApplied = data.testTubeMaxHpApplied || 0;
@@ -810,4 +850,27 @@ function resolveActs(db, ids) {
   if (!Array.isArray(ids) || !ids.length) return db.acts;
   const list = ids.map((id) => db.acts.find((a) => a.id === id)).filter(Boolean);
   return list.length ? list : db.acts;
+}
+
+// bondProgress 旧档安全归一化：只接受已知字段的合法形状。
+function normalizeBondProgress(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const out = {};
+  const umimoto = raw.chigusa_umimoto;
+  if (umimoto && typeof umimoto === 'object' && !Array.isArray(umimoto)) {
+    out.chigusa_umimoto = {
+      victories:
+        typeof umimoto.victories === 'number' && Number.isFinite(umimoto.victories)
+          ? Math.max(0, Math.floor(umimoto.victories))
+          : 0,
+    };
+  }
+  const negoro = raw.himeya_negoro;
+  if (negoro && typeof negoro === 'object' && !Array.isArray(negoro)) {
+    const species = Array.isArray(negoro.species)
+      ? [...new Set(negoro.species.filter((id) => typeof id === 'string' && id.length > 0))]
+      : [];
+    out.himeya_negoro = { species };
+  }
+  return out;
 }
