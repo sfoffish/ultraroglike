@@ -1,0 +1,31 @@
+﻿✔ 备份 key 与版本常量 (0.4519ms)
+✔ 导出 → 解析：meta、本局 run、rescue pending 与每日签到完整往返 (3.1351ms)
+✔ 导出 → 解析：关底奖励 pending 可恢复，摘要标明待领取 (0.6372ms)
+✔ meta 可以没有 daily；buildBackup 会规范化 meta (0.1387ms)
+✔ 严格校验：格式、版本、顶层结构与 meta 字段 (0.9333ms)
+✔ 严格校验：daily 可缺，但存在时五个字段必须完整合法 (0.8222ms)
+✔ 严格校验：本局 run 的版本、引用与地图必须可恢复 (3.286ms)
+✔ 严格校验：pending 只允许 rescue / reward 两种形状，且 reward 必须能对上当前地图节点 (2.3118ms)
+✔ 摘要同时覆盖 meta 与当前本局，并提示缺失的存档 (0.1659ms)
+✔ readStoredState：读取、空存档与损坏数据 (0.4174ms)
+✔ applyBackup：成功替换 meta 与本局；meta-only 备份清除本局 (0.6014ms)
+✔ applyBackup：写入失败回滚两把 key；写入后被静默改坏也能回滚 (0.452ms)
+✔ applyBackup：meta-only 导入失败也会把旧本局恢复；完全不支持存储时明确报错 (0.3136ms)
+✔ importBackupText：校验、写入一步完成；校验失败不会触碰本地存档 (0.3787ms)
+✔ 界面入口：js/ui/screens/backup.js 导出 openBackup(app) (1.498ms)
+✔ 每日登录：连续七天循环领取光粒子与三张自选券 (1.1506ms)
+✔ 每日登录：漏登不清零，日期倒退不补发 (0.0935ms)
+✔ 每日登录：跨月仍按设备本地日历日换日 (0.0718ms)
+✔ 每日登录记录：normalizeMeta 保留合法记录并剔除非法记录 (0.3213ms)
+✔ 自选晋升：新存档也能为尚未解锁的人间体使用机体券，解锁后保留进度 (1.3867ms)
+✔ 自选晋升：人间体券免费解锁下一项被动，解锁后保留已学被动 (0.2474ms)
+✔ 自选人间体：自由选择一位永久解锁，不能重复解锁或消耗失败券 (0.111ms)
+✔ 自选晋升：没有券、目标已满级或目标不可用时不会改动进度 (0.1793ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.985

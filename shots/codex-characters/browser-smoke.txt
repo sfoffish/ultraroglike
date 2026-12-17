@@ -1,0 +1,18 @@
+地图滚动: {"ok":true,"desired":701.84,"before":702,"during":702,"after":702,"auto":821.84}
+流程节点: battle → event → battle → rest → battle → battle
+开局: {"screen":"map","bonds":1,"vehicleHp":140,"budget":0,"deck":11}
+羁绊一览: {"title":"羁绊一览","cards":6,"poolSize":6,"owned":1,"badges":1,"ownedFirst":true}
+自选人间体羁绊: {"screen":"map","draft":["rena"],"bonds":["rena"],"maxBonds":6,"cards":81,"poolSize":81,"owned":1,"badges":1,"ownedFirst":true,"head":"已招募 1 / 6 位 · 自定义人间体不限出身 · 新羁绊只能在事件中招募","mapCount":"1 / 6"}
+DOM 交互: {"played":true,"fuelBefore":3,"fuelAfter":2,"turn":2}
+动画顺序: {"leftover":0,"busy":false,"renderAt":833,"lastPopupAt":416,"lastPopup":"popup  -1 [超古代基因]","enemyMoves":1}
+战斗结算: {"screen":"reward","phase":null,"vehicleHp":116,"budget":72}
+强化: {"before":0,"after":1,"fuelMax":4,"aim":1,"crit":30,"screen":"upgrade"}
+中途: {"screen":"map","floors":7,"battles":5,"hp":84,"budget":1177,"bonds":2}
+存档: {"meta":true,"screen":"map","budget":1177,"loadedBudget":1177,"hp":84,"loadedHp":84,"act":0}
+道中变身: {"ok":true,"phase":"tiga","forced":true,"won":"won","rescueScreen":"rescue","maxHp":140,"hpAfterReturn":70,"afterScreen":"reward","secondReturn":false,"rescueUsed":true}
+最终战: {"screen":"battle","phase":"tiga","form":"multi","hp":280,"turns":4,"hand":4}
+形态: {"ok":true,"form":"sky","hand":["t_air_chop","t_form_power_2","t_lampart","t_air_chop"]}
+DASH界面: {"modeAfterSwitch":"dash_bird1_assist_melee","handAfterSwitch":["切割光线翼片"],"pending":"下一张攻击卡 +3（我们自己也要战斗）","codexBirdHasMelee":true,"codexShipHasFinalLaser":true}
+角色图鉴: {"gaia":"assets/art/ultra_gaia_agul.png","gaiaTitle":"盖亚奥特曼/阿古茹奥特曼","rosso":"assets/art/ultra_rosso_blu.png","ultraGomora":"assets/art/gomora.png","monsterGomora":"assets/art/gomora.png"}
+✔ 无运行时报错
+✔ 冒烟测试通过

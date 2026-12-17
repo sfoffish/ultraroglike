@@ -334,10 +334,29 @@ function ultraByNameLoose(db, name) {
   return null;
 }
 
+// 图鉴立绘解析（导出给测试用）：
+// 1) 双人条目优先用 ultraArts 中“完整双人名”的同框立绘（盖亚&阿古茹、罗索&布鲁、银河&维克特利）；
+// 2) 已实装模板用它的 art；
+// 3) 未实装但同名怪兽（如人间体条目“哥莫拉”）借用怪兽图鉴立绘。
+export function ultraCodexArt(db, id) {
+  const cfg = ultraByNameLoose(db, id) || {};
+  const arts = db.config.ultraArts || {};
+  const teamArt = String(id).includes('/') ? arts[id] || '' : '';
+  let enemyArt = '';
+  if (!cfg.name) {
+    for (const enemy of db.enemies?.values?.() || []) {
+      if (enemy.name === id && enemy.art) {
+        enemyArt = enemy.art;
+        break;
+      }
+    }
+  }
+  return { cfg, art: teamArt || cfg.art || arts[cfg.name || id] || enemyArt || '' };
+}
+
 function ultraDetail(app, id) {
   const db = app.db;
-  const cfg = ultraByNameLoose(db, id) || {};
-  const art = cfg.art || (db.config.ultraArts || {})[cfg.name || id] || '';
+  const { cfg, art } = ultraCodexArt(db, id);
   if (!cfg.name) {
     // 还没实装的奥特曼：有立绘就先展示立绘，别只给一句「制作中」
     return h(
@@ -364,11 +383,11 @@ function ultraDetail(app, id) {
     h(
       'div',
       { class: 'codex-hero' },
-      cfg.art ? heroArt(cfg.art, cfg.artFocus) : h('div', { class: 'codex-hero-glyph' }, '光'),
+      art ? heroArt(art, cfg.artFocus) : h('div', { class: 'codex-hero-glyph' }, '光'),
       h(
         'div',
         { class: 'codex-hero-info' },
-        h('div', { class: 'codex-hero-name' }, cfg.name || '奥特曼'),
+        h('div', { class: 'codex-hero-name' }, String(id).includes('/') ? id : cfg.name || '奥特曼'),
         h('div', { class: 'codex-hero-sub' }, '最终战的形态'),
         h('div', { class: 'codex-hero-desc' }, '机体坠毁或燃油耗尽后变身登场。生命、回合与暴击由人间体的体格 / 操纵 / 瞄准决定。')
       )

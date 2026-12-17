@@ -1,0 +1,90 @@
+﻿PASS  himeya_jun 正式配置仍 locked:true / enabled:false / 内容制作中 / 无 ultra
+PASS  chigusa_ren 正式配置仍 locked:true / enabled:false / 内容制作中 / 无 ultra
+PASS  正式 config 无 nexus 模板；ultraList 仍 8 个
+PASS  正式敌人没有任何 异生兽 标签（本轮只与 fixture 验证）
+PASS  正式事件未新增切斯特招募事件
+PASS  正式 6 张新卡 art 文件存在
+PASS  旧档缺 bondProgress / ultraHp 仍可加载
+PASS  旧档缺省 bondProgress = {}
+PASS  旧档缺省 ultraHp = null
+PASS  SAVE_VERSION 未升级（仍为 2）
+PASS  旧档加载后再往返保持空进度/空耐久
+PASS  新存档写出 bondProgress 字段
+PASS  新字段往返：ultraHp/bondProgress
+PASS  bondProgress 坏类型安全归一化
+PASS  真实切斯特 T4：燃油耗尽直接变身、不补给、不坠毁
+PASS  替身确为内存模板而非默认迪迦
+PASS  非最终战从 ultraHp 继承（min 上限）
+PASS  奥特曼阶段击败敌人→won
+PASS  finish 同步 ultraHp = 77
+PASS  存档往返保留 ultraHp=77
+PASS  下一场燃油耗尽接续变身并继承 77 耐久
+PASS  终极射线充能在变身时清除（不继承至奥特曼）
+PASS  himeya_jun/e3_final 变身时奈克瑟斯回满
+PASS  himeya_jun/e4_final 变身时奈克瑟斯回满
+PASS  chigusa_ren/e3_final 变身时奈克瑟斯回满
+PASS  chigusa_ren/e4_final 变身时奈克瑟斯回满
+PASS  机体阶段击败敌人→won 且未进入奥特曼
+PASS  T4 机体阶段胜利恢复 3% 奈克瑟斯最大耐久
+PASS  finish 重复调用不重复治疗
+PASS  ultraHp 未初始化（null）时 3% 治疗无收益且保持 null
+PASS  同次机体胜利：T4 3% + 海本普通 2% 按治疗前快照叠加
+PASS  finish 不代替 recordVictory 计数海本进阶
+PASS  海本进阶：第 1 胜计数=1，前两胜不治疗
+PASS  海本进阶：第 2 胜计数=2，前两胜不治疗
+PASS  海本进阶：第 3 胜计数=3，第 3 胜恢复 6%
+PASS  海本进阶计数跨存档保留：第 4 胜不重复治疗，计数=4
+PASS  千树怜·孤门进阶：奥特曼阶段胜利恢复 4%
+PASS  千树怜·孤门进阶：机体阶段胜利不触发 4%
+PASS  T4 燃油=1 攻击卡 7→8（四舍五入 +20%）、燃油=2 正常
+PASS  T4 增幅不作用于协战追加/非攻击卡上下文
+PASS  终极射线充能可打出
+PASS  充能获得状态并抽 2 张
+PASS  充能重复使用不叠层但仍抽 2 张
+PASS  充能跨回合保留（不衰减）
+PASS  终极射线射击有充能可打出
+PASS  有充能：伤害 55、消耗充能、非消耗
+PASS  无充能：终极射线射击伤害 30
+PASS  超级突入射击：20 伤害 +2 装甲破损 +1 失衡 +光明额外 2 炙蚀
+PASS  超级突入射击：无光明不施加炙蚀
+PASS  测试 fixture 异生兽标签已准备
+PASS  T1 致命命中击杀第一只异生兽后不转火追加、本次机会已消耗
+PASS  T1 同回合后续命中异生兽不再追加 5 火伤
+PASS  T1 命中非异生兽不消耗机会；随后首次命中异生兽 7+5=12
+PASS  T2 freeze 整类清除且先于能量/硬控限制判定
+PASS  T2 stun 整类清除且先于能量/硬控限制判定
+PASS  T2 petrify 整类清除且先于能量/硬控限制判定
+PASS  T2 paralyze 整类清除且先于能量/硬控限制判定
+PASS  T2 只清随机一种 debuff 的全部层数，buff/充能不受影响
+PASS  T3 抽牌后仅一张当前费用≥2 的攻击卡减 1 费
+PASS  T3 被选卡实际费用按当前费用 -1
+PASS  T3 未选中的低费攻击卡/技能卡没有被减费
+PASS  T3 减费仅本回合有效，下回合恢复原价
+PASS  T3 无合格卡不触发/不报错
+PASS  千树怜·野野宫：T2 成功清除弱化给 6 盾，低耐久 +25% → 共 8 盾（普通+进阶）
+PASS  千树怜·孤门普通：累计光明 4 回合 → 1 层能源状态
+PASS  千树怜·孤门进阶：奥特曼阶段胜利 4% 治疗（与普通同场同时生效）
+PASS  千树怜·西条普通：耐久<50% 时整次敌方攻击 10% 闪避成功
+PASS  千树怜·西条进阶：最后燃油回合 3 段命中回 3 耐久
+PASS  千树怜·吉良普通：每回合首次成功受 debuff 得 1 战术分析，第二次不叠加
+PASS  千树怜·吉良进阶：光明+2 种 debuff 多段攻击只追加一次 3 伤害且不递归
+PASS  千树怜·水原普通：pending=2 兑现也只给 1 层战术分析
+PASS  千树怜·水原普通：同一异生兽实例不重复触发
+PASS  千树怜·水原进阶：光明下 debuff-1（1→0 不施加，2→1），增益不变
+PASS  姬矢准·塞拉进阶：实际治疗 10 → 5 盾（floor 50%）
+PASS  姬矢准·塞拉普通：暴击累计 3 次跨形态（奥特曼阶段）得 1 战术分析
+PASS  姬矢准·孤门进阶：耐久<30% 回合开始获得力量/能源各 1
+PASS  姬矢准·孤门普通：累计 5 张光线攻击卡 → 1 回合光明（与进阶同时生效）
+PASS  姬矢准·西条进阶：每回合首次暴击得 8 盾
+PASS  姬矢准·西条普通：多段攻击全部未命中，锐视累计每回合最多 2 层
+PASS  姬矢准·吉良进阶：每回合首次命中带盾敌人该次无视 25% 护盾（40 盾吸收 30、突破 20）
+PASS  姬矢准·吉良普通：仅奥特曼阶段累计敌方命中 3 次 → 1 战术分析（机体阶段未计）
+PASS  休整节点存在于第 1 幕地图
+PASS  姬矢准·佐久田普通：进入休整节点恢复奈克瑟斯 5% 最大耐久
+PASS  姬矢准·佐久田进阶：整回合无 HP 损失，回合结束恢复 1%
+PASS  姬矢准·根来进阶：命中带力量敌人每卡 +5 且不吃盾、只触发一次
+PASS  姬矢准·根来普通：击杀 2 种新敌人 → 记录并 +15 经费
+PASS  姬矢准·根来普通：种类记录跨存档保留
+
+SUMMARY checks=87 passed=87 failed=0
+RESULT PASS: 独立验收全部通过

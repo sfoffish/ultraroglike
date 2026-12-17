@@ -1006,6 +1006,47 @@ async function main() {
     fail(`麦基二号图鉴未展示双形态协战与切换规则：${JSON.stringify(codexUi)}`);
   }
 
+  // 角色图鉴立绘：盖亚&阿古茹、罗索&布鲁、哥莫拉
+  const characterCodexUi = await evaluate(`(async () => {
+    const a = window.__app;
+    const read = () => ({
+      text: document.querySelector('.codex-detail-inner')?.textContent || '',
+      src: document.querySelector('.codex-hero-art')?.getAttribute('src') || '',
+      title: document.querySelector('.codex-hero-name')?.textContent || '',
+    });
+    a.openCodex();
+    a.codexTab = 'ultra';
+    a.codexSel = '盖亚奥特曼/阿古茹奥特曼';
+    a.render();
+    await new Promise((r) => setTimeout(r, 250));
+    const gaia = read();
+    a.codexSel = '罗索奥特曼/布鲁奥特曼';
+    a.render();
+    await new Promise((r) => setTimeout(r, 250));
+    const rosso = read();
+    a.codexSel = '哥莫拉';
+    a.render();
+    await new Promise((r) => setTimeout(r, 250));
+    const ultraGomora = read();
+    a.codexTab = 'monster';
+    a.codexSel = 'gomora';
+    a.render();
+    await new Promise((r) => setTimeout(r, 250));
+    const monsterGomora = read();
+    a.closeCodex();
+    return { gaia, rosso, ultraGomora, monsterGomora };
+  })()`);
+
+  if (
+    characterCodexUi.gaia.src !== 'assets/art/ultra_gaia_agul.png' ||
+    !characterCodexUi.gaia.title.includes('盖亚奥特曼/阿古茹奥特曼') ||
+    characterCodexUi.rosso.src !== 'assets/art/ultra_rosso_blu.png' ||
+    characterCodexUi.ultraGomora.src !== 'assets/art/gomora.png' ||
+    characterCodexUi.monsterGomora.src !== 'assets/art/gomora.png'
+  ) {
+    fail(`角色图鉴立绘接线不正确：${JSON.stringify(characterCodexUi)}`);
+  }
+
   // 8. 帮助
   await evaluate(`(() => { window.__app.showHelp(); return true; })()`);
   await wait(300);
@@ -1030,6 +1071,13 @@ async function main() {
     pending: kaitoUi.pending,
     codexBirdHasMelee: kaitoCodex.bird.includes('近战模式卡槽'),
     codexShipHasFinalLaser: kaitoCodex.ship.includes('最终极限激光炮'),
+  }));
+  console.log('角色图鉴:', JSON.stringify({
+    gaia: characterCodexUi.gaia.src,
+    gaiaTitle: characterCodexUi.gaia.title,
+    rosso: characterCodexUi.rosso.src,
+    ultraGomora: characterCodexUi.ultraGomora.src,
+    monsterGomora: characterCodexUi.monsterGomora.src,
   }));
 
   if (!domTest.played) fail('DOM 点击出牌失败');

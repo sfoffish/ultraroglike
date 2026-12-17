@@ -1,0 +1,4 @@
+﻿PASS assets/art/ultra_gaia_agul.png size=(200, 200) mode=RGB colors=60 bytes=37734 sha256=a85b16a0fb2a5b4e188c1f5956715a9bd934aa0fa2b491550316b77bcbaed7a1
+PASS assets/art/ultra_rosso_blu.png size=(200, 200) mode=RGB colors=60 bytes=42843 sha256=ca7b5f20897579c8820a8b313ca8fe0b2ca6126b15d7a08a8921c0f841cdc0d8
+PASS assets/art/gomora.png size=(154, 200) mode=RGB colors=40 bytes=24233 sha256=8be1479c930264ea5675a343a379ed634f18892fccba2c48b1db9747be46d91b
+RESULT PASS 3/3

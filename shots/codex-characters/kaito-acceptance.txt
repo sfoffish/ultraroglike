@@ -1,0 +1,37 @@
+﻿[GATE 说明] bondPool=6，maxBonds=6，开局上限 T1–T4=1/2/2/3；通用随机羁绊事件=["ruins"]
+OK   [A 数据契约：四机 / 八卡 / 六羁绊 / 当前锁定状态] 26/26
+OK   [B 飞鸟3号：两舷导弹 + 莱萨枪电击] 9/9
+OK   [C 飞鸟2号：切割射线翼刃 + 德林杰枪援护射击] 7/7
+OK   [D 飞鸟1号：默认/近战与模式切换] 21/21
+OK   [E 母舰：默认/攻击模式、最终极限激光炮] 25/25
+OK   [F 六组羁绊：普通①与进阶②逐条] 78/78
+OK   [G 叠加、同事件多项、无递归、阶段覆盖、普通+进阶同时生效] 14/14
+OK   [H 跨战斗 / 存档 / 每场与每回合状态边界] 7/7
+OK   [J 预览 vs 实际] 6/6
+OK   [K 已定口径边界（非缺陷，记录在案）] 1/1
+FAIL [GATE 正常玩法可达性] 0/4
+     ✗ GATE-1 人间体在正常玩法中可选（已解锁或可解锁）
+         {"locked":true,"enabled":false,"protagonistUnlocked":false,"unlock":"不可解锁"}
+     ✗ GATE-2 任何剧本可免费试用（canTrialHost，需要已实装 ultra 模板）
+         [["glory",false],["frontier",false],["five_stars",false],["peace",false],["omega_file",false],["earth_star",false]]
+     ✗ GATE-3 变身后使用真正的“麦克斯奥特曼”模板（而非迪迦回退）
+         {"ultraFor":"迪迦奥特曼","runUltra":"迪迦奥特曼","tigaName":"麦克斯奥特曼","tigaForm":"multi","forms":["multi","sky","power"],"hand":["t_chop","t_form_sky","t_punch","t_form_power"]}
+     ✗ GATE-4 六组羁绊均有专属招募事件（当前 0/6）
+         {"events":[],"randomBondEvents":["ruins"],"kaitoEventPool":[]}
+
+================ 汇总 ================
+ENGINE：194/194 通过，0 失败
+GATE    ：0/4 通过，4 失败（正常玩法可达性/待用户确认项）
+合计    ：194/198 通过，4 失败
+
+GATE 失败明细（非引擎规则错误，是当前交付状态与“正常玩法可用”之间的差距）：
+- GATE-1 人间体在正常玩法中可选（已解锁或可解锁）
+  {"locked":true,"enabled":false,"protagonistUnlocked":false,"unlock":"不可解锁"}
+- GATE-2 任何剧本可免费试用（canTrialHost，需要已实装 ultra 模板）
+  [["glory",false],["frontier",false],["five_stars",false],["peace",false],["omega_file",false],["earth_star",false]]
+- GATE-3 变身后使用真正的“麦克斯奥特曼”模板（而非迪迦回退）
+  {"ultraFor":"迪迦奥特曼","runUltra":"迪迦奥特曼","tigaName":"麦克斯奥特曼","tigaForm":"multi","forms":["multi","sky","power"],"hand":["t_chop","t_form_sky","t_punch","t_form_power"]}
+- GATE-4 六组羁绊均有专属招募事件（当前 0/6）
+  {"events":[],"randomBondEvents":["ruins"],"kaitoEventPool":[]}
+
+退出码：0（默认仅 ENGINE 失败阻断；GATE 为待确认项，加 --strict-gate 可升为阻断）
