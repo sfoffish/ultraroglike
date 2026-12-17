@@ -42,6 +42,7 @@
 - 实际效果：
   - 图鉴 → 奥特曼 → **盖亚奥特曼/阿古茹奥特曼**：由空白占位变为两人同框图；
   - 图鉴 → 奥特曼 → **罗索奥特曼/布鲁奥特曼**：旧两人图换成新图；
+  - 图鉴 → 奥特曼 → **银河奥特曼/维克特利奥特曼**：即用户确认的「二人并立」图 `assets/art/ultra_ginga_victory_duo.png`（原文件未改）；同一处双人名优先逻辑让它不再落到银河单人图 `ultra_ginga.png`，标题也显示完整双人名。截图 `ginga-victory.png`；
   - 图鉴 → 奥特曼 → **哥莫拉**：由空白占位变为哥莫拉图；
   - 图鉴 → 怪兽 → **哥莫拉**：旧暗绿同人风立绘换成用户提供的经典哥莫拉图；
   - 开局立绘（`menuHeroOptions`）里的「盖亚&阿古茹」「罗索&布鲁」同框选项共用上述文件，自动更新；其余单人/形态立绘未改动。
@@ -60,6 +61,7 @@
 - 证据截图（本目录）：
   - `before-gaia-agul.png`、`before-rosso-blu.png`、`before-ultra-gomora.png`、`before-monster-gomora.png`：改造前；
   - `gaia-agul.png`、`rosso-blu.png`、`ultra-gomora.png`、`monster-gomora.png`：改造后；
+  - `ginga-victory.png`：银河奥特曼/维克特利奥特曼条目（二人并立图 `ultra_ginga_victory_duo.png`）；
   - `menu-hero-gallery.png`、`menu-hero-gallery-rosso.png`：开局立绘里两处同框条目（以及同排旧单人图对比）；
   - `compare_characters.png`：左=源图裁切、中=最终 200/154 图、右=放进 146×186 图鉴框的预览；
   - `browser-smoke.txt`：含新增「角色图鉴」输出。

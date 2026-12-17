@@ -1024,6 +1024,10 @@ async function main() {
     a.render();
     await new Promise((r) => setTimeout(r, 250));
     const rosso = read();
+    a.codexSel = '银河奥特曼/维克特利奥特曼';
+    a.render();
+    await new Promise((r) => setTimeout(r, 250));
+    const gingaVictory = read();
     a.codexSel = '哥莫拉';
     a.render();
     await new Promise((r) => setTimeout(r, 250));
@@ -1034,13 +1038,15 @@ async function main() {
     await new Promise((r) => setTimeout(r, 250));
     const monsterGomora = read();
     a.closeCodex();
-    return { gaia, rosso, ultraGomora, monsterGomora };
+    return { gaia, rosso, gingaVictory, ultraGomora, monsterGomora };
   })()`);
 
   if (
     characterCodexUi.gaia.src !== 'assets/art/ultra_gaia_agul.png' ||
     !characterCodexUi.gaia.title.includes('盖亚奥特曼/阿古茹奥特曼') ||
     characterCodexUi.rosso.src !== 'assets/art/ultra_rosso_blu.png' ||
+    characterCodexUi.gingaVictory.src !== 'assets/art/ultra_ginga_victory_duo.png' ||
+    !characterCodexUi.gingaVictory.title.includes('银河奥特曼/维克特利奥特曼') ||
     characterCodexUi.ultraGomora.src !== 'assets/art/gomora.png' ||
     characterCodexUi.monsterGomora.src !== 'assets/art/gomora.png'
   ) {
@@ -1076,6 +1082,8 @@ async function main() {
     gaia: characterCodexUi.gaia.src,
     gaiaTitle: characterCodexUi.gaia.title,
     rosso: characterCodexUi.rosso.src,
+    gingaVictory: characterCodexUi.gingaVictory.src,
+    gingaTitle: characterCodexUi.gingaVictory.title,
     ultraGomora: characterCodexUi.ultraGomora.src,
     monsterGomora: characterCodexUi.monsterGomora.src,
   }));
