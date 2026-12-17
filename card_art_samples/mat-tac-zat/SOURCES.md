@@ -4,7 +4,7 @@
 - 角色：art-3（C 组，临时美术协作者）
 - 范围：只新增 13 张卡图（`assets/art/cards/<id>.png`）、自检对比表与总览、来源记录、本批自建脚本；不改 `data/**`、`js/**`、`tests/**`、共享文档、既有卡图、其他批次（GUTS / HAWK / XIO+SSSP）或他人脚本；未提交 Git。
 - 结论：**13 张全部完成，0 张 blocked**。全部 375×200、RGB PNG、精确 40 色。
-- 最高原则执行口径：**机体 / 载具 / 武器造型只来自官方图像**（官方透明渲染、官方商品图核对、官方剧照、官方道具抠图），**没有 AI 重绘、没有文生图机体、没有补全官方结构**。本批 **未使用任何 AI 生成背景/光效**：全部背景为程序合成纯背景，全部光束/火焰/弹幕/吊索/钩锁/护盾/波纹为程序合成演出；仅 2 张（`photon_beam`、`aerial_flip`）直接以官方剧照为画面基底。
+- 最高原则执行口径（除 2026-12-17 重做的 `laser_rocket` 外）：**机体 / 载具 / 武器造型只来自官方图像**（官方透明渲染、官方商品图核对、官方剧照、官方道具抠图），其余 12 张**没有 AI 重绘、没有文生图机体、没有补全官方结构**，**未使用任何 AI 生成背景/光效**（背景程序合成、光效程序合成演出；仅 `photon_beam`、`aerial_flip` 直接以官方剧照为画面基底）。**`laser_rocket` 于 2026-12-17 按用户“太难看了，重新做”要求重做：以官方透明渲染为基底经 Z-Image img2img 0.55 统一光影，背景改 Z-Image 纯背景，武器/爆炸仍为程序合成；详细、旧图备份与差异见 `card_art_samples/laser-rocket-redo/SOURCES.md` 与本文 §8。**
 
 ## 1. 最终资产（13 张）
 
@@ -13,7 +13,7 @@
 | 凝固汽油弹 | `napalm` | T1 杰罗号（`mat_jiro` / MAT Gyro） | マットジャイロ / MAT Gyro | `MAT_Gyro_Full.png`（官方透明渲染，379×259）、`MAT_Gyro.png`（官方设定画，697×381） |
 | 水流推进机动 | `water_jet` | T2 爱罗一号（`mat_airo1` / MAT Arrow 1） | マットアロー1号 / MAT Arrow 1 | `MAT-ARROW1.png`（官方透明渲染，907×516）、`MAT_Arrow_1_2009.png`（官方道具模型照） |
 | 加装弹头 | `warhead` | T3 宇宙爱罗号（`mat_airo_space` / Space Arrow） | スペースアロー / Space Arrow | `SPACE-ARROW.png`（官方透明渲染，604×441）、`SPACE-ARROW-1.png`（官方设定页） |
-| 激光炮火箭 | `laser_rocket` | T4 爱罗二号（`mat_airo2` / MAT Arrow 2） | マットアロー2号 / MAT Arrow 2 | `MAT-ARROW-2.png`（官方透明渲染，780×541）、`MAT_Arrow_2_HD_003.png`（官方剧照） |
+| 激光炮火箭 | `laser_rocket` | T4 爱罗二号（`mat_airo2` / MAT Arrow 2） | マットアロー2号 / MAT Arrow 2 | `MAT-ARROW-2.png`（官方透明渲染，780×541）、`MAT_Arrow_2_HD_003.png`（官方剧照）；**2026-12-17 重做，见 §8** |
 | 红色闪光炮 | `red_flash` | T1 防卫军战机（`tac_fighter` / TDF Fighter） | 地球防衛軍戦闘機 F-4 Phantom II 编队 | `F-4.png`（官方剧照，1614×1200）、`Terrestrial_Defense_Force_Fighter.png`（官方剧照） |
 | 特殊激光 | `special_laser` | T2 TAC 爱罗号（`tac_airo` / TAC Arrow） | タックアロー / TAC Arrow | `TAC_Arrow.png`（官方透明渲染，1440×930）、`TAC_Arrow_TV_04.png`（官方剧照） |
 | 超音速飞行 | `supersonic` | T3 宇宙号（`tac_space` / TAC Space） | タックスペース / TAC Space | `TAC_Space.png`（官方透明渲染，1428×860）、`TAC_Space_Missile.png`（官方剧照） |
@@ -137,7 +137,7 @@
    - `napalm`：机腹 4 道凝固汽油火流 + 地面火池 + 橙白火焰 + 黄绿毒烟光 + 余烬（对应火力 + 3 层炙蚀）。
    - `water_jet`：机腹/机首 3 道高压水柱 + 海面浪花 + 两圈蓝色水幕护盾环 + 速度线（对应 12 护盾 + 速度 +2）。
    - `warhead`：左侧橙（燃烧）/青（冷冻）/紫（电击）三枚弹头能量核心 + 能量连线/小电弧 + 装填环（对应三种弹头加装）。
-   - `laser_rocket`：机首两道蓝白激光（光线 12）+ 机翼下三枚橙白火箭尾焰与命中爆点（火力 8）。
+   - `laser_rocket`：旧版为机首两道蓝白激光 + 机翼下三枚橙白火箭尾焰与命中爆点；**新版（2026-12-17 重做）为左右翼下两处发射点 → 左下两道青白激光（细芯 + 蓝辉光）、三枚带白灰弹体/红鼻锥的火箭 + 橙白尾焰、三处橙黄白命中爆炸（光线 12 + 火力 8）**，详见 §8。
    - `red_flash`：4 架 F-4 机首齐射红色/红白闪光束与红色冲击辉光（对应 10 光线 + 条件装甲破损）。
    - `special_laser`：机首 + 炮舱两道青白特殊激光 + 穿透命中爆点 + TAC 红粉电弧（对应 14 光线 / 无视护盾）。
    - `supersonic`：机首激波环、音爆锥光、左侧速度线、引擎暖光（对应速度 +3 / 下一张多段不衰减）。
@@ -147,7 +147,7 @@
    - `heat_ray`：机首橙红热能光束 + 火焰弧 + 命中爆环 + 带绿意的炙蚀烟雾（对应 18 光线 + 炙蚀 +50%）。
    - `box_missile`：两波共 4 枚「箱型」发光弹体（几何发光块 + 橙白尾迹）+ 4 处落点爆光（对应 9×2；弹体为简化演出）。
    - `grapple`：机腹钩锁缆绳 + 三爪钩 + 落点爆光/失衡旋纹 + 机体六边形护盾环（对应 8 物理 + 失衡 2 回合 + 6 护盾）。
-6. **降采样与量化**：1500×800 母版 → 375×200（BOX）→ Color 1.12 / Contrast 1.06 → MEDIANCUT 量化 40 色 → RGB PNG 存 `assets/art/cards/<id>.png`。母版 `card_<id>_master.png` 仅作开发期中间稿，已清理。
+6. **降采样与量化**：1500×800 母版 → 375×200（BOX）→ Color 1.12 / Contrast 1.06 → MEDIANCUT 量化 40 色 → RGB PNG 存 `assets/art/cards/<id>.png`。母版 `card_<id>_master.png` 仅作开发期中间稿，已清理。例外：`laser_rocket` 重做使用 1536×832 母版（Color 1.08 / Contrast 1.06 / 40 色），见 §8。
 
 ## 5. 自检结果
 
@@ -158,7 +158,7 @@
 | `napalm` | 375×200 | RGB | 40 | 30167 | `d59c69743d3b8112` |
 | `water_jet` | 375×200 | RGB | 40 | 28744 | `68263f200df96602` |
 | `warhead` | 375×200 | RGB | 40 | 32032 | `f2eba24f9479db0e` |
-| `laser_rocket` | 375×200 | RGB | 40 | 24727 | `c9d2507948df5159` |
+| `laser_rocket`（重做后） | 375×200 | RGB | 40 | 61273 | `a87517978afc8588` |
 | `red_flash` | 375×200 | RGB | 40 | 19498 | `1689fbebd31b585a` |
 | `special_laser` | 375×200 | RGB | 40 | 24766 | `603f737bf59987bc` |
 | `supersonic` | 375×200 | RGB | 40 | 33376 | `bcb4b834e46b9be6` |
@@ -176,7 +176,7 @@
 - `napalm`：与 `MAT_Gyro_Full.png` 一致——双大型涵道风扇 + 后部小型风扇、白/红/蓝涂装、圆鼻座舱；无重绘。58px 下大风扇轮廓 + 底部火海可辨。
 - `water_jet`：与 `MAT-ARROW1.png` 一致——红白单座 VTOL、双垂尾+平尾、长机首；58px 下红白机身与蓝色水雾可辨。
 - `warhead`：与 `SPACE-ARROW.png` 一致——红白箭头形宇宙机、后部双“眼”喷口、两翼圆形标志；58px 下三色能量核 + 机体可辨。
-- `laser_rocket`：与 `MAT-ARROW-2.png` 一致——半圆形主翼、单发大尾喷口、红色条带；58px 下白红机体 + 左下光束/火光可辨。
+- `laser_rocket`：重做后仍与 `MAT-ARROW-2.png` 同一机体——半圆形主翼、方框尾架、单发大尾喷口、红白条带（经 img2img 重绘表面质感，见 §8）；58px 下白红机体、双青白激光与左下三处橙白爆点/火箭尾焰可辨。旧图（`c9d25079…`）备份在 `card_art_samples/laser-rocket-redo/legacy_laser_rocket.png`。
 - `red_flash`：与 `F-4.png` 同一批 4 架 F-4（双座/单座、白色机身、红条、深色垂尾、下单翼）；58px 下 4 架深色战机 + 红白光束可辨。
 - `special_laser`：与 `TAC_Arrow.png` 一致——红白双尾撑、双发动机舱、下弯机首；58px 下红白机体 + 青白激光可辨。
 - `supersonic`：与 `TAC_Space.png` 一致——橙红/灰白、双发、长弯机首、宽三角翼；58px 下机体 + 机首激波环可辨。
@@ -216,4 +216,15 @@
   - 最终卡图 13 张：`assets/art/cards/<id>.png`；
   - 自检：`card_art_samples/mat-tac-zat/compare_<id>.png` × 13、`batch_contact_sheet.png`、本 `SOURCES.md`；
   - 脚本：`tools/cardart-mat-tac-zat.py`、`tools/cardart-mat-tac-zat-procbg.py`、`tools/cardart-mat-tac-zat-sheets.py`（可复核；参考图已按项目规则清理，重新生成需按本文件 URL 重新下载参考图）。
-- 未删除/未改动：既有 11 张卡图、C 组第一波 8 张、`assets/art/**` 其他文件、`assets/art_hd/**`、`assets/raw/` 其他既有中间稿、`assets/ref/` 其他批次（`cardart-guts`、`cardart-hawk` 等）、`data/**`、`js/**`、`tests/**`、共享文档、他人脚本与卡图。未提交 Git。
+- 未删除/未改动：既有 11 张卡图、C 组第一波 8 张、`assets/art/**` 其他文件、`assets/art_hd/**`、`assets/raw/` 其他既有中间稿、`assets/ref/` 其他批次（`cardart-guts`、`cardart-hawk` 等）、`data/**`、`js/**`、`tests/**`、共享文档、他人脚本与卡图。未提交 Git。（2026-12-17 用户要求重做 `laser_rocket` 是唯一后续例外：只替换该卡图与对应 compare；旧图/旧 compare 备份在 `card_art_samples/laser-rocket-redo/`。）
+
+## 8. 2026-12-17 重做记录：`laser_rocket`
+
+用户反馈旧版“太难看了”，要求重做。详细来源、prompt、哈希与逐阶段对比见 **`card_art_samples/laser-rocket-redo/SOURCES.md`**，此处只列变更点：
+
+- 旧文件：`assets/art/cards/laser_rocket.png`（sha256 `c9d2507948df5159c544cb9dcf5b30523a27b9b3c06347c96c2b23d27c190ca9`，375×200 / 40 色 / 24727 bytes）→ 备份 `card_art_samples/laser-rocket-redo/legacy_laser_rocket.png`；旧 compare 备份 `legacy_compare_laser_rocket.png`。
+- 新文件：`assets/art/cards/laser_rocket.png`（sha256 `a87517978afc8588098d83209d043d926c28433fabe458c0aa3816034cbeda54`，375×200 / RGB / 40 色 / 61273 bytes）。
+- 流程：Z-Image 纯背景（风暴海夜，`assets/raw/laser_rocket_bg_a.png`）→ 官方 `MAT-ARROW-2.png` 透明渲染等比 800 宽 / 旋转 4° 贴入（`tools/cardart-laser-rocket-redo/make-base.py`）→ Z-Image img2img（denoise 0.55，8 steps，seed 20261217；`img2img.mjs`）统一云层/光影/机体质感 → 程序合成双激光、三枚火箭与爆炸（`effects.py`）→ 1536×832 母版 → 375×200 / 40 色。
+- 弃用的纯文生图草稿：`laser_rocket_full_a.png`（sha256 `279bb5d2…`；`card_art_samples/laser-rocket-redo/rejected_text2img_generic_jet.jpg`）——生成的是普通双垂尾战机而非 MAT Arrow 2，未采用。
+- 诚实披露：新版对官方机体使用了 img2img 重绘（舱盖/面板/红条边缘有变化，不是纯官方像素）；半圆翼、方框尾架、红白涂装与整体轮廓以官方透明渲染为基底，未用纯文生图另造机体；背景为 Z-Image 生成（非官方场景），火箭弹体/激光/爆炸为程序合成演出，非官方武器设定。其余 12 张卡图未变。
+- 重下参考图（原临时目录清理后）：`assets/ref/cardart-mat-tac-zat/MAT-ARROW-2.png`、`MAT_Arrow_2_HD_003.png`（实为 WebP；`assets/ref` 不入库）。脚本与证据：`tools/cardart-laser-rocket-redo/`、`card_art_samples/laser-rocket-redo/`、`shots/laser-rocket-redo/`。

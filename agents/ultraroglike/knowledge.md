@@ -1,6 +1,6 @@
 # 项目知识库（归档版）
 
-最后更新：2026-12-17（东马快斗 / DASH：四阶机体、8 张专属/替换卡、6 组普通+进阶羁绊与卡图，角色仍锁定；此前：姬矢准 / 千树怜四阶切斯特、矢的猛 / 爱迪、高山我梦 XIG、阿米巴侵蚀、银色雄鹰、在途 R-1 导弹、异生兽词条）。
+最后更新：2026-12-17（角色图鉴：盖亚&阿古茹、罗索&布鲁、哥莫拉立绘；`laser_rocket` 卡图重做为 Z-Image img2img + 程序光效；东马快斗 / DASH：四阶机体、8 张专属/替换卡、6 组普通+进阶羁绊与卡图，角色仍锁定；此前：姬矢准 / 千树怜四阶切斯特、矢的猛 / 爱迪、高山我梦 XIG、阿米巴侵蚀、银色雄鹰、在途 R-1 导弹、异生兽词条）。
 
 ## 1. 战斗流程
 
@@ -405,6 +405,7 @@
 - 验收：QA ART-QF5 最终全量验收通过“美术通过、**75/75 完成**（64 新 + 11 既有）、0 blocked”；门禁 `mech-special-art-check.py --final` **exit 0 / complete=true / existing=75 / pending=0**；回归 engine 407/407、engine+update+scenario 437/437、backup 15/15、daily 8/8、chester-data-check 299/299、`tests/browser-smoke.mjs` 通过；128/128 卡图 HTTP 200。证据：`shots/art-specials/final/ART-QF5-final-report.md`、`full-inventory.md`、`mech-special-art-final.txt`、`ART-QF5-*.txt`。
 - 已知旧问题（只记录，未修改）：`delac_cannon` 卡名“德拉克炮”与官方归属/GUTS Wing 2 的德克萨斯光束不符；`assets/art_hd/sperio.png` 旧立绘与官方 SGM-09 不符（新卡 `spark_cannon` 用官方商品照）；`yagdrasil` 与官方 Artdessei 命名差异；Hawk 一号改/三号改无独立官方造型；`dist/` 未重建。
 - 2026-12-17 东马快斗 / DASH 追加 8 张卡图（`dash_broadside_missiles`、`dash_ray_wingblade`、`dash_melee_switch`、`dash_energy_burst`、`dash_cutting_blade`、`dash_attack_switch`、`dash_ragnarok_missile`、`dash_final_laser`）：机体像素取自 Bandai 2005「ダッシュマシンシリーズ」官方可变形玩具商品图（飞鸟 1/2/3 号、母舰；只抠图 / 等比缩放 / 统一色调与轮廓光，**未重绘、未改造型**），武器光效 / 导弹弹体 / 翼刃 / 背景为程序合成或 Z-Image 纯背景；证据 `card_art_samples/kaito/SOURCES.md`、8 张 `compare_dash_*.png`、`batch_contact_sheet.png`，工具 `tools/kaito-card-{art,sheets}.py`、`tools/kaito-card-bg.mjs`。未核实点（如实披露）：参考基准是官方商品图而非剧中道具 / 设定画扫描；翼刃形状/配色、能量波、导弹枚数/弹体、激光炮发射口/颜色等为卡面演出假设；`dash_energy_burst` 对应官方「ブレイクショット」为推断。门禁 `mech-special-art-check.py --final --baseline-manifest shots/art-specials/baseline-manifest.json` 现为 **83/83、existing=83、pending=0、0 blocked、RESULT PASS**；既有 11 张基线哈希未变。全仓 `cards.json.art` 136 / `assets/art/cards` 136 PNG。
+- 2026-12-17 `laser_rocket`（激光炮火箭）按用户“太难看了，重新做”重做：旧版官方透明渲染直接贴程序背景 + 宽白激光，改为 **官方 MAT-ARROW-2.png 透明渲染 → Z-Image 纯风暴海夜背景 → img2img denoise 0.55 统一云层/光影/机体质感 → 程序合成两束青白激光 + 三枚火箭（白灰弹体/红鼻锥/尾焰）+ 三处橙黄白爆炸 → 1536×832 母版 → 375×200 / 40 色**。新图 sha256 `a87517978afc8588…`、61273 bytes；旧图 `c9d25079…` 备份 `card_art_samples/laser-rocket-redo/legacy_laser_rocket.png`。**如实披露**：新版对官方机体用了 img2img（表面细节/红条边缘被重绘，不是逐像素官方原图），纯文生图草稿（普通双垂尾战机，非 MAT Arrow 2）被弃用；背景为 Z-Image 生成，武器/爆炸为程序合成。证据 `card_art_samples/laser-rocket-redo/SOURCES.md`、`compare_laser_rocket.png`、旧版对比表、`shots/laser-rocket-redo/`（含 battle 手牌截图 `ui-battle-hand.png`）；工具 `tools/cardart-laser-rocket-redo/{make-base.py,img2img.mjs,effects.py,make-sheet.py}`。门禁仍 **83/83、existing=83、pending=0、BASELINE mismatch 空、RESULT PASS**；核心 454/454、浏览器冒烟通过。
 
 ## 7. UI 与移动端
 

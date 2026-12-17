@@ -1,0 +1,4 @@
+PASS laser_rocket size=(375, 200) mode=RGB colors=40 alpha=False bytes=61273 sha256=a87517978afc8588098d83209d043d926c28433fabe458c0aa3816034cbeda54
+legacy sha256=c9d2507948df5159c544cb9dcf5b30523a27b9b3c06347c96c2b23d27c190ca9
+master size=(1536, 832) sha256=6b75107a123e66cf8c8cc7f7c985fe9e614e3126cbb6f0d7da8f448f35966293
+RESULT PASS 1/1
