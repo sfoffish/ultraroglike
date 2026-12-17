@@ -299,7 +299,7 @@ PASS  同名人物 孤门一辉 在两人配置中使用独立 ID 与独立效�
 PASS  同名人物 西条凪 在两人配置中使用独立 ID 与独立效果
 PASS  同名人物 吉良泽优 在两人配置中使用独立 ID 与独立效果
 PASS  既有羁绊除文案外功能字段未被改动
-INFO  既有羁绊 WIP 文案改动（保留，不判失败）6 条：rena, shinjoh, iruma, munakata, horii, yazumi
+INFO  既有羁绊 WIP 文案改动（保留，不判失败）7 条：rena, shinjoh, iruma, munakata, horii, yazumi, yoshii
 PASS  无新增切斯特招募事件引用新羁绊（本轮不新增事件）
 
 SUMMARY checks=299 passed=299 failed=0

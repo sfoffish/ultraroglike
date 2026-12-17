@@ -3667,14 +3667,14 @@ export class Battle {
     if (this.burstActive(this.v)) { d *= 2; src.push('爆发'); }
     // 奇迹之人：第七回合伤害翻倍
     if (this.passives.miracleMan && this.turn === 7) { d *= 2; src.push('奇迹之人'); }
-    // 吉井玲子·人类不是为了等待死亡而存在的：耐久低于 30% 时，攻击卡伤害 +10%
+    // 吉井玲子·人类不是为了等待死亡而存在的：耐久低于 30% 时，攻击卡伤害 +20%
     if (
       this.run.hasBond('yoshii') &&
       this.attackCardDamageContext &&
       this.v.maxHp > 0 &&
       this.v.hp * 10 < this.v.maxHp * 3
     ) {
-      d = Math.round(d * 1.1);
+      d = Math.round(d * 1.2);
       src.push('人类不是为了等待死亡而存在的');
     }
     // 夜袭队 T4·加油！：机体剩余燃油为 1 时，机体阶段攻击卡伤害 +20%。
@@ -3780,7 +3780,7 @@ export class Battle {
       this.tiga.maxHp > 0 &&
       this.tiga.hp * 10 < this.tiga.maxHp * 3
     ) {
-      d = Math.round(d * 1.1);
+      d = Math.round(d * 1.2);
       src.push('人类不是为了等待死亡而存在的');
     }
     if (this.tiga.statuses.weak) d = Math.floor(d * 0.75);
@@ -5278,15 +5278,15 @@ export class Battle {
         this.dealDamage(target, 4, { bond: true, type: 'physical', sources: ['为了保护自己所栖身的星球'] });
       }
     }
-    // 吉井玲子·只要我们永远不放弃努力：连续 3 个自身回合用过攻击卡，获得 1 层力量
+    // 吉井玲子·只要我们永远不放弃努力：连续 3 个自身回合用过攻击卡，获得 2 层力量
     if (this.run.hasBond('yoshii') && this.hasAbility('yoshii')) {
       if (this.usedAttackCardThisTurn) {
         this.xigYoshiiAttackTurnStreak += 1;
         if (this.xigYoshiiAttackTurnStreak >= 3) {
           this.xigYoshiiAttackTurnStreak = 0;
-          this.addStatus(actor, 'strength', 1);
+          this.addStatus(actor, 'strength', 2);
           this.fx.push({ kind: 'bond', name: '只要我们永远不放弃努力' });
-          this.logMsg('「只要我们永远不放弃努力」：连续 3 个自身回合使用攻击卡，力量 +1');
+          this.logMsg('「只要我们永远不放弃努力」：连续 3 个自身回合使用攻击卡，力量 +2');
         }
       } else {
         this.xigYoshiiAttackTurnStreak = 0;

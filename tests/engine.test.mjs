@@ -9421,6 +9421,9 @@ test('高山我梦：六位专属羁绊、六个招募事件与修改后的说�
   assert.equal(byId.get('nunaki').abilityName, '为了保护自己所栖身的星球');
   assert.equal(byId.get('daniel').abilityName, '剩下的交给我们');
   assert.equal(byId.get('yoshii').abilityName, '只要我们永远不放弃努力');
+  assert.match(byId.get('yoshii').desc, /提高 20%/);
+  assert.doesNotMatch(byId.get('yoshii').desc, /提高 10%/);
+  assert.match(byId.get('yoshii').abilityDesc, /获得 2 层力量/);
   assert.match(byId.get('daniel').abilityDesc, /到达 4 层时，消耗 3 层/);
   assert.match(byId.get('nunaki').abilityDesc, /宇宙/);
   const events = db.eventList.filter((e) => e.protagonist === 'takayama_fujimiya' && e.bond);
@@ -9828,7 +9831,7 @@ test('丹尼尔：成功减益计数 / 战术分析 4 层消耗 3 层获得光�
   assert.equal(b.v.statuses.light, 1, '获得 1 回合光明');
 });
 
-test('吉井玲子：低耐久攻击卡伤害 +10% / 连续 3 回合攻击卡获得力量', () => {
+test('吉井玲子：低耐久攻击卡伤害 +20% / 连续 3 回合攻击卡获得 2 层力量', () => {
   const { b } = newBattle(9220, {
     protagonist: 'takayama_fujimiya',
     mechId: 'xig_swordfish',
@@ -9840,14 +9843,14 @@ test('吉井玲子：低耐久攻击卡伤害 +10% / 连续 3 回合攻击卡获
   b.v.block = 0;
   b.v.statuses = {};
   b.attackCardDamageContext = true;
-  assert.equal(b.vehicleDamage(100, e, 'physical'), 110, '耐久低于 30% 时攻击卡伤害 +10%');
+  assert.equal(b.vehicleDamage(100, e, 'physical'), 120, '耐久低于 30% 时攻击卡伤害 +20%');
   b.attackCardDamageContext = false;
   assert.equal(b.vehicleDamage(100, e, 'physical'), 100, '非攻击卡伤害不受影响');
 
   const e2 = xigFoe(b, { hp: 1000 });
   b.v.hp = 20;
   b.attackCardDamageContext = true;
-  assert.equal(b.vehicleDamage(100, e2, 'light'), 110);
+  assert.equal(b.vehicleDamage(100, e2, 'light'), 120);
   b.attackCardDamageContext = false;
 
   const adv = newBattle(9221, {
@@ -9863,10 +9866,34 @@ test('吉井玲子：低耐久攻击卡伤害 +10% / 连续 3 回合攻击卡获
   adv.b.applyXigEndTurnBonds();
   adv.b.applyXigEndTurnBonds();
   assert.equal(adv.b.xigYoshiiAttackTurnStreak, 0);
-  assert.equal(adv.b.v.statuses.strength, 1, '连续 3 个自身回合使用攻击卡，力量 +1');
+  assert.equal(adv.b.v.statuses.strength, 2, '连续 3 个自身回合使用攻击卡，力量 +2');
   adv.b.usedAttackCardThisTurn = false;
   adv.b.applyXigEndTurnBonds();
   assert.equal(adv.b.xigYoshiiAttackTurnStreak, 0, '中断则清零');
+
+  // 奥特曼阶段同样为 +20% / +2 力量（覆盖 tigaAttack 与 applyXigEndTurnBonds 两处）
+  const tiga = newBattle(9222, {
+    protagonist: 'takayama_fujimiya',
+    mechId: 'xig_swordfish',
+    bonds: ['yoshii'],
+    passives: [],
+  });
+  tiga.b.transform();
+  tiga.run.bondAbilities.push('yoshii');
+  tiga.b.tiga.hp = 10;
+  tiga.b.tiga.statuses = {};
+  tiga.b.attackCardDamageContext = true;
+  let tigaDealt = 0;
+  tiga.b.dealDamage = (_target, amount) => {
+    tigaDealt = amount;
+  };
+  tiga.b.tigaAttack({ uid: 'yoshii-target', name: '靶子', def: 0, tags: [], statuses: {}, block: 0, hp: 100, maxHp: 100, alive: true }, 100, 'physical');
+  assert.equal(tigaDealt, 120, '奥特曼阶段耐久低于 30% 时攻击卡伤害同样 +20%');
+  tiga.b.usedAttackCardThisTurn = true;
+  tiga.b.applyXigEndTurnBonds();
+  tiga.b.applyXigEndTurnBonds();
+  tiga.b.applyXigEndTurnBonds();
+  assert.equal(tiga.b.tiga.statuses.strength, 2, '奥特曼阶段连续 3 回合使用攻击卡获得 2 层力量');
 });
 
 test('异生兽：新词条定义与随机增益词池', () => {
