@@ -7,6 +7,18 @@ function pips(level, max) {
   return wrap;
 }
 
+// 当前模式（飞鸟1号 / 母舰的协战名称相同，需要补一个模式标签才看得出当前是哪套）
+function assistModeLabel(run) {
+  const mech = run.mech;
+  if (mech?.id === 'dash_bird1') return run.dashBird1Form === 'melee' ? mech.altModeName || '近战模式' : '默认模式';
+  if (mech?.id === 'dash_mothership') {
+    return run.dashMothershipForm === 'attack' ? mech.altModeName || '攻击模式' : '默认模式';
+  }
+  if (mech?.id === 'ugm_silver_eagle' && run.silverEagleForm === 'separated') return '分离';
+  if (mech?.id === 'mac_2' && run.mac2Form === 'separated') return '分离';
+  return '';
+}
+
 function row(app, kind, key, name, sub, effect, next) {
   const run = app.run;
   const cfg = kind === 'vehicle' ? app.db.config.vehicle : app.db.config.human;
@@ -89,6 +101,8 @@ export function upgradeScreen(app) {
   const hc = app.db.config.human;
   const fuelBond = run.bondBonus('fuel');
   const L = run.labels || { mech: '机体', fuel: '燃油', firepower: '火力' };
+  const currentAssist = run.currentAssist;
+  const currentAssistMode = currentAssist ? assistModeLabel(run) : '';
 
   const vehicleRows = [
     row(app, 'vehicle', 'fuel', L.fuel, '每级 +1 回合续航',
@@ -141,7 +155,15 @@ export function upgradeScreen(app) {
             : h('div', { class: 'upgrade-art mech-glyph' }, run.mech?.glyph || '机'),
           h('div', { class: 'upgrade-head' },
             h('h3', {}, run.mechName),
-            h('span', { class: 'sub' }, run.currentAssist ? `协战 · ${run.currentAssist.name}` : fuelBond ? `${L.fuel} +${fuelBond}（羁绊）` : 'GUTS 主力机')
+            h(
+              'span',
+              { class: 'sub', title: currentAssist?.desc || null },
+              currentAssist
+                ? `协战 · ${currentAssist.name}${currentAssistMode ? `（${currentAssistMode}）` : ''}`
+                : fuelBond
+                  ? `${L.fuel} +${fuelBond}（羁绊）`
+                  : 'GUTS 主力机'
+            )
           ),
           ...vehicleRows
         ),

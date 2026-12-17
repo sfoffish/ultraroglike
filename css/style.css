@@ -484,6 +484,9 @@ code, pre { font-family: "Cascadia Code", Consolas, monospace; }
 .warhead-modes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .warhead-modes .btn { flex: 1 1 0; min-width: 0; padding: 5px 4px; font-size: 10px; white-space: nowrap; }
 .assist-extra .hint { margin-top: 6px; font-size: 10px; line-height: 1.5; }
+.assist-extra .assist-pending { color: var(--gold-soft); margin-top: 4px; line-height: 1.35; }
+.assist-extra.assist-dash .hint { font-size: 9.5px; letter-spacing: 0.2px; }
+.assist-extra.assist-dash .assist-pending { font-size: 9px; letter-spacing: 0; }
 .charge-pips { display: flex; gap: 4px; margin-top: 8px; }
 .charge-pips i { flex: 1; height: 6px; border-radius: 3px; background: rgba(111, 195, 217, 0.16); }
 .charge-pips i.on { background: linear-gradient(90deg, #bfe8f4, #4f9fbf); }
@@ -2704,6 +2707,8 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   .player-col .fighter .fuel-block { margin-top: 2px !important; }
   .player-col .fighter .fuel-head { display: none !important; }
   .player-col .fighter .fuel-gauge { height: 4px; margin-top: 0; }
+  /* 小屏机体面板固定 68px 并裁切：DASH 协战只露出模式 / 触发状态一行，避免把提示文字切一半 */
+  .assist-extra.assist-dash .hint { display: none; }
 }
 
 @media (max-width: 900px) {

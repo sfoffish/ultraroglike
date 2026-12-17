@@ -1,0 +1,113 @@
+﻿东马快斗 / DASH 同阶实战对比（每战 24 个种子；seed0=8100；机体阶段口径）
+对比线：飞燕(daigo) / MAT(go_hideki) / MAC(ohtori_gen) / UGM(yamato_takeshi) / XIG(takayama_fujimiya) / DASH(toma_kaito)
+注：MAC(ohtori_gen) 现无羁绊（bonds.json 0 条），FULL 口径下 MAC 只有五项被动；另列“除 MAC 四线”均值避免把 0 羁绊与 6 羁绊混比。
+纵向对比：所有阶次均使用 T3 遭遇组（e2_flame_king, e2_elite_dark_zoga, e2_boss, e3_swarm_spawn, e3_spawn, e3_elite_priest）
+
+=== BASE：仅机体+卡组+协战（无被动/羁绊/强化） ===
+阶次  时段   遭遇数  机体线  胜率    平均剩余耐久%  强变/坠机率  均回合  均出牌
+T1    6战  飞燕      17.4%     5.5%        82.6%       13.6   21.2
+T1    6战  MAT     38.2%    15.3%        61.8%       12.8   22.8
+T1    6战  MAC     15.3%     4.7%        84.7%       10.9   17.0
+T1    6战  UGM     10.4%     1.7%        89.6%        8.4   17.6
+T1    6战  XIG     17.4%     8.6%        82.6%       13.0   20.5
+T1*   6战  DASH    20.1%     9.4%        79.9%       13.2   21.1
+  T1 DASH vs 五线均值：胜率 20.1% vs 19.7%（差 0.4pp；最高 38.2%）；均耐久 9.4% vs 7.2%（最高 15.3%）
+  T1 逐遭遇：飞燕 flame_king 0/24,elite_dark_zoga 0/24,boss 3/24,swarm_spawn 0/24,spawn 22/24,elite_priest 0/24 | MAT flame_king 3/24,elite_dark_zoga 0/24,boss 11/24,swarm_spawn 8/24,spawn 24/24,elite_priest 9/24 | MAC flame_king 0/24,elite_dark_zoga 0/24,boss 0/24,swarm_spawn 0/24,spawn 22/24,elite_priest 0/24 | UGM flame_king 0/24,elite_dark_zoga 0/24,boss 0/24,swarm_spawn 0/24,spawn 15/24,elite_priest 0/24 | XIG flame_king 0/24,elite_dark_zoga 0/24,boss 1/24,swarm_spawn 0/24,spawn 24/24,elite_priest 0/24 | DASH flame_king 0/24,elite_dark_zoga 0/24,boss 5/24,swarm_spawn 0/24,spawn 24/24,elite_priest 0/24
+T2    6战  飞燕      47.2%    18.3%        52.8%       13.9   23.0
+T2    6战  MAT     42.4%    14.2%        57.6%       17.5   28.9
+T2    6战  MAC     17.4%     7.6%        82.6%       13.0   21.9
+T2    6战  UGM     23.6%     8.3%        76.4%       14.8   24.4
+T2    6战  XIG     29.9%    14.1%        70.1%       14.0   22.2
+T2*   6战  DASH    52.1%    22.3%        47.9%       12.6   20.3
+  T2 DASH vs 五线均值：胜率 52.1% vs 32.1%（差 20.0pp；最高 47.2%）；均耐久 22.3% vs 12.5%（最高 18.3%）
+  T2 逐遭遇：飞燕 flame_king 8/24,elite_dark_zoga 0/24,boss 14/24,swarm_spawn 12/24,spawn 24/24,elite_priest 10/24 | MAT flame_king 7/24,elite_dark_zoga 0/24,boss 11/24,swarm_spawn 5/24,spawn 24/24,elite_priest 14/24 | MAC flame_king 0/24,elite_dark_zoga 0/24,boss 3/24,swarm_spawn 0/24,spawn 22/24,elite_priest 0/24 | UGM flame_king 0/24,elite_dark_zoga 0/24,boss 10/24,swarm_spawn 0/24,spawn 24/24,elite_priest 0/24 | XIG flame_king 3/24,elite_dark_zoga 0/24,boss 8/24,swarm_spawn 2/24,spawn 24/24,elite_priest 6/24 | DASH flame_king 6/24,elite_dark_zoga 0/24,boss 17/24,swarm_spawn 9/24,spawn 24/24,elite_priest 19/24
+T3    6战  飞燕      64.6%    28.1%        35.4%       13.7   24.7
+T3    6战  MAT     25.0%    10.6%        75.0%       16.5   31.8
+T3    6战  MAC     29.2%     8.9%        70.8%       15.1   25.3
+T3    6战  UGM     43.8%    16.6%        56.3%       16.1   26.6
+T3    6战  XIG     36.1%    14.0%        63.9%       14.5   25.1
+T3*   6战  DASH    77.1%    32.5%        22.9%       11.3   18.2
+  T3 DASH vs 五线均值：胜率 77.1% vs 39.7%（差 37.4pp；最高 64.6%）；均耐久 32.5% vs 15.7%（最高 28.1%）
+  T3 逐遭遇：飞燕 flame_king 16/24,elite_dark_zoga 0/24,boss 22/24,swarm_spawn 17/24,spawn 24/24,elite_priest 14/24 | MAT flame_king 1/24,elite_dark_zoga 0/24,boss 10/24,swarm_spawn 1/24,spawn 23/24,elite_priest 1/24 | MAC flame_king 6/24,elite_dark_zoga 0/24,boss 4/24,swarm_spawn 4/24,spawn 24/24,elite_priest 4/24 | UGM flame_king 10/24,elite_dark_zoga 0/24,boss 10/24,swarm_spawn 8/24,spawn 24/24,elite_priest 11/24 | XIG flame_king 5/24,elite_dark_zoga 0/24,boss 8/24,swarm_spawn 7/24,spawn 24/24,elite_priest 8/24 | DASH flame_king 23/24,elite_dark_zoga 0/24,boss 22/24,swarm_spawn 21/24,spawn 24/24,elite_priest 21/24
+T4    6战  飞燕      99.3%    70.6%         0.7%       10.8   30.4
+T4    6战  MAT     97.2%    63.3%         2.8%        8.2   17.0
+T4    6战  MAC     70.8%    32.5%        29.2%       13.5   29.6
+T4    6战  UGM     95.8%    51.0%         4.2%       15.4   28.5
+T4    6战  XIG     93.8%    53.6%         6.3%       11.5   24.5
+T4*   6战  DASH    84.0%    38.3%        16.0%       13.6   28.3
+  T4 DASH vs 五线均值：胜率 84.0% vs 91.4%（差 -7.4pp；最高 99.3%）；均耐久 38.3% vs 54.2%（最高 70.6%）
+  T4 逐遭遇：飞燕 flame_king 24/24,elite_dark_zoga 23/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | MAT flame_king 24/24,elite_dark_zoga 20/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | MAC flame_king 23/24,elite_dark_zoga 0/24,boss 17/24,swarm_spawn 21/24,spawn 24/24,elite_priest 17/24 | UGM flame_king 24/24,elite_dark_zoga 19/24,boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | XIG flame_king 24/24,elite_dark_zoga 16/24,boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | DASH flame_king 24/24,elite_dark_zoga 4/24,boss 21/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24
+
+=== PASSIVES：五项被动全开（无羁绊/强化） ===
+阶次  时段   遭遇数  机体线  胜率    平均剩余耐久%  强变/坠机率  均回合  均出牌
+T1    6战  飞燕      25.0%     8.3%        75.0%       14.3   22.3
+T1    6战  MAT     78.5%    38.4%        21.5%       10.7   20.9
+T1    6战  MAC     23.6%    12.2%        76.4%       11.0   17.1
+T1    6战  UGM      2.8%     0.5%        97.2%        8.7   20.4
+T1    6战  XIG     17.4%     8.6%        82.6%       13.1   20.7
+T1*   6战  DASH    22.9%    11.6%        77.1%       12.6   19.7
+  T1 DASH vs 五线均值：胜率 22.9% vs 29.4%（差 -6.5pp；最高 78.5%）；均耐久 11.6% vs 13.6%（最高 38.4%）
+  T1 逐遭遇：飞燕 flame_king 9/24,elite_dark_zoga 0/24,boss 3/24,swarm_spawn 0/24,spawn 24/24,elite_priest 0/24 | MAT flame_king 23/24,elite_dark_zoga 5/24,boss 21/24,swarm_spawn 24/24,spawn 24/24,elite_priest 16/24 | MAC flame_king 3/24,elite_dark_zoga 0/24,boss 6/24,swarm_spawn 1/24,spawn 24/24,elite_priest 0/24 | UGM flame_king 0/24,elite_dark_zoga 0/24,boss 0/24,swarm_spawn 0/24,spawn 4/24,elite_priest 0/24 | XIG flame_king 0/24,elite_dark_zoga 0/24,boss 1/24,swarm_spawn 0/24,spawn 24/24,elite_priest 0/24 | DASH flame_king 1/24,elite_dark_zoga 0/24,boss 5/24,swarm_spawn 2/24,spawn 24/24,elite_priest 1/24
+T2    6战  飞燕      68.8%    28.5%        31.3%       13.5   22.3
+T2    6战  MAT     90.3%    47.8%         9.7%       13.0   24.2
+T2    6战  MAC     36.8%    16.2%        63.2%       13.4   22.6
+T2    6战  UGM     56.3%    16.9%        43.8%       13.5   32.5
+T2    6战  XIG     29.9%    14.3%        70.1%       13.8   22.0
+T2*   6战  DASH    61.8%    26.2%        38.2%       11.9   18.6
+  T2 DASH vs 五线均值：胜率 61.8% vs 56.4%（差 5.4pp；最高 90.3%）；均耐久 26.2% vs 24.7%（最高 47.8%）
+  T2 逐遭遇：飞燕 flame_king 24/24,elite_dark_zoga 2/24,boss 20/24,swarm_spawn 15/24,spawn 24/24,elite_priest 14/24 | MAT flame_king 24/24,elite_dark_zoga 12/24,boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 23/24 | MAC flame_king 8/24,elite_dark_zoga 0/24,boss 13/24,swarm_spawn 5/24,spawn 24/24,elite_priest 3/24 | UGM flame_king 14/24,elite_dark_zoga 0/24,boss 18/24,swarm_spawn 12/24,spawn 24/24,elite_priest 13/24 | XIG flame_king 3/24,elite_dark_zoga 0/24,boss 8/24,swarm_spawn 2/24,spawn 24/24,elite_priest 6/24 | DASH flame_king 16/24,elite_dark_zoga 0/24,boss 18/24,swarm_spawn 15/24,spawn 24/24,elite_priest 16/24
+T3    6战  飞燕      81.3%    40.1%        18.8%       12.7   22.6
+T3    6战  MAT     70.8%    31.2%        29.2%       15.7   32.2
+T3    6战  MAC     66.0%    25.1%        34.0%       14.1   23.6
+T3    6战  UGM     75.7%    28.2%        24.3%       13.9   31.6
+T3    6战  XIG     36.1%    14.1%        63.9%       14.8   25.7
+T3*   6战  DASH    80.6%    38.7%        19.4%       10.4   16.5
+  T3 DASH vs 五线均值：胜率 80.6% vs 66.0%（差 14.6pp；最高 81.3%）；均耐久 38.7% vs 27.7%（最高 40.1%）
+  T3 逐遭遇：飞燕 flame_king 24/24,elite_dark_zoga 6/24,boss 23/24,swarm_spawn 21/24,spawn 24/24,elite_priest 19/24 | MAT flame_king 24/24,elite_dark_zoga 2/24,boss 14/24,swarm_spawn 22/24,spawn 24/24,elite_priest 16/24 | MAC flame_king 24/24,elite_dark_zoga 5/24,boss 14/24,swarm_spawn 18/24,spawn 24/24,elite_priest 10/24 | UGM flame_king 24/24,elite_dark_zoga 0/24,boss 19/24,swarm_spawn 23/24,spawn 24/24,elite_priest 19/24 | XIG flame_king 5/24,elite_dark_zoga 0/24,boss 8/24,swarm_spawn 7/24,spawn 24/24,elite_priest 8/24 | DASH flame_king 22/24,elite_dark_zoga 0/24,boss 24/24,swarm_spawn 23/24,spawn 24/24,elite_priest 23/24
+T4    6战  飞燕     100.0%    77.6%         0.0%        9.3   25.9
+T4    6战  MAT    100.0%    80.3%         0.0%        5.8   13.3
+T4    6战  MAC     93.1%    47.1%         6.9%       11.9   26.2
+T4    6战  UGM     99.3%    56.2%         0.7%       13.7   32.1
+T4    6战  XIG     93.8%    54.3%         6.3%       11.6   24.7
+T4*   6战  DASH    87.5%    46.3%        12.5%       12.0   24.4
+  T4 DASH vs 五线均值：胜率 87.5% vs 97.2%（差 -9.7pp；最高 100.0%）；均耐久 46.3% vs 63.1%（最高 80.3%）
+  T4 逐遭遇：飞燕 flame_king 24/24,elite_dark_zoga 24/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | MAT flame_king 24/24,elite_dark_zoga 24/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | MAC flame_king 24/24,elite_dark_zoga 16/24,boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 23/24 | UGM flame_king 24/24,elite_dark_zoga 23/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | XIG flame_king 24/24,elite_dark_zoga 16/24,boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | DASH flame_king 24/24,elite_dark_zoga 8/24,boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 23/24
+
+=== FULL：五项被动全开 + 本线全部羁绊普通&进阶全开（MAC 线现无羁绊；无额外强化） ===
+阶次  时段   遭遇数  机体线  胜率    平均剩余耐久%  强变/坠机率  均回合  均出牌
+T1    6战  飞燕     100.0%    90.2%         0.0%        8.4   14.3
+T1    6战  MAT     99.3%    69.4%         0.7%        7.8   17.4
+T1    6战  MAC     23.6%    12.2%        76.4%       11.0   17.1
+T1    6战  UGM     12.5%     2.8%        87.5%        9.2   21.3
+T1    6战  XIG     61.8%    22.3%        38.2%       14.1   23.5
+T1*   6战  DASH    79.9%    40.2%        20.1%       11.8   18.0
+  T1 DASH vs 五线均值：胜率 79.9% vs 59.4%（差 20.4pp；最高 100.0%）；均耐久 40.2% vs 39.4%（最高 90.2%）
+     除 MAC 四线均值（均有 6 组羁绊）：胜率 68.4% / 均耐久 46.2%；DASH 与四线差 11.5pp / -6.0pp
+  T1 逐遭遇：飞燕 flame_king 24/24,elite_dark_zoga 24/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | MAT flame_king 24/24,elite_dark_zoga 24/24,boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | MAC flame_king 3/24,elite_dark_zoga 0/24,boss 6/24,swarm_spawn 1/24,spawn 24/24,elite_priest 0/24 | UGM flame_king 0/24,elite_dark_zoga 0/24,boss 1/24,swarm_spawn 0/24,spawn 17/24,elite_priest 0/24 | XIG flame_king 14/24,elite_dark_zoga 0/24,boss 13/24,swarm_spawn 22/24,spawn 24/24,elite_priest 16/24 | DASH flame_king 21/24,elite_dark_zoga 3/24,boss 21/24,swarm_spawn 22/24,spawn 24/24,elite_priest 24/24
+T2    6战  飞燕     100.0%    95.6%         0.0%        5.9   11.0
+T2    6战  MAT     99.3%    75.1%         0.7%        8.9   18.8
+T2    6战  MAC     36.8%    16.2%        63.2%       13.4   22.6
+T2    6战  UGM     75.7%    24.5%        24.3%       13.6   32.0
+T2    6战  XIG     73.6%    28.8%        26.4%       13.9   22.4
+T2*   6战  DASH    93.8%    60.6%         6.3%        9.0   13.8
+  T2 DASH vs 五线均值：胜率 93.8% vs 77.1%（差 16.7pp；最高 100.0%）；均耐久 60.6% vs 48.1%（最高 95.6%）
+     除 MAC 四线均值（均有 6 组羁绊）：胜率 87.2% / 均耐久 56.0%；DASH 与四线差 6.6pp / 4.5pp
+  T2 逐遭遇：飞燕 flame_king 24/24,elite_dark_zoga 24/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | MAT flame_king 24/24,elite_dark_zoga 24/24,boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | MAC flame_king 8/24,elite_dark_zoga 0/24,boss 13/24,swarm_spawn 5/24,spawn 24/24,elite_priest 3/24 | UGM flame_king 22/24,elite_dark_zoga 2/24,boss 18/24,swarm_spawn 20/24,spawn 24/24,elite_priest 23/24 | XIG flame_king 18/24,elite_dark_zoga 1/24,boss 20/24,swarm_spawn 24/24,spawn 24/24,elite_priest 19/24 | DASH flame_king 24/24,elite_dark_zoga 15/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24
+T3    6战  飞燕     100.0%    93.9%         0.0%        6.3   12.5
+T3    6战  MAT     95.8%    60.9%         4.2%       11.7   26.1
+T3    6战  MAC     66.0%    25.1%        34.0%       14.1   23.6
+T3    6战  UGM     91.0%    36.7%         9.0%       13.9   31.0
+T3    6战  XIG     82.6%    31.7%        17.4%       14.3   24.9
+T3*   6战  DASH    99.3%    68.3%         0.7%        7.8   12.5
+  T3 DASH vs 五线均值：胜率 99.3% vs 87.1%（差 12.2pp；最高 100.0%）；均耐久 68.3% vs 49.7%（最高 93.9%）
+     除 MAC 四线均值（均有 6 组羁绊）：胜率 92.4% / 均耐久 55.8%；DASH 与四线差 6.9pp / 12.5pp
+  T3 逐遭遇：飞燕 flame_king 24/24,elite_dark_zoga 24/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | MAT flame_king 24/24,elite_dark_zoga 24/24,boss 19/24,swarm_spawn 24/24,spawn 24/24,elite_priest 23/24 | MAC flame_king 24/24,elite_dark_zoga 5/24,boss 14/24,swarm_spawn 18/24,spawn 24/24,elite_priest 10/24 | UGM flame_king 24/24,elite_dark_zoga 14/24,boss 22/24,swarm_spawn 23/24,spawn 24/24,elite_priest 24/24 | XIG flame_king 24/24,elite_dark_zoga 3/24,boss 22/24,swarm_spawn 24/24,spawn 24/24,elite_priest 22/24 | DASH flame_king 24/24,elite_dark_zoga 23/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24
+T4    6战  飞燕     100.0%    99.1%         0.0%        4.0   11.8
+T4    6战  MAT    100.0%    90.8%         0.0%        4.3   10.8
+T4    6战  MAC     93.1%    47.1%         6.9%       11.9   26.2
+T4    6战  UGM    100.0%    64.0%         0.0%       12.9   29.9
+T4    6战  XIG    100.0%    66.5%         0.0%       11.1   23.7
+T4*   6战  DASH    99.3%    69.1%         0.7%        9.4   18.9
+  T4 DASH vs 五线均值：胜率 99.3% vs 98.6%（差 0.7pp；最高 100.0%）；均耐久 69.1% vs 73.5%（最高 99.1%）
+     除 MAC 四线均值（均有 6 组羁绊）：胜率 100.0% / 均耐久 80.1%；DASH 与四线差 -0.7pp / -11.0pp
+  T4 逐遭遇：飞燕 flame_king 24/24,elite_dark_zoga 24/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | MAT flame_king 24/24,elite_dark_zoga 24/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | MAC flame_king 24/24,elite_dark_zoga 16/24,boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 23/24 | UGM flame_king 24/24,elite_dark_zoga 24/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | XIG flame_king 24/24,elite_dark_zoga 24/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | DASH flame_king 24/24,elite_dark_zoga 23/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24

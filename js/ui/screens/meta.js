@@ -97,6 +97,14 @@ function mechRow(app, mech, { owned, current }) {
           h('span', {}, mech.assistSeparated.desc)
         )
       : null,
+    mech.assistAlt
+      ? h(
+          'div',
+          { class: 'lp-mech-assist' },
+          h('b', {}, `协战（另一模式） · ${mech.assistAlt.name}`),
+          h('span', {}, mech.assistAlt.desc)
+        )
+      : null,
     special ? h('div', { class: 'lp-mech-special' }, h('span', {}, '特有卡'), h('b', {}, special)) : null,
     canBuy
       ? h(

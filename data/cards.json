@@ -4437,6 +4437,151 @@
         {"type": "status_enemy", "status": "imbalance", "amount": 1, "onlyOriginalTarget": true},
         {"type": "status_enemy", "status": "poison", "amount": 2, "ifSelfStatus": "light", "onlyOriginalTarget": true}
       ]
+    },
+    {
+      "id": "dash_broadside_missiles",
+      "name": "两舷导弹",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "舷",
+      "art": "assets/art/cards/dash_broadside_missiles.png",
+      "damageType": "firepower",
+      "text": "对指定敌人造成 10 点火力伤害，共 2 次。不附加异常状态。非消耗。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 10,
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "dash_ray_wingblade",
+      "name": "切割射线翼刃",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "刃",
+      "art": "assets/art/cards/dash_ray_wingblade.png",
+      "damageType": "physical",
+      "text": "对指定敌人造成 19 点物理伤害。不附加额外增伤。非消耗。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 19
+        }
+      ]
+    },
+    {
+      "id": "dash_melee_switch",
+      "name": "切换近战模式",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "近",
+      "art": "assets/art/cards/dash_melee_switch.png",
+      "text": "切换至近战模式：将手牌、抽牌堆、弃牌堆中的「能量波爆击」替换为「切割光线翼片」，协战切换为近战模式效果。不恢复耐久、能量、燃油，不重置协战触发次数；模式跨战斗保留。",
+      "effects": [
+        {
+          "type": "dash_bird1_switch",
+          "form": "melee"
+        }
+      ]
+    },
+    {
+      "id": "dash_energy_burst",
+      "name": "能量波爆击",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "爆",
+      "art": "assets/art/cards/dash_energy_burst.png",
+      "damageType": "light",
+      "text": "对指定敌人造成 22 点光线伤害。非消耗。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 22
+        }
+      ]
+    },
+    {
+      "id": "dash_cutting_blade",
+      "name": "切割光线翼片",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "片",
+      "art": "assets/art/cards/dash_cutting_blade.png",
+      "damageType": "physical",
+      "text": "对指定敌人造成 22 点物理伤害。非消耗。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 22
+        }
+      ]
+    },
+    {
+      "id": "dash_attack_switch",
+      "name": "切换攻击模式",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "攻",
+      "art": "assets/art/cards/dash_attack_switch.png",
+      "text": "切换至攻击模式：将手牌、抽牌堆、弃牌堆中的「空对空诸神黄昏导弹」替换为「最终极限激光炮」，协战切换为攻击模式效果。不恢复耐久、能量、燃油，不重置协战触发次数；模式跨战斗保留。",
+      "effects": [
+        {
+          "type": "dash_mothership_switch",
+          "form": "attack"
+        }
+      ]
+    },
+    {
+      "id": "dash_ragnarok_missile",
+      "name": "空对空诸神黄昏导弹",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "诸",
+      "art": "assets/art/cards/dash_ragnarok_missile.png",
+      "damageType": "firepower",
+      "text": "对指定敌人造成 16 点火力伤害。非消耗。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 16
+        }
+      ]
+    },
+    {
+      "id": "dash_final_laser",
+      "name": "最终极限激光炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "终",
+      "art": "assets/art/cards/dash_final_laser.png",
+      "damageType": "light",
+      "exhaust": true,
+      "oncePerBattle": true,
+      "text": "对指定敌人造成 32 点光线伤害。使用后消耗，每场战斗限用一次。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 32
+        }
+      ]
     }
   ]
 }

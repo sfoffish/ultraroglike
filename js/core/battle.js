@@ -1,6 +1,12 @@
 // 战斗引擎：机体战 + 最终战奥特曼形态战。纯逻辑，UI 只播放 takeFx()。
 import { Rng } from './rng.js';
-import { cardView, FORM_NAME, SILVER_EAGLE_CARD_SWAP } from './data.js';
+import {
+  cardView,
+  FORM_NAME,
+  SILVER_EAGLE_CARD_SWAP,
+  DASH_BIRD1_CARD_SWAP,
+  DASH_MOTHERSHIP_CARD_SWAP,
+} from './data.js';
 
 const INTENT_LABEL = {
   attack: '攻击',
@@ -253,6 +259,29 @@ export class Battle {
     this.himeyaNagiMissCount = 0;
     this.playerHpLostThisTurn = false;
     this.playingCard = null;
+    // 东马快斗 / DASH：模式（跨战斗由 Run 保留）、每回合首次标记、待结算的“下一张攻击卡”加伤。
+    this.dashBird1Form =
+      this.mech?.id === 'dash_bird1' && run.dashBird1Form === 'melee' ? 'melee' : 'default';
+    this.dashMothershipForm =
+      this.mech?.id === 'dash_mothership' && run.dashMothershipForm === 'attack' ? 'attack' : 'default';
+    this.cardsUsedOncePerBattle = new Set();
+    this.kaitoNextAttackBonuses = [];
+    this.kaitoDash1AssistTurn = -1;
+    this.kaitoDashBird2AssistTurn = -1;
+    this.kaitoDashBird3AssistUsed = false;
+    this.kaitoCarrierAssistTurn = -1;
+    this.kaitoMizukiDebuffTurn = -1;
+    this.kaitoMizukiBuffedHitTurn = -1;
+    this.kaitoEllyDrawTurn = -1;
+    this.kaitoEllySkillTurn = -1;
+    this.kaitoHijikataDefenseTurn = -1;
+    this.kaitoHijikataSpecialTurn = -1;
+    this.kaitoSeanSkillTurn = -1;
+    this.kaitoSeanMaserTurn = -1;
+    this.kaitoTomiokaSpecialTurn = -1;
+    this.kaitoTomiokaMitigationTurn = -1;
+    this.kaitoKibaAttackTurn = -1;
+    this.kaitoKibaDefenseUsed = false;
     // 东光太郎 / 凤源新机体协战状态
     this.usedFirepowerAttackThisTurn = false;
     this.nextEnemyDodgeChances = [];
@@ -669,6 +698,25 @@ export class Battle {
     this.himeyaNagiCritShieldTurn = -1;
     this.himeyaNagiMissTurn = -1;
     this.himeyaNagiMissCount = 0;
+    // 东马快斗 / DASH：每场战斗只清战斗内标记、已用次数与待结算加伤；跨战斗模式保留。
+    this.cardsUsedOncePerBattle = new Set();
+    this.kaitoNextAttackBonuses = [];
+    this.kaitoDash1AssistTurn = -1;
+    this.kaitoDashBird2AssistTurn = -1;
+    this.kaitoDashBird3AssistUsed = false;
+    this.kaitoCarrierAssistTurn = -1;
+    this.kaitoMizukiDebuffTurn = -1;
+    this.kaitoMizukiBuffedHitTurn = -1;
+    this.kaitoEllyDrawTurn = -1;
+    this.kaitoEllySkillTurn = -1;
+    this.kaitoHijikataDefenseTurn = -1;
+    this.kaitoHijikataSpecialTurn = -1;
+    this.kaitoSeanSkillTurn = -1;
+    this.kaitoSeanMaserTurn = -1;
+    this.kaitoTomiokaSpecialTurn = -1;
+    this.kaitoTomiokaMitigationTurn = -1;
+    this.kaitoKibaAttackTurn = -1;
+    this.kaitoKibaDefenseUsed = false;
     for (const b of this.bonds) {
       if (b.trigger !== 'combat_start') continue;
       for (const e of b.effects) {
@@ -863,6 +911,8 @@ export class Battle {
     // 姬矢准·佐久田惠（进阶）：本回合（含敌方阶段）是否损失过 HP；治疗回满不抵消。
     this.playerHpLostThisTurn = false;
     this.switchCount = 0;
+    // 东马快斗：上一回合未使用的“下一张攻击卡”加伤不跨回合保留。
+    this.kaitoNextAttackBonuses = [];
     this.attackedThisTurn = false;
     this.defendedThisTurn = false;
     this.blockGainedThisTurn = 0;
@@ -1254,6 +1304,8 @@ export class Battle {
 
   endTurn() {
     if (this.phase !== 'vehicle' && this.phase !== 'tiga') return this.fx;
+    // 东马快斗：结束回合后不再有可用的“下一张攻击卡”，待结算加伤作废。
+    this.kaitoNextAttackBonuses = [];
     // 人工智能帕尔的待用效果只在当前回合有效，未使用也在这里清除。
     this.xigPalDecayPending = false;
     this.xigPalDecayActive = false;
@@ -1523,6 +1575,9 @@ export class Battle {
     if (view.minFuel != null && this.phase === 'vehicle' && this.fuel < view.minFuel) {
       return { ok: false, reason: `剩余${this.labels.fuel}不足 ${view.minFuel} 点`, view, cost };
     }
+    if (view.oncePerBattle && this.cardsUsedOncePerBattle?.has(view.id)) {
+      return { ok: false, reason: '每场战斗限用一次，本场已使用过', view, cost };
+    }
     const switchEffect = (view.effects || []).find((e) => e.type === 'switch_form');
     if (switchEffect && this.phase === 'tiga' && !this.canSwitchTo(switchEffect.form)) {
       return { ok: false, reason: '本场已锁定另一种形态', view, cost };
@@ -1538,6 +1593,8 @@ export class Battle {
     const inst = this.piles.hand[index];
     this.playingCard = inst;
     let view = check.view;
+    // 东马快斗：本张攻击卡若已挂有“下一张攻击卡额外造成 N 点伤害”，先取出并在结算后兑现。
+    let kaitoAttackBonuses = [];
     this.playingView = view;
     const actor = this.actor;
     const category = this.cardCategory(view);
@@ -1584,6 +1641,8 @@ export class Battle {
     this.lastCardId = view.id;
     this.cardCrit = false;
     actor.energy -= check.cost != null ? check.cost : view.cost;
+    // 每场战斗限用一次的卡：成功进入出牌结算即记为已使用（消耗标签另行进消耗堆）。
+    if (view.oncePerBattle) this.cardsUsedOncePerBattle.add(view.id);
     // 我的吉巴斯给的下一张减费只作用一张牌，打出去后清空
     if (this.nextCardDiscount) this.nextCardDiscount = 0;
     this.piles.hand.splice(index, 1);
@@ -1605,6 +1664,10 @@ export class Battle {
     this.cardMissesThisCard = 0;
     this.cardHitTargetsThisCard = new Set();
     this.bondTriggeredThisCard = new Set();
+    if (view.type === 'attack' && this.kaitoNextAttackBonuses.length) {
+      kaitoAttackBonuses = this.kaitoNextAttackBonuses;
+      this.kaitoNextAttackBonuses = [];
+    }
     // 计算攻击 / 防御卡相关被动；防御卡按非攻击的护盾卡计算（攻击卡即使带护盾也只算攻击卡）。
     if (category === 'attack') this.usedAttackCardThisTurn = true;
     if (category === 'defense') this.usedDefenseCardThisTurn = true;
@@ -1738,6 +1801,7 @@ export class Battle {
     this.attackCardDebuffRewarded = false;
     this.applyEffects(view, target);
     this.attackCardDebuffContext = prevDebuffContext;
+    this.applyKaitoPendingAttackBonuses(kaitoAttackBonuses, view, target);
     // 神乐元气·朋友的力量：本回合第一张攻击卡造成伤害后追加速度差 ×2
     this.applyFriendsPower(view, target, this.cardDamage > 0);
     // 鸭嘴兽装载机支援：多段攻击卡全部攻击段命中时获得炮火
@@ -1922,6 +1986,8 @@ export class Battle {
     }
     this.applyXigCardUse(view, target);
     this.xigPalDecayActive = false;
+    // 东马快斗羁绊：护盾与“下一张攻击卡”类效果在卡牌效果结算后触发。
+    this.applyKaitoCardUseBonds(view, category);
     this.cardsPlayedThisTurn += 1;
     if (inst.temp) {
       // 每回合临时生成的切换卡不进牌堆（切换时牌堆整体重置）
@@ -2607,6 +2673,12 @@ export class Battle {
         case 'silver_eagle_switch':
           this.switchSilverEagleForm(e.form);
           break;
+        case 'dash_bird1_switch':
+          this.switchDashBird1Form(e.form || 'melee');
+          break;
+        case 'dash_mothership_switch':
+          this.switchDashMothershipForm(e.form || 'attack');
+          break;
         case 'silver_eagle_mark': {
           const t = this.resolveTarget(target);
           if (!t) break;
@@ -2817,6 +2889,12 @@ export class Battle {
     if (this.mech?.id === 'mac_2' && this.mac2Form === 'separated' && this.mech.assistSeparated) {
       return this.mech.assistSeparated;
     }
+    if (this.mech?.id === 'dash_bird1' && this.dashBird1Form === 'melee' && this.mech.assistAlt) {
+      return this.mech.assistAlt;
+    }
+    if (this.mech?.id === 'dash_mothership' && this.dashMothershipForm === 'attack' && this.mech.assistAlt) {
+      return this.mech.assistAlt;
+    }
     return this.mech.assist || null;
   }
 
@@ -2871,6 +2949,12 @@ export class Battle {
   viewCard(inst) {
     const view = cardView(this.db, inst);
     if (view.id === 'warhead') view.text = this.warheadCardText();
+    if (view.id === 'dash_melee_switch' && this.dashBird1Form === 'melee') {
+      view.text = '已处于近战模式。再次使用不会改变模式，不恢复耐久、能量、燃油，不重置协战触发次数。';
+    }
+    if (view.id === 'dash_attack_switch' && this.dashMothershipForm === 'attack') {
+      view.text = '已处于攻击模式。再次使用不会改变模式，不恢复耐久、能量、燃油，不重置协战触发次数。';
+    }
     return view;
   }
 
@@ -4675,6 +4759,375 @@ export class Battle {
     return true;
   }
 
+  // ---------- 东马快斗 / DASH：模式切换、协战与羁绊 ----------
+
+  // 机体阶段（含本次攻击直接结束战斗的瞬间）：击杀后 checkEnd 会把 phase 置为 won。
+  get kaitoVehicleLike() {
+    return this.phase === 'vehicle' || (this.phase === 'won' && !this.tiga);
+  }
+
+  isKaitoMechSpecialCard(view) {
+    return !!(view && (this.mech?.special || []).includes(view.id));
+  }
+
+  // “特殊攻击卡”指当前机体 special 列表中 type=attack 的卡；追击 / 羁绊追加伤害不算。
+  isKaitoSpecialAttack(view = this.playingView) {
+    return !!(view && view.type === 'attack' && this.isKaitoMechSpecialCard(view));
+  }
+
+  // 飞鸟1号：默认模式 → 近战模式（单向）。同步替换手牌 / 抽牌堆 / 弃牌堆，不碰资源与触发次数。
+  switchDashBird1Form(form = 'melee') {
+    if (this.mech?.id !== 'dash_bird1' || form !== 'melee' || this.phase !== 'vehicle') return false;
+    if (this.dashBird1Form === 'melee') {
+      this.logMsg(`${this.mech.name}：已处于近战模式`);
+      return false;
+    }
+    this.run.setDashBird1Form?.('melee');
+    this.dashBird1Form = 'melee';
+    const swapId = (card) => {
+      if (card && DASH_BIRD1_CARD_SWAP[card.id]) card.id = DASH_BIRD1_CARD_SWAP[card.id];
+    };
+    if (this.playingCard) swapId(this.playingCard);
+    for (const key of ['hand', 'draw', 'discard']) {
+      for (const card of this.piles[key] || []) swapId(card);
+    }
+    this.fx.push({ kind: 'form', form: 'melee' });
+    this.logMsg(`${this.mech.name}：切换至近战模式`);
+    this.logMsg('「能量波爆击」已同步替换为「切割光线翼片」；不恢复耐久、能量、燃油，不重置协战触发次数');
+    this.logMsg(`协战切换为「${this.assist?.name || ''}」`);
+    return true;
+  }
+
+  // 母舰：默认模式 → 攻击模式（单向）。只替换专属攻击卡，不碰资源与触发次数。
+  switchDashMothershipForm(form = 'attack') {
+    if (this.mech?.id !== 'dash_mothership' || form !== 'attack' || this.phase !== 'vehicle') return false;
+    if (this.dashMothershipForm === 'attack') {
+      this.logMsg(`${this.mech.name}：已处于攻击模式`);
+      return false;
+    }
+    this.run.setDashMothershipForm?.('attack');
+    this.dashMothershipForm = 'attack';
+    const swapId = (card) => {
+      if (card && DASH_MOTHERSHIP_CARD_SWAP[card.id]) card.id = DASH_MOTHERSHIP_CARD_SWAP[card.id];
+    };
+    if (this.playingCard) swapId(this.playingCard);
+    for (const key of ['hand', 'draw', 'discard']) {
+      for (const card of this.piles[key] || []) swapId(card);
+    }
+    this.fx.push({ kind: 'form', form: 'attack' });
+    this.logMsg(`${this.mech.name}：切换至攻击模式`);
+    this.logMsg('「空对空诸神黄昏导弹」已同步替换为「最终极限激光炮」；不恢复耐久、能量、燃油，不重置协战触发次数');
+    this.logMsg(`协战切换为「${this.assist?.name || ''}」`);
+    return true;
+  }
+
+  // 东马快斗羁绊的“使用卡牌后”触发（护盾 / 下一张攻击卡加伤）。
+  // 均使用跨变身单调的 playerTurns 作为每回合键；同回合切换形态或模式不会重置。
+  applyKaitoCardUseBonds(view, category) {
+    if (!view) return;
+    const actor = this.actor;
+    if (!actor) return;
+    const has = (id) => this.run.hasBond(id);
+    const adv = (id) => this.hasAbility(id);
+
+    // 母舰默认协战：每回合首次使用技能卡后，获得 3 点护盾。
+    // 在卡牌效果结算后读取当前协战：使用「切换攻击模式」后已属攻击模式，不触发默认技能协战；
+    // 两种模式仍共用 kaitoCarrierAssistTurn（先触发默认再用光线命中，不会再触发一次）。
+    if (
+      this.kaitoVehicleLike &&
+      this.assistId() === 'dash_mothership_assist' &&
+      view.type === 'skill' &&
+      this.kaitoCarrierAssistTurn !== this.playerTurns
+    ) {
+      this.kaitoCarrierAssistTurn = this.playerTurns;
+      const name = this.assist?.name || 'DASH阿尔法三栖作战支援';
+      this.gainBlock(this.v, 3);
+      this.fx.push({ kind: 'assist', id: 'dash_mothership_assist', name, text: '技能卡 · 护盾 +3' });
+      this.logMsg(`「${name}」：本回合首次使用技能卡后，获得 3 点护盾`);
+    }
+
+    // 艾莉·你一定可以（进阶）：每回合首次使用技能卡后，获得 3 点护盾。
+    if (
+      has('kaito_elly') &&
+      adv('kaito_elly') &&
+      view.type === 'skill' &&
+      this.kaitoEllySkillTurn !== this.playerTurns
+    ) {
+      this.kaitoEllySkillTurn = this.playerTurns;
+      this.gainBlock(actor, 3);
+      this.fx.push({ kind: 'bond', name: '你一定可以', text: '护盾 +3' });
+      this.logMsg('「你一定可以」：本回合首次使用技能卡后，获得 3 点护盾');
+    }
+
+    // 土方茂·令人感动的心意（普通）：每回合首次使用防御卡后，获得 3 点护盾。
+    if (
+      has('kaito_hijikata') &&
+      category === 'defense' &&
+      this.kaitoHijikataDefenseTurn !== this.playerTurns
+    ) {
+      this.kaitoHijikataDefenseTurn = this.playerTurns;
+      this.gainBlock(actor, 3);
+      this.fx.push({ kind: 'bond', name: '令人感动的心意', text: '护盾 +3' });
+      this.logMsg('「令人感动的心意」：本回合首次使用防御卡后，获得 3 点护盾');
+    }
+
+    // 土方茂·我们自己也要战斗（进阶）：每回合首次使用机体特殊卡后，下一张攻击卡额外造成 3 点伤害。
+    if (
+      has('kaito_hijikata') &&
+      adv('kaito_hijikata') &&
+      this.isKaitoMechSpecialCard(view) &&
+      this.kaitoHijikataSpecialTurn !== this.playerTurns
+    ) {
+      this.kaitoHijikataSpecialTurn = this.playerTurns;
+      this.kaitoNextAttackBonuses.push({ amount: 3, name: '我们自己也要战斗' });
+      this.fx.push({ kind: 'bond', name: '我们自己也要战斗', text: '下一张攻击卡 +3' });
+      this.logMsg('「我们自己也要战斗」：本回合首次使用机体特殊卡，下一张攻击卡额外造成 3 点伤害');
+    }
+
+    // 希恩·天才的灵感（普通）：每回合首次使用技能卡后，下一张攻击卡额外造成 3 点伤害。
+    if (
+      has('kaito_sean') &&
+      view.type === 'skill' &&
+      this.kaitoSeanSkillTurn !== this.playerTurns
+    ) {
+      this.kaitoSeanSkillTurn = this.playerTurns;
+      this.kaitoNextAttackBonuses.push({ amount: 3, name: '天才的灵感' });
+      this.fx.push({ kind: 'bond', name: '天才的灵感', text: '下一张攻击卡 +3' });
+      this.logMsg('「天才的灵感」：本回合首次使用技能卡，下一张攻击卡额外造成 3 点伤害');
+    }
+
+    // 木庭健次郎·即便人类并不完美（进阶）：每场战斗首次使用防御卡时，额外获得 5 点护盾。
+    if (
+      has('kaito_kiba') &&
+      adv('kaito_kiba') &&
+      category === 'defense' &&
+      !this.kaitoKibaDefenseUsed
+    ) {
+      this.kaitoKibaDefenseUsed = true;
+      this.gainBlock(actor, 5);
+      this.fx.push({ kind: 'bond', name: '即便人类并不完美', text: '护盾 +5' });
+      this.logMsg('「即便人类并不完美」：每场战斗首次使用防御卡时，额外获得 5 点护盾');
+    }
+
+    // 富冈贤三·亲自出击（普通）：机体阶段每回合首次使用机体特殊卡后，获得 3 点护盾。
+    if (
+      this.kaitoVehicleLike &&
+      has('kaito_tomioka') &&
+      this.isKaitoMechSpecialCard(view) &&
+      this.kaitoTomiokaSpecialTurn !== this.playerTurns
+    ) {
+      this.kaitoTomiokaSpecialTurn = this.playerTurns;
+      this.gainBlock(this.v, 3);
+      this.fx.push({ kind: 'bond', name: '亲自出击', text: '护盾 +3' });
+      this.logMsg('「亲自出击」：机体阶段本回合首次使用机体特殊卡后，获得 3 点护盾');
+    }
+  }
+
+  // 兑现“下一张攻击卡额外造成 N 点伤害”：每张攻击卡只兑现一次，不按段数重复；
+  // 追加伤害带 bond / extraDamage 标记，不递归触发攻击命中类效果。
+  applyKaitoPendingAttackBonuses(bonuses, view, target) {
+    if (!bonuses?.length) return;
+    for (const bonus of bonuses) {
+      const t = this.resolveTarget(target);
+      if (!t) break;
+      this.fx.push({ kind: 'bond', name: bonus.name, text: `追加伤害 ${bonus.amount}` });
+      this.logMsg(`「${bonus.name}」：下一张攻击卡「${view.name}」额外造成 ${bonus.amount} 点伤害`);
+      this.dealDamage(t, bonus.amount, {
+        attack: true,
+        type: view.damageType || 'physical',
+        bond: true,
+        extraDamage: true,
+        sources: [bonus.name],
+      });
+    }
+  }
+
+  // 攻击卡本体命中敌方后触发的 DASH 协战 / 快斗羁绊。
+  // 只统计攻击卡本体伤害段：协战 / 羁绊追加伤害带标记，不会再次进入这里。
+  applyKaitoHitBonds(target, opts = {}, attacker = null) {
+    if (!target || target === this.v || target === this.tiga) return;
+    if (!(attacker === this.v || attacker === this.tiga)) return;
+    if (!opts.attack || !this.attackCardDamageContext) return;
+    if (opts.assistBonus || opts.bond || opts.counter || opts.extraDamage || opts.stillGoExtra || opts.tacEagleShot) {
+      return;
+    }
+    const targetAlive = () => target.alive !== false && target.hp > 0;
+
+    // 飞鸟3号·莱萨枪电击：每场战斗首次攻击卡命中，20% 概率麻痹目标 1 回合（只判定一次）。
+    if (this.kaitoVehicleLike && this.assistId() === 'dash_bird3_assist' && !this.kaitoDashBird3AssistUsed) {
+      this.kaitoDashBird3AssistUsed = true;
+      const proc = targetAlive() && this.rng.next() * 100 < 20;
+      if (proc) {
+        this.addStatus(target, 'paralyze', 1);
+        this.logMsg(`「莱萨枪电击」：本场首次攻击命中，${target.name} 麻痹 1 回合`);
+      } else {
+        this.logMsg('「莱萨枪电击」：本场首次攻击命中，麻痹判定未触发');
+      }
+      this.fx.push({
+        kind: 'assist',
+        id: 'dash_bird3_assist',
+        name: this.assist?.name || '莱萨枪电击',
+        text: proc ? '20% 判定成功 · 麻痹 1 回合' : '20% 判定失败',
+      });
+    }
+
+    // 飞鸟2号·德林杰枪援护射击：每回合首次攻击卡命中，追加 3 点火力伤害。
+    if (
+      this.kaitoVehicleLike &&
+      this.assistId() === 'dash_bird2_assist' &&
+      this.kaitoDashBird2AssistTurn !== this.playerTurns
+    ) {
+      this.kaitoDashBird2AssistTurn = this.playerTurns;
+      const name = this.assist?.name || '德林杰枪援护射击';
+      this.fx.push({ kind: 'assist', id: 'dash_bird2_assist', name, text: '追加火力 3' });
+      this.logMsg(`「${name}」：本回合首次攻击命中，追加 3 点火力伤害`);
+      if (targetAlive()) {
+        this.dealDamage(target, 3, {
+          attack: true,
+          type: 'firepower',
+          sources: [name],
+          assistBonus: true,
+        });
+      }
+    }
+
+    // 飞鸟1号·DASH杜卡迪机车援护突进：默认给盾 / 近战追加 3 点物理；两种模式共用每回合一次。
+    if (
+      this.kaitoVehicleLike &&
+      (this.assistId() === 'dash_bird1_assist' || this.assistId() === 'dash_bird1_assist_melee') &&
+      opts.type === 'physical' &&
+      this.kaitoDash1AssistTurn !== this.playerTurns
+    ) {
+      this.kaitoDash1AssistTurn = this.playerTurns;
+      const name = this.assist?.name || 'DASH杜卡迪机车援护突进';
+      if (this.assistId() === 'dash_bird1_assist') {
+        this.gainBlock(this.v, 3);
+        this.fx.push({ kind: 'assist', id: 'dash_bird1_assist', name, text: '默认模式 · 护盾 +3' });
+        this.logMsg(`「${name}」：默认模式本回合首次物理攻击命中，获得 3 点护盾`);
+      } else {
+        this.fx.push({ kind: 'assist', id: 'dash_bird1_assist_melee', name, text: '近战模式 · 额外物理 3' });
+        this.logMsg(`「${name}」：近战模式本回合首次物理攻击命中，额外造成 3 点物理伤害`);
+        if (targetAlive()) {
+          this.dealDamage(target, 3, {
+            attack: true,
+            type: 'physical',
+            sources: [name],
+            assistBonus: true,
+          });
+        }
+      }
+    }
+
+    // 母舰·DASH阿尔法三栖作战支援（攻击模式）：每回合首次光线攻击命中，获得 3 点护盾。
+    if (
+      this.kaitoVehicleLike &&
+      this.assistId() === 'dash_mothership_assist_attack' &&
+      opts.type === 'light' &&
+      this.kaitoCarrierAssistTurn !== this.playerTurns
+    ) {
+      this.kaitoCarrierAssistTurn = this.playerTurns;
+      const name = this.assist?.name || 'DASH阿尔法三栖作战支援';
+      this.gainBlock(this.v, 3);
+      this.fx.push({ kind: 'assist', id: 'dash_mothership_assist_attack', name, text: '攻击模式 · 护盾 +3' });
+      this.logMsg(`「${name}」：攻击模式本回合首次光线攻击命中，获得 3 点护盾`);
+    }
+
+    // 小石川瑞希·你就是麦克斯（进阶）：麦克斯阶段每回合首次攻击命中拥有强化状态的敌人，额外 3 点伤害。
+    if (
+      this.phase === 'tiga' &&
+      this.run.hasBond('kaito_mizuki') &&
+      this.hasAbility('kaito_mizuki') &&
+      this.isBuffed(target) &&
+      this.kaitoMizukiBuffedHitTurn !== this.playerTurns
+    ) {
+      this.kaitoMizukiBuffedHitTurn = this.playerTurns;
+      this.fx.push({ kind: 'bond', name: '你就是麦克斯', text: '额外伤害 3' });
+      this.logMsg(`「你就是麦克斯」：麦克斯阶段本回合首次攻击命中拥有强化状态的 ${target.name}，额外造成 3 点伤害`);
+      if (targetAlive()) {
+        this.dealDamage(target, 3, {
+          attack: true,
+          bond: true,
+          extraDamage: true,
+          type: opts.type || 'physical',
+          sources: ['你就是麦克斯'],
+        });
+      }
+    }
+
+    // 希恩·A.G. MASER（进阶）：机体阶段特殊攻击卡命中，每回合最多一次追加 5 点伤害。
+    if (
+      this.kaitoVehicleLike &&
+      this.run.hasBond('kaito_sean') &&
+      this.hasAbility('kaito_sean') &&
+      this.isKaitoSpecialAttack(this.playingView) &&
+      this.kaitoSeanMaserTurn !== this.playerTurns
+    ) {
+      this.kaitoSeanMaserTurn = this.playerTurns;
+      this.fx.push({ kind: 'bond', name: 'A.G. MASER', text: '额外伤害 5' });
+      this.logMsg(`「A.G. MASER」：机体阶段特殊攻击卡 ${this.playingView?.name || ''} 命中，额外造成 5 点伤害`);
+      if (targetAlive()) {
+        this.dealDamage(target, 5, {
+          attack: true,
+          bond: true,
+          extraDamage: true,
+          type: opts.type || 'physical',
+          sources: ['A.G. MASER'],
+        });
+      }
+    }
+  }
+
+  // 木庭健次郎·即便人类并不完美（普通）：每回合首次受到攻击后，若自身仍有耐久，获得 1 层力量。
+  // 只对敌方攻击结算；护盾完全吸收也算受到攻击，闪避 / 未命中不会进入 dealDamage。
+  tryKaitoFirstAttacked(target, opts = {}, attacker = null) {
+    if (!this.run.hasBond('kaito_kiba')) return false;
+    if (!target || target !== this.actor || (target.hp || 0) <= 0) return false;
+    if (!opts.attack || opts.assistBonus || opts.bond || opts.counter || opts.extraDamage || opts.stillGoExtra) return false;
+    if (!attacker || attacker.isPlayer !== false) return false;
+    if (this.kaitoKibaAttackTurn === this.playerTurns) return false;
+    this.kaitoKibaAttackTurn = this.playerTurns;
+    this.addStatus(target, 'strength', 1);
+    this.fx.push({ kind: 'bond', name: '即便人类并不完美', text: '力量 +1' });
+    this.logMsg('「即便人类并不完美」：本回合首次受到攻击后仍有耐久，获得 1 层力量');
+    return true;
+  }
+
+  // 富冈贤三·做出痛苦抉择的责任（进阶）：耐久低于 50% 时，每回合首次受到攻击的伤害降低 10%。
+  // 多段攻击只有第一段享受减伤并消耗本回合机会；按整数四舍五入，最低 1 点。
+  applyKaitoLowHpMitigation(target, opts = {}, attacker = null, dmg = 0) {
+    if (!this.run.hasBond('kaito_tomioka') || !this.hasAbility('kaito_tomioka')) return dmg;
+    if (!target || target !== this.actor || !(target.maxHp > 0) || target.hp <= 0) return dmg;
+    if (target.hp * 2 >= target.maxHp) return dmg;
+    if (!opts.attack || opts.assistBonus || opts.bond || opts.counter || opts.extraDamage || opts.stillGoExtra) return dmg;
+    if (!attacker || attacker.isPlayer !== false) return dmg;
+    if (this.kaitoTomiokaMitigationTurn === this.playerTurns) return dmg;
+    this.kaitoTomiokaMitigationTurn = this.playerTurns;
+    const before = dmg;
+    dmg = Math.max(1, Math.round(dmg * 0.9));
+    if (dmg < before) {
+      this.fx.push({ kind: 'bond', name: '做出痛苦抉择的责任', text: `减伤 ${before - dmg}` });
+      this.logMsg(`「做出痛苦抉择的责任」：耐久低于 50%，本回合首次受到攻击的伤害降低 10%（${before} → ${dmg}）`);
+    }
+    return dmg;
+  }
+
+  // 艾莉·AI分析（普通）：每回合首次抽牌后，若手牌中存在技能卡，获得 1 层锐视。
+  // 只在真正抽到牌后调用；无论首次抽牌后是否满足技能卡条件，本回合都不再检查第二次抽牌。
+  tryKaitoAfterDraw() {
+    if (!this.run.hasBond('kaito_elly')) return false;
+    if (this.kaitoEllyDrawTurn === this.playerTurns) return false;
+    const actor = this.actor;
+    if (!actor) return false;
+    this.kaitoEllyDrawTurn = this.playerTurns;
+    const hand = this.piles.hand || [];
+    const hasSkill = hand.some((c) => this.db.cards.get(c.id)?.type === 'skill');
+    if (!hasSkill) return false;
+    this.addStatus(actor, 'keen_sight', 1);
+    this.fx.push({ kind: 'bond', name: 'AI分析', text: '锐视 +1' });
+    this.logMsg('「AI分析」：本回合首次抽牌后，手牌中存在技能卡，获得 1 层锐视');
+    return true;
+  }
+
   // ---------- 高山我梦：XIG 机体 / 羁绊 ----------
 
   tryXigGeoHack(target, isPlayerTarget, attacker, opts = {}) {
@@ -5475,6 +5928,8 @@ export class Battle {
       dmg = Math.max(1, Math.floor(dmg * 1.25));
       if (Array.isArray(sources)) sources.push('冻结');
     }
+    // 东马快斗·富冈贤三（进阶）：耐久低于 50% 时，每回合首次受到攻击的伤害降低 10%。
+    dmg = this.applyKaitoLowHpMitigation(target, opts, attacker, dmg);
     const hadBlock = (target.block || 0) > 0;
     const canBlock = !opts.pierce && !opts.bond;
     // 部分护盾无视：被无视部分不参与本次吸收也不消耗；有效吸收上限 = block - floor(block * pct / 100)。
@@ -5808,6 +6263,8 @@ export class Battle {
         this.dealDamage(a, back, { counter: true, pierce: true, sources: ['反击'] });
       }
     }
+    // 东马快斗·木庭健次郎（普通）：每回合首次受到攻击后，若自身仍有耐久，获得 1 层力量。
+    this.tryKaitoFirstAttacked(target, opts, attacker);
     // 恰如你我：被暴击时，按该次伤害的 25% 获得护盾（护盾留到后面的攻击）
     if (opts.attack && isPlayerTarget && opts.crit && this.passives.justLikeYou && target.hp > 0) {
       const shield = Math.floor(dmg * 0.25);
@@ -5894,6 +6351,7 @@ export class Battle {
     this.tryXigSwordfishSupport(target, opts);
     this.tryChigusaKirazawaBonus(target, opts, attacker);
     this.tryHimeyaNegoroBonus(target, opts, attacker);
+    this.applyKaitoHitBonds(target, opts, attacker);
     return loss;
   }
 
@@ -6504,6 +6962,21 @@ export class Battle {
       this.fx.push({ kind: 'bond', name: '不自由的鸟' });
       this.logMsg('「不自由的鸟」：成功受到不良状态，战术分析 +1');
     }
+    // 东马快斗·小石川瑞希（普通）：每回合首次成功受到不良状态影响后，获得 1 层锐视。
+    // 位于所有免疫 / 抵抗 / 减到 0 等提前返回之后；两层同类效果按各自触发限制正常结算。
+    if (
+      isPlayerTarget &&
+      target === this.actor &&
+      amount > 0 &&
+      this.cfg.statuses?.[key]?.type === 'debuff' &&
+      this.run.hasBond('kaito_mizuki') &&
+      this.kaitoMizukiDebuffTurn !== this.playerTurns
+    ) {
+      this.kaitoMizukiDebuffTurn = this.playerTurns;
+      this.addStatus(target, 'keen_sight', 1);
+      this.fx.push({ kind: 'bond', name: '人类有纠正自己错误的决心', text: '锐视 +1' });
+      this.logMsg('「人类有纠正自己错误的决心」：本回合首次受到不良状态影响，获得 1 层锐视');
+    }
   }
 
   // 反击持续到敌方攻击结束：敌方阶段之后再减 1 层。
@@ -6611,6 +7084,7 @@ export class Battle {
   }
 
   drawCards(n) {
+    let drew = 0;
     for (let i = 0; i < n; i++) {
       if (this.piles.hand.length >= this.handLimit()) break;
       if (!this.piles.draw.length) {
@@ -6623,7 +7097,10 @@ export class Battle {
       const c = this.piles.draw.pop();
       this.piles.hand.push(c);
       this.fx.push({ kind: 'draw', card: c.id });
+      drew += 1;
     }
+    // 东马快斗·艾莉「AI分析」：每回合首次抽牌后，若手牌中有技能卡则获得锐视。
+    if (drew > 0) this.tryKaitoAfterDraw();
   }
 
   // ---------- 迪迦 ----------
@@ -6983,6 +7460,7 @@ export class Battle {
     if (!c) return false;
     this.piles.hand.push(c);
     this.fx.push({ kind: 'draw', card: c.id });
+    this.tryKaitoAfterDraw();
     return true;
   }
 
@@ -7006,6 +7484,7 @@ export class Battle {
       (this.passives.morningStar && this.tiga.hp / this.tiga.maxHp < 0.5 ? 2 : 0) +
       (this.passives.beyondYesterday ? 1 : 0) +
       extra;
+    let drew = 0;
     for (let i = 0; i < size; i++) {
       if (!this.piles.tigaDraw.length) {
         this.piles.tigaDraw = this.rng.shuffle(this.piles.tigaDiscard);
@@ -7014,6 +7493,7 @@ export class Battle {
       const c = this.piles.tigaDraw.pop();
       if (!c) break;
       this.piles.hand.push(c);
+      drew += 1;
     }
     // 双形态：每回合额外手持一张「切换到另一侧」的卡，不占抽牌数
     if (this.duoCfg && !this.duoMerged && !this.duoSwitchGiven) {
@@ -7026,6 +7506,7 @@ export class Battle {
       }
     }
     this.fx.push({ kind: 'redraw' });
+    if (drew > 0) this.tryKaitoAfterDraw();
   }
 
   // ---------- 敌人 ----------

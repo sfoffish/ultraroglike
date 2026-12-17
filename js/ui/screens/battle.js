@@ -278,6 +278,60 @@ function assistExtraPanel(app, b) {
       h('div', { class: 'hint' }, '首次技能卡后，下一张多段攻击卡的命中衰减 -10%。')
     );
   }
+  // 东马快斗 / DASH 四机协战：当前模式与触发次数（飞鸟1号 / 母舰的两种模式共用每回合一次）。
+  if (
+    id === 'dash_bird3_assist' ||
+    id === 'dash_bird2_assist' ||
+    id === 'dash_bird1_assist' ||
+    id === 'dash_bird1_assist_melee' ||
+    id === 'dash_mothership_assist' ||
+    id === 'dash_mothership_assist_attack'
+  ) {
+    const isBird1 = id === 'dash_bird1_assist' || id === 'dash_bird1_assist_melee';
+    const isMothership = id === 'dash_mothership_assist' || id === 'dash_mothership_assist_attack';
+    let mode = '';
+    let state = '';
+    let rule = '';
+    if (isBird1) {
+      mode = b.dashBird1Form === 'melee' ? '近战模式' : '默认模式';
+      state = `本回合${b.kaitoDash1AssistTurn === b.playerTurns ? '已' : '待'}触发`;
+      rule = '两种模式共用每回合一次';
+    } else if (isMothership) {
+      mode = b.dashMothershipForm === 'attack' ? '攻击模式' : '默认模式';
+      state = `本回合${b.kaitoCarrierAssistTurn === b.playerTurns ? '已' : '待'}触发`;
+      rule = '两种模式共用每回合一次';
+    } else if (id === 'dash_bird3_assist') {
+      state = `本场${b.kaitoDashBird3AssistUsed ? '已' : '待'}触发`;
+      rule = '每场一次 · 20% 麻痹';
+    } else {
+      state = `本回合${b.kaitoDashBird2AssistTurn === b.playerTurns ? '已' : '待'}触发`;
+      rule = '每回合一次 · 追加 3 点火伤';
+    }
+    const bonuses = b.kaitoNextAttackBonuses || [];
+    const bonusTotal = bonuses.reduce((sum, item) => sum + (item.amount || 0), 0);
+    const bonusNames = bonuses.map((item) => item.name).filter(Boolean);
+    return h(
+      'div',
+      { class: 'assist-extra assist-dash', 'data-assist': id },
+      h(
+        'div',
+        { class: 'assist-extra-head', title: b.assist?.desc || '' },
+        h('span', {}, b.assist?.name || 'DASH协战'),
+        h('b', {}, mode || state)
+      ),
+      h('div', { class: 'hint' }, mode ? `${state} · ${rule}` : rule),
+      bonuses.length
+        ? h(
+            'div',
+            {
+              class: 'hint assist-pending',
+              title: '下一张攻击卡结算时兑现，并清除这些加成（来源：土方茂 / 希恩羁绊）',
+            },
+            `下一张攻击卡 +${bonusTotal}（${bonusNames.join('、')}）`
+          )
+        : null
+    );
+  }
   return null;
 }
 
@@ -425,7 +479,9 @@ export function battleScreen(app) {
         ? 'ZAT'
         : b.mech?.id?.startsWith('mac_')
           ? 'MAC'
-          : 'GUTS';
+          : b.mech?.id?.startsWith('dash_')
+            ? 'DASH'
+            : 'GUTS';
   const hasAssistExtra =
     [
       'mat_sub_recon',
@@ -442,6 +498,12 @@ export function battleScreen(app) {
       'xig_geo_hack',
       'xig_adventure',
       'xig_pal_ai',
+      'dash_bird3_assist',
+      'dash_bird2_assist',
+      'dash_bird1_assist',
+      'dash_bird1_assist_melee',
+      'dash_mothership_assist',
+      'dash_mothership_assist_attack',
     ].includes(b.assistId?.()) ||
     (b.assistId?.() === 'zat_patrol' && (b.nextEnemyDodgeChances || []).length > 0);
   // 选敌状态：给每名存活敌人算一份当前选中卡牌的伤害预览

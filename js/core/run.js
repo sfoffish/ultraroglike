@@ -1,7 +1,15 @@
 // 一局游戏的状态：飞燕一号、人间体强化、羁绊、经费、地图进度、存档。
 import { Rng, randomSeed, hashSeed } from './rng.js';
 import { generateActMap } from './mapgen.js';
-import { rollBudget, ultraFor, ultraByName, mechFor, SILVER_EAGLE_CARD_SWAP } from './data.js';
+import {
+  rollBudget,
+  ultraFor,
+  ultraByName,
+  mechFor,
+  SILVER_EAGLE_CARD_SWAP,
+  DASH_BIRD1_CARD_SWAP,
+  DASH_MOTHERSHIP_CARD_SWAP,
+} from './data.js';
 
 const SAVE_VERSION = 2;
 const MAC2_CARD_SWAP = {
@@ -37,6 +45,9 @@ export class Run {
     this.mac2Form = 'combined';
     // 银色雄鹰：合体 / 分离形态跨战斗保留，首次获得默认合体
     this.silverEagleForm = 'combined';
+    // 东马快斗：飞鸟1号的默认 / 近战模式、母舰的默认 / 攻击模式跨战斗保留，首次获得均为默认模式
+    this.dashBird1Form = 'default';
+    this.dashMothershipForm = 'default';
     this.bonds = opts.bonds ? [...opts.bonds] : [];
     this.passives = opts.passives
       ? [...opts.passives]
@@ -145,12 +156,34 @@ export class Run {
     return true;
   }
 
+  // 飞鸟1号：默认模式 → 近战模式（单向，跨战斗保留）。只替换对应卡牌，不改资源。
+  setDashBird1Form(form) {
+    if (form !== 'melee' || this.mechId !== 'dash_bird1' || this.dashBird1Form === 'melee') return false;
+    this.deck = this.deck.map((c) => ({ ...c, id: DASH_BIRD1_CARD_SWAP[c.id] || c.id }));
+    this.dashBird1Form = 'melee';
+    return true;
+  }
+
+  // 母舰：默认模式 → 攻击模式（单向，跨战斗保留）。只替换对应卡牌，不改资源。
+  setDashMothershipForm(form) {
+    if (form !== 'attack' || this.mechId !== 'dash_mothership' || this.dashMothershipForm === 'attack') return false;
+    this.deck = this.deck.map((c) => ({ ...c, id: DASH_MOTHERSHIP_CARD_SWAP[c.id] || c.id }));
+    this.dashMothershipForm = 'attack';
+    return true;
+  }
+
   // 当前形态对应的协战（供整备等局外界面显示）
   get currentAssist() {
     const mech = this.mech;
     if (!mech) return null;
     if (mech.id === 'ugm_silver_eagle' && this.silverEagleForm === 'separated' && mech.assistSeparated) {
       return mech.assistSeparated;
+    }
+    if (mech.id === 'dash_bird1' && this.dashBird1Form === 'melee' && mech.assistAlt) {
+      return mech.assistAlt;
+    }
+    if (mech.id === 'dash_mothership' && this.dashMothershipForm === 'attack' && mech.assistAlt) {
+      return mech.assistAlt;
     }
     return mech.assist || null;
   }
@@ -579,6 +612,10 @@ export class Run {
         ? baseDeck.map((id) => MAC2_CARD_SWAP[id] || id)
         : this.mech.id === 'ugm_silver_eagle' && this.silverEagleForm === 'separated'
           ? baseDeck.map((id) => SILVER_EAGLE_CARD_SWAP[id] || id)
+          : this.mech.id === 'dash_bird1' && this.dashBird1Form === 'melee'
+            ? baseDeck.map((id) => DASH_BIRD1_CARD_SWAP[id] || id)
+            : this.mech.id === 'dash_mothership' && this.dashMothershipForm === 'attack'
+              ? baseDeck.map((id) => DASH_MOTHERSHIP_CARD_SWAP[id] || id)
         : baseDeck;
     for (const id of formDeck) pool.push(id);
     for (const id of this.db.config.supplyPool || []) pool.push(id);
@@ -739,6 +776,8 @@ export class Run {
       mechId: this.mechId,
       mac2Form: this.mac2Form,
       silverEagleForm: this.silverEagleForm,
+      dashBird1Form: this.dashBird1Form,
+      dashMothershipForm: this.dashMothershipForm,
       passives: this.passives,
       unlockedAllies: this.unlockedAllies,
       motherPhotoUsed: this.motherPhotoUsed,
@@ -801,6 +840,8 @@ export class Run {
       'falcon1';
     run.mac2Form = data.mac2Form === 'separated' ? 'separated' : 'combined';
     run.silverEagleForm = data.silverEagleForm === 'separated' ? 'separated' : 'combined';
+    run.dashBird1Form = data.dashBird1Form === 'melee' ? 'melee' : 'default';
+    run.dashMothershipForm = data.dashMothershipForm === 'attack' ? 'attack' : 'default';
     run.bonds = data.bonds || [];
     run.passives = Array.isArray(data.passives)
       ? data.passives
@@ -827,6 +868,19 @@ export class Run {
     run.bondMaxHpApplied = data.bondMaxHpApplied || 0;
     run.vehicleHp = data.vehicleHp != null ? data.vehicleHp : run.vehicleMaxHp;
     run.deck = data.deck || run.mech.deck.map((id) => ({ id }));
+    // 旧档未写模式字段时，以牌堆中是否已有替换卡兜底推断；再保证牌堆与当前模式一致。
+    if (run.mechId === 'dash_bird1' && run.deck.some((c) => c.id === 'dash_cutting_blade')) {
+      run.dashBird1Form = 'melee';
+    }
+    if (run.mechId === 'dash_mothership' && run.deck.some((c) => c.id === 'dash_final_laser')) {
+      run.dashMothershipForm = 'attack';
+    }
+    if (run.dashBird1Form === 'melee') {
+      run.deck = run.deck.map((c) => ({ ...c, id: DASH_BIRD1_CARD_SWAP[c.id] || c.id }));
+    }
+    if (run.dashMothershipForm === 'attack') {
+      run.deck = run.deck.map((c) => ({ ...c, id: DASH_MOTHERSHIP_CARD_SWAP[c.id] || c.id }));
+    }
     if (!run.mech.erosion?.card) run.deck = run.deck.filter((c) => c.id !== 'amoeba_overflow');
     run.actIndex = data.actIndex || 0;
     run.maps = (data.maps || []).map((m) => {

@@ -143,7 +143,7 @@ const spaceBeastEncounter = (enemies = ['test_space_beast']) => ({
 test('模板可加载且无校验警告', () => {
   assert.equal(db.warnings.length, 0, db.warnings.join('\n'));
   assert.ok(db.cardList.length >= 20);
-  assert.equal(db.bondList.length, 75, '高山我梦 6 位 + 姬矢准 / 千树怜线 12 位');
+  assert.equal(db.bondList.length, 81, '既有 75 位 + 东马快斗 DASH 六位羁绊');
   assert.equal(db.acts.length, 16, '四条剧本各四幕');
   assert.ok(db.encounters.find((e) => e.kind === 'final'));
 });
@@ -7621,7 +7621,7 @@ test('北岛哲也：开局力量与炮火卡 / 北岛在旁边联动', () => {
 
 test('乡秀树与北斗星司：四阶机体路线、机体卡组与专属卡配置', () => {
   const mechs = new Map(db.config.mechs.map((m) => [m.id, m]));
-  assert.equal(db.config.mechs.length, 52, '原 48 台 + 切斯特四阶机体');
+  assert.equal(db.config.mechs.length, 56, '原 48 台 + 切斯特四阶机体 + DASH 四台');
   assert.deepEqual(
     db.config.protagonists.find((p) => p.id === 'go_hideki').mechs,
     ['mat_jiro', 'mat_airo1', 'mat_airo_space', 'mat_airo2']
@@ -8208,7 +8208,7 @@ test('鹰号：联排火箭弹转火、北斗溢出与银鲨炮充能', () => {
 
 test('东光太郎与凤源：四阶机体路线、机体卡组与专属卡配置', () => {
   const mechs = new Map(db.config.mechs.map((m) => [m.id, m]));
-  assert.equal(db.config.mechs.length, 52, '原 48 台 + 切斯特四阶机体');
+  assert.equal(db.config.mechs.length, 56, '原 48 台 + 切斯特四阶机体 + DASH 四台');
   assert.deepEqual(
     db.config.protagonists.find((p) => p.id === 'higashi_kotaro').mechs,
     ['zat_andromeda', 'zat_tsubame', 'zat_condor', 'zat_whale']

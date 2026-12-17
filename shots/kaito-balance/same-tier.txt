@@ -1,0 +1,112 @@
+﻿东马快斗 / DASH 同阶实战对比（每战 24 个种子；seed0=8100；机体阶段口径）
+对比线：飞燕(daigo) / MAT(go_hideki) / MAC(ohtori_gen) / UGM(yamato_takeshi) / XIG(takayama_fujimiya) / DASH(toma_kaito)
+注：MAC(ohtori_gen) 现无羁绊（bonds.json 0 条），FULL 口径下 MAC 只有五项被动；另列“除 MAC 四线”均值避免把 0 羁绊与 6 羁绊混比。
+
+=== BASE：仅机体+卡组+协战（无被动/羁绊/强化） ===
+阶次  时段   遭遇数  机体线  胜率    平均剩余耐久%  强变/坠机率  均回合  均出牌
+T1    5战  飞燕      87.5%    40.3%        12.5%       15.1   23.4
+T1    5战  MAT     96.7%    58.9%         3.3%       11.1   20.1
+T1    5战  MAC     54.2%    24.4%        45.8%       13.2   20.4
+T1    5战  UGM     40.0%    15.3%        60.0%        9.2   18.9
+T1    5战  XIG     85.8%    44.4%        14.2%       13.7   21.6
+T1*   5战  DASH    91.7%    48.3%         8.3%       13.3   20.9
+  T1 DASH vs 五线均值：胜率 91.7% vs 72.8%（差 18.8pp；最高 96.7%）；均耐久 48.3% vs 36.7%（最高 58.9%）
+  T1 逐遭遇：飞燕 gorzan 24/24,gorzan_melba 24/24,gakuma_zoga 17/24,elite_alpha 24/24,boss 16/24 | MAT gorzan 24/24,gorzan_melba 24/24,gakuma_zoga 23/24,elite_alpha 24/24,boss 21/24 | MAC gorzan 24/24,gorzan_melba 13/24,gakuma_zoga 6/24,elite_alpha 19/24,boss 3/24 | UGM gorzan 24/24,gorzan_melba 18/24,gakuma_zoga 0/24,elite_alpha 5/24,boss 1/24 | XIG gorzan 24/24,gorzan_melba 23/24,gakuma_zoga 16/24,elite_alpha 24/24,boss 16/24 | DASH gorzan 24/24,gorzan_melba 24/24,gakuma_zoga 22/24,elite_alpha 24/24,boss 16/24
+T2    6战  飞燕      90.3%    45.5%         9.7%       13.3   22.1
+T2    6战  MAT     84.7%    43.2%        15.3%       16.7   27.5
+T2    6战  MAC     48.6%    23.3%        51.4%       14.7   24.6
+T2    6战  UGM     62.5%    24.4%        37.5%       17.6   28.8
+T2    6战  XIG     75.7%    35.0%        24.3%       14.7   23.2
+T2*   6战  DASH    93.1%    48.7%         6.9%       11.6   18.5
+  T2 DASH vs 五线均值：胜率 93.1% vs 72.4%（差 20.7pp；最高 90.3%）；均耐久 48.7% vs 34.3%（最高 45.5%）
+  T2 逐遭遇：飞燕 gorzan_melba 24/24,elite_alpha_zoga 23/24,boss 23/24,flame 24/24,elite_dark 22/24,boss 14/24 | MAT gorzan_melba 24/24,elite_alpha_zoga 23/24,boss 24/24,flame 24/24,elite_dark 16/24,boss 11/24 | MAC gorzan_melba 24/24,elite_alpha_zoga 9/24,boss 8/24,flame 24/24,elite_dark 2/24,boss 3/24 | UGM gorzan_melba 24/24,elite_alpha_zoga 9/24,boss 18/24,flame 24/24,elite_dark 5/24,boss 10/24 | XIG gorzan_melba 24/24,elite_alpha_zoga 18/24,boss 19/24,flame 24/24,elite_dark 16/24,boss 8/24 | DASH gorzan_melba 24/24,elite_alpha_zoga 22/24,boss 24/24,flame 24/24,elite_dark 23/24,boss 17/24
+T3    6战  飞燕      64.6%    28.1%        35.4%       13.7   24.7
+T3    6战  MAT     25.0%    10.6%        75.0%       16.5   31.8
+T3    6战  MAC     29.2%     8.9%        70.8%       15.1   25.3
+T3    6战  UGM     43.8%    16.6%        56.3%       16.1   26.6
+T3    6战  XIG     36.1%    14.0%        63.9%       14.5   25.1
+T3*   6战  DASH    77.1%    32.5%        22.9%       11.3   18.2
+  T3 DASH vs 五线均值：胜率 77.1% vs 39.7%（差 37.4pp；最高 64.6%）；均耐久 32.5% vs 15.7%（最高 28.1%）
+  T3 逐遭遇：飞燕 flame_king 16/24,elite_dark_zoga 0/24,boss 22/24,swarm_spawn 17/24,spawn 24/24,elite_priest 14/24 | MAT flame_king 1/24,elite_dark_zoga 0/24,boss 10/24,swarm_spawn 1/24,spawn 23/24,elite_priest 1/24 | MAC flame_king 6/24,elite_dark_zoga 0/24,boss 4/24,swarm_spawn 4/24,spawn 24/24,elite_priest 4/24 | UGM flame_king 10/24,elite_dark_zoga 0/24,boss 10/24,swarm_spawn 8/24,spawn 24/24,elite_priest 11/24 | XIG flame_king 5/24,elite_dark_zoga 0/24,boss 8/24,swarm_spawn 7/24,spawn 24/24,elite_priest 8/24 | DASH flame_king 23/24,elite_dark_zoga 0/24,boss 22/24,swarm_spawn 21/24,spawn 24/24,elite_priest 21/24
+T4    7战  飞燕      70.8%    49.5%        29.2%       11.1   31.3
+T4    7战  MAT     68.5%    47.6%        31.5%        7.9   16.3
+T4    7战  MAC     47.0%    24.0%        53.0%       12.0   26.1
+T4    7战  UGM     63.7%    35.3%        36.3%       14.5   26.8
+T4    7战  XIG     63.1%    38.8%        36.9%       10.8   22.9
+T4*   7战  DASH    56.5%    27.0%        43.5%       11.8   24.9
+  T4 DASH vs 五线均值：胜率 56.5% vs 62.6%（差 -6.1pp；最高 70.8%）；均耐久 27.0% vs 39.0%（最高 49.5%）
+  T4 逐遭遇：飞燕 boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24,boss 0/24,boss 23/24,boss 0/24 | MAT boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24,boss 0/24,boss 19/24,boss 0/24 | MAC boss 17/24,swarm_spawn 21/24,spawn 24/24,elite_priest 17/24,boss 0/24,boss 0/24,boss 0/24 | UGM boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24,boss 0/24,boss 12/24,boss 0/24 | XIG boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24,boss 0/24,boss 11/24,boss 0/24 | DASH boss 21/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24,boss 0/24,boss 2/24,boss 0/24
+
+=== PASSIVES：五项被动全开（无羁绊/强化） ===
+阶次  时段   遭遇数  机体线  胜率    平均剩余耐久%  强变/坠机率  均回合  均出牌
+T1    5战  飞燕     100.0%    65.4%         0.0%       12.5   19.4
+T1    5战  MAT    100.0%    79.3%         0.0%        7.4   14.6
+T1    5战  MAC     88.3%    46.0%        11.7%       11.2   17.2
+T1    5战  UGM     38.3%    13.9%        61.7%        9.3   21.3
+T1    5战  XIG     85.8%    44.4%        14.2%       13.7   21.6
+T1*   5战  DASH    93.3%    52.0%         6.7%       12.2   18.9
+  T1 DASH vs 五线均值：胜率 93.3% vs 82.5%（差 10.8pp；最高 100.0%）；均耐久 52.0% vs 49.8%（最高 79.3%）
+  T1 逐遭遇：飞燕 gorzan 24/24,gorzan_melba 24/24,gakuma_zoga 24/24,elite_alpha 24/24,boss 24/24 | MAT gorzan 24/24,gorzan_melba 24/24,gakuma_zoga 24/24,elite_alpha 24/24,boss 24/24 | MAC gorzan 24/24,gorzan_melba 21/24,gakuma_zoga 19/24,elite_alpha 24/24,boss 18/24 | UGM gorzan 24/24,gorzan_melba 14/24,gakuma_zoga 1/24,elite_alpha 6/24,boss 1/24 | XIG gorzan 24/24,gorzan_melba 23/24,gakuma_zoga 16/24,elite_alpha 24/24,boss 16/24 | DASH gorzan 24/24,gorzan_melba 24/24,gakuma_zoga 23/24,elite_alpha 24/24,boss 17/24
+T2    6战  飞燕      97.2%    62.6%         2.8%       11.0   18.4
+T2    6战  MAT     98.6%    68.5%         1.4%       10.6   19.6
+T2    6战  MAC     88.2%    43.5%        11.8%       12.2   20.3
+T2    6战  UGM     94.4%    40.8%         5.6%       14.3   32.6
+T2    6战  XIG     75.7%    35.0%        24.3%       14.7   23.2
+T2*   6战  DASH    95.8%    53.7%         4.2%       10.5   16.2
+  T2 DASH vs 五线均值：胜率 95.8% vs 90.8%（差 5.0pp；最高 98.6%）；均耐久 53.7% vs 50.1%（最高 68.5%）
+  T2 逐遭遇：飞燕 gorzan_melba 24/24,elite_alpha_zoga 24/24,boss 24/24,flame 24/24,elite_dark 24/24,boss 20/24 | MAT gorzan_melba 24/24,elite_alpha_zoga 24/24,boss 24/24,flame 24/24,elite_dark 23/24,boss 23/24 | MAC gorzan_melba 24/24,elite_alpha_zoga 21/24,boss 22/24,flame 24/24,elite_dark 23/24,boss 13/24 | UGM gorzan_melba 24/24,elite_alpha_zoga 23/24,boss 24/24,flame 24/24,elite_dark 23/24,boss 18/24 | XIG gorzan_melba 24/24,elite_alpha_zoga 18/24,boss 19/24,flame 24/24,elite_dark 16/24,boss 8/24 | DASH gorzan_melba 24/24,elite_alpha_zoga 24/24,boss 24/24,flame 24/24,elite_dark 24/24,boss 18/24
+T3    6战  飞燕      81.3%    40.1%        18.8%       12.7   22.6
+T3    6战  MAT     70.8%    31.2%        29.2%       15.7   32.2
+T3    6战  MAC     66.0%    25.1%        34.0%       14.1   23.6
+T3    6战  UGM     75.7%    28.2%        24.3%       13.9   31.6
+T3    6战  XIG     36.1%    14.1%        63.9%       14.8   25.7
+T3*   6战  DASH    80.6%    38.7%        19.4%       10.4   16.5
+  T3 DASH vs 五线均值：胜率 80.6% vs 66.0%（差 14.6pp；最高 81.3%）；均耐久 38.7% vs 27.7%（最高 40.1%）
+  T3 逐遭遇：飞燕 flame_king 24/24,elite_dark_zoga 6/24,boss 23/24,swarm_spawn 21/24,spawn 24/24,elite_priest 19/24 | MAT flame_king 24/24,elite_dark_zoga 2/24,boss 14/24,swarm_spawn 22/24,spawn 24/24,elite_priest 16/24 | MAC flame_king 24/24,elite_dark_zoga 5/24,boss 14/24,swarm_spawn 18/24,spawn 24/24,elite_priest 10/24 | UGM flame_king 24/24,elite_dark_zoga 0/24,boss 19/24,swarm_spawn 23/24,spawn 24/24,elite_priest 19/24 | XIG flame_king 5/24,elite_dark_zoga 0/24,boss 8/24,swarm_spawn 7/24,spawn 24/24,elite_priest 8/24 | DASH flame_king 22/24,elite_dark_zoga 0/24,boss 24/24,swarm_spawn 23/24,spawn 24/24,elite_priest 23/24
+T4    7战  飞燕      71.4%    52.6%        28.6%       10.3   29.5
+T4    7战  MAT     85.7%    61.2%        14.3%        6.4   14.5
+T4    7战  MAC     65.5%    33.6%        34.5%       11.0   24.0
+T4    7战  UGM     72.0%    45.1%        28.0%       12.7   30.3
+T4    7战  XIG     62.5%    38.6%        37.5%       11.0   23.5
+T4*   7战  DASH    60.7%    33.2%        39.3%       11.1   22.6
+  T4 DASH vs 五线均值：胜率 60.7% vs 71.4%（差 -10.7pp；最高 85.7%）；均耐久 33.2% vs 46.2%（最高 61.2%）
+  T4 逐遭遇：飞燕 boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24,boss 0/24,boss 24/24,boss 0/24 | MAT boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24,boss 19/24,boss 24/24,boss 5/24 | MAC boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 23/24,boss 0/24,boss 16/24,boss 0/24 | UGM boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24,boss 1/24,boss 24/24,boss 0/24 | XIG boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24,boss 0/24,boss 10/24,boss 0/24 | DASH boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 23/24,boss 0/24,boss 8/24,boss 0/24
+
+=== FULL：五项被动全开 + 本线全部羁绊普通&进阶全开（MAC 线现无羁绊；无额外强化） ===
+阶次  时段   遭遇数  机体线  胜率    平均剩余耐久%  强变/坠机率  均回合  均出牌
+T1    5战  飞燕     100.0%    99.2%         0.0%        4.4    7.9
+T1    5战  MAT    100.0%    89.2%         0.0%        5.4   11.5
+T1    5战  MAC     88.3%    46.0%        11.7%       11.2   17.2
+T1    5战  UGM     55.0%    21.3%        45.0%        9.4   21.3
+T1    5战  XIG     98.3%    67.5%         1.7%       13.8   22.3
+T1*   5战  DASH   100.0%    80.5%         0.0%        7.9   12.2
+  T1 DASH vs 五线均值：胜率 100.0% vs 88.3%（差 11.7pp；最高 100.0%）；均耐久 80.5% vs 64.6%（最高 99.2%）
+     除 MAC 四线均值（均有 6 组羁绊）：胜率 88.3% / 均耐久 69.3%；DASH 与四线差 11.7pp / 11.2pp
+  T1 逐遭遇：飞燕 gorzan 24/24,gorzan_melba 24/24,gakuma_zoga 24/24,elite_alpha 24/24,boss 24/24 | MAT gorzan 24/24,gorzan_melba 24/24,gakuma_zoga 24/24,elite_alpha 24/24,boss 24/24 | MAC gorzan 24/24,gorzan_melba 21/24,gakuma_zoga 19/24,elite_alpha 24/24,boss 18/24 | UGM gorzan 24/24,gorzan_melba 21/24,gakuma_zoga 10/24,elite_alpha 9/24,boss 2/24 | XIG gorzan 24/24,gorzan_melba 24/24,gakuma_zoga 24/24,elite_alpha 24/24,boss 22/24 | DASH gorzan 24/24,gorzan_melba 24/24,gakuma_zoga 24/24,elite_alpha 24/24,boss 24/24
+T2    6战  飞燕     100.0%    98.3%         0.0%        4.5    8.6
+T2    6战  MAT     99.3%    83.9%         0.7%        7.3   14.9
+T2    6战  MAC     88.2%    43.5%        11.8%       12.2   20.3
+T2    6战  UGM     95.8%    48.6%         4.2%       13.4   30.0
+T2    6战  XIG     97.2%    52.1%         2.8%       14.6   23.5
+T2*   6战  DASH   100.0%    82.6%         0.0%        6.8   10.5
+  T2 DASH vs 五线均值：胜率 100.0% vs 96.1%（差 3.9pp；最高 100.0%）；均耐久 82.6% vs 65.3%（最高 98.3%）
+     除 MAC 四线均值（均有 6 组羁绊）：胜率 98.1% / 均耐久 70.7%；DASH 与四线差 1.9pp / 11.9pp
+  T2 逐遭遇：飞燕 gorzan_melba 24/24,elite_alpha_zoga 24/24,boss 24/24,flame 24/24,elite_dark 24/24,boss 24/24 | MAT gorzan_melba 24/24,elite_alpha_zoga 24/24,boss 24/24,flame 24/24,elite_dark 24/24,boss 23/24 | MAC gorzan_melba 24/24,elite_alpha_zoga 21/24,boss 22/24,flame 24/24,elite_dark 23/24,boss 13/24 | UGM gorzan_melba 24/24,elite_alpha_zoga 24/24,boss 24/24,flame 24/24,elite_dark 24/24,boss 18/24 | XIG gorzan_melba 24/24,elite_alpha_zoga 24/24,boss 24/24,flame 24/24,elite_dark 24/24,boss 20/24 | DASH gorzan_melba 24/24,elite_alpha_zoga 24/24,boss 24/24,flame 24/24,elite_dark 24/24,boss 24/24
+T3    6战  飞燕     100.0%    93.9%         0.0%        6.3   12.5
+T3    6战  MAT     95.8%    60.9%         4.2%       11.7   26.1
+T3    6战  MAC     66.0%    25.1%        34.0%       14.1   23.6
+T3    6战  UGM     91.0%    36.7%         9.0%       13.9   31.0
+T3    6战  XIG     82.6%    31.7%        17.4%       14.3   24.9
+T3*   6战  DASH    99.3%    68.3%         0.7%        7.8   12.5
+  T3 DASH vs 五线均值：胜率 99.3% vs 87.1%（差 12.2pp；最高 100.0%）；均耐久 68.3% vs 49.7%（最高 93.9%）
+     除 MAC 四线均值（均有 6 组羁绊）：胜率 92.4% / 均耐久 55.8%；DASH 与四线差 6.9pp / 12.5pp
+  T3 逐遭遇：飞燕 flame_king 24/24,elite_dark_zoga 24/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24 | MAT flame_king 24/24,elite_dark_zoga 24/24,boss 19/24,swarm_spawn 24/24,spawn 24/24,elite_priest 23/24 | MAC flame_king 24/24,elite_dark_zoga 5/24,boss 14/24,swarm_spawn 18/24,spawn 24/24,elite_priest 10/24 | UGM flame_king 24/24,elite_dark_zoga 14/24,boss 22/24,swarm_spawn 23/24,spawn 24/24,elite_priest 24/24 | XIG flame_king 24/24,elite_dark_zoga 3/24,boss 22/24,swarm_spawn 24/24,spawn 24/24,elite_priest 22/24 | DASH flame_king 24/24,elite_dark_zoga 23/24,boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24
+T4    7战  飞燕     100.0%    94.2%         0.0%        5.1   15.1
+T4    7战  MAT    100.0%    81.2%         0.0%        4.9   12.2
+T4    7战  MAC     65.5%    33.6%        34.5%       11.0   24.0
+T4    7战  UGM     73.2%    50.6%        26.8%       12.5   29.6
+T4    7战  XIG     78.6%    48.8%        21.4%       10.5   22.3
+T4*   7战  DASH    69.0%    48.9%        31.0%        9.6   19.5
+  T4 DASH vs 五线均值：胜率 69.0% vs 83.5%（差 -14.4pp；最高 100.0%）；均耐久 48.9% vs 61.7%（最高 94.2%）
+     除 MAC 四线均值（均有 6 组羁绊）：胜率 87.9% / 均耐久 68.7%；DASH 与四线差 -18.9pp / -19.8pp
+  T4 逐遭遇：飞燕 boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24,boss 24/24,boss 24/24,boss 24/24 | MAT boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24,boss 24/24,boss 24/24,boss 24/24 | MAC boss 23/24,swarm_spawn 24/24,spawn 24/24,elite_priest 23/24,boss 0/24,boss 16/24,boss 0/24 | UGM boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24,boss 3/24,boss 24/24,boss 0/24 | XIG boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24,boss 11/24,boss 24/24,boss 1/24 | DASH boss 24/24,swarm_spawn 24/24,spawn 24/24,elite_priest 24/24,boss 0/24,boss 20/24,boss 0/24

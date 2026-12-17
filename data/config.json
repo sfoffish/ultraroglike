@@ -550,7 +550,12 @@
         320,
         480
       ],
-      "mechs": [],
+      "mechs": [
+        "dash_bird3",
+        "dash_bird2",
+        "dash_bird1",
+        "dash_mothership"
+      ],
       "art": "assets/art/toma_kaito.png",
       "banner": ""
     },
@@ -3721,6 +3726,166 @@
         "name": "加油！",
         "desc": "机体剩余燃油为 1 时，攻击卡造成的伤害提高 20%；在机体阶段取得战斗胜利时，恢复奈克瑟斯 3% 最大耐久。"
       }
+    },
+    {
+      "id": "dash_bird3",
+      "name": "DASH飞鸟3号",
+      "tier": 1,
+      "maxHp": 135,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "三",
+      "desc": "DASH队的初始主力机，依靠两舷导弹与莱萨枪电击进行稳健的火力压制。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "dash_broadside_missiles"
+      ],
+      "special": [
+        "dash_broadside_missiles"
+      ],
+      "assist": {
+        "id": "dash_bird3_assist",
+        "name": "莱萨枪电击",
+        "desc": "每场战斗首次使用攻击卡命中敌人时，有 20% 概率使目标麻痹 1 回合。"
+      }
+    },
+    {
+      "id": "dash_bird2",
+      "name": "DASH飞鸟2号",
+      "tier": 2,
+      "maxHp": 155,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "二",
+      "desc": "DASH队的中坚战机，以德林杰枪援护射击补足火力，并用切割射线翼刃切入近身战。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "dash_ray_wingblade",
+        "dash_ray_wingblade"
+      ],
+      "special": [
+        "dash_ray_wingblade"
+      ],
+      "assist": {
+        "id": "dash_bird2_assist",
+        "name": "德林杰枪援护射击",
+        "desc": "每回合首次使用攻击卡命中敌人时，追加 3 点火力伤害。"
+      }
+    },
+    {
+      "id": "dash_bird1",
+      "name": "DASH飞鸟1号",
+      "tier": 3,
+      "maxHp": 175,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "一",
+      "desc": "DASH队的王牌战机，可在默认模式与近战模式间切换，以DASH杜卡迪机车援护突进调整协战收益。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "solid_shot",
+        "missile",
+        "dash_energy_burst",
+        "dash_energy_burst",
+        "dash_melee_switch"
+      ],
+      "special": [
+        "dash_melee_switch",
+        "dash_energy_burst",
+        "dash_cutting_blade"
+      ],
+      "variants": [
+        {
+          "id": "dash_cutting_blade",
+          "from": "dash_energy_burst",
+          "tag": "近战模式",
+          "note": "打出「切换近战模式」后，手牌、抽牌堆、弃牌堆中的「能量波爆击」全部替换为「切割光线翼片」；模式跨战斗保留。"
+        }
+      ],
+      "assist": {
+        "id": "dash_bird1_assist",
+        "name": "DASH杜卡迪机车援护突进",
+        "desc": "默认模式：每回合首次使用物理攻击命中敌人时，获得 3 点护盾。两种模式共用每回合一次的协战触发次数。"
+      },
+      "assistAlt": {
+        "id": "dash_bird1_assist_melee",
+        "name": "DASH杜卡迪机车援护突进",
+        "desc": "近战模式：每回合首次使用物理攻击命中敌人时，额外造成 3 点物理伤害。两种模式共用每回合一次的协战触发次数。"
+      },
+      "altModeName": "近战模式",
+      "modeSwitchCard": "dash_melee_switch",
+      "modeNote": "首次获得时默认为默认模式。打出「切换近战模式」后进入近战模式，同步替换手牌、抽牌堆、弃牌堆中的「能量波爆击」为「切割光线翼片」；不恢复耐久、能量、燃油，不重置协战触发次数，战斗结束后保留当前模式。"
+    },
+    {
+      "id": "dash_mothership",
+      "name": "DASH母舰",
+      "tier": 4,
+      "maxHp": 205,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "母",
+      "desc": "DASH队的空中指挥母舰，可在默认模式与攻击模式间切换，由DASH阿尔法三栖作战支援提供护盾。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "dash_ragnarok_missile",
+        "dash_attack_switch"
+      ],
+      "special": [
+        "dash_attack_switch",
+        "dash_ragnarok_missile",
+        "dash_final_laser"
+      ],
+      "variants": [
+        {
+          "id": "dash_final_laser",
+          "from": "dash_ragnarok_missile",
+          "tag": "攻击模式",
+          "note": "打出「切换攻击模式」后，手牌、抽牌堆、弃牌堆中的「空对空诸神黄昏导弹」全部替换为「最终极限激光炮」；模式跨战斗保留。"
+        }
+      ],
+      "assist": {
+        "id": "dash_mothership_assist",
+        "name": "DASH阿尔法三栖作战支援",
+        "desc": "默认模式：每回合首次使用技能卡后，获得 3 点护盾。两种模式共用每回合一次的协战触发次数。"
+      },
+      "assistAlt": {
+        "id": "dash_mothership_assist_attack",
+        "name": "DASH阿尔法三栖作战支援",
+        "desc": "攻击模式：每回合首次使用光线攻击命中敌人时，获得 3 点护盾。两种模式共用每回合一次的协战触发次数。"
+      },
+      "altModeName": "攻击模式",
+      "modeSwitchCard": "dash_attack_switch",
+      "modeNote": "首次获得时默认为默认模式。打出「切换攻击模式」后进入攻击模式，同步替换手牌、抽牌堆、弃牌堆中的「空对空诸神黄昏导弹」为「最终极限激光炮」；不恢复耐久、能量、燃油，不重置协战触发次数，战斗结束后保留当前模式。"
     }
   ],
   "mechCosts": [

@@ -1,7 +1,16 @@
 // 图鉴：人间体 / 奥特曼 / 机体 / 怪兽。开局界面进入，纯查看，不改任何状态。
 import { h } from '../dom.js';
 import { cardEl } from '../components.js';
-import { FORM_NAME, FORM_COLOR, ultraByName, mechFor, mechVariants, SILVER_EAGLE_CARD_SWAP } from '../../core/data.js';
+import {
+  FORM_NAME,
+  FORM_COLOR,
+  ultraByName,
+  mechFor,
+  mechVariants,
+  SILVER_EAGLE_CARD_SWAP,
+  DASH_BIRD1_CARD_SWAP,
+  DASH_MOTHERSHIP_CARD_SWAP,
+} from '../../core/data.js';
 import { unlockedPassives, protagonistUnlocked, mechList, ownedMechIds } from '../../core/meta.js';
 
 const TABS = [
@@ -404,6 +413,42 @@ function mechLoadoutSection(app, m, protagonistId) {
   );
 }
 
+// 东马快斗 / DASH：飞鸟1号与母舰有默认 / 另一模式两套卡槽，图鉴把两套都列出来。
+function dashModeDeckSections(app, m) {
+  const swap =
+    m.id === 'dash_bird1'
+      ? DASH_BIRD1_CARD_SWAP
+      : m.id === 'dash_mothership'
+        ? DASH_MOTHERSHIP_CARD_SWAP
+        : null;
+  if (!swap) return null;
+  const altName = m.altModeName || (m.id === 'dash_bird1' ? '近战模式' : '攻击模式');
+  const swapped = (m.deck || []).map((id) => swap[id] || id);
+  const changed = (m.deck || []).filter((id) => swap[id]);
+  const fromNames = changed.map((id) => app.db.cards.get(id)?.name || id);
+  const toNames = changed.map((id) => app.db.cards.get(swap[id])?.name || swap[id]);
+  return [
+    section(
+      '默认模式卡槽',
+      h(
+        'div',
+        { class: 'hint', style: { margin: '-3px 0 10px' } },
+        fromNames.length ? `初始牌组，含「${fromNames.join('」「')}」。` : ''
+      ),
+      cardGrid(app, m.deck)
+    ),
+    section(
+      `${altName}卡槽`,
+      h(
+        'div',
+        { class: 'hint', style: { margin: '-3px 0 10px' } },
+        toNames.length ? `切换后「${fromNames.join('」「')}」同步替换为「${toNames.join('」「')}」。` : ''
+      ),
+      cardGrid(app, swapped)
+    ),
+  ];
+}
+
 function mechDetail(app, id) {
   const db = app.db;
   const m = (db.config.mechs || []).find((x) => x.id === id);
@@ -428,7 +473,11 @@ function mechDetail(app, id) {
         m.assistSeparated
           ? h('div', { class: 'codex-hero-sub' }, `协战（分离） · ${m.assistSeparated.name}`)
           : null,
-        m.assistSeparated ? h('div', { class: 'codex-hero-desc' }, m.assistSeparated.desc) : null
+        m.assistSeparated ? h('div', { class: 'codex-hero-desc' }, m.assistSeparated.desc) : null,
+        m.assistAlt
+          ? h('div', { class: 'codex-hero-sub' }, `协战（另一模式） · ${m.assistAlt.name}`)
+          : null,
+        m.assistAlt ? h('div', { class: 'codex-hero-desc' }, m.assistAlt.desc || '') : null
       )
     ),
     statRow([
@@ -455,6 +504,19 @@ function mechDetail(app, id) {
             m.splitNote ||
               '分离机动与合体机动互相替换；激光导弹连发与分离广域打击互相替换。切换时同步替换手牌、抽牌堆与弃牌堆，不恢复耐久、能量、燃油，不重置协战触发次数；战斗结束后保留当前形态，下场战斗以该形态进入。首次获得时默认为合体形态。'
           )
+        )
+      : null,
+    m.modeNote || m.modeSwitchCard
+      ? section(
+          '模式切换',
+          m.modeNote ? h('div', { class: 'hint' }, m.modeNote) : null,
+          m.modeSwitchCard
+            ? h(
+                'div',
+                { class: 'hint' },
+                `切换卡：${db.cards.get(m.modeSwitchCard)?.name || m.modeSwitchCard}`
+              )
+            : null
         )
       : null,
     m.assist?.warheadModes?.length
@@ -507,7 +569,9 @@ function mechDetail(app, id) {
       : null,
     ...(loadouts.length
       ? loadouts.map(([protagonistId]) => mechLoadoutSection(app, m, protagonistId))
-      : [section('卡槽', cardGrid(app, m.deck))])
+      : m.id === 'dash_bird1' || m.id === 'dash_mothership'
+        ? dashModeDeckSections(app, m) || []
+        : [section('卡槽', cardGrid(app, m.deck))])
   );
 }
 

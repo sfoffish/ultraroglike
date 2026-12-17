@@ -1,0 +1,4036 @@
+{
+  "seeds": 64,
+  "seed0": 8100,
+  "sameSuite": null,
+  "noSwitch": false,
+  "suites": {
+    "1": [
+      "e1_gorzan",
+      "e1_gorzan_melba",
+      "e1_gakuma_zoga",
+      "e1_elite_alpha",
+      "e1_boss"
+    ],
+    "2": [
+      "e1_gorzan_melba",
+      "e1_elite_alpha_zoga",
+      "e1_boss",
+      "e2_flame",
+      "e2_elite_dark",
+      "e2_boss"
+    ],
+    "3": [
+      "e2_flame_king",
+      "e2_elite_dark_zoga",
+      "e2_boss",
+      "e3_swarm_spawn",
+      "e3_spawn",
+      "e3_elite_priest"
+    ],
+    "4": [
+      "e2_boss",
+      "e3_swarm_spawn",
+      "e3_spawn",
+      "e3_elite_priest",
+      "s3_boss",
+      "p3_boss",
+      "f3_boss"
+    ]
+  },
+  "suitesUsed": {
+    "1": [
+      "e1_gorzan",
+      "e1_gorzan_melba",
+      "e1_gakuma_zoga",
+      "e1_elite_alpha",
+      "e1_boss"
+    ],
+    "2": [
+      "e1_gorzan_melba",
+      "e1_elite_alpha_zoga",
+      "e1_boss",
+      "e2_flame",
+      "e2_elite_dark",
+      "e2_boss"
+    ],
+    "3": [
+      "e2_flame_king",
+      "e2_elite_dark_zoga",
+      "e2_boss",
+      "e3_swarm_spawn",
+      "e3_spawn",
+      "e3_elite_priest"
+    ],
+    "4": [
+      "e2_boss",
+      "e3_swarm_spawn",
+      "e3_spawn",
+      "e3_elite_priest",
+      "s3_boss",
+      "p3_boss",
+      "f3_boss"
+    ]
+  },
+  "results": [
+    {
+      "tier": 1,
+      "mode": "base",
+      "host": "daigo",
+      "line": "飞燕",
+      "mechId": "falcon1",
+      "fights": 320,
+      "wins": 274,
+      "transforms": 46,
+      "hpSum": 127.49999999999999,
+      "rounds": 4862,
+      "actions": 7515,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 54.64285714285715
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 61,
+          "transforms": 3,
+          "hpSum": 24.692857142857143
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 47,
+          "transforms": 17,
+          "hpSum": 9.592857142857138
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 29.48571428571428
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 38,
+          "transforms": 26,
+          "hpSum": 9.085714285714284
+        }
+      },
+      "winPct": 85.625,
+      "avgHpPct": 39.84374999999999,
+      "avgRounds": 15.19375,
+      "avgActions": 23.484375
+    },
+    {
+      "tier": 1,
+      "mode": "base",
+      "host": "go_hideki",
+      "line": "MAT",
+      "mechId": "mat_jiro",
+      "fights": 320,
+      "wins": 313,
+      "transforms": 7,
+      "hpSum": 186.42962962962966,
+      "rounds": 3558,
+      "actions": 6403,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 57.47407407407408
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 35.84444444444444
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 29.177777777777777
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 41.755555555555546
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 59,
+          "transforms": 5,
+          "hpSum": 22.177777777777784
+        }
+      },
+      "winPct": 97.8125,
+      "avgHpPct": 58.259259259259274,
+      "avgRounds": 11.11875,
+      "avgActions": 20.009375
+    },
+    {
+      "tier": 1,
+      "mode": "base",
+      "host": "ohtori_gen",
+      "line": "MAC",
+      "mechId": "mac_f106",
+      "fights": 320,
+      "wins": 178,
+      "transforms": 142,
+      "hpSum": 79.1238095238096,
+      "rounds": 4252,
+      "actions": 6551,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 52.26666666666666
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 36,
+          "transforms": 28,
+          "hpSum": 7.257142857142855
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 14,
+          "transforms": 50,
+          "hpSum": 1.8000000000000003
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 55,
+          "transforms": 9,
+          "hpSum": 15.676190476190474
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 9,
+          "transforms": 55,
+          "hpSum": 2.123809523809524
+        }
+      },
+      "winPct": 55.625,
+      "avgHpPct": 24.7261904761905,
+      "avgRounds": 13.2875,
+      "avgActions": 20.471875
+    },
+    {
+      "tier": 1,
+      "mode": "base",
+      "host": "yamato_takeshi",
+      "line": "UGM",
+      "mechId": "ugm_space7",
+      "fights": 320,
+      "wins": 122,
+      "transforms": 198,
+      "hpSum": 48.12500000000001,
+      "rounds": 2915,
+      "actions": 6037,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 38.65000000000001
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 44,
+          "transforms": 20,
+          "hpSum": 7.85
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 1,
+          "transforms": 63,
+          "hpSum": 0.08125
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 12,
+          "transforms": 52,
+          "hpSum": 1.4874999999999998
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 1,
+          "transforms": 63,
+          "hpSum": 0.05625
+        }
+      },
+      "winPct": 38.125,
+      "avgHpPct": 15.039062500000004,
+      "avgRounds": 9.109375,
+      "avgActions": 18.865625
+    },
+    {
+      "tier": 1,
+      "mode": "base",
+      "host": "takayama_fujimiya",
+      "line": "XIG",
+      "mechId": "xig_swordfish",
+      "fights": 320,
+      "wins": 279,
+      "transforms": 41,
+      "hpSum": 137.03703703703695,
+      "rounds": 4420,
+      "actions": 6989,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 54.55555555555555
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 24.955555555555552
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 46,
+          "transforms": 18,
+          "hpSum": 13.799999999999997
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 32.44444444444445
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 43,
+          "transforms": 21,
+          "hpSum": 11.281481481481487
+        }
+      },
+      "winPct": 87.1875,
+      "avgHpPct": 42.82407407407405,
+      "avgRounds": 13.8125,
+      "avgActions": 21.840625
+    },
+    {
+      "tier": 1,
+      "mode": "base",
+      "host": "toma_kaito",
+      "line": "DASH",
+      "mechId": "dash_bird3",
+      "fights": 320,
+      "wins": 290,
+      "transforms": 30,
+      "hpSum": 149.25925925925935,
+      "rounds": 4270,
+      "actions": 6714,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 55.64444444444445
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 32.45185185185185
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 54,
+          "transforms": 10,
+          "hpSum": 16.162962962962958
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 31.30370370370369
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 44,
+          "transforms": 20,
+          "hpSum": 13.696296296296298
+        }
+      },
+      "winPct": 90.625,
+      "avgHpPct": 46.64351851851855,
+      "avgRounds": 13.34375,
+      "avgActions": 20.98125
+    },
+    {
+      "tier": 1,
+      "mode": "passives",
+      "host": "daigo",
+      "line": "飞燕",
+      "mechId": "falcon1",
+      "fights": 320,
+      "wins": 319,
+      "transforms": 1,
+      "hpSum": 210.02142857142863,
+      "rounds": 3961,
+      "actions": 6148,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 59.09285714285713
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 49.46428571428571
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 32.650000000000006
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 32.32142857142858
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 36.49285714285715
+        }
+      },
+      "winPct": 99.6875,
+      "avgHpPct": 65.63169642857144,
+      "avgRounds": 12.378125,
+      "avgActions": 19.2125
+    },
+    {
+      "tier": 1,
+      "mode": "passives",
+      "host": "go_hideki",
+      "line": "MAT",
+      "mechId": "mat_jiro",
+      "fights": 320,
+      "wins": 319,
+      "transforms": 1,
+      "hpSum": 253.98518518518532,
+      "rounds": 2365,
+      "actions": 4655,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 58.874074074074066
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 54.051851851851836
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 52.2074074074074
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 50.91111111111109
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 37.940740740740736
+        }
+      },
+      "winPct": 99.6875,
+      "avgHpPct": 79.37037037037041,
+      "avgRounds": 7.390625,
+      "avgActions": 14.546875
+    },
+    {
+      "tier": 1,
+      "mode": "passives",
+      "host": "ohtori_gen",
+      "line": "MAC",
+      "mechId": "mac_f106",
+      "fights": 320,
+      "wins": 282,
+      "transforms": 38,
+      "hpSum": 142.15238095238095,
+      "rounds": 3589,
+      "actions": 5533,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 53.057142857142836
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 60,
+          "transforms": 4,
+          "hpSum": 21.428571428571416
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 49,
+          "transforms": 15,
+          "hpSum": 16.695238095238096
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 38.00952380952382
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 45,
+          "transforms": 19,
+          "hpSum": 12.961904761904762
+        }
+      },
+      "winPct": 88.125,
+      "avgHpPct": 44.42261904761905,
+      "avgRounds": 11.215625,
+      "avgActions": 17.290625
+    },
+    {
+      "tier": 1,
+      "mode": "passives",
+      "host": "yamato_takeshi",
+      "line": "UGM",
+      "mechId": "ugm_space7",
+      "fights": 320,
+      "wins": 118,
+      "transforms": 202,
+      "hpSum": 45.64375,
+      "rounds": 2949,
+      "actions": 6857,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 36.19375
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 36,
+          "transforms": 28,
+          "hpSum": 6.83125
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 4,
+          "transforms": 60,
+          "hpSum": 0.6625000000000001
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 12,
+          "transforms": 52,
+          "hpSum": 1.6125
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 2,
+          "transforms": 62,
+          "hpSum": 0.34375
+        }
+      },
+      "winPct": 36.875,
+      "avgHpPct": 14.263671875,
+      "avgRounds": 9.215625,
+      "avgActions": 21.428125
+    },
+    {
+      "tier": 1,
+      "mode": "passives",
+      "host": "takayama_fujimiya",
+      "line": "XIG",
+      "mechId": "xig_swordfish",
+      "fights": 320,
+      "wins": 279,
+      "transforms": 41,
+      "hpSum": 137.03703703703695,
+      "rounds": 4420,
+      "actions": 6989,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 54.55555555555555
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 24.955555555555552
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 46,
+          "transforms": 18,
+          "hpSum": 13.799999999999997
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 32.44444444444445
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 43,
+          "transforms": 21,
+          "hpSum": 11.281481481481487
+        }
+      },
+      "winPct": 87.1875,
+      "avgHpPct": 42.82407407407405,
+      "avgRounds": 13.8125,
+      "avgActions": 21.840625
+    },
+    {
+      "tier": 1,
+      "mode": "passives",
+      "host": "toma_kaito",
+      "line": "DASH",
+      "mechId": "dash_bird3",
+      "fights": 320,
+      "wins": 299,
+      "transforms": 21,
+      "hpSum": 165.47407407407405,
+      "rounds": 3933,
+      "actions": 6125,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 57.081481481481504
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 34.4
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 56,
+          "transforms": 8,
+          "hpSum": 22.377777777777773
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 35.244444444444454
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 51,
+          "transforms": 13,
+          "hpSum": 16.37037037037037
+        }
+      },
+      "winPct": 93.4375,
+      "avgHpPct": 51.71064814814814,
+      "avgRounds": 12.290625,
+      "avgActions": 19.140625
+    },
+    {
+      "tier": 1,
+      "mode": "full",
+      "host": "daigo",
+      "line": "飞燕",
+      "mechId": "falcon1",
+      "fights": 320,
+      "wins": 320,
+      "transforms": 0,
+      "hpSum": 316.9928571428574,
+      "rounds": 1476,
+      "actions": 2625,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 63.97857142857142
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 63.92857142857143
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 63.40714285714284
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 62.821428571428555
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 62.85714285714286
+        }
+      },
+      "winPct": 100,
+      "avgHpPct": 99.06026785714295,
+      "avgRounds": 4.6125,
+      "avgActions": 8.203125
+    },
+    {
+      "tier": 1,
+      "mode": "full",
+      "host": "go_hideki",
+      "line": "MAT",
+      "mechId": "mat_jiro",
+      "fights": 320,
+      "wins": 320,
+      "transforms": 0,
+      "hpSum": 284.2296296296294,
+      "rounds": 1727,
+      "actions": 3691,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 60.399999999999984
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 58.770370370370365
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 58.696296296296296
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 56.46666666666667
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 49.89629629629629
+        }
+      },
+      "winPct": 100,
+      "avgHpPct": 88.8217592592592,
+      "avgRounds": 5.396875,
+      "avgActions": 11.534375
+    },
+    {
+      "tier": 1,
+      "mode": "full",
+      "host": "ohtori_gen",
+      "line": "MAC",
+      "mechId": "mac_f106",
+      "fights": 320,
+      "wins": 282,
+      "transforms": 38,
+      "hpSum": 142.15238095238095,
+      "rounds": 3589,
+      "actions": 5533,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 53.057142857142836
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 60,
+          "transforms": 4,
+          "hpSum": 21.428571428571416
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 49,
+          "transforms": 15,
+          "hpSum": 16.695238095238096
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 38.00952380952382
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 45,
+          "transforms": 19,
+          "hpSum": 12.961904761904762
+        }
+      },
+      "winPct": 88.125,
+      "avgHpPct": 44.42261904761905,
+      "avgRounds": 11.215625,
+      "avgActions": 17.290625
+    },
+    {
+      "tier": 1,
+      "mode": "full",
+      "host": "yamato_takeshi",
+      "line": "UGM",
+      "mechId": "ugm_space7",
+      "fights": 320,
+      "wins": 180,
+      "transforms": 140,
+      "hpSum": 68.23750000000001,
+      "rounds": 2976,
+      "actions": 6784,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 42.993750000000006
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 53,
+          "transforms": 11,
+          "hpSum": 13.781250000000004
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 27,
+          "transforms": 37,
+          "hpSum": 3.7124999999999995
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 27,
+          "transforms": 37,
+          "hpSum": 6.525
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 9,
+          "transforms": 55,
+          "hpSum": 1.2249999999999999
+        }
+      },
+      "winPct": 56.25,
+      "avgHpPct": 21.324218750000004,
+      "avgRounds": 9.3,
+      "avgActions": 21.2
+    },
+    {
+      "tier": 1,
+      "mode": "full",
+      "host": "takayama_fujimiya",
+      "line": "XIG",
+      "mechId": "xig_swordfish",
+      "fights": 320,
+      "wins": 316,
+      "transforms": 4,
+      "hpSum": 209.96296296296282,
+      "rounds": 4346,
+      "actions": 7004,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 59.44444444444442
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 38.94814814814816
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 30.06666666666666
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 51.3037037037037
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 60,
+          "transforms": 4,
+          "hpSum": 30.200000000000003
+        }
+      },
+      "winPct": 98.75,
+      "avgHpPct": 65.61342592592588,
+      "avgRounds": 13.58125,
+      "avgActions": 21.8875
+    },
+    {
+      "tier": 1,
+      "mode": "full",
+      "host": "toma_kaito",
+      "line": "DASH",
+      "mechId": "dash_bird3",
+      "fights": 320,
+      "wins": 320,
+      "transforms": 0,
+      "hpSum": 258.4370370370369,
+      "rounds": 2588,
+      "actions": 4006,
+      "perEncounter": {
+        "e1_gorzan": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 62.01481481481481
+        },
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 53.45185185185184
+        },
+        "e1_gakuma_zoga": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 46.71111111111111
+        },
+        "e1_elite_alpha": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 52.65925925925925
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 43.6
+        }
+      },
+      "winPct": 100,
+      "avgHpPct": 80.76157407407402,
+      "avgRounds": 8.0875,
+      "avgActions": 12.51875
+    },
+    {
+      "tier": 2,
+      "mode": "base",
+      "host": "daigo",
+      "line": "飞燕",
+      "mechId": "falcon2",
+      "fights": 384,
+      "wins": 353,
+      "transforms": 31,
+      "hpSum": 174.50909090909084,
+      "rounds": 5178,
+      "actions": 8606,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 40.375757575757575
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 59,
+          "transforms": 5,
+          "hpSum": 18.07272727272727
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 29.709090909090914
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 54.78787878787879
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 58,
+          "transforms": 6,
+          "hpSum": 17.139393939393937
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 46,
+          "transforms": 18,
+          "hpSum": 14.424242424242427
+        }
+      },
+      "winPct": 91.92708333333333,
+      "avgHpPct": 45.445075757575744,
+      "avgRounds": 13.484375,
+      "avgActions": 22.411458333333332
+    },
+    {
+      "tier": 2,
+      "mode": "base",
+      "host": "go_hideki",
+      "line": "MAT",
+      "mechId": "mat_airo1",
+      "fights": 384,
+      "wins": 322,
+      "transforms": 62,
+      "hpSum": 164.49374999999995,
+      "rounds": 6501,
+      "actions": 10709,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 42.91875000000002
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 61,
+          "transforms": 3,
+          "hpSum": 19.16875
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 61,
+          "transforms": 3,
+          "hpSum": 25.306250000000002
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 54.937500000000014
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 45,
+          "transforms": 19,
+          "hpSum": 13.025000000000002
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 27,
+          "transforms": 37,
+          "hpSum": 9.1375
+        }
+      },
+      "winPct": 83.85416666666667,
+      "avgHpPct": 42.83691406249999,
+      "avgRounds": 16.9296875,
+      "avgActions": 27.888020833333332
+    },
+    {
+      "tier": 2,
+      "mode": "base",
+      "host": "ohtori_gen",
+      "line": "MAC",
+      "mechId": "mac_3",
+      "fights": 384,
+      "wins": 191,
+      "transforms": 193,
+      "hpSum": 87.13846153846156,
+      "rounds": 5690,
+      "actions": 9460,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 29.6
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 21,
+          "transforms": 43,
+          "hpSum": 2.9692307692307693
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 34,
+          "transforms": 30,
+          "hpSum": 8.407692307692308
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 44.615384615384606
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 6,
+          "transforms": 58,
+          "hpSum": 0.8307692307692307
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 3,
+          "transforms": 61,
+          "hpSum": 0.7153846153846154
+        }
+      },
+      "winPct": 49.739583333333336,
+      "avgHpPct": 22.692307692307697,
+      "avgRounds": 14.817708333333334,
+      "avgActions": 24.635416666666668
+    },
+    {
+      "tier": 2,
+      "mode": "base",
+      "host": "yamato_takeshi",
+      "line": "UGM",
+      "mechId": "ugm_sky",
+      "fights": 384,
+      "wins": 220,
+      "transforms": 164,
+      "hpSum": 93.08125,
+      "rounds": 6716,
+      "actions": 10949,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 27.006249999999994
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 23,
+          "transforms": 41,
+          "hpSum": 2.86875
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 42,
+          "transforms": 22,
+          "hpSum": 10.3875
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 48.33749999999999
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 12,
+          "transforms": 52,
+          "hpSum": 1.3999999999999997
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 17,
+          "transforms": 47,
+          "hpSum": 3.08125
+        }
+      },
+      "winPct": 57.291666666666664,
+      "avgHpPct": 24.239908854166668,
+      "avgRounds": 17.489583333333332,
+      "avgActions": 28.513020833333332
+    },
+    {
+      "tier": 2,
+      "mode": "base",
+      "host": "takayama_fujimiya",
+      "line": "XIG",
+      "mechId": "xig_phoenix",
+      "fights": 384,
+      "wins": 297,
+      "transforms": 87,
+      "hpSum": 130.93548387096774,
+      "rounds": 5664,
+      "actions": 8932,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 35.14193548387097
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 49,
+          "transforms": 15,
+          "hpSum": 7.522580645161289
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 55,
+          "transforms": 9,
+          "hpSum": 18.664516129032254
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 53.75483870967743
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 43,
+          "transforms": 21,
+          "hpSum": 8.722580645161289
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 23,
+          "transforms": 41,
+          "hpSum": 7.129032258064515
+        }
+      },
+      "winPct": 77.34375,
+      "avgHpPct": 34.09778225806452,
+      "avgRounds": 14.75,
+      "avgActions": 23.260416666666668
+    },
+    {
+      "tier": 2,
+      "mode": "base",
+      "host": "toma_kaito",
+      "line": "DASH",
+      "mechId": "dash_bird2",
+      "fights": 384,
+      "wins": 363,
+      "transforms": 21,
+      "hpSum": 189.41935483870967,
+      "rounds": 4499,
+      "actions": 7133,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 42.39354838709678
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 60,
+          "transforms": 4,
+          "hpSum": 17.122580645161293
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 34.77419354838708
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 56.335483870967764
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 23.74838709677419
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 51,
+          "transforms": 13,
+          "hpSum": 15.045161290322584
+        }
+      },
+      "winPct": 94.53125,
+      "avgHpPct": 49.327956989247305,
+      "avgRounds": 11.716145833333334,
+      "avgActions": 18.575520833333332
+    },
+    {
+      "tier": 2,
+      "mode": "passives",
+      "host": "daigo",
+      "line": "飞燕",
+      "mechId": "falcon2",
+      "fights": 384,
+      "wins": 372,
+      "transforms": 12,
+      "hpSum": 235.96969696969697,
+      "rounds": 4210,
+      "actions": 7025,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 54.63030303030301
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 33.46666666666667
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 46.56363636363636
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 56.55757575757575
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 23.787878787878785
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 53,
+          "transforms": 11,
+          "hpSum": 20.963636363636365
+        }
+      },
+      "winPct": 96.875,
+      "avgHpPct": 61.45044191919192,
+      "avgRounds": 10.963541666666666,
+      "avgActions": 18.294270833333332
+    },
+    {
+      "tier": 2,
+      "mode": "passives",
+      "host": "go_hideki",
+      "line": "MAT",
+      "mechId": "mat_airo1",
+      "fights": 384,
+      "wins": 372,
+      "transforms": 12,
+      "hpSum": 264.57500000000016,
+      "rounds": 4042,
+      "actions": 7506,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 57.574999999999996
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 44.72500000000001
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 42.34999999999997
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 58.375
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 35.77499999999999
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 54,
+          "transforms": 10,
+          "hpSum": 25.774999999999988
+        }
+      },
+      "winPct": 96.875,
+      "avgHpPct": 68.89973958333337,
+      "avgRounds": 10.526041666666666,
+      "avgActions": 19.546875
+    },
+    {
+      "tier": 2,
+      "mode": "passives",
+      "host": "ohtori_gen",
+      "line": "MAC",
+      "mechId": "mac_3",
+      "fights": 384,
+      "wins": 324,
+      "transforms": 60,
+      "hpSum": 164.50769230769234,
+      "rounds": 4715,
+      "actions": 7823,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 36.43846153846156
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 57,
+          "transforms": 7,
+          "hpSum": 21.01538461538462
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 60,
+          "transforms": 4,
+          "hpSum": 24.053846153846163
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 52.738461538461515
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 56,
+          "transforms": 8,
+          "hpSum": 21.353846153846142
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 23,
+          "transforms": 41,
+          "hpSum": 8.907692307692308
+        }
+      },
+      "winPct": 84.375,
+      "avgHpPct": 42.84054487179488,
+      "avgRounds": 12.278645833333334,
+      "avgActions": 20.372395833333332
+    },
+    {
+      "tier": 2,
+      "mode": "passives",
+      "host": "yamato_takeshi",
+      "line": "UGM",
+      "mechId": "ugm_sky",
+      "fights": 384,
+      "wins": 359,
+      "transforms": 25,
+      "hpSum": 151.26875,
+      "rounds": 5422,
+      "actions": 12364,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 31.306250000000006
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 16.2375
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 25.743749999999995
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 50.93749999999999
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 59,
+          "transforms": 5,
+          "hpSum": 14.25625
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 46,
+          "transforms": 18,
+          "hpSum": 12.787500000000003
+        }
+      },
+      "winPct": 93.48958333333333,
+      "avgHpPct": 39.392903645833336,
+      "avgRounds": 14.119791666666666,
+      "avgActions": 32.197916666666664
+    },
+    {
+      "tier": 2,
+      "mode": "passives",
+      "host": "takayama_fujimiya",
+      "line": "XIG",
+      "mechId": "xig_phoenix",
+      "fights": 384,
+      "wins": 297,
+      "transforms": 87,
+      "hpSum": 130.93548387096774,
+      "rounds": 5664,
+      "actions": 8932,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 35.14193548387097
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 49,
+          "transforms": 15,
+          "hpSum": 7.522580645161289
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 55,
+          "transforms": 9,
+          "hpSum": 18.664516129032254
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 53.75483870967743
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 43,
+          "transforms": 21,
+          "hpSum": 8.722580645161289
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 23,
+          "transforms": 41,
+          "hpSum": 7.129032258064515
+        }
+      },
+      "winPct": 77.34375,
+      "avgHpPct": 34.09778225806452,
+      "avgRounds": 14.75,
+      "avgActions": 23.260416666666668
+    },
+    {
+      "tier": 2,
+      "mode": "passives",
+      "host": "toma_kaito",
+      "line": "DASH",
+      "mechId": "dash_bird2",
+      "fights": 384,
+      "wins": 365,
+      "transforms": 19,
+      "hpSum": 212.19354838709685,
+      "rounds": 3958,
+      "actions": 6142,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 44.387096774193544
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 22.690322580645162
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 36.97419354838709
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 58.18064516129029
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 30.690322580645162
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 49,
+          "transforms": 15,
+          "hpSum": 19.27096774193548
+        }
+      },
+      "winPct": 95.05208333333333,
+      "avgHpPct": 55.258736559139805,
+      "avgRounds": 10.307291666666666,
+      "avgActions": 15.994791666666666
+    },
+    {
+      "tier": 2,
+      "mode": "full",
+      "host": "daigo",
+      "line": "飞燕",
+      "mechId": "falcon2",
+      "fights": 384,
+      "wins": 384,
+      "transforms": 0,
+      "hpSum": 376.3090909090912,
+      "rounds": 1735,
+      "actions": 3309,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 63.890909090909076
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 62.93333333333332
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 63.3939393939394
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 63.612121212121224
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 62.34545454545453
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 60.13333333333333
+        }
+      },
+      "winPct": 100,
+      "avgHpPct": 97.99715909090916,
+      "avgRounds": 4.518229166666667,
+      "avgActions": 8.6171875
+    },
+    {
+      "tier": 2,
+      "mode": "full",
+      "host": "go_hideki",
+      "line": "MAT",
+      "mechId": "mat_airo1",
+      "fights": 384,
+      "wins": 382,
+      "transforms": 2,
+      "hpSum": 323.6624999999999,
+      "rounds": 2816,
+      "actions": 5698,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 61.16875
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 55.6125
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 53.76250000000001
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 60.44374999999999
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 50.96875
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 41.70625000000001
+        }
+      },
+      "winPct": 99.47916666666667,
+      "avgHpPct": 84.28710937499999,
+      "avgRounds": 7.333333333333333,
+      "avgActions": 14.838541666666666
+    },
+    {
+      "tier": 2,
+      "mode": "full",
+      "host": "ohtori_gen",
+      "line": "MAC",
+      "mechId": "mac_3",
+      "fights": 384,
+      "wins": 324,
+      "transforms": 60,
+      "hpSum": 164.50769230769234,
+      "rounds": 4715,
+      "actions": 7823,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 36.43846153846156
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 57,
+          "transforms": 7,
+          "hpSum": 21.01538461538462
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 60,
+          "transforms": 4,
+          "hpSum": 24.053846153846163
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 52.738461538461515
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 56,
+          "transforms": 8,
+          "hpSum": 21.353846153846142
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 23,
+          "transforms": 41,
+          "hpSum": 8.907692307692308
+        }
+      },
+      "winPct": 84.375,
+      "avgHpPct": 42.84054487179488,
+      "avgRounds": 12.278645833333334,
+      "avgActions": 20.372395833333332
+    },
+    {
+      "tier": 2,
+      "mode": "full",
+      "host": "yamato_takeshi",
+      "line": "UGM",
+      "mechId": "ugm_sky",
+      "fights": 384,
+      "wins": 374,
+      "transforms": 10,
+      "hpSum": 184.06250000000003,
+      "rounds": 5144,
+      "actions": 11454,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 36.28124999999999
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 22.94375000000001
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 29.656250000000004
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 53.837499999999984
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 23.58125000000001
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 55,
+          "transforms": 9,
+          "hpSum": 17.762499999999996
+        }
+      },
+      "winPct": 97.39583333333333,
+      "avgHpPct": 47.93294270833334,
+      "avgRounds": 13.395833333333334,
+      "avgActions": 29.828125
+    },
+    {
+      "tier": 2,
+      "mode": "full",
+      "host": "takayama_fujimiya",
+      "line": "XIG",
+      "mechId": "xig_phoenix",
+      "fights": 384,
+      "wins": 364,
+      "transforms": 20,
+      "hpSum": 197.47096774193534,
+      "rounds": 5573,
+      "actions": 8874,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 45.51612903225805
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 28.645161290322584
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 35.74838709677418
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 56.58064516129032
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 17.761290322580642
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 45,
+          "transforms": 19,
+          "hpSum": 13.219354838709679
+        }
+      },
+      "winPct": 94.79166666666667,
+      "avgHpPct": 51.42473118279566,
+      "avgRounds": 14.513020833333334,
+      "avgActions": 23.109375
+    },
+    {
+      "tier": 2,
+      "mode": "full",
+      "host": "toma_kaito",
+      "line": "DASH",
+      "mechId": "dash_bird2",
+      "fights": 384,
+      "wins": 382,
+      "transforms": 2,
+      "hpSum": 321.43870967741935,
+      "rounds": 2605,
+      "actions": 4051,
+      "perEncounter": {
+        "e1_gorzan_melba": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 57.64516129032257
+        },
+        "e1_elite_alpha_zoga": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 49.33548387096776
+        },
+        "e1_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 55.58709677419355
+        },
+        "e2_flame": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 62.40645161290323
+        },
+        "e2_elite_dark": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 53.25806451612904
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 43.20645161290323
+        }
+      },
+      "winPct": 99.47916666666667,
+      "avgHpPct": 83.70799731182795,
+      "avgRounds": 6.783854166666667,
+      "avgActions": 10.549479166666666
+    },
+    {
+      "tier": 3,
+      "mode": "base",
+      "host": "daigo",
+      "line": "飞燕",
+      "mechId": "falcon_exj",
+      "fights": 384,
+      "wins": 239,
+      "transforms": 145,
+      "hpSum": 101.71891891891896,
+      "rounds": 5304,
+      "actions": 9580,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 42,
+          "transforms": 22,
+          "hpSum": 9.07027027027027
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 57,
+          "transforms": 7,
+          "hpSum": 25.675675675675684
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 39,
+          "transforms": 25,
+          "hpSum": 8.56216216216216
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 50.13513513513514
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 37,
+          "transforms": 27,
+          "hpSum": 8.275675675675677
+        }
+      },
+      "winPct": 62.239583333333336,
+      "avgHpPct": 26.489301801801812,
+      "avgRounds": 13.8125,
+      "avgActions": 24.947916666666668
+    },
+    {
+      "tier": 3,
+      "mode": "base",
+      "host": "go_hideki",
+      "line": "MAT",
+      "mechId": "mat_airo_space",
+      "fights": 384,
+      "wins": 104,
+      "transforms": 280,
+      "hpSum": 42.53333333333332,
+      "rounds": 6378,
+      "actions": 12366,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 6,
+          "transforms": 58,
+          "hpSum": 0.6166666666666667
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 26,
+          "transforms": 38,
+          "hpSum": 6.211111111111112
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 3,
+          "transforms": 61,
+          "hpSum": 0.2833333333333333
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 34.48333333333335
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 6,
+          "transforms": 58,
+          "hpSum": 0.938888888888889
+        }
+      },
+      "winPct": 27.083333333333332,
+      "avgHpPct": 11.076388888888886,
+      "avgRounds": 16.609375,
+      "avgActions": 32.203125
+    },
+    {
+      "tier": 3,
+      "mode": "base",
+      "host": "ohtori_gen",
+      "line": "MAC",
+      "mechId": "mac_2",
+      "fights": 384,
+      "wins": 111,
+      "transforms": 273,
+      "hpSum": 35.30322580645161,
+      "rounds": 5710,
+      "actions": 9606,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 18,
+          "transforms": 46,
+          "hpSum": 3.541935483870968
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 10,
+          "transforms": 54,
+          "hpSum": 0.9870967741935484
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 8,
+          "transforms": 56,
+          "hpSum": 1.2774193548387098
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 28.109677419354835
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 12,
+          "transforms": 52,
+          "hpSum": 1.3870967741935485
+        }
+      },
+      "winPct": 28.90625,
+      "avgHpPct": 9.193548387096772,
+      "avgRounds": 14.869791666666666,
+      "avgActions": 25.015625
+    },
+    {
+      "tier": 3,
+      "mode": "base",
+      "host": "yamato_takeshi",
+      "line": "UGM",
+      "mechId": "ugm_silver_eagle",
+      "fights": 384,
+      "wins": 166,
+      "transforms": 218,
+      "hpSum": 62.75000000000002,
+      "rounds": 6096,
+      "actions": 10096,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 26,
+          "transforms": 38,
+          "hpSum": 5.472222222222221
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 32,
+          "transforms": 32,
+          "hpSum": 9.733333333333334
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 20,
+          "transforms": 44,
+          "hpSum": 3.3444444444444437
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 40.06111111111112
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 24,
+          "transforms": 40,
+          "hpSum": 4.138888888888888
+        }
+      },
+      "winPct": 43.229166666666664,
+      "avgHpPct": 16.34114583333334,
+      "avgRounds": 15.875,
+      "avgActions": 26.291666666666668
+    },
+    {
+      "tier": 3,
+      "mode": "base",
+      "host": "takayama_fujimiya",
+      "line": "XIG",
+      "mechId": "xig_adventure",
+      "fights": 384,
+      "wins": 133,
+      "transforms": 251,
+      "hpSum": 51.31111111111114,
+      "rounds": 5692,
+      "actions": 9855,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 14,
+          "transforms": 50,
+          "hpSum": 1.583333333333333
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 26,
+          "transforms": 38,
+          "hpSum": 6.416666666666666
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 15,
+          "transforms": 49,
+          "hpSum": 2.555555555555556
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 39.18333333333334
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 14,
+          "transforms": 50,
+          "hpSum": 1.5722222222222224
+        }
+      },
+      "winPct": 34.635416666666664,
+      "avgHpPct": 13.362268518518526,
+      "avgRounds": 14.822916666666666,
+      "avgActions": 25.6640625
+    },
+    {
+      "tier": 3,
+      "mode": "base",
+      "host": "toma_kaito",
+      "line": "DASH",
+      "mechId": "dash_bird1",
+      "fights": 384,
+      "wins": 294,
+      "transforms": 90,
+      "hpSum": 124.68571428571433,
+      "rounds": 4350,
+      "actions": 6997,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 55,
+          "transforms": 9,
+          "hpSum": 12.228571428571426
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 59,
+          "transforms": 5,
+          "hpSum": 25.91428571428571
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 59,
+          "transforms": 5,
+          "hpSum": 15.988571428571428
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 52.66285714285714
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 57,
+          "transforms": 7,
+          "hpSum": 17.89142857142857
+        }
+      },
+      "winPct": 76.5625,
+      "avgHpPct": 32.47023809523811,
+      "avgRounds": 11.328125,
+      "avgActions": 18.221354166666668
+    },
+    {
+      "tier": 3,
+      "mode": "passives",
+      "host": "daigo",
+      "line": "飞燕",
+      "mechId": "falcon_exj",
+      "fights": 384,
+      "wins": 308,
+      "transforms": 76,
+      "hpSum": 149.23783783783782,
+      "rounds": 4850,
+      "actions": 8727,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 33.22702702702703
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 17,
+          "transforms": 47,
+          "hpSum": 3.5729729729729733
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 58,
+          "transforms": 6,
+          "hpSum": 29.94594594594594
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 51,
+          "transforms": 13,
+          "hpSum": 13.83243243243243
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 53.17297297297297
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 54,
+          "transforms": 10,
+          "hpSum": 15.48648648648649
+        }
+      },
+      "winPct": 80.20833333333333,
+      "avgHpPct": 38.86402027027027,
+      "avgRounds": 12.630208333333334,
+      "avgActions": 22.7265625
+    },
+    {
+      "tier": 3,
+      "mode": "passives",
+      "host": "go_hideki",
+      "line": "MAT",
+      "mechId": "mat_airo_space",
+      "fights": 384,
+      "wins": 272,
+      "transforms": 112,
+      "hpSum": 117.98333333333338,
+      "rounds": 6058,
+      "actions": 12472,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 31.55000000000001
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 11,
+          "transforms": 53,
+          "hpSum": 0.711111111111111
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 39,
+          "transforms": 25,
+          "hpSum": 12.261111111111113
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 59,
+          "transforms": 5,
+          "hpSum": 20.42777777777778
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 47.12777777777776
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 35,
+          "transforms": 29,
+          "hpSum": 5.905555555555555
+        }
+      },
+      "winPct": 70.83333333333333,
+      "avgHpPct": 30.7248263888889,
+      "avgRounds": 15.776041666666666,
+      "avgActions": 32.479166666666664
+    },
+    {
+      "tier": 3,
+      "mode": "passives",
+      "host": "ohtori_gen",
+      "line": "MAC",
+      "mechId": "mac_2",
+      "fights": 384,
+      "wins": 238,
+      "transforms": 146,
+      "hpSum": 90.74838709677418,
+      "rounds": 5285,
+      "actions": 8885,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 59,
+          "transforms": 5,
+          "hpSum": 18.174193548387095
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 9,
+          "transforms": 55,
+          "hpSum": 0.9161290322580646
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 41,
+          "transforms": 23,
+          "hpSum": 16.129032258064512
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 43,
+          "transforms": 21,
+          "hpSum": 10.561290322580646
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 41.567741935483866
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 22,
+          "transforms": 42,
+          "hpSum": 3.4
+        }
+      },
+      "winPct": 61.979166666666664,
+      "avgHpPct": 23.632392473118276,
+      "avgRounds": 13.763020833333334,
+      "avgActions": 23.138020833333332
+    },
+    {
+      "tier": 3,
+      "mode": "passives",
+      "host": "yamato_takeshi",
+      "line": "UGM",
+      "mechId": "ugm_silver_eagle",
+      "fights": 384,
+      "wins": 301,
+      "transforms": 83,
+      "hpSum": 108.09444444444445,
+      "rounds": 5334,
+      "actions": 12050,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 14.35
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 6,
+          "transforms": 58,
+          "hpSum": 0.6222222222222222
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 56,
+          "transforms": 8,
+          "hpSum": 18.20000000000001
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 57,
+          "transforms": 7,
+          "hpSum": 14.655555555555557
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 44.82777777777778
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 56,
+          "transforms": 8,
+          "hpSum": 15.438888888888886
+        }
+      },
+      "winPct": 78.38541666666667,
+      "avgHpPct": 28.14959490740741,
+      "avgRounds": 13.890625,
+      "avgActions": 31.380208333333332
+    },
+    {
+      "tier": 3,
+      "mode": "passives",
+      "host": "takayama_fujimiya",
+      "line": "XIG",
+      "mechId": "xig_adventure",
+      "fights": 384,
+      "wins": 134,
+      "transforms": 250,
+      "hpSum": 51.81666666666669,
+      "rounds": 5721,
+      "actions": 9923,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 14,
+          "transforms": 50,
+          "hpSum": 1.583333333333333
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 26,
+          "transforms": 38,
+          "hpSum": 6.416666666666666
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 16,
+          "transforms": 48,
+          "hpSum": 3.061111111111111
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 39.18333333333334
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 14,
+          "transforms": 50,
+          "hpSum": 1.5722222222222224
+        }
+      },
+      "winPct": 34.895833333333336,
+      "avgHpPct": 13.493923611111116,
+      "avgRounds": 14.8984375,
+      "avgActions": 25.841145833333332
+    },
+    {
+      "tier": 3,
+      "mode": "passives",
+      "host": "toma_kaito",
+      "line": "DASH",
+      "mechId": "dash_bird1",
+      "fights": 384,
+      "wins": 309,
+      "transforms": 75,
+      "hpSum": 142.4342857142857,
+      "rounds": 4089,
+      "actions": 6515,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 61,
+          "transforms": 3,
+          "hpSum": 16.84
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 30.29714285714286
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 60,
+          "transforms": 4,
+          "hpSum": 21.742857142857147
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 54.068571428571424
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 61,
+          "transforms": 3,
+          "hpSum": 19.485714285714284
+        }
+      },
+      "winPct": 80.46875,
+      "avgHpPct": 37.0922619047619,
+      "avgRounds": 10.6484375,
+      "avgActions": 16.966145833333332
+    },
+    {
+      "tier": 3,
+      "mode": "full",
+      "host": "daigo",
+      "line": "飞燕",
+      "mechId": "falcon_exj",
+      "fights": 384,
+      "wins": 384,
+      "transforms": 0,
+      "hpSum": 361.8648648648644,
+      "rounds": 2398,
+      "actions": 4830,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 61.443243243243245
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 56.535135135135135
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 61.32972972972976
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 60.35675675675677
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 62.24324324324328
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 59.95675675675676
+        }
+      },
+      "winPct": 100,
+      "avgHpPct": 94.23564189189176,
+      "avgRounds": 6.244791666666667,
+      "avgActions": 12.578125
+    },
+    {
+      "tier": 3,
+      "mode": "full",
+      "host": "go_hideki",
+      "line": "MAT",
+      "mechId": "mat_airo_space",
+      "fights": 384,
+      "wins": 369,
+      "transforms": 15,
+      "hpSum": 234.91666666666654,
+      "rounds": 4488,
+      "actions": 10004,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 50.52222222222222
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 26.716666666666665
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 53,
+          "transforms": 11,
+          "hpSum": 28.205555555555552
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 53.561111111111124
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 53.1111111111111
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 61,
+          "transforms": 3,
+          "hpSum": 22.799999999999997
+        }
+      },
+      "winPct": 96.09375,
+      "avgHpPct": 61.17621527777774,
+      "avgRounds": 11.6875,
+      "avgActions": 26.052083333333332
+    },
+    {
+      "tier": 3,
+      "mode": "full",
+      "host": "ohtori_gen",
+      "line": "MAC",
+      "mechId": "mac_2",
+      "fights": 384,
+      "wins": 238,
+      "transforms": 146,
+      "hpSum": 90.74838709677418,
+      "rounds": 5285,
+      "actions": 8885,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 59,
+          "transforms": 5,
+          "hpSum": 18.174193548387095
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 9,
+          "transforms": 55,
+          "hpSum": 0.9161290322580646
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 41,
+          "transforms": 23,
+          "hpSum": 16.129032258064512
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 43,
+          "transforms": 21,
+          "hpSum": 10.561290322580646
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 41.567741935483866
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 22,
+          "transforms": 42,
+          "hpSum": 3.4
+        }
+      },
+      "winPct": 61.979166666666664,
+      "avgHpPct": 23.632392473118276,
+      "avgRounds": 13.763020833333334,
+      "avgActions": 23.138020833333332
+    },
+    {
+      "tier": 3,
+      "mode": "full",
+      "host": "yamato_takeshi",
+      "line": "UGM",
+      "mechId": "ugm_silver_eagle",
+      "fights": 384,
+      "wins": 345,
+      "transforms": 39,
+      "hpSum": 141.0333333333334,
+      "rounds": 5219,
+      "actions": 11636,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 19.527777777777775
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 30,
+          "transforms": 34,
+          "hpSum": 3.2944444444444443
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 61,
+          "transforms": 3,
+          "hpSum": 27.333333333333332
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 20.08888888888889
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 50.222222222222236
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 20.566666666666663
+        }
+      },
+      "winPct": 89.84375,
+      "avgHpPct": 36.72743055555557,
+      "avgRounds": 13.591145833333334,
+      "avgActions": 30.302083333333332
+    },
+    {
+      "tier": 3,
+      "mode": "full",
+      "host": "takayama_fujimiya",
+      "line": "XIG",
+      "mechId": "xig_adventure",
+      "fights": 384,
+      "wins": 314,
+      "transforms": 70,
+      "hpSum": 117.12777777777787,
+      "rounds": 5580,
+      "actions": 9707,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 14.611111111111112
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 10,
+          "transforms": 54,
+          "hpSum": 1.0611111111111111
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 55,
+          "transforms": 9,
+          "hpSum": 16.188888888888886
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 25.149999999999995
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 47.188888888888876
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 58,
+          "transforms": 6,
+          "hpSum": 12.927777777777777
+        }
+      },
+      "winPct": 81.77083333333333,
+      "avgHpPct": 30.502025462962987,
+      "avgRounds": 14.53125,
+      "avgActions": 25.278645833333332
+    },
+    {
+      "tier": 3,
+      "mode": "full",
+      "host": "toma_kaito",
+      "line": "DASH",
+      "mechId": "dash_bird1",
+      "fights": 384,
+      "wins": 379,
+      "transforms": 5,
+      "hpSum": 260.52571428571406,
+      "rounds": 3074,
+      "actions": 4919,
+      "perEncounter": {
+        "e2_flame_king": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 44.171428571428564
+        },
+        "e2_elite_dark_zoga": {
+          "fights": 64,
+          "wins": 59,
+          "transforms": 5,
+          "hpSum": 19.131428571428565
+        },
+        "e2_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 47.10857142857142
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 43.65142857142857
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 60.8514285714286
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 45.61142857142857
+        }
+      },
+      "winPct": 98.69791666666667,
+      "avgHpPct": 67.84523809523803,
+      "avgRounds": 8.005208333333334,
+      "avgActions": 12.809895833333334
+    },
+    {
+      "tier": 4,
+      "mode": "base",
+      "host": "daigo",
+      "line": "飞燕",
+      "mechId": "yagdrasil",
+      "fights": 448,
+      "wins": 316,
+      "transforms": 132,
+      "hpSum": 222.14285714285694,
+      "rounds": 5056,
+      "actions": 14278,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 44.65238095238095
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 48.690476190476176
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 58.87142857142854
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 43.41904761904761
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 61,
+          "transforms": 3,
+          "hpSum": 26.509523809523817
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        }
+      },
+      "winPct": 70.53571428571429,
+      "avgHpPct": 49.58545918367343,
+      "avgRounds": 11.285714285714286,
+      "avgActions": 31.870535714285715
+    },
+    {
+      "tier": 4,
+      "mode": "base",
+      "host": "go_hideki",
+      "line": "MAT",
+      "mechId": "mat_airo2",
+      "fights": 448,
+      "wins": 313,
+      "transforms": 135,
+      "hpSum": 214.03414634146355,
+      "rounds": 3560,
+      "actions": 7267,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 49.68292682926831
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 41.46829268292683
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 60.27317073170734
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 44.931707317073155
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 1,
+          "transforms": 63,
+          "hpSum": 0.05365853658536585
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 56,
+          "transforms": 8,
+          "hpSum": 17.624390243902432
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        }
+      },
+      "winPct": 69.86607142857143,
+      "avgHpPct": 47.77547909407669,
+      "avgRounds": 7.946428571428571,
+      "avgActions": 16.220982142857142
+    },
+    {
+      "tier": 4,
+      "mode": "base",
+      "host": "ohtori_gen",
+      "line": "MAC",
+      "mechId": "mac_1",
+      "fights": 448,
+      "wins": 231,
+      "transforms": 217,
+      "hpSum": 103.84324324324328,
+      "rounds": 5523,
+      "actions": 12074,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 46,
+          "transforms": 18,
+          "hpSum": 17.82162162162162
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 61,
+          "transforms": 3,
+          "hpSum": 20.378378378378383
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 48.22702702702701
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 53,
+          "transforms": 11,
+          "hpSum": 16.686486486486483
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 7,
+          "transforms": 57,
+          "hpSum": 0.7297297297297297
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        }
+      },
+      "winPct": 51.5625,
+      "avgHpPct": 23.179295366795376,
+      "avgRounds": 12.328125,
+      "avgActions": 26.950892857142858
+    },
+    {
+      "tier": 4,
+      "mode": "base",
+      "host": "yamato_takeshi",
+      "line": "UGM",
+      "mechId": "ugm_mothership",
+      "fights": 448,
+      "wins": 289,
+      "transforms": 159,
+      "hpSum": 158.73076923076928,
+      "rounds": 6417,
+      "actions": 11860,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 60,
+          "transforms": 4,
+          "hpSum": 34.261538461538464
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 32.96923076923077
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 54.64230769230768
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 29.880769230769232
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 37,
+          "transforms": 27,
+          "hpSum": 6.976923076923077
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        }
+      },
+      "winPct": 64.50892857142857,
+      "avgHpPct": 35.43097527472529,
+      "avgRounds": 14.323660714285714,
+      "avgActions": 26.473214285714285
+    },
+    {
+      "tier": 4,
+      "mode": "base",
+      "host": "takayama_fujimiya",
+      "line": "XIG",
+      "mechId": "xig_fighter_ex",
+      "fights": 448,
+      "wins": 276,
+      "transforms": 172,
+      "hpSum": 170.92195121951218,
+      "rounds": 4823,
+      "actions": 10277,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 41.278048780487794
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 36.97560975609758
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 57.009756097560995
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 31.170731707317067
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 21,
+          "transforms": 43,
+          "hpSum": 4.487804878048781
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        }
+      },
+      "winPct": 61.607142857142854,
+      "avgHpPct": 38.1522212543554,
+      "avgRounds": 10.765625,
+      "avgActions": 22.939732142857142
+    },
+    {
+      "tier": 4,
+      "mode": "base",
+      "host": "toma_kaito",
+      "line": "DASH",
+      "mechId": "dash_mothership",
+      "fights": 448,
+      "wins": 253,
+      "transforms": 195,
+      "hpSum": 127.2341463414634,
+      "rounds": 5316,
+      "actions": 11133,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 58,
+          "transforms": 6,
+          "hpSum": 26.790243902439023
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 26.946341463414637
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 50.75121951219513
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 22.34634146341462
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 5,
+          "transforms": 59,
+          "hpSum": 0.4
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        }
+      },
+      "winPct": 56.473214285714285,
+      "avgHpPct": 28.40047909407665,
+      "avgRounds": 11.866071428571429,
+      "avgActions": 24.850446428571427
+    },
+    {
+      "tier": 4,
+      "mode": "passives",
+      "host": "daigo",
+      "line": "飞燕",
+      "mechId": "yagdrasil",
+      "fights": 448,
+      "wins": 322,
+      "transforms": 126,
+      "hpSum": 233.42857142857133,
+      "rounds": 4688,
+      "actions": 13310,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 48.21904761904761
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 50.06190476190474
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 60.03809523809522
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 44.814285714285695
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 3,
+          "transforms": 61,
+          "hpSum": 0.14285714285714288
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 30.152380952380952
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        }
+      },
+      "winPct": 71.875,
+      "avgHpPct": 52.10459183673468,
+      "avgRounds": 10.464285714285714,
+      "avgActions": 29.709821428571427
+    },
+    {
+      "tier": 4,
+      "mode": "passives",
+      "host": "go_hideki",
+      "line": "MAT",
+      "mechId": "mat_airo2",
+      "fights": 448,
+      "wins": 382,
+      "transforms": 66,
+      "hpSum": 272.99999999999994,
+      "rounds": 2863,
+      "actions": 6492,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 55.4878048780488
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 51.521951219512225
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 61.06341463414637
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 47.146341463414636
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 53,
+          "transforms": 11,
+          "hpSum": 12.965853658536584
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 43.551219512195125
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 9,
+          "transforms": 55,
+          "hpSum": 1.2634146341463415
+        }
+      },
+      "winPct": 85.26785714285714,
+      "avgHpPct": 60.937499999999986,
+      "avgRounds": 6.390625,
+      "avgActions": 14.491071428571429
+    },
+    {
+      "tier": 4,
+      "mode": "passives",
+      "host": "ohtori_gen",
+      "line": "MAC",
+      "mechId": "mac_1",
+      "fights": 448,
+      "wins": 297,
+      "transforms": 151,
+      "hpSum": 152.03783783783769,
+      "rounds": 4984,
+      "actions": 10886,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 59,
+          "transforms": 5,
+          "hpSum": 32.26486486486487
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 30.497297297297294
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 52.59459459459459
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 21.994594594594595
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 48,
+          "transforms": 16,
+          "hpSum": 14.686486486486487
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        }
+      },
+      "winPct": 66.29464285714286,
+      "avgHpPct": 33.93701737451734,
+      "avgRounds": 11.125,
+      "avgActions": 24.299107142857142
+    },
+    {
+      "tier": 4,
+      "mode": "passives",
+      "host": "yamato_takeshi",
+      "line": "UGM",
+      "mechId": "ugm_mothership",
+      "fights": 448,
+      "wins": 321,
+      "transforms": 127,
+      "hpSum": 200.9499999999998,
+      "rounds": 5751,
+      "actions": 13724,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 38.7423076923077
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 37.33846153846154
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 55.776923076923076
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 30.98461538461539
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 2,
+          "transforms": 62,
+          "hpSum": 0.2576923076923077
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 37.84999999999999
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        }
+      },
+      "winPct": 71.65178571428571,
+      "avgHpPct": 44.854910714285666,
+      "avgRounds": 12.837053571428571,
+      "avgActions": 30.633928571428573
+    },
+    {
+      "tier": 4,
+      "mode": "passives",
+      "host": "takayama_fujimiya",
+      "line": "XIG",
+      "mechId": "xig_fighter_ex",
+      "fights": 448,
+      "wins": 283,
+      "transforms": 165,
+      "hpSum": 169.4634146341463,
+      "rounds": 4920,
+      "actions": 10519,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 41.278048780487794
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 36.3658536585366
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 57.009756097560995
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 31.170731707317067
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 28,
+          "transforms": 36,
+          "hpSum": 3.639024390243903
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        }
+      },
+      "winPct": 63.169642857142854,
+      "avgHpPct": 37.8266550522648,
+      "avgRounds": 10.982142857142858,
+      "avgActions": 23.479910714285715
+    },
+    {
+      "tier": 4,
+      "mode": "passives",
+      "host": "toma_kaito",
+      "line": "DASH",
+      "mechId": "dash_mothership",
+      "fights": 448,
+      "wins": 273,
+      "transforms": 175,
+      "hpSum": 145.31219512195133,
+      "rounds": 5041,
+      "actions": 10256,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 59,
+          "transforms": 5,
+          "hpSum": 30.08780487804879
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 33.13170731707317
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 54.09756097560978
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 23.858536585365844
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 24,
+          "transforms": 40,
+          "hpSum": 4.136585365853659
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        }
+      },
+      "winPct": 60.9375,
+      "avgHpPct": 32.43575783972128,
+      "avgRounds": 11.252232142857142,
+      "avgActions": 22.892857142857142
+    },
+    {
+      "tier": 4,
+      "mode": "full",
+      "host": "daigo",
+      "line": "飞燕",
+      "mechId": "yagdrasil",
+      "fights": 448,
+      "wins": 448,
+      "transforms": 0,
+      "hpSum": 421.11428571428604,
+      "rounds": 2257,
+      "actions": 6767,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 63.171428571428564
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 63.74761904761905
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 63.62380952380952
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 63.42857142857141
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 54.3
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 62.599999999999966
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 50.24285714285712
+        }
+      },
+      "winPct": 100,
+      "avgHpPct": 93.99872448979599,
+      "avgRounds": 5.037946428571429,
+      "avgActions": 15.104910714285714
+    },
+    {
+      "tier": 4,
+      "mode": "full",
+      "host": "go_hideki",
+      "line": "MAT",
+      "mechId": "mat_airo2",
+      "fights": 448,
+      "wins": 448,
+      "transforms": 0,
+      "hpSum": 364.71219512195154,
+      "rounds": 2210,
+      "actions": 5591,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 58.43902439024392
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 61.599999999999994
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 62.009756097560974
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 52.82926829268294
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 38.56585365853659
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 60.10243902439025
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 31.165853658536594
+        }
+      },
+      "winPct": 100,
+      "avgHpPct": 81.40897212543561,
+      "avgRounds": 4.933035714285714,
+      "avgActions": 12.479910714285714
+    },
+    {
+      "tier": 4,
+      "mode": "full",
+      "host": "ohtori_gen",
+      "line": "MAC",
+      "mechId": "mac_1",
+      "fights": 448,
+      "wins": 297,
+      "transforms": 151,
+      "hpSum": 152.03783783783769,
+      "rounds": 4984,
+      "actions": 10886,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 59,
+          "transforms": 5,
+          "hpSum": 32.26486486486487
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 30.497297297297294
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 52.59459459459459
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 62,
+          "transforms": 2,
+          "hpSum": 21.994594594594595
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 48,
+          "transforms": 16,
+          "hpSum": 14.686486486486487
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        }
+      },
+      "winPct": 66.29464285714286,
+      "avgHpPct": 33.93701737451734,
+      "avgRounds": 11.125,
+      "avgActions": 24.299107142857142
+    },
+    {
+      "tier": 4,
+      "mode": "full",
+      "host": "yamato_takeshi",
+      "line": "UGM",
+      "mechId": "ugm_mothership",
+      "fights": 448,
+      "wins": 328,
+      "transforms": 120,
+      "hpSum": 227.03461538461542,
+      "rounds": 5599,
+      "actions": 13336,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 45.33846153846155
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 40.900000000000006
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 59.05384615384614
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 37.40000000000001
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 8,
+          "transforms": 56,
+          "hpSum": 1.2115384615384615
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 43.13076923076923
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        }
+      },
+      "winPct": 73.21428571428571,
+      "avgHpPct": 50.67736950549452,
+      "avgRounds": 12.497767857142858,
+      "avgActions": 29.767857142857142
+    },
+    {
+      "tier": 4,
+      "mode": "full",
+      "host": "takayama_fujimiya",
+      "line": "XIG",
+      "mechId": "xig_fighter_ex",
+      "fights": 448,
+      "wins": 346,
+      "transforms": 102,
+      "hpSum": 217.98048780487835,
+      "rounds": 4703,
+      "actions": 10029,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 45.57073170731708
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 50.50243902439026
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 60.30731707317075
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 36.94634146341463
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 22,
+          "transforms": 42,
+          "hpSum": 3.2585365853658543
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 21.009756097560963
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 4,
+          "transforms": 60,
+          "hpSum": 0.3853658536585366
+        }
+      },
+      "winPct": 77.23214285714286,
+      "avgHpPct": 48.65635888501749,
+      "avgRounds": 10.497767857142858,
+      "avgActions": 22.386160714285715
+    },
+    {
+      "tier": 4,
+      "mode": "full",
+      "host": "toma_kaito",
+      "line": "DASH",
+      "mechId": "dash_mothership",
+      "fights": 448,
+      "wins": 314,
+      "transforms": 134,
+      "hpSum": 218.14634146341442,
+      "rounds": 4398,
+      "actions": 8934,
+      "perEncounter": {
+        "e2_boss": {
+          "fights": 64,
+          "wins": 63,
+          "transforms": 1,
+          "hpSum": 46.21951219512195
+        },
+        "e3_swarm_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 48.42439024390245
+        },
+        "e3_spawn": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 60.41463414634146
+        },
+        "e3_elite_priest": {
+          "fights": 64,
+          "wins": 64,
+          "transforms": 0,
+          "hpSum": 42.780487804878064
+        },
+        "s3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        },
+        "p3_boss": {
+          "fights": 64,
+          "wins": 59,
+          "transforms": 5,
+          "hpSum": 20.307317073170726
+        },
+        "f3_boss": {
+          "fights": 64,
+          "wins": 0,
+          "transforms": 64,
+          "hpSum": 0
+        }
+      },
+      "winPct": 70.08928571428571,
+      "avgHpPct": 48.69337979094072,
+      "avgRounds": 9.816964285714286,
+      "avgActions": 19.941964285714285
+    }
+  ]
+}

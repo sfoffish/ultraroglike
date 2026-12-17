@@ -4,6 +4,8 @@
 // 基线为 CHESTER 实施前的提交 7516432；仅用于区分本次改动与既有 WIP 文案。
 // ART-QF/QF2/QF3/QF4/QF5（2026-12-17）复用：仅更新过时期望——art 64→128，并显式列明既有外部 WIP
 // （BAL-Q1 四张数值卡、BAL2-Q jet_vtol.assist）；其他 CHESTER 检查保持不变。
+// KAITO-DASH（2026-12-17）扩展：加入东马快斗四台 DASH 机体、八张专属卡、六组羁绊后，更新总数与
+// KNOWN_EFFECTS 的两个模式切换 type，并把 DASH 新增项列为允许新增；切斯特逐项契约保持不变。
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -81,9 +83,9 @@ check('未开放的剧本 freeHosts 不含两位锁定角色',
   !raw.scenarios.scenarios.some((s) => (s.freeHosts || []).some((id) => id === 'himeya_jun' || id === 'chigusa_ren')));
 
 // ---------- 1. 基础计数与结构 ----------
-checkEq('机体总数 = 52', db.config.mechs.length, 52);
-checkEq('卡牌总数 = 247', db.cardList.length, 247);
-checkEq('羁绊总数 = 75', db.bondList.length, 75);
+checkEq('机体总数 = 56（48 既有 + 切斯特 4 + DASH 4）', db.config.mechs.length, 56);
+checkEq('卡牌总数 = 255（247 + DASH 8）', db.cardList.length, 255);
+checkEq('羁绊总数 = 81（75 + DASH 6）', db.bondList.length, 81);
 check('buildDatabase 无校验警告', db.warnings.length === 0, db.warnings.join(' | '));
 checkEq('卡牌 id 唯一', duplicates(db.cardList.map((c) => c.id)), []);
 checkEq('机体 id 唯一', duplicates(db.config.mechs.map((m) => m.id)), []);
@@ -138,8 +140,13 @@ const unexpectedProtagonistChanges = [];
 for (const bp of baseConfig.protagonists) {
   const cur = config.protagonists.find((p) => p.id === bp.id);
   const isChesterHost = bp.id === 'himeya_jun' || bp.id === 'chigusa_ren';
-  const curRest = isChesterHost ? (({ desc, mechs, ...rest }) => rest)(cur || {}) : (({ desc, ...rest }) => rest)(cur || {});
-  const baseRest = isChesterHost ? (({ desc, mechs, ...rest }) => rest)(bp) : (({ desc, ...rest }) => rest)(bp);
+  const isDashHost = bp.id === 'toma_kaito';
+  const curRest = isDashHost
+    ? (({ desc, mechs, ...rest }) => rest)(cur || {})
+    : isChesterHost ? (({ desc, mechs, ...rest }) => rest)(cur || {}) : (({ desc, ...rest }) => rest)(cur || {});
+  const baseRest = isDashHost
+    ? (({ desc, mechs, ...rest }) => rest)(bp)
+    : isChesterHost ? (({ desc, mechs, ...rest }) => rest)(bp) : (({ desc, ...rest }) => rest)(bp);
   if (!isDeepStrictEqual(curRest, baseRest)) unexpectedProtagonistChanges.push(bp.id);
 }
 check('其他主角（及两位宿主除 desc/mechs 外）功能字段未变',
@@ -256,14 +263,14 @@ for (const [host, expected] of Object.entries(expectedLoadouts)) {
     { deck: merged?.deck, special: merged?.special }, expected);
 }
 const existingMechDiffs = [];
-for (const m of config.mechs.filter((m) => !m.id.startsWith('chester_'))) {
+for (const m of config.mechs.filter((m) => !m.id.startsWith('chester_') && !m.id.startsWith('dash_'))) {
   const b = baseConfig.mechs.find((x) => x.id === m.id);
   if (!b) { existingMechDiffs.push(`${m.id}:NEW`); continue; }
   for (const k of new Set([...Object.keys(m), ...Object.keys(b)])) {
     if (!isDeepStrictEqual(m[k], b[k])) existingMechDiffs.push(`${m.id}.${k}`);
   }
 }
-checkEq('既有 48 台机体仅允许已知外部 WIP 改动（BAL2-Q jet_vtol.assist）',
+checkEq('既有 48 台机体仅允许已知外部 WIP 改动（BAL2-Q jet_vtol.assist）；新增 DASH 四机另审',
   existingMechDiffs.sort(), ['jet_vtol.assist']);
 checkEq('mechCosts 与基线一致', config.mechCosts, baseConfig.mechCosts);
 
@@ -338,13 +345,13 @@ checkEq('新增卡牌恰为契约六张', db.cardList.filter((c) => newCardIds.h
 const stripArt = ({ art, ...rest }) => rest;
 const baseCardById = new Map(baseCards.map((c) => [c.id, c]));
 const existingCardDiffs = db.cardList
-  .filter((c) => !newCardIds.has(c.id))
+  .filter((c) => !newCardIds.has(c.id) && !c.id.startsWith('dash_'))
   .filter((c) => {
     const b = baseCardById.get(c.id);
     return !b || !isDeepStrictEqual(stripArt(c), stripArt(b));
   })
   .map((c) => c.id).sort();
-checkEq('既有 241 张卡牌除 art 接线外仅 4 张已知外部 WIP 数值卡与基线不同',
+checkEq('既有 241 张卡牌除 art 接线外仅 4 张已知外部 WIP 数值卡与基线不同（DASH 新卡另审）',
   existingCardDiffs, ['detonator', 'hurricane_fan', 'strong_beam', 'twin_cannon']);
 for (const spec of NEW_CARDS) {
   const card = db.cards.get(spec.id);
@@ -377,9 +384,9 @@ check('cards.json.art 全部解析到非空文件', missingArtRefs.length === 0,
 const artCards = db.cardList.filter((c) => c.art);
 const cardArtFiles = fs.readdirSync(path.join(root, 'assets/art/cards')).filter((f) => f.endsWith('.png'));
 info(`带 art 字段的卡牌 ${artCards.length} 张；assets/art/cards 下 PNG ${cardArtFiles.length} 个`);
-checkEq('带 art 的卡牌数 = 128（ART-QF5：64 基线 + 64 新接线；0 blocked）', artCards.length, 128);
+checkEq('带 art 的卡牌数 = 136（ART-QF5 的 128 + DASH 8）', artCards.length, 136);
 
-// ---------- 7. KNOWN_EFFECTS 未被新增 type ----------
+// ---------- 7. KNOWN_EFFECTS 仅新增 DASH 模式切换 type ----------
 const extractKnown = (source) => {
   const m = source.match(/const KNOWN_EFFECTS = new Set\(\[([\s\S]*?)\]\);/);
   return m ? [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]).sort() : null;
@@ -387,7 +394,8 @@ const extractKnown = (source) => {
 const currentKnown = extractKnown(fs.readFileSync(path.join(root, 'js/core/data.js'), 'utf8'));
 const baseKnown = extractKnown(baseDataJs);
 check('KNOWN_EFFECTS 可解析', Array.isArray(currentKnown) && Array.isArray(baseKnown));
-checkEq('KNOWN_EFFECTS 与基线完全一致（未擅自新增 type）', currentKnown, baseKnown);
+const dashEffectTypes = ['dash_bird1_switch', 'dash_mothership_switch'];
+checkEq('KNOWN_EFFECTS 仅新增 DASH 模式切换 2 个 type', currentKnown, [...baseKnown, ...dashEffectTypes].sort());
 const unknownNewTypes = [];
 for (const spec of NEW_CARDS) {
   for (const effect of spec.effects) {
@@ -464,9 +472,10 @@ const NEW_BONDS = [
   },
 ];
 const newBondIds = new Set(NEW_BONDS.map((b) => b.id));
+const DASH_BOND_IDS = ['kaito_mizuki', 'kaito_elly', 'kaito_hijikata', 'kaito_sean', 'kaito_kiba', 'kaito_tomioka'];
 const baseBondIds = new Set(baseBonds.map((b) => b.id));
-checkEq('新增羁绊恰为契约 12 条',
-  db.bondList.filter((b) => !baseBondIds.has(b.id)).map((b) => b.id).sort(), [...newBondIds].sort());
+checkEq('新增羁绊恰为切斯特 12 条 + DASH 6 条',
+  db.bondList.filter((b) => !baseBondIds.has(b.id)).map((b) => b.id).sort(), [...newBondIds, ...DASH_BOND_IDS].sort());
 checkEq('既有 63 条羁绊未被删除/替换',
   db.bondList.filter((b) => baseBondIds.has(b.id)).length, baseBonds.length);
 for (const spec of NEW_BONDS) {
@@ -522,7 +531,7 @@ const oldBondTextChanged = baseBonds
   })
   .map((b) => b.id);
 info(`既有羁绊 WIP 文案改动（保留，不判失败）${oldBondTextChanged.length} 条：${oldBondTextChanged.join(', ')}`);
-const newBondEventRefs = db.eventList.filter((e) => newBondIds.has(e.bond));
+const newBondEventRefs = db.eventList.filter((e) => newBondIds.has(e.bond) || DASH_BOND_IDS.includes(e.bond));
 check('无新增切斯特招募事件引用新羁绊（本轮不新增事件）', newBondEventRefs.length === 0,
   newBondEventRefs.map((e) => e.id).join(','));
 

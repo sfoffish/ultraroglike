@@ -72,6 +72,14 @@ function profileCard(app, p, ctx) {
             h('b', {}, `分离协战 · ${mech.assistSeparated.name}`),
             h('span', {}, `　${mech.assistSeparated.desc}`)
           )
+        : null,
+      mech && mech.assistAlt
+        ? h(
+            'div',
+            { class: 'pm-assist' },
+            h('b', {}, `协战（另一模式） · ${mech.assistAlt.name}`),
+            h('span', {}, `　${mech.assistAlt.desc || ''}`)
+          )
         : null
     ),
     (p.passives || []).length

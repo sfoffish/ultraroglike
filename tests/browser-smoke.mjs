@@ -903,6 +903,91 @@ async function main() {
   }
   if (!mac1Ui.minFuelBlocked) fail('光子力引擎燃油不足时卡牌应显示为不可用');
 
+  const kaitoUi = await evaluate(`(async () => {
+    const { Run } = await import('/js/core/run.js');
+    const { Battle } = await import('/js/core/battle.js');
+    const { Rng } = await import('/js/core/rng.js');
+    const a = window.__app;
+    a.busy = false;
+    a.selected = -1;
+    a.drag = null;
+    a.modal = null;
+    a.fxScale = 0.05;
+    const normal = a.db.encounters.find((e) => e.kind === 'normal');
+    a.run = new Run(a.db, 905, { protagonist: 'toma_kaito', mechId: 'dash_bird1', passives: [], bonds: [] });
+    a.battle = new Battle({ run: a.run, encounter: normal, db: a.db, rng: new Rng(905) });
+    a.battle.start();
+    a.battle.takeFx();
+    a.battle.piles.hand = [
+      { uid: 'kaito-ui-sw', id: 'dash_melee_switch', mode: 'vehicle' },
+      { uid: 'kaito-ui-eb', id: 'dash_energy_burst', mode: 'vehicle' },
+    ];
+    a.battle.v.energy = 9;
+    a.screen = 'battle';
+    a.render();
+    const read = () => ({
+      panel: document.querySelector('.assist-extra')?.textContent || '',
+      frole: document.querySelector('.frole')?.textContent || '',
+      hand: [...document.querySelectorAll('.hand .card .cname')].map((el) => el.textContent),
+    });
+    const before = read();
+    a.battle.playCard(0);
+    a.battle.takeFx();
+    a.render();
+    const after = read();
+    a.battle.kaitoNextAttackBonuses = [{ amount: 3, name: '我们自己也要战斗' }];
+    a.render();
+    const pending = document.querySelector('.assist-extra .assist-pending')?.textContent || '';
+    a.battle.kaitoNextAttackBonuses = [];
+    return { before, after, pending, assistId: a.battle.assistId() };
+  })()`);
+
+  const kaitoCodex = await evaluate(`(() => {
+    const a = window.__app;
+    a.openCodex();
+    a.codexTab = 'mech';
+    a.codexSel = 'dash_bird1';
+    a.render();
+    const bird = document.querySelector('.codex-detail-inner')?.textContent || '';
+    a.codexSel = 'dash_mothership';
+    a.render();
+    const ship = document.querySelector('.codex-detail-inner')?.textContent || '';
+    a.closeCodex();
+    return { bird, ship };
+  })()`);
+
+  if (
+    !kaitoUi.before.frole.includes('DASH') ||
+    !kaitoUi.before.panel.includes('默认模式') ||
+    !kaitoUi.before.panel.includes('DASH杜卡迪机车援护突进') ||
+    !kaitoUi.before.hand.includes('能量波爆击')
+  ) {
+    fail(`DASH飞鸟1号初始战斗界面不正确：${JSON.stringify(kaitoUi.before)}`);
+  }
+  if (
+    kaitoUi.assistId !== 'dash_bird1_assist_melee' ||
+    !kaitoUi.after.panel.includes('近战模式') ||
+    !kaitoUi.after.panel.includes('两种模式共用每回合一次') ||
+    !kaitoUi.after.hand.includes('切割光线翼片') ||
+    kaitoUi.after.hand.includes('能量波爆击')
+  ) {
+    fail(`DASH飞鸟1号切换近战后界面未刷新：${JSON.stringify(kaitoUi.after)}`);
+  }
+  if (!kaitoUi.pending.includes('下一张攻击卡 +3') || !kaitoUi.pending.includes('我们自己也要战斗')) {
+    fail(`DASH待兑现攻击卡加伤未显示：${JSON.stringify(kaitoUi.pending)}`);
+  }
+  if (
+    !kaitoCodex.bird.includes('近战模式') ||
+    !kaitoCodex.bird.includes('默认模式卡槽') ||
+    !kaitoCodex.bird.includes('近战模式卡槽') ||
+    !kaitoCodex.bird.includes('切割光线翼片') ||
+    !kaitoCodex.ship.includes('攻击模式') ||
+    !kaitoCodex.ship.includes('最终极限激光炮') ||
+    !kaitoCodex.ship.includes('空对空诸神黄昏导弹')
+  ) {
+    fail(`DASH图鉴未展示双模式协战与两套卡槽：${JSON.stringify({ bird: kaitoCodex.bird.slice(0, 400), ship: kaitoCodex.ship.slice(0, 400) })}`);
+  }
+
   const codexUi = await evaluate(`(() => {
     const a = window.__app;
     a.openCodex();
@@ -939,6 +1024,13 @@ async function main() {
   console.log('道中变身:', JSON.stringify(forcedTest));
   console.log('最终战:', JSON.stringify(finalState));
   console.log('形态:', JSON.stringify(formTest));
+  console.log('DASH界面:', JSON.stringify({
+    modeAfterSwitch: kaitoUi.assistId,
+    handAfterSwitch: kaitoUi.after.hand,
+    pending: kaitoUi.pending,
+    codexBirdHasMelee: kaitoCodex.bird.includes('近战模式卡槽'),
+    codexShipHasFinalLaser: kaitoCodex.ship.includes('最终极限激光炮'),
+  }));
 
   if (!domTest.played) fail('DOM 点击出牌失败');
   if (errors.length || consoleErrors.length) {

@@ -18,6 +18,7 @@ const KNOWN_EFFECTS = new Set([
   'status_self_if_firepower_used', 'next_attack_dodge', 'poison_grow', 'mac2_switch', 'uranium_load', 'un105x_poison',
   'status_self_if_hp_below', 'delayed_strike', 'strip_block', 'remove_hand_card',
   'silver_eagle_switch', 'silver_eagle_mark', 'silver_eagle_dash',
+  'dash_bird1_switch', 'dash_mothership_switch',
 ]);
 
 export async function loadDatabase(baseUrl = 'data') {
@@ -362,6 +363,12 @@ export function describeEffects(db, effects = []) {
           `造成 ${e.amount} 点火力伤害；目标是诱敌目标时伤害提高至 ${e.markedAmount ?? e.amount} 并无视护盾`
         );
         break;
+      case 'dash_bird1_switch':
+        parts.push('切换至近战模式并替换专属卡牌');
+        break;
+      case 'dash_mothership_switch':
+        parts.push('切换至攻击模式并替换专属卡牌');
+        break;
       default:
         parts.push('');
     }
@@ -386,6 +393,15 @@ export const SILVER_EAGLE_CARD_SWAP = {
   silver_eagle_lure: 'silver_eagle_tactic',
   silver_eagle_split: 'silver_eagle_merge',
   silver_eagle_merge: 'silver_eagle_split',
+};
+
+// 东马快斗 / DASH：单向模式切换时替换的专属卡牌（引擎、单局、存档与图鉴共用）。
+export const DASH_BIRD1_CARD_SWAP = {
+  dash_energy_burst: 'dash_cutting_blade',
+};
+
+export const DASH_MOTHERSHIP_CARD_SWAP = {
+  dash_ragnarok_missile: 'dash_final_laser',
 };
 
 export function cardView(db, inst) {
@@ -413,6 +429,7 @@ export function cardView(db, inst) {
     hidden: !!c.hidden,
     minHp: c.minHp ?? null,
     minFuel: c.minFuel ?? null,
+    oncePerBattle: !!c.oncePerBattle,
     followup: c.followup || null,
     target: needsTarget(effects),
   };

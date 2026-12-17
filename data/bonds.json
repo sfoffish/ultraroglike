@@ -1094,6 +1094,84 @@
       "abilityName": "你在和什么东西战斗",
       "abilityDesc": "攻击命中拥有力量、能源或炮火的敌人时，额外造成 5 点伤害；每张攻击卡最多触发一次。",
       "protagonist": "himeya_jun"
+    },
+    {
+      "id": "kaito_mizuki",
+      "name": "小石川瑞希·人类有纠正自己错误的决心",
+      "glyph": "瑞",
+      "role": "DASH 王牌飞行员",
+      "desc": "每回合首次受到不良状态影响后，获得 1 层锐视。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "你就是麦克斯",
+      "abilityDesc": "麦克斯阶段每回合首次攻击命中拥有强化状态的敌人时，额外造成 3 点伤害。",
+      "protagonist": "toma_kaito"
+    },
+    {
+      "id": "kaito_elly",
+      "name": "艾莉·AI分析",
+      "glyph": "艾",
+      "role": "DASH 机器人队员",
+      "desc": "每回合首次抽牌后，若手牌中存在技能卡，获得 1 层锐视。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "你一定可以",
+      "abilityDesc": "每回合首次使用技能卡后，获得 3 点护盾。",
+      "protagonist": "toma_kaito"
+    },
+    {
+      "id": "kaito_hijikata",
+      "name": "土方茂·令人感动的心意",
+      "glyph": "茂",
+      "role": "DASH 队长",
+      "desc": "每回合首次使用防御卡后，获得 3 点护盾。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "我们自己也要战斗",
+      "abilityDesc": "每回合首次使用机体特殊卡后，下一张攻击卡额外造成 3 点伤害。",
+      "protagonist": "toma_kaito"
+    },
+    {
+      "id": "kaito_sean",
+      "name": "希恩·怀特·天才的灵感",
+      "glyph": "怀",
+      "role": "DASH 队员",
+      "desc": "每回合首次使用技能卡后，下一张攻击卡额外造成 3 点伤害。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "A.G. MASER",
+      "abilityDesc": "机体阶段使用特殊攻击卡命中敌人时，额外造成 5 点伤害，每回合最多触发一次。",
+      "protagonist": "toma_kaito"
+    },
+    {
+      "id": "kaito_kiba",
+      "name": "木庭健次郎·即便人类并不完美",
+      "glyph": "健",
+      "role": "DASH 队员",
+      "desc": "每回合首次受到攻击后，若自身仍有耐久，获得 1 层力量。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "即便人类并不完美",
+      "abilityDesc": "每场战斗首次使用防御卡时，额外获得 5 点护盾。",
+      "protagonist": "toma_kaito"
+    },
+    {
+      "id": "kaito_tomioka",
+      "name": "富冈贤三·亲自出击",
+      "glyph": "富",
+      "role": "UDF 日本支部最高长官",
+      "desc": "机体阶段每回合首次使用机体特殊卡后，获得 3 点护盾。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "做出痛苦抉择的责任",
+      "abilityDesc": "自身耐久低于 50% 时，每回合首次受到攻击的伤害降低 10%。",
+      "protagonist": "toma_kaito"
     }
   ]
 }
