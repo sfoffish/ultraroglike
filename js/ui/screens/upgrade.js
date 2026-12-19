@@ -12,7 +12,7 @@ function assistModeLabel(run) {
   const mech = run.mech;
   if (mech?.id === 'dash_bird1') return run.dashBird1Form === 'melee' ? mech.altModeName || '近战模式' : '默认模式';
   if (mech?.id === 'dash_mothership') {
-    return run.dashMothershipForm === 'attack' ? mech.altModeName || '攻击模式' : '默认模式';
+    return run.dashMothershipForm === 'attack' ? mech.altModeName || '攻击模式' : '普通模式';
   }
   if (mech?.id === 'ugm_silver_eagle' && run.silverEagleForm === 'separated') return '分离';
   if (mech?.id === 'mac_2' && run.mac2Form === 'separated') return '分离';

@@ -345,7 +345,14 @@
       "backup": "card_art_samples/legacy-guts/legacy_tornado_three.png",
       "backup_sha256": "cbc1cdc2e985ca4478427ce4a6b95d00ed3be2503d2f0ae8bf4be679fbc4b7f7",
       "auth": "lead 2026-12-17 授权：官方 GUTS Eagle 三机体/重做"
+    },
+    "rocket_barrage": {
+      "old_sha256": "acc38b14b8c4a7e80ffa68b5538f941e6471b8d45b54dbbc7c4642e0d8386d32",
+      "new_sha256": "da7fdc2ce80c60910bc73f17bbd0ac387605918db4dbf934942947d52a7afe6b",
+      "backup": "card_art_samples/direction-audit/before_rocket_barrage.png",
+      "backup_sha256": "acc38b14b8c4a7e80ffa68b5538f941e6471b8d45b54dbbc7c4642e0d8386d32",
+      "auth": "lead ART-GAP-DIRECTION-QA-01：方向审计确认严重反向，授权重绘联排火箭弹"
     }
   },
-  "note": "ART-QF 2026-12-17：3 张既有卡按 lead 授权替换为新图并更新 hash；旧图备份 hash=替换前基线。其余 8 张 hash 与 ART-Q0 基线一致。"
+  "note": "ART-QF 2026-12-17：3 张既有卡按 lead 授权替换为新图并更新 hash；旧图备份 hash=替换前基线。其余 8 张 hash 与 ART-Q0 基线一致。ART-GAP-DIRECTION-QA-01 2026-12-18：rocket_barrage 不在原始 baseline_existing_ids 11 张中，仅在 authorized_replacements 登记此次授权重绘的新旧 hash 与旧图备份；不改历史基线 images。"
 }

@@ -1,11 +1,11 @@
 {
   "name": "ultraroglike-maintainer",
-  "displayName": "光之羁绊 · 项目维护智能体",
+  "displayName": "光之羁绊：同行 · 项目维护智能体",
   "version": "1.0.0",
   "language": "zh-CN",
-  "description": "维护《光之羁绊》文字 Roguelike 卡牌爬塔项目的编码智能体：改引擎、调平衡、补美术、跑测试、构建 APK。",
+  "description": "维护《光之羁绊：同行》文字 Roguelike 卡牌爬塔项目的编码智能体：改引擎、调平衡、补美术、跑测试、构建 APK。",
   "project": {
-    "name": "光之羁绊",
+    "name": "光之羁绊：同行",
     "slug": "ultraroglike",
     "workingDirectory": "D:\\ultraroglike",
     "repository": "https://github.com/sfoffish/ultraroglike",

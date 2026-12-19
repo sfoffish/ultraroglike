@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """全机体特有卡卡图独立审计（QA / ART-Q0 基线 + 后续最终验收）
 
-清单来源（当前数据动态收集，唯一化后按 plan 基线应为 83 张：ART-QF5 的 75 张 + 东马快斗/DASH 8 张）：
+清单来源（当前数据动态收集，唯一化后为 97 张：ART-QF5 的 75 张 + 东马快斗/DASH 8 张 + 后续新增 14 张）：
   data/config.json -> mechs[].special
                    -> mechs[].loadouts[*].special
                    -> mechs[].variants[].id
@@ -12,9 +12,9 @@
   <bundled-python> tests/mech-special-art-check.py --write-baseline shots/art-specials/baseline-manifest.json
       基线模式并记录既有卡图文件哈希（供后续最终验收核对既有 11 张未被覆盖）。
   <bundled-python> tests/mech-special-art-check.py --final --baseline-manifest shots/art-specials/baseline-manifest.json
-      最终验收模式：83 张必须全部有合法 art 字段/文件/规格；非 blocked 卡均有 SOURCES.md 记录；
+      最终验收模式：当前 97 张必须全部有合法 art 字段/文件/规格；非 blocked 卡均有 SOURCES.md 记录；
       新制作的非 blocked 卡必须有 compare_<id>.png；既有 11 张哈希与基线一致（若给出 manifest）。
-      最终验收（KAITO-DASH）：expected blocked 0（83/83 完成）；若未来再有 blocked 需重新配置分类；
+      最终验收（KAITO-DASH）：expected blocked 0（当前 97/97 完成）；若未来再有 blocked 需重新配置分类；
       只要仍有 expected blocked，--final 即退出 1（未全量完成），但非 blocked 失败会单列。
   --json 输出机器可读完整 JSON（不混合人类日志）。
 
@@ -40,13 +40,13 @@ try:
 except Exception:  # noqa: BLE001
     pass
 
-EXPECTED_TOTAL = 83
+EXPECTED_TOTAL = 97
 BASELINE_EXISTING = [
     "delac_cannon", "full_salvo", "tornado", "tornado_three", "hawk_air_combine",
     "abylock_missile", "strike_vanisher", "mega_cannon_vanisher",
     "ultimate_vanisher_charge", "ultimate_vanisher_shot", "hyper_strike_vanisher",
 ]
-# KAITO-DASH 验收：ART-QF5 的 75 张 + 东马快斗/DASH 8 张 = 83/83 完成，0 blocked。
+# 清单随数据增长：ART-QF5 的 75 张 + 东马快斗/DASH 8 张 + 后续新增 14 张 = 当前 97/97 完成，0 blocked。
 # 已解 block：ugm_r1_missile(QF2)、ugm_laser_gun/ugm_flame_gun(QF3)、
 # mac2_separate/mac2_wide_strike/xig_space_laser(QF4)、missile_cluster(QF5，用户提供并确认的 F-106 原图)。
 # DASH 8 张：dash_broadside_missiles / dash_ray_wingblade / dash_melee_switch / dash_energy_burst /
@@ -161,7 +161,7 @@ def main() -> int:
         return 1
     cards_by_id = {c.get("id"): c for c in cards}
 
-    # 动态收集 83 张清单（special / loadout special / variants）。
+    # 动态收集当前 97 张清单（special / loadout special / variants）。
     roles: dict[str, dict] = {}
     def add_ref(card_id: str, role: str, mech_id: str) -> None:
         if not card_id:
@@ -221,7 +221,7 @@ def main() -> int:
     blocked_anomalies: list[str] = []
     expected_blocked_missing = sorted(blocked_expected_set - set(union_ids))
     if expected_blocked_missing:
-        failures.append(f"预期 blocked 不在当前 83 张清单：{expected_blocked_missing}")
+        failures.append(f"预期 blocked 不在当前清单：{expected_blocked_missing}")
     for cid in union_ids:
         card = cards_by_id.get(cid)
         rec = roles[cid]
@@ -291,7 +291,7 @@ def main() -> int:
         failures.append(f"基线既有 11 张中缺少/损坏/未接线：{baseline_missing_now}")
     if unexpected_existing:
         notes.append(f"已有合法卡图但不在基线 11 清单中：{unexpected_existing}")
-    # 最终模式复核全部 83 张。
+    # 最终模式复核当前全部 97 张。
     if args.final:
         for cid in pending:
             failures.append(f"FINAL 缺失卡图：{cid}")

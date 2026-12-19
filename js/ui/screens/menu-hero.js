@@ -117,6 +117,7 @@ function presetGrid(app) {
         'button',
         {
           class: `menu-hero-cell${on ? ' on' : ''}`,
+          'aria-pressed': on ? 'true' : 'false',
           title: `${option.name}　${option.title}${option.sub ? ' · ' + option.sub : ''}`,
           onclick: () => choosePreset(app, option),
         },

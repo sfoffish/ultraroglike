@@ -193,6 +193,15 @@ async function main() {
     },
     async handleScreen() {
       const a = window.__app;
+      if (a.screen === 'rescue') {
+        // 平衡后自动推图可能道中变身胜利；回队一次继续自动流程，次数用完则只能脱离。
+        const btn = document.querySelector('.rescue-return');
+        if (btn && !btn.disabled) btn.click();
+        else a.resolveRescue('withdraw');
+        await this.wait(80);
+        if (a.screen === 'reward') { a.finishReward(); await this.wait(80); }
+        return a.screen;
+      }
       if (a.screen === 'reward') { a.finishReward(); await this.wait(60); return 'reward'; }
       if (a.screen === 'upgrade') { a.finishUpgrade(); await this.wait(60); return 'upgrade'; }
       if (a.screen === 'event') {
@@ -627,8 +636,31 @@ async function main() {
     const won = b.phase;
     a.afterBattle();
     const rescueScreen = a.screen;
+    const screenEl = document.querySelector('.screen');
+    const rescueDom = {
+      className: screenEl ? screenEl.className : '',
+      title: document.querySelector('.rescue-title')?.textContent || '',
+      hasReturn: !!document.querySelector('.rescue-return'),
+      hasWithdraw: !!document.querySelector('.rescue-withdraw'),
+      unknown: screenEl ? screenEl.innerText.includes('未知界面') : true,
+    };
+    // DOM回归：次数用尽时按钮真的disabled且文案说明只能脱离（不改业务状态，渲染后恢复）。
+    const realCount = a.run.rescueCount, realUsed = a.run.rescueUsed;
+    a.run.rescueCount = a.run.rescueLimit; a.run.rescueUsed = true; a.render();
+    const exhaustedDom = {
+      screenStillRescue: a.screen === 'rescue',
+      hasReturn: !!document.querySelector('.rescue-return'),
+      hasWithdraw: !!document.querySelector('.rescue-withdraw'),
+      returnDisabled: !!document.querySelector('.rescue-return')?.disabled,
+      withdrawDisabled: !!document.querySelector('.rescue-withdraw')?.disabled,
+      returnDisabledClass: !!document.querySelector('.rescue-return')?.classList.contains('disabled'),
+      note: document.querySelector('.rescue-note')?.textContent || '',
+      unknown: !!document.querySelector('.screen')?.innerText.includes('未知界面'),
+    };
+    a.run.rescueCount = realCount; a.run.rescueUsed = realUsed; a.render();
     const maxHp = a.run.vehicleMaxHp;
-    const resolveSaved = a.resolveRescue('return');
+    // 用真实DOM点击，不用直接调用resolveRescue代替UI验证。
+    document.querySelector('.rescue-return')?.click();
     const hpAfterReturn = a.run.vehicleHp;
     const afterScreen = a.screen;
     const secondReturn = a.run.returnToTeam();
@@ -638,11 +670,14 @@ async function main() {
       forced,
       won,
       rescueScreen,
+      rescueDom,
+      exhaustedDom,
       maxHp,
       hpAfterReturn,
       afterScreen,
       secondReturn,
       rescueUsed: a.run.rescueUsed,
+      rewardHasMapButton: [...document.querySelectorAll('.reward-actions button')].some((x) => x.innerText.includes('返回地图')),
     };
   })()`);
   await wait(350);
@@ -657,6 +692,29 @@ async function main() {
     fail(`道中变身胜利后应进入回队 / 脱离选择：${JSON.stringify(forcedTest)}`);
   }
   if (
+    !forcedTest.rescueDom ||
+    forcedTest.rescueDom.unknown ||
+    !forcedTest.rescueDom.className.includes('rescue-screen') ||
+    forcedTest.rescueDom.title !== '光未熄灭' ||
+    !forcedTest.rescueDom.hasReturn ||
+    !forcedTest.rescueDom.hasWithdraw
+  ) {
+    fail(`救援屏 DOM 回归：不应出现未知界面，必须有标题与回队/脱离两按钮：${JSON.stringify(forcedTest.rescueDom)}`);
+  }
+  if (
+    !forcedTest.exhaustedDom?.screenStillRescue ||
+    !forcedTest.exhaustedDom.hasReturn ||
+    !forcedTest.exhaustedDom.hasWithdraw ||
+    !forcedTest.exhaustedDom.returnDisabled ||
+    !forcedTest.exhaustedDom.returnDisabledClass ||
+    forcedTest.exhaustedDom.withdrawDisabled ||
+    forcedTest.exhaustedDom.unknown ||
+    !forcedTest.exhaustedDom.note.includes('回队机会已用完') ||
+    !forcedTest.exhaustedDom.note.includes('只能脱离剧本')
+  ) {
+    fail(`救援屏次数用尽 DOM 回归：回队应disabled且有说明、脱离仍可用、仍非未知界面：${JSON.stringify(forcedTest.exhaustedDom)}`);
+  }
+  if (
     forcedTest.afterScreen !== 'reward' ||
     forcedTest.hpAfterReturn !== Math.ceil(forcedTest.maxHp / 2) ||
     !forcedTest.rescueUsed ||
@@ -664,6 +722,7 @@ async function main() {
   ) {
     fail(`挥手回队应恢复 50% 上限耐久且每局一次：${JSON.stringify(forcedTest)}`);
   }
+  if (!forcedTest.rewardHasMapButton) fail('挥手回队进入reward后应有可继续的「返回地图」入口');
 
   // 8. 最终战：迪迦形态
   const finalState = await evaluate(`(() => {

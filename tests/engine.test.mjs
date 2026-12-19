@@ -143,7 +143,7 @@ const spaceBeastEncounter = (enemies = ['test_space_beast']) => ({
 test('模板可加载且无校验警告', () => {
   assert.equal(db.warnings.length, 0, db.warnings.join('\n'));
   assert.ok(db.cardList.length >= 20);
-  assert.equal(db.bondList.length, 81, '既有 75 位 + 东马快斗 DASH 六位羁绊');
+  assert.equal(db.bondList.length, 102, '既有 99 位 + 大地 XIO 三条羁绊');
   assert.equal(db.acts.length, 16, '四条剧本各四幕');
   assert.ok(db.encounters.find((e) => e.kind === 'final'));
 });
@@ -780,7 +780,7 @@ test('人间体：初始不再解锁大古，飞鸟 / 早田可用光粒子解�
   assert.equal(defs.find((p) => p.id === 'shin').locked, false);
   assert.equal(defs.find((p) => p.id === 'hayata').locked, false, '早田进已有四机与初代模板');
   // 新铺的人间体都是预留位，不能解锁（大古/飞鸟/早田/赛文二人/大空大地/自定义可用）
-  const playable = ['daigo', 'shin', 'hayata', 'dan_moroboshi', 'kazamori_masaki', 'daichi', 'yamato_takeshi', 'takayama_fujimiya', 'custom'];
+  const playable = ['daigo', 'shin', 'hayata', 'dan_moroboshi', 'kazamori_masaki', 'daichi', 'yamato_takeshi', 'takayama_fujimiya', 'hibi_mirai', 'sakomizu_shingo', 'custom'];
   const reserved = defs.filter((p) => !playable.includes(p.id));
   assert.ok(reserved.every((p) => p.locked === true), '其余人间体都还是预留位');
   for (const id of ['dan_moroboshi', 'kazamori_masaki']) {
@@ -2255,7 +2255,7 @@ test('杰顿招式：提颈投掷、火球带炙蚀、吸收给反击、瞬移�
   assert.ok(!z.moves.some((m) => m.name === '冲击'), '「冲击」应已改名');
 
   assert.equal(move('fireball').status, 'poison');
-  assert.equal(move('fireball').amount, 3);
+  assert.equal(move('fireball').amount, 5);
 
   assert.equal(move('absorb').block, 10);
   assert.equal(move('absorb').statuses[0].status, 'thorns');
@@ -2914,17 +2914,33 @@ test('凤源的五条被动', () => {
   assert.equal(plain.b.vehicleDamage(10, plain.b.aliveEnemies()[0], 'physical'), 20);
   assert.equal(tears.b.vehicleDamage(10, tears.b.aliveEnemies()[0], 'physical'), 30);
 
-  // 奥特之王的奇迹：自己回合结束，敌方护盾原值转成伤害
+  // 奥特之王的奇迹（新口径）：每位敌人每场首次护盾被清零时记录当时盾值，回合结束再结算等量光线伤害。
+  // 旧版“回合结束把仍存在的护盾转伤害并清盾”已取消。
   const { b: km } = newBattle(384, { passives: ['king_miracle'] });
   const ke = km.aliveEnemies()[0];
-  ke.hp = 100;
-  ke.block = 15;
-  ke.plans = [{ id: 'lava', name: '熔岩射线', intent: 'attack', damage: 8 }];
-  ke.move = ke.plans[0];
-  km.endTurn();
-  assert.equal(ke.block, 0, '护盾被转化掉');
-  assert.equal(ke.hp, 85, '15 点护盾变成 15 点伤害');
-  // 没有护盾就什么都不做
+  Object.assign(ke, { hp: 100, maxHp: 100, def: 50, block: 15, statuses: {}, tags: [] });
+  km.kingMiracle();
+  assert.equal(ke.block, 15, '未发生护盾清零：不清掉回合结束仍存在的护盾');
+  assert.equal(ke.hp, 100, '未发生护盾清零：不造成伤害');
+  // 一次刚好打空护盾的攻击（15 点被护盾全额吸收）触发“首次清零”，记录清零前 15 点
+  km.dealDamage(ke, 15, { type: 'physical' });
+  assert.equal(ke.block, 0);
+  assert.equal(ke.hp, 100);
+  ke.block = 20; // 同回合敌人又获得新护盾：仍按记录的 15 结算，且不清理新护盾
+  let miracleOpts = null;
+  const origDeal = km.dealDamage.bind(km);
+  km.dealDamage = (t, amount, opts = {}) => {
+    if (opts.sources?.includes('奥特之王的奇迹')) miracleOpts = { ...opts };
+    return origDeal(t, amount, opts);
+  };
+  km.kingMiracle();
+  assert.equal(ke.hp, 85, '按清零瞬间记录的 15 点结算（无视当前 20 盾与 50 防御）');
+  assert.equal(ke.block, 20, '同回合新获得的护盾不被清掉');
+  assert.equal(miracleOpts.pierce, true);
+  assert.equal(miracleOpts.type, 'light');
+  assert.equal(miracleOpts.attack, undefined, '不是攻击卡 / 攻击伤害');
+  assert.deepEqual(miracleOpts.sources, ['奥特之王的奇迹']);
+  // 没有记录就什么都不做
   const { b: km2 } = newBattle(385, { passives: ['king_miracle'] });
   const ke2 = km2.aliveEnemies()[0];
   ke2.hp = 100;
@@ -3800,6 +3816,10 @@ test('千兆斯派修姆：能源 > 3 时追击，25 + 能源×3，打完清空�
 test('奥特赛文：12 张卡组、追击卡与人间体归属', () => {
   const seven = db.config.seven;
   assert.ok(seven, '赛文模板已登记');
+  assert.equal(seven.hpMultiplier, 1.8, '赛文血量倍率由 2 调整为 1.8');
+  const sevenRun = new Run(db, 915, { protagonist: 'dan_moroboshi', mechId: 'hawk2', passives: [] });
+  assert.equal(sevenRun.ultra, seven);
+  assert.equal(sevenRun.tigaMaxHp, Math.floor(sevenRun.vehicleMaxHp * 1.8), 'floor(vehicleMaxHp × hpMultiplier × ...) 正常生效');
   assert.equal(seven.forms.seven.name, '赛文');
   assert.equal(ultraByName(db, '奥特赛文'), seven, '按名字能找到赛文模板');
   const deck = seven.decks.seven;
@@ -3859,7 +3879,9 @@ test('赛文：太阳能蓄力 / 装甲板吸能 / 蓄力每回合 -10%', () => 
   assert.equal(b.playCard(0, null).ok, true);
   assert.equal(b.tiga.turnsLeft, turns + 2, '持续回合 +2');
 
-  // 蓄力每回合降低 10%
+  // 蓄力由本次出牌获得，当回合 fresh 不衰减；下一次轮到它才每回合降低 10%
+  b.decayStatuses(b.tiga);
+  assert.equal(b.tiga.statuses.crit_up, 30, '当回合出牌获得的蓄力不立即衰减');
   b.decayStatuses(b.tiga);
   assert.equal(b.tiga.statuses.crit_up, 20);
   b.decayStatuses(b.tiga);
@@ -3926,7 +3948,7 @@ test('赛文·奥特十字攻击：风森正辉集束光线暴击后追击并清
   assert.ok(!calm.fx.some((f) => f.kind === 'followup'), '没暴击不追击');
 });
 
-test('赛文·幻影冰斧：自定义主角连续两张冰斧卡时追击', () => {
+test('赛文·幻影冰斧：自定义主角连续两张冰斧卡时追击（同一张追击卡每场仅一次）', () => {
   const { b } = newBattle(940, {
     protagonist: 'custom',
     ultraman: '奥特赛文',
@@ -3952,7 +3974,7 @@ test('赛文·幻影冰斧：自定义主角连续两张冰斧卡时追击', () 
   b.playCard(0, foe.uid);
   assert.equal(b.fx.filter((f) => f.kind === 'followup' && f.name === '幻影冰斧').length, 1, '第二张连续冰斧追击');
   b.playCard(0, foe.uid);
-  assert.equal(b.fx.filter((f) => f.kind === 'followup' && f.name === '幻影冰斧').length, 2, '第三张继续追击');
+  assert.equal(b.fx.filter((f) => f.kind === 'followup' && f.name === '幻影冰斧').length, 1, '第三张不再追击：同一张幻影冰斧每场仅一次');
   assert.ok(foe.statuses.vulnerable >= 1, '幻影冰斧同样能挂装甲破损');
 
   // 中间插了别的卡就断连
@@ -3991,6 +4013,128 @@ test('赛文·幻影冰斧：自定义主角连续两张冰斧卡时追击', () 
   dan.playCard(0, null);
   dan.playCard(0, null);
   assert.ok(!dan.fx.some((f) => f.kind === 'followup'), '只有自定义主角能触发幻影冰斧');
+});
+
+test('追击每场每张一次：同条件重复不再触发；不同追击独立；新战斗重置；transform 不清', () => {
+  const { b } = newBattle(950, { passives: [] });
+  b.transform();
+  b.takeFx();
+  b.critChanceOf = () => 0;
+  b.rng.next = () => 0.99;
+  const foe = b.aliveEnemies()[0];
+  Object.assign(foe, { hp: 1000, def: 0, block: 0, statuses: {} });
+  b.tiga.energy = 9;
+  b.tiga.statuses.light = 1;
+  b.piles.hand = [
+    { uid: 'fz1', id: 't_zepellion', mode: 'tiga' },
+    { uid: 'fz2', id: 't_zepellion', mode: 'tiga' },
+  ];
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.deepEqual(b.fx.filter((f) => f.kind === 'followup').map((f) => f.name), ['闪耀计时器闪光']);
+  assert.ok(b.followupUsedThisBattle.has('t_timer_flash_radiant'));
+  assert.ok((b.tiga.statuses.light || 0) > 0, '第二张仍满足光明条件');
+  b.takeFx();
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(b.fx.filter((f) => f.kind === 'followup').length, 0, '同条件再次满足，同一张追击卡每场只触发一次');
+
+  // 另一张不同的追击卡（高速移动）在同一场战斗仍可独立触发
+  b.switchForm('sky');
+  assert.ok(b.followupUsedThisBattle.has('t_timer_flash_radiant'), '形态切换不清追击记录');
+  b.tiga.speed = 5;
+  b.tiga.energy = 9;
+  b.rng.next = () => 0;
+  b.piles.hand = [{ uid: 'fl', id: 't_lampart', mode: 'tiga' }];
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.deepEqual(b.fx.filter((f) => f.kind === 'followup').map((f) => f.name), ['高速移动']);
+  assert.ok(b.followupUsedThisBattle.has('t_high_speed_move'));
+
+  // transform 不清已用记录
+  const { b: b2 } = newBattle(951, { passives: [] });
+  b2.followupUsedThisBattle.add('t_high_speed_move');
+  b2.transform();
+  assert.ok(b2.followupUsedThisBattle.has('t_high_speed_move'), 'transform 不清追击已用记录');
+
+  // 新战斗重置
+  const { b: b3 } = newBattle(952, { passives: [] });
+  assert.equal(b3.followupUsedThisBattle.size, 0, '新战斗重置追击记录');
+  b3.transform();
+  b3.takeFx();
+  b3.critChanceOf = () => 0;
+  b3.rng.next = () => 0.99;
+  const foe3 = b3.aliveEnemies()[0];
+  Object.assign(foe3, { hp: 1000, def: 0, block: 0, statuses: {} });
+  b3.tiga.energy = 9;
+  b3.tiga.statuses.light = 1;
+  b3.piles.hand = [{ uid: 'fz3', id: 't_zepellion', mode: 'tiga' }];
+  b3.playCard(0, foe3.uid);
+  assert.ok(b3.fx.some((f) => f.kind === 'followup' && f.name === '闪耀计时器闪光'), '新战斗可再次触发');
+});
+
+test('四百文飞踢：进阶羁绊 >3 才追击蒙萨尔特飞踢；11/15 伤害、60% 破甲边界、每场一次', () => {
+  const kick = db.cards.get('e_kick');
+  const monsalt = db.cards.get('e_monsalt_kick');
+  assert.equal(kick.name, '四百文飞踢');
+  assert.equal(kick.followup.card, 'e_monsalt_kick');
+  assert.equal(kick.followup.require.advancedBondsAbove, 3);
+  assert.equal(monsalt.name, '蒙萨尔特飞踢');
+  assert.equal(monsalt.mode, 'tiga');
+  assert.equal(monsalt.form, 'eighty');
+  assert.equal(monsalt.type, 'attack');
+  assert.equal(monsalt.cost, 0);
+  assert.equal(monsalt.hidden, true);
+  assert.equal(monsalt.unplayable, true);
+  const mk = (seed, advCount, rngVal) => {
+    const { b } = newBattle(seed, {
+      protagonist: 'yamato_takeshi',
+      passives: [],
+      setup: (r) => { r.bondAbilities = Array.from({ length: advCount }, (_, i) => `dummy_adv_${i}`); },
+    });
+    b.transform();
+    b.takeFx();
+    b.critChanceOf = () => 0;
+    b.rng.next = () => rngVal;
+    const foe = b.aliveEnemies()[0];
+    Object.assign(foe, { hp: 1000, maxHp: 1000, def: 0, block: 0, statuses: {}, tags: [] });
+    b.tiga.energy = 9;
+    b.tiga.statuses = {};
+    b.piles.hand = [{ uid: 'kick', id: 'e_kick', mode: 'tiga' }];
+    return { b, foe };
+  };
+  {
+    const { b, foe } = mk(960, 3, 0.99);
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(foe.hp, 1000 - 11, '进阶羁绊=3（不 >3）：不追击，只 11 点');
+    assert.equal(b.fx.filter((f) => f.kind === 'followup').length, 0);
+    assert.equal(b.followupUsedThisBattle.size, 0);
+  }
+  {
+    const { b, foe } = mk(961, 4, 0.99);
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(foe.hp, 1000 - 11 - 15, '进阶羁绊=4：11 + 蒙萨尔特飞踢 15');
+    assert.equal(b.fx.filter((f) => f.kind === 'followup' && f.name === '蒙萨尔特飞踢').length, 1);
+    assert.ok(b.followupUsedThisBattle.has('e_monsalt_kick'));
+    assert.equal(foe.statuses.vulnerable, undefined, 'rng=0.99 不破甲');
+    // 同一场战斗第二次满足条件也不再追击
+    b.piles.hand = [{ uid: 'kick2', id: 'e_kick', mode: 'tiga' }];
+    b.tiga.energy = 9;
+    b.critChanceOf = () => 0;
+    b.rng.next = () => 0.99;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(foe.hp, 1000 - 26 - 11, '第二次同一追击卡每场一次，只吃本体的 11');
+    assert.equal(b.fx.filter((f) => f.kind === 'followup' && f.name === '蒙萨尔特飞踢').length, 1);
+  }
+  {
+    const { b, foe } = mk(962, 4, 0.6);
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(foe.hp, 1000 - 26);
+    assert.equal(foe.statuses.vulnerable, undefined, 'rng=0.60：60 >= 60 不施加破甲');
+  }
+  {
+    const { b, foe } = mk(963, 4, 0.59);
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(foe.hp, 1000 - 26);
+    assert.equal(foe.statuses.vulnerable, 1, 'rng=0.59：成功施加 1 层装甲破损');
+  }
 });
 
 test('反向状态：虚弱 / 弹尽 / 空能', () => {
@@ -4075,11 +4219,12 @@ test('奥特飞鹰：解体攻击 / 地底战车 / 海浪号 / 猎犬号', () =>
   brb.tryHawkBreak({ effects: [{ type: 'damage', amount: 9 }] }, be);
   assert.equal(be.hp, 100, '单段卡不触发');
 
-  // 三号：协战改为乌英达姆，卡组带两张「乌英达姆电击」；一号多一张防御机动
+  // 三号：协战改为地底战车能源支援，卡组带一张「艾梅利姆能量供给」；一号多一张防御机动
   const hawk3 = db.config.mechs.find((m) => m.id === 'hawk3');
-  assert.equal(hawk3.assist.id, 'windom');
-  assert.equal(hawk3.assist.desc, '卡组获得两张「乌英达姆电击」（1 费：单体 12 火力伤害，25% 麻痹 1 回合）。');
-  assert.equal(hawk3.deck.filter((id) => id === 'hawk_windom').length, 2);
+  assert.equal(hawk3.assist.id, 'ground_tank_energy_support');
+  assert.equal(hawk3.assist.name, '地底战车能源支援');
+  assert.ok(hawk3.assist.desc.includes('艾梅利姆能量供给'));
+  assert.equal(hawk3.deck.filter((id) => id === 'hawk_emerium').length, 1);
   const hawk1 = db.config.mechs.find((m) => m.id === 'hawk1');
   assert.equal(hawk1.deck.filter((id) => id === 'evade').length, 3);
 
@@ -4566,7 +4711,16 @@ test('怪兽招式可以自带力量 / 能源 / 炮火层数', () => {
   assert.equal(baltan.target, 'self');
   assert.deepEqual(baltan.statuses, [{ status: 'energy', amount: 1 }]);
   const jumbo = pick('jumbo_king', '火焰放射');
-  assert.deepEqual(jumbo.statuses, [{ status: 'firepower', amount: 2 }]);
+  assert.equal(jumbo.statuses.filter((s) => s.target !== 'opponent').length, 1);
+  assert.deepEqual(
+    jumbo.statuses.find((s) => s.target !== 'opponent'),
+    { status: 'firepower', amount: 2 },
+    '原 target 缺失的 firepower 仍由 move 级 target:self 给敌人自己'
+  );
+  assert.ok(
+    jumbo.statuses.some((s) => s.status === 'poison' && s.amount === 2 && s.target === 'opponent'),
+    '火焰放射同时追加给对手的炙蚀 2 层'
+  );
   const gatanothor = pick('boss_gatanothor', '触手');
   assert.deepEqual(gatanothor.statuses, [{ status: 'strength', amount: 1 }]);
   const gomora = pick('gomora', '超振动波');
@@ -5684,7 +5838,7 @@ test('大空大地：已开放四机、XIO 形态、卡牌与羁绊', () => {
   const { run, b } = newBattle(1120, { protagonist: 'daichi', passives: [], mechId: 'xio_alpha' });
   assert.equal(run.ultra.name, '艾克斯奥特曼');
   assert.equal(run.mech.id, 'xio_alpha');
-  assert.equal(run.bondPool.length, 3);
+  assert.equal(run.bondPool.length, 6, '原有 3 条 + 格尔曼 / 小百合 / 琉依 3 条');
   assert.ok(run.bondPool.every((x) => x.protagonist === 'daichi'));
   assert.equal(b.assist.startStatuses[0].status, 'power_draw');
   assert.equal(b.v.statuses.power_draw, 1, 'XIO 数据链在首回合抽牌前生效');
@@ -7227,6 +7381,8 @@ test('光石息吹·与你相连：卡牌恢复 35% 获得链接，链接每次�
   assert.equal(b.v.hp, before + heal);
   assert.equal(b.v.statuses.link, 1, '链接自回不触发与你相连');
   b.decayStatuses(b.v);
+  assert.equal(b.v.statuses.link, 1, '出牌获得的链接当回合 fresh 不衰减');
+  b.decayStatuses(b.v);
   assert.equal(b.v.statuses.link, undefined, '链接每回合结束衰减 1 层');
 });
 
@@ -7621,7 +7777,7 @@ test('北岛哲也：开局力量与炮火卡 / 北岛在旁边联动', () => {
 
 test('乡秀树与北斗星司：四阶机体路线、机体卡组与专属卡配置', () => {
   const mechs = new Map(db.config.mechs.map((m) => [m.id, m]));
-  assert.equal(db.config.mechs.length, 56, '原 48 台 + 切斯特四阶机体 + DASH 四台');
+  assert.equal(db.config.mechs.length, 64, '原 56 台 + 日比野未来 / 迫水真吾各四台机体');
   assert.deepEqual(
     db.config.protagonists.find((p) => p.id === 'go_hideki').mechs,
     ['mat_jiro', 'mat_airo1', 'mat_airo_space', 'mat_airo2']
@@ -8208,7 +8364,7 @@ test('鹰号：联排火箭弹转火、北斗溢出与银鲨炮充能', () => {
 
 test('东光太郎与凤源：四阶机体路线、机体卡组与专属卡配置', () => {
   const mechs = new Map(db.config.mechs.map((m) => [m.id, m]));
-  assert.equal(db.config.mechs.length, 56, '原 48 台 + 切斯特四阶机体 + DASH 四台');
+  assert.equal(db.config.mechs.length, 64, '原 56 台 + 日比野未来 / 迫水真吾各四台机体');
   assert.deepEqual(
     db.config.protagonists.find((p) => p.id === 'higashi_kotaro').mechs,
     ['zat_andromeda', 'zat_tsubame', 'zat_condor', 'zat_whale']
@@ -8707,9 +8863,27 @@ test('麦基一号：光子力引擎、铀燃料装填与鲨鱼号护盾', () =>
   ob.beginPlayerTurn = () => {};
   ob.enemyPhase = () => {};
   ob.endTurn();
-  assert.equal(ob.v.block, 15, '在奥特之王的奇迹前记录敌方 50 点护盾并转化为 15 点自身护盾');
-  assert.equal(oe.hp, 950, '奥特之王的奇迹仍将敌方护盾化为 50 点伤害');
-  assert.equal(oe.block, 0);
+  assert.equal(ob.v.block, 15, 'MAC鲨鱼号仍在奇迹前按敌方当前 50 护盾记录 15 点自身护盾');
+  assert.equal(oe.hp, 1000, '本回合没有发生护盾清零：奥特之王的奇迹不造成伤害');
+  assert.equal(oe.block, 50, '新口径下不清理回合结束仍存在的护盾');
+  // 两者共存：护盾先被清零（记录 50）→ MAC鲨鱼号读取的是当前 0 盾不再给盾，奇迹按记录结算 50
+  const order2 = newBattle(2023, {
+    protagonist: 'ohtori_gen',
+    mechId: 'mac_1',
+    passives: ['king_miracle'],
+  });
+  const ob2 = order2.b;
+  const oe2 = ob2.enemies[0];
+  Object.assign(oe2, { hp: 1000, maxHp: 1000, def: 0, block: 50, tags: [], statuses: {} });
+  ob2.v.block = 0;
+  ob2.beginPlayerTurn = () => {};
+  ob2.enemyPhase = () => {};
+  ob2.dealDamage(oe2, 50, { type: 'physical' }); // 50 点伤害被 50 护盾全部吸收 → 首次清零，记录 50
+  assert.equal(oe2.block, 0);
+  assert.equal(oe2.kingMiraclePending, 50);
+  ob2.endTurn();
+  assert.equal(ob2.v.block, 0, '护盾清零后 MAC鲨鱼号读取当前 0 盾，不再获得自身护盾');
+  assert.equal(oe2.hp, 950, '奥特之王的奇迹按清零瞬间记录的 50 点结算');
 });
 
 // ---------- 矢的猛：六位专属羁绊、四阶机体、爱迪模板 ----------
@@ -8990,9 +9164,25 @@ test('太空七号：阿米巴侵蚀、手牌惩罚、协战阈值与 R-1 导弹
   b.piles.discard = [];
   b.piles.draw = Array.from({ length: 30 }, (_, i) => ({ uid: `sd${i}`, id: 'evade', mode: 'vehicle' }));
   b.endTurn();
-  assert.equal(b.v.hp, 160 - 3 - 6, '手牌阿米巴失去 3 点 + 侵蚀失去 4% 最大耐久');
-  assert.ok(b.piles.discard.some((c) => c.id === 'amoeba_overflow'), '侵蚀将 1 张阿米巴加入弃牌堆');
+  assert.equal(b.v.hp, 160 - 3, '仅手牌阿米巴失去 3 点；阿米巴侵蚀不再按 4% 扣耐久');
+  assert.ok(b.piles.discard.some((c) => c.id === 'amoeba_overflow'), '侵蚀仍将 1 张阿米巴加入弃牌堆');
   assert.ok(!b.piles.hand.some((c) => c.id === 'amoeba_overflow'), '手牌阿米巴随后正常进入弃牌堆');
+  // 手牌 0 张阿米巴：不再有 4% 扣血，血量不变；仍各回合加 1 张进弃牌堆
+  const zero = newBattle(3019, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_space7',
+    bonds: [],
+    passives: [],
+  }).b;
+  zero.enemyPhase = () => {};
+  zero.v.hp = 160;
+  zero.v.block = 0;
+  zero.piles.hand = [];
+  zero.piles.discard = [];
+  zero.piles.draw = Array.from({ length: 30 }, (_, i) => ({ uid: `zd${i}`, id: 'evade', mode: 'vehicle' }));
+  zero.endTurn();
+  assert.equal(zero.v.hp, 160, '0 张手牌阿米巴时阿米巴侵蚀不扣血（不再兜底扣 1）');
+  assert.equal(zero.piles.discard.filter((c) => c.id === 'amoeba_overflow').length, 1, '仍加 1 张阿米巴进弃牌堆');
 
   // UGM 的声援：65% / 30% 阈值
   ({ run, b } = newBattle(3010, {
@@ -9009,7 +9199,10 @@ test('太空七号：阿米巴侵蚀、手牌惩罚、协战阈值与 R-1 导弹
   b.rng.next = () => 0.5;
   b.applyDirectLoss(b.v, 60, 'test');
   assert.equal(b.ugmSpaceSupport65Used, true);
-  assert.equal(b.v.statuses.strength, 1, '65% 声援：力量 +1');
+  assert.equal(b.v.statuses.strength, 3, '65% 声援：力量 +3');
+  assert.equal(b.v.statuses.energy, 3, '65% 声援：能源 +3');
+  assert.equal(b.v.statuses.firepower, 3, '65% 声援：炮火 +3');
+  assert.equal(b.v.statuses.haste, 3, '65% 声援：加速 +3');
   const amebasAfter65 = ['hand', 'draw', 'discard'].reduce(
     (n, key) => n + b.piles[key].filter((c) => c.id === 'amoeba_overflow').length,
     0
@@ -9019,6 +9212,31 @@ test('太空七号：阿米巴侵蚀、手牌惩罚、协战阈值与 R-1 导弹
   b.v.block = 0;
   b.applyDirectLoss(b.v, 5, 'test');
   assert.equal(b.ugmSpaceSupport30Used, true);
+  assert.equal(b.v.statuses.strength, 6, '30% 再次声援：力量叠到 6');
+  assert.equal(b.v.statuses.energy, 6, '30% 再次声援：能源叠到 6');
+  assert.equal(b.v.statuses.firepower, 6, '30% 再次声援：炮火叠到 6');
+  assert.equal(b.v.statuses.haste, 6, '30% 再次声援：加速叠到 6');
+  const amebasAfter30 = ['hand', 'draw', 'discard'].reduce(
+    (n, key) => n + b.piles[key].filter((c) => c.id === 'amoeba_overflow').length,
+    0
+  );
+  assert.equal(amebasAfter30, 0, '30% 声援再移除剩余 1 张阿米巴');
+  // 已触发过的阈值不再重复触发
+  b.applyDirectLoss(b.v, 3, 'test');
+  assert.equal(b.v.statuses.strength, 6, '同场已触发的 30% 声援不再叠加');
+  // 非太空七号不触发
+  const other = newBattle(3020, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_sky',
+    bonds: [],
+    passives: [],
+  }).b;
+  other.v.hp = 160;
+  other.v.block = 0;
+  other.v.statuses = {};
+  other.applyDirectLoss(other.v, 140, 'test');
+  assert.equal(other.ugmSpaceSupport65Used, false);
+  assert.equal(other.v.statuses.strength, undefined, '非太空七号不触发 UGM 的声援');
 
   // 火焰枪移除手牌中的阿米巴
   ({ run, b } = newBattle(3011, {
@@ -9043,7 +9261,7 @@ test('太空七号：阿米巴侵蚀、手牌惩罚、协战阈值与 R-1 导弹
   assert.ok(!b.piles.hand.some((c) => c.id === 'amoeba_overflow'), 'UGM 光线枪·火焰移除 1 张手牌阿米巴');
   assert.equal(foe.statuses.poison, 2);
 
-  // R-1 导弹：打出后消耗，下回合开始时对敌方全体造成 16 点火力伤害
+  // R-1 导弹：打出后消耗，下回合开始时对敌方全体造成 20 点火力伤害
   ({ run, b } = newBattle(3012, {
     protagonist: 'yamato_takeshi',
     mechId: 'ugm_space7',
@@ -9066,7 +9284,8 @@ test('太空七号：阿米巴侵蚀、手牌惩罚、协战阈值与 R-1 导弹
   const hpBefore = target.hp;
   b.endTurn();
   assert.equal(b.pendingTurnStart.length, 0, '下回合开始已结算');
-  assert.equal(hpBefore - target.hp, 16, 'R-1 导弹造成 16 点火力伤害');
+  assert.equal(hpBefore - target.hp, 20, 'R-1 导弹造成 20 点火力伤害');
+  assert.ok(db.cards.get('ugm_r1_missile').text.includes('20 点火力伤害'), 'R-1 导弹文案同步为 20');
 });
 
 test('空中战车：奥特之父之声 / 怪兽分析摄影', () => {
@@ -10102,7 +10321,7 @@ test('切斯特数据契约：四机体、六卡、充能状态、T4 loadout，�
     assert.equal(m.assist?.id, want.assist);
     assert.deepEqual(m.deck, want.deck);
     assert.deepEqual(m.special, want.special);
-    assert.equal(m.art, undefined, '本轮无机身立绘');
+    assert.equal(m.art, `assets/art/${id}.png`, 'ART-MECH-GAP-01 已补机体图并按约定路径接线');
   }
 
   const t4 = cfg.mechs.find((x) => x.id === 'chester_hyper_strike');
@@ -10121,10 +10340,10 @@ test('切斯特数据契约：四机体、六卡、充能状态、T4 loadout，�
 
   const status = cfg.statuses.ultimate_ray_charge;
   assert.ok(status);
-  assert.equal(status.name, '终极射线充能');
+  assert.equal(status.name, '光能');
   assert.equal(status.type, 'buff');
   assert.equal(status.decay, false);
-  assert.equal(status.maxStacks, 1);
+  assert.equal(status.maxStacks, undefined, '光能可叠层，不再 maxStacks=1');
   assert.equal(status.clearOnTransform, true);
 
   const cardExpect = {
@@ -10139,7 +10358,12 @@ test('切斯特数据契约：四机体、六卡、充能状态、T4 loadout，�
     const c = db.cards.get(id);
     assert.ok(c, id);
     assert.equal(c.mode, 'vehicle');
-    assert.equal(c.exhaust, undefined, `${id} 非消耗`);
+    if (id === 'ultimate_vanisher_charge') {
+      assert.equal(c.exhaust, true, `${id} 使用后消耗`);
+      assert.equal(c.oncePerBattle, true, `${id} 每场战斗限一次`);
+    } else {
+      assert.equal(c.exhaust, undefined, `${id} 非消耗`);
+    }
     assert.equal(c.name, want.name);
     assert.equal(c.cost, want.cost);
     assert.equal(c.type, want.type);
@@ -10430,65 +10654,77 @@ test('切斯特 T4 加油！：机体阶段胜利恢复 3% 奈克瑟斯最大耐
   });
 });
 
-test('终极射线充能：重复使用不叠层但仍抽 2 张；跨回合保留、不跨战斗；变身清除', () => {
+test('终极射线充能：消耗且每场一次、可叠层、抽 2；跨回合保留、不跨战斗；变身时每层 +1 持续回合后清除', () => {
   const { run, b } = chesterBattle(601, 'himeya_jun', 'chester_hyper_strike');
   const foe = plainFoe(b);
-  b.piles.hand = [{ uid: 'cg1', id: 'ultimate_vanisher_charge', mode: 'vehicle' }];
+  b.piles.hand = [
+    { uid: 'cg1', id: 'ultimate_vanisher_charge', mode: 'vehicle' },
+    { uid: 'cg2', id: 'ultimate_vanisher_charge', mode: 'vehicle' },
+  ];
   b.piles.draw = [
     { uid: 'cgd1', id: 'laser', mode: 'vehicle' },
     { uid: 'cgd2', id: 'evade', mode: 'vehicle' },
   ];
   b.piles.discard = [];
+  b.piles.exhaust = [];
   b.v.energy = 99;
   assert.equal(b.playCard(0, foe.uid).ok, true);
   assert.equal(b.v.statuses.ultimate_ray_charge, 1);
-  assert.equal(b.piles.hand.length, 2, '抽 2 张');
-  b.piles.hand = [{ uid: 'cg2', id: 'ultimate_vanisher_charge', mode: 'vehicle' }];
-  b.piles.draw = [
-    { uid: 'cgd3', id: 'laser', mode: 'vehicle' },
-    { uid: 'cgd4', id: 'evade', mode: 'vehicle' },
-  ];
-  b.piles.discard = [];
-  b.piles.exhaust = [];
-  assert.equal(b.playCard(0, foe.uid).ok, true);
-  assert.equal(b.v.statuses.ultimate_ray_charge, 1, '重复获得不可叠加');
-  assert.equal(b.piles.hand.length, 2, '仍抽 2 张');
+  assert.equal(b.piles.hand.length, 3, '打出一张后抽 2 张 + 手里剩余的另 1 张同名卡');
+  assert.ok(b.piles.exhaust.some((c) => c.id === 'ultimate_vanisher_charge'), '使用后进消耗堆');
+  assert.equal(b.cardsUsedOncePerBattle.has('ultimate_vanisher_charge'), true);
+  assert.equal(b.canPlay(0).ok, false, '每场一次：第二张同名卡 canPlay 应拒绝');
+  assert.equal(b.playCard(0, foe.uid).ok, false, '第二张同名卡不可再用');
+  assert.equal(b.v.statuses.ultimate_ray_charge, 1, '第二张未打出，不增加光能');
+  // 光能可叠层（addStatus 无 maxStacks 截断）
+  b.addStatus(b.v, 'ultimate_ray_charge', 2);
+  assert.equal(b.v.statuses.ultimate_ray_charge, 3, '光能可叠层（1 + 2 = 3）');
   b.decayStatuses(b.v);
-  assert.equal(b.v.statuses.ultimate_ray_charge, 1, '不在 decayStatuses 中，跨回合保留');
+  assert.equal(b.v.statuses.ultimate_ray_charge, 3, '不在 decayStatuses 中，跨回合保留');
   b.endTurn();
-  assert.equal(b.v.statuses.ultimate_ray_charge, 1, '完整回合结束后仍保留');
+  assert.equal(b.v.statuses.ultimate_ray_charge, 3, '完整回合结束后仍保留');
   const nextBattle = chesterBattle(602, 'himeya_jun', 'chester_hyper_strike');
-  assert.equal(nextBattle.b.v.statuses.ultimate_ray_charge, undefined, '新战斗清空');
+  assert.equal(nextBattle.b.v.statuses.ultimate_ray_charge, undefined, '新战斗不继承');
   assert.notEqual(nextBattle.run, run);
 
   withTestNexusUltra(() => {
-    const { b: tb } = chesterBattle(603, 'himeya_jun', 'chester_hyper_strike');
-    tb.v.statuses.ultimate_ray_charge = 1;
-    tb.v.freshStatuses = new Set(['ultimate_ray_charge']);
-    tb.transform();
-    assert.equal(tb.tiga.statuses.ultimate_ray_charge, undefined, '变身时不继承');
-    assert.equal(tb.v.statuses.ultimate_ray_charge, undefined);
-    assert.ok(tb.log.some((line) => line.includes('在变身时清除')));
-    assert.equal(tb.ultraCfg, db.config.test_nexus_standin);
+    for (const n of [0, 1, 2, 3]) {
+      const { b: tb } = chesterBattle(603 + n, 'himeya_jun', 'chester_hyper_strike');
+      const baseTurns = tb.run.tigaTurns;
+      if (n > 0) {
+        tb.v.statuses.ultimate_ray_charge = n;
+        tb.v.freshStatuses = new Set(['ultimate_ray_charge']);
+      }
+      tb.transform();
+      assert.equal(tb.tiga.turnsLeft, baseTurns + n, `${n} 层光能：奥特曼持续回合 +${n}`);
+      assert.equal(tb.tiga.turnsMax, baseTurns + n, `${n} 层：turnsMax 也包含加成`);
+      assert.equal(tb.tiga.statuses.ultimate_ray_charge, undefined, '光能变身时不继承');
+      assert.equal(tb.v.statuses.ultimate_ray_charge, undefined, '机体光能在变身时清除');
+      if (n > 0) {
+        assert.ok(tb.log.some((line) => line.includes('在变身时清除')), '保留原有清除日志');
+        assert.ok(tb.log.some((line) => line.includes(`存在的回合 +${n}`)), '光能加持续回合日志');
+      }
+      assert.equal(tb.ultraCfg, db.config.test_nexus_standin);
+    }
   });
 });
 
-test('终极射线射击：有充能消耗并升为 55，无充能 30；非消耗', () => {
+test('终极射线射击：有光能时伤害固定 55（2 层仍 55）并清空全部光能，无光能 30；非消耗', () => {
   const { b } = chesterBattle(611, 'himeya_jun', 'chester_hyper_strike');
   const foe = plainFoe(b);
-  b.v.statuses.ultimate_ray_charge = 1;
+  b.v.statuses.ultimate_ray_charge = 2;
   giveHand(b, ['ultimate_vanisher_shot']);
   assert.equal(b.playCard(0, foe.uid).ok, true);
-  assert.equal(foe.hp, 1000 - 55);
-  assert.equal(b.v.statuses.ultimate_ray_charge, undefined, '充能被消耗');
+  assert.equal(foe.hp, 1000 - 55, '2 层光能的射击仍固定 55，不是 110');
+  assert.equal(b.v.statuses.ultimate_ray_charge, undefined, '使用后全部光能清除');
   assert.ok(b.piles.discard.some((c) => c.id === 'ultimate_vanisher_shot'));
-  assert.ok(!b.piles.exhaust.some((c) => c.id === 'ultimate_vanisher_shot'), '非消耗');
+  assert.ok(!b.piles.exhaust.some((c) => c.id === 'ultimate_vanisher_shot'), '射击非消耗');
 
   const { b: noCharge } = chesterBattle(612, 'himeya_jun', 'chester_hyper_strike');
   const foe2 = plainFoe(noCharge);
   giveHand(noCharge, ['ultimate_vanisher_shot']);
   noCharge.playCard(0, foe2.uid);
-  assert.equal(foe2.hp, 1000 - 30);
+  assert.equal(foe2.hp, 1000 - 30, '无光能 30');
   assert.equal(noCharge.v.statuses.ultimate_ray_charge, undefined);
 });
 
@@ -11359,6 +11595,7 @@ test('姬矢准·佐久田惠进阶：完整回合（含敌方阶段）结束无
   const clear = make(3311);
   clear.b.v.hp = clear.b.v.maxHp - 30;
   clear.b.v.block = 999; // 直接设置，不计入“本回合获得护盾”
+  clear.b.enemyPhase = () => {}; // 隔离敌方随机招式/新火焰炙蚀，本段只测回合末治疗判定
   const beforeClear = clear.b.v.hp;
   clear.b.endTurn();
   assert.equal(clear.b.v.hp, beforeClear + healAmount(clear.b), '整回合无 HP 损失恢复 1%');
@@ -11366,6 +11603,10 @@ test('姬矢准·佐久田惠进阶：完整回合（含敌方阶段）结束无
   const hurt = make(3312);
   hurt.b.v.hp = hurt.b.v.maxHp - 30;
   hurt.b.v.block = 0;
+  // 固定用普通物理攻击，避免敌方随机选到带炙蚀的火焰招式影响本段 HP 判定
+  hurt.b.enemies[0].plans = [{ id: 'probe_hurt', name: '测试攻击', intent: 'attack', damage: 5, times: 1 }];
+  hurt.b.enemies[0].move = hurt.b.enemies[0].plans[0];
+  hurt.b.enemyCritChance = () => 0;
   const beforeHurt = hurt.b.v.hp;
   hurt.b.endTurn();
   assert.ok(hurt.b.v.hp < beforeHurt, '敌方阶段造成 HP 损失');
@@ -11374,6 +11615,7 @@ test('姬矢准·佐久田惠进阶：完整回合（含敌方阶段）结束无
   const lost = make(3313);
   lost.b.v.hp = lost.b.v.maxHp - 50;
   lost.b.v.block = 999;
+  lost.b.enemyPhase = () => {};
   lost.b.applyDirectLoss(lost.b.v, 10, '测试');
   lost.b.heal(lost.b.v, 5);
   const beforeLost = lost.b.v.hp;
@@ -11386,6 +11628,7 @@ test('姬矢准·佐久田惠进阶：完整回合（含敌方阶段）结束无
   poison.b.v.statuses.poison = 1;
   poison.b.beginPlayerTurn();
   poison.b.v.block = 999;
+  poison.b.enemyPhase = () => {};
   const beforePoisonEnd = poison.b.v.hp;
   poison.b.endTurn();
   assert.equal(poison.b.v.hp, beforePoisonEnd, '回合开始炙蚀损失也计入本回合');
@@ -11394,6 +11637,7 @@ test('姬矢准·佐久田惠进阶：完整回合（含敌方阶段）结束无
   const wing = make(3315, ['stone_wing']);
   wing.b.v.hp = wing.b.v.maxHp - 100;
   wing.b.v.block = 999;
+  wing.b.enemyPhase = () => {};
   const beforeWing = wing.b.v.hp;
   const stone = Math.max(1, Math.floor((wing.b.v.maxHp * 0.5) / 100));
   wing.b.endTurn();
@@ -11414,6 +11658,7 @@ test('姬矢准·佐久田惠进阶（奥特曼阶段）：回合结束按当前
     b.transform();
     b.tiga.hp = b.tiga.maxHp - 30;
     b.tiga.block = 999;
+    b.enemyPhase = () => {}; // 隔离敌方随机招式/火焰炙蚀，只测治疗判定
     const before = b.tiga.hp;
     const heal = Math.max(1, Math.floor((b.tiga.maxHp * 1) / 100));
     b.endTurn();
@@ -11770,4 +12015,1663 @@ test('羁绊额外伤害不算新的攻击命中：千树吉良 +3 不触发千�
     1,
     '额外伤害不递归'
   );
+});
+
+// ---------- 凤源·奥特之王的奇迹（新口径：每敌每场首次护盾被清零时记录，回合结束等量光线伤害） ----------
+
+test('奥特之王的奇迹：部分削减不触发，补刀清零记剩余盾值；回合结束结算，仍带盾的敌人不受伤不清盾', () => {
+  const { b } = newBattle(3901, { passives: ['king_miracle'], encounter: enc('e1_gorzan_melba') });
+  const [a, c] = b.enemies;
+  Object.assign(a, { hp: 100, maxHp: 100, def: 0, block: 12, statuses: {}, tags: [] });
+  Object.assign(c, { hp: 100, maxHp: 100, def: 0, block: 30, statuses: {}, tags: [] });
+  // 部分削减 12→7：没有清零，不记录
+  b.dealDamage(a, 5, { type: 'physical' });
+  assert.equal(a.block, 7);
+  assert.equal(a.kingMiraclePending, 0);
+  assert.equal(a.kingMiracleUsed, false);
+  // 仍带盾 / 没有记录时，奇迹不造成伤害也不清盾
+  b.kingMiracle();
+  assert.equal(a.hp, 100);
+  assert.equal(c.hp, 100);
+  assert.equal(c.block, 30);
+  // 补刀把剩下的 7 盾清零：记录的是清零前的剩余盾值 7
+  b.dealDamage(a, 7, { type: 'physical' });
+  assert.equal(a.block, 0);
+  assert.equal(a.kingMiraclePending, 7);
+  assert.equal(a.kingMiracleUsed, true);
+  // 只跑 endTurn 的结算链（敌方阶段 / 下一回合不参与），验证 kingMiracle 调用位置与结算
+  b.enemyPhase = () => {};
+  b.beginPlayerTurn = () => {};
+  b.endTurn();
+  assert.equal(a.hp, 93, '回合结束按记录的 7 结算');
+  assert.equal(c.hp, 100, '仍带盾的 c 不受伤');
+  assert.equal(c.block, 30, 'c 的护盾不被清掉');
+  b.kingMiracle();
+  assert.equal(a.hp, 93, '已结算不会再打一次');
+});
+
+test('奥特之王的奇迹：每位敌人每场一次、各自独立；第二次清零不再触发', () => {
+  const { b } = newBattle(3902, { passives: ['king_miracle'], encounter: enc('e1_gorzan_melba') });
+  const [a, c] = b.enemies;
+  Object.assign(a, { hp: 100, maxHp: 100, def: 0, block: 10, statuses: {}, tags: [] });
+  Object.assign(c, { hp: 100, maxHp: 100, def: 0, block: 6, statuses: {}, tags: [] });
+  b.dealDamage(a, 10, { type: 'physical' });
+  assert.equal(a.kingMiraclePending, 10);
+  b.kingMiracle();
+  assert.equal(a.hp, 90);
+  assert.equal(c.hp, 100, '未清零的 c 不结算');
+  // a 第二次护盾被清零：资格已消耗，不再记录
+  a.block = 8;
+  b.dealDamage(a, 8, { type: 'physical' });
+  assert.equal(a.block, 0);
+  assert.equal(a.kingMiraclePending, 0, '同一敌人第二次清零不记录');
+  b.kingMiracle();
+  assert.equal(a.hp, 90, '未再造成伤害');
+  // c 的第一次仍然独立有效
+  b.dealDamage(c, 6, { type: 'physical' });
+  assert.equal(c.kingMiraclePending, 6);
+  b.kingMiracle();
+  assert.equal(c.hp, 94, 'c 的首次清零按 6 结算');
+  assert.equal(a.hp, 90, 'a 不受 c 的结算影响');
+});
+
+test('奥特之王的奇迹：enemyPhase 开始的系统清盾不算首次清零；之后真正的首次清零仍可触发', () => {
+  const { b } = newBattle(3903, { passives: ['king_miracle'] });
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 100, maxHp: 100, def: 0, block: 10, spd: 0, statuses: {}, tags: [] });
+  const poke = { id: 'km_poke', name: '轻击', damage: 1, times: 1, intent: 'attack' };
+  e.plans = [poke];
+  e.move = poke;
+  b.enemyPhase(); // 开头系统清空 e.block = 0，不应被记录
+  assert.equal(e.block, 0);
+  assert.equal(e.kingMiracleUsed, false);
+  assert.equal(e.kingMiraclePending, 0);
+  b.kingMiracle();
+  assert.equal(e.hp, 100, '系统清盾不产生奇迹伤害');
+  // 之后玩家真正把 12 盾清零：仍然是该敌人的“本场首次”，应触发
+  e.hp = 100;
+  e.block = 12;
+  b.dealDamage(e, 12, { type: 'physical' });
+  assert.equal(e.kingMiraclePending, 12);
+  b.kingMiracle();
+  assert.equal(e.hp, 88);
+});
+
+test('奥特之王的奇迹：清零后回合结束前死亡不结算；新一场战斗重置每敌一次资格', () => {
+  {
+    const { b } = newBattle(3904, { passives: ['king_miracle'] });
+    const e = b.enemies[0];
+    Object.assign(e, { hp: 100, maxHp: 100, def: 0, block: 10, statuses: {}, tags: [] });
+    b.dealDamage(e, 10, { type: 'physical' }); // 护盾清零并记录 10，本身不损血
+    assert.equal(e.kingMiraclePending, 10);
+    assert.equal(e.hp, 100);
+    b.dealDamage(e, 100, { pierce: true, type: 'physical' }); // 回合结束前死亡
+    assert.equal(e.alive, false);
+    assert.equal(e.hp, 0);
+    b.kingMiracle(); // 死亡敌人不结算，pending 清掉
+    assert.equal(e.hp, 0);
+    assert.equal(e.kingMiraclePending, 0);
+  }
+  {
+    const { run, b } = newBattle(3905, { passives: ['king_miracle'] });
+    const e = b.enemies[0];
+    Object.assign(e, { hp: 100, maxHp: 100, def: 0, block: 9, statuses: {}, tags: [] });
+    b.dealDamage(e, 9, { type: 'physical' });
+    b.kingMiracle();
+    assert.equal(e.hp, 91);
+    assert.equal(e.kingMiracleUsed, true);
+    // 同一 run 的新一场战斗：敌人是新的实例，资格重置
+    const b2 = new Battle({ run, encounter: enc('e1_gorzan'), db, rng: new Rng(3905) });
+    b2.start();
+    const e2 = b2.enemies[0];
+    assert.equal(e2.kingMiracleUsed, false);
+    assert.equal(e2.kingMiraclePending, 0);
+    Object.assign(e2, { hp: 100, maxHp: 100, def: 0, block: 9, statuses: {}, tags: [] });
+    b2.dealDamage(e2, 9, { type: 'physical' });
+    assert.equal(e2.kingMiraclePending, 9);
+    b2.kingMiracle();
+    assert.equal(e2.hp, 91, '新战斗仍可首次触发');
+  }
+});
+
+test('奥特之王的奇迹：strip_block / strip_defense / 数据侵入 / 真相不会永远被埋没等非伤害清零也记录', () => {
+  // strip_block：UGM光线枪先削 4 点护盾（4→0，不靠伤害吸收）
+  {
+    const { b } = newBattle(3910, { passives: ['king_miracle'] });
+    const e = b.enemies[0];
+    Object.assign(e, { hp: 100, maxHp: 100, def: 0, block: 4, spd: 0, statuses: {}, tags: [] });
+    b.hitChance = () => 1;
+    b.piles.hand = [{ uid: 'g', id: 'ugm_laser_gun', mode: 'vehicle' }];
+    b.v.energy = 1;
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(e.block, 0);
+    assert.equal(e.kingMiraclePending, 4, 'strip_block 把 4 盾削到 0 记录 4');
+    assert.equal(e.hp, 92, '后续 8 点伤害正常结算');
+    b.kingMiracle();
+    assert.equal(e.hp, 88, '回合结束按记录 4 结算');
+  }
+  // strip_defense：先被 15 点伤害吸掉 15 盾（20→5，未清零），再由 strip_defense 把剩余 5 清零
+  {
+    const { b } = newBattle(3911, { passives: ['king_miracle'] });
+    const e = b.enemies[0];
+    Object.assign(e, { hp: 100, maxHp: 100, def: 0, block: 20, spd: 0, statuses: {}, tags: [] });
+    b.dealDamage(e, 15, { type: 'light' }); // 20 盾 → 5 盾：未清零，不记录
+    assert.equal(e.block, 5);
+    assert.equal(e.kingMiraclePending, 0);
+    // 奥特十字攻击的 strip_defense 效果（s_cross_attack 是隐藏卡，直接验证效果处理器）
+    b.applyEffects({ name: '奥特十字攻击', effects: [{ type: 'strip_defense' }] }, e);
+    assert.equal(e.block, 0);
+    assert.equal(e.kingMiraclePending, 5, 'strip_defense 清掉剩余 5 盾记录 5');
+    assert.equal(e.hp, 100);
+    b.kingMiracle();
+    assert.equal(e.hp, 95);
+  }
+  // tryXigGeoHack：吉欧基地数据侵入在攻击伤害前把 8 盾削到 0
+  {
+    const { b } = newBattle(3912, { passives: ['king_miracle'], mechId: 'xig_phoenix' });
+    const e = b.enemies[0];
+    Object.assign(e, { hp: 100, maxHp: 100, def: 0, block: 8, spd: 0, statuses: {}, tags: [] });
+    b.hitChance = () => 1;
+    b.piles.hand = [{ uid: 'x', id: 'xig_space_laser', mode: 'vehicle' }];
+    b.v.energy = 2;
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(e.block, 0);
+    assert.equal(e.kingMiraclePending, 8, '数据侵入把 8 盾削到 0 记录 8');
+    assert.equal(e.hp, 82, '18 点攻击伤害正常结算');
+    b.kingMiracle();
+    assert.equal(e.hp, 74);
+  }
+  // shiroganeBreak：真相不会永远被埋没，25% 触发把 10 盾直接清 0
+  {
+    const { b } = newBattle(3913, { passives: ['king_miracle'], bonds: ['shirogane'] });
+    const e = b.enemies[0];
+    Object.assign(e, { hp: 100, maxHp: 100, def: 0, block: 10, statuses: {}, tags: [] });
+    b.rng.next = () => 0; // 必触发 25%
+    b.shiroganeBreak();
+    assert.equal(e.block, 0);
+    assert.equal(e.kingMiraclePending, 10);
+    b.kingMiracle();
+    assert.equal(e.hp, 90);
+  }
+});
+
+test('奥特之王的奇迹：上限是每场每敌一次而非每回合——第一回合未清零，下一回合首次清零仍会触发', () => {
+  const { b } = newBattle(3920, { passives: ['king_miracle'] });
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 100, maxHp: 100, def: 0, block: 20, statuses: {}, tags: [] });
+  b.enemyPhase = () => {}; // 只走 endTurn 的回合推进，避免敌方阶段系统清盾干扰本用例
+  b.endTurn(); // 第 1 回合结束 → 第 2 回合开始；期间没有玩家削减护盾
+  assert.equal(e.block, 20, '第 1 回合未清零，护盾仍在');
+  assert.equal(e.hp, 100);
+  assert.equal(e.kingMiracleUsed, false);
+  // 第 2 回合玩家首次把 20 盾清零 → 仍可触发
+  b.dealDamage(e, 20, { type: 'physical' });
+  assert.equal(e.kingMiraclePending, 20);
+  b.kingMiracle();
+  assert.equal(e.hp, 80);
+});
+
+test('奥特之王的奇迹：回合结束结算伤害可击杀敌人并进入胜利结算', () => {
+  const { b } = newBattle(3921, { passives: ['king_miracle'] });
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 15, maxHp: 15, def: 0, block: 15, statuses: {}, tags: [] });
+  b.dealDamage(e, 15, { type: 'physical' }); // 15 盾吸满、清零并记录 15；hp 仍 15
+  assert.equal(e.block, 0);
+  assert.equal(e.hp, 15);
+  assert.equal(e.kingMiraclePending, 15);
+  b.kingMiracle(); // 15 点光线穿透伤害击杀
+  assert.equal(e.hp, 0);
+  assert.equal(e.alive, false);
+  assert.equal(b.phase, 'won');
+  assert.equal(e.kingMiraclePending, 0);
+});
+
+// ---------- 奥特之王的奇迹：回合末结算时点回归（FIX-02） ----------
+
+test('奥特之王的奇迹：QA 复现 A——mat_jiro 火箭炮支援在回合末清盾，endTurn 内即结算（不延迟到下一回合）', () => {
+  const { b } = newBattle(3930, { protagonist: 'ohtori_gen', mechId: 'mat_jiro', passives: ['king_miracle'] });
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 4, statuses: { poison: 1 }, plans: [], move: null, tags: [] });
+  b.endTurn();
+  assert.equal(e.block, 0, '火箭炮支援 4 点伤害已把 4 盾清零');
+  assert.equal(e.hp, 995, '同一 endTurn 内奇迹按记录 4 点结算；另敌方回合开始炙蚀 1 层扣 1 并耗尽（1000→995）');
+  assert.equal(e.statuses.poison, undefined, '炙蚀 1 层在敌方回合开始扣血后正常消失');
+  assert.equal(e.kingMiraclePending, 0, '已结算，没有遗留 pending');
+  assert.equal(e.kingMiracleUsed, true);
+  b.kingMiracle(); // 再次调用不会重复结算
+  assert.equal(e.hp, 995, '结算只发生一次');
+});
+
+test('奥特之王的奇迹：QA 复现 B——kurakof 的 MG5 在敌方阶段后清盾，endTurn 末尾仍当回合结算', () => {
+  const { b } = newBattle(3931, { protagonist: 'ohtori_gen', mechId: 'kurakof', passives: ['king_miracle'] });
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 9, spd: 0, statuses: {}, tags: [] });
+  b.enemyPhase = () => {}; // 隔离敌方阶段（其开头系统清盾不参与本用例），让 9 盾保留到 MG5
+  b.fuel = 10; // endTurn 中先 -1 → 剩余燃油 9 = MG5 伤害
+  b.endTurn();
+  assert.equal(e.block, 0, 'MG5 的 9 点伤害已把 9 盾清零');
+  assert.equal(e.hp, 991, '同一 endTurn 内按记录 9 点结算（1000→991）');
+  assert.equal(e.kingMiraclePending, 0);
+  assert.equal(e.kingMiracleUsed, true);
+  b.kingMiracle();
+  assert.equal(e.hp, 991, '不会二次结算');
+});
+
+test('奥特之王的奇迹：iwamotoBomb 在第三幕时间耗尽判负前的回合末伤害清盾，也会在判负前结算', () => {
+  const { b } = newBattle(3932, {
+    mechId: 'falcon1',
+    passives: ['king_miracle'],
+    bonds: ['iwamoto'],
+    setup: (r) => r.bondAbilities.push('iwamoto'),
+  });
+  b.transform();
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 10, spd: 0, statuses: {}, tags: [] });
+  b.tiga.turnsLeft = 1;
+  b.tiga.hp = b.tiga.maxHp;
+  b.enemyPhase = () => {}; // 保留盾到 iwamotoBomb
+  b.rng.next = () => 0;
+  b.endTurn();
+  assert.equal(e.block, 0);
+  assert.equal(e.hp, 970, 'iwamotoBomb 的 30 伤害先吞掉 10 盾（hp-20），再结算记录的 10 光伤（hp-10）');
+  assert.equal(e.kingMiraclePending, 0);
+  assert.equal(b.phase, 'lost', '结算后仍按时间耗尽判负');
+});
+
+test('奥特之王的奇迹：敌方阶段内反击清盾（油罐车反击，敌方先获得新护盾）也在回合末结算', () => {
+  const { b } = newBattle(3933, { mechId: 'tac_fighter', passives: ['king_miracle'] });
+  const e = b.enemies[0];
+  Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 0, spd: 0, statuses: {}, tags: [] });
+  b.v.hp = Math.ceil(b.v.maxHp / 2) + 5;
+  b.v.block = 0;
+  b.enemyCritChance = () => 0;
+  // 敌方第一阶段：获得 10 新护盾（不是清零）；第二阶段：攻击把玩家打到 50% 以下，触发油罐车反击
+  e.plans = [
+    { id: 'km_harden', name: '硬化', block: 10, intent: 'defend' },
+    { id: 'km_heavy', name: '重击', damage: 10, times: 1, intent: 'attack' },
+  ];
+  e.move = e.plans[0];
+  b.endTurn();
+  assert.equal(e.hp, 990, '油罐车反击 10 点伤害吃掉新获得的 10 盾并记录 10；回合末按 10 结算');
+  assert.equal(e.block, 0);
+  assert.equal(e.kingMiraclePending, 0);
+  assert.equal(e.kingMiracleUsed, true);
+});
+
+test('奥特之王的奇迹：pendingTransform 回合先结算旧回合的奇迹再变身；若结算击杀则直接胜利不变身', () => {
+  // 非击杀：旧回合末结算 15 → 敌还剩 5 血 → 正常变身进入奥特曼阶段
+  {
+    const { b } = newBattle(3934, { passives: ['king_miracle'] });
+    const e = b.enemies[0];
+    Object.assign(e, { hp: 20, maxHp: 20, def: 0, block: 15, statuses: {}, tags: [] });
+    b.dealDamage(e, 15, { type: 'physical' }); // 清零 15 盾，记录 15；hp 仍 20
+    assert.equal(e.kingMiraclePending, 15);
+    b.pendingTransform = true;
+    b.endTurn();
+    assert.equal(e.hp, 5, '变身前的旧回合末已结算记录的 15');
+    assert.equal(b.phase, 'tiga', '结算后仍正常变身');
+    assert.equal(e.kingMiraclePending, 0);
+  }
+  // 击杀：旧回合末结算 20 击杀最后一个敌人 → phase won，不变身
+  {
+    const { b } = newBattle(3935, { passives: ['king_miracle'] });
+    const e = b.enemies[0];
+    Object.assign(e, { hp: 20, maxHp: 20, def: 0, block: 20, statuses: {}, tags: [] });
+    b.dealDamage(e, 20, { type: 'physical' });
+    b.pendingTransform = true;
+    b.endTurn();
+    assert.equal(e.hp, 0);
+    assert.equal(e.alive, false);
+    assert.equal(b.phase, 'won', '结算击杀直接胜利，不进入 transform');
+    assert.equal(e.kingMiraclePending, 0);
+  }
+});
+
+test('奥特之王的奇迹：绝不会逃避的 lastStand 判负前先结算 pending——敌 hp100→80 仍 lost；hp20→结算击杀 win', () => {
+  const claw = db.enemies.get('gorzan').moves.find((m) => m.id === 'claw');
+  assert.ok(claw, '真实 gorzan 巨爪招式存在');
+  // 第一条（QA 最小复现 A）：hp100，奇迹结算 20 → e.hp 80，仍按 lastStand 判负（v.hp 0）
+  {
+    const { b } = newBattle(3940, { protagonist: 'ohtori_gen', mechId: 'mac_1', passives: ['king_miracle', 'never_flee'] });
+    const e = b.enemies[0];
+    Object.assign(e, { hp: 100, maxHp: 100, def: 0, block: 20, statuses: {}, tags: [], spd: 0 });
+    e.plans = [claw];
+    e.move = claw;
+    b.v.hp = 5;
+    b.v.block = 0;
+    b.dealDamage(e, 20, { type: 'physical' }); // 20 盾被 20 伤害打空并记录 20；hp 仍 100
+    assert.equal(e.block, 0);
+    assert.equal(e.hp, 100);
+    assert.equal(e.kingMiraclePending, 20);
+    b.endTurn(); // 真巨爪触发 tryLastStand；lastStand 分支现在会先结算奇迹
+    assert.equal(b.lastStand, true);
+    assert.equal(b.v.hp, 0, 'v 仍按 lastStand 倒下');
+    assert.equal(e.hp, 80, '判负前已结算记录的 20 点（100→80）');
+    assert.equal(b.phase, 'lost', '击杀前仍按 lastStand 判负');
+    assert.equal(e.kingMiraclePending, 0);
+    b.kingMiracle();
+    assert.equal(e.hp, 80, '结算只发生一次');
+  }
+  // 第二条（QA 最小复现 B）：hp20，奇迹结算 20 击杀全部敌人 → checkEnd 为 true / phase won，不判 lost
+  {
+    const { b } = newBattle(3941, { protagonist: 'ohtori_gen', mechId: 'mac_1', passives: ['king_miracle', 'never_flee'] });
+    const e = b.enemies[0];
+    Object.assign(e, { hp: 20, maxHp: 20, def: 0, block: 20, statuses: {}, tags: [], spd: 0 });
+    e.plans = [claw];
+    e.move = claw;
+    b.v.hp = 5;
+    b.v.block = 0;
+    b.dealDamage(e, 20, { type: 'physical' });
+    assert.equal(e.kingMiraclePending, 20);
+    b.endTurn();
+    assert.equal(b.lastStand, true, 'lastStand 已由巨爪触发');
+    assert.equal(e.hp, 0);
+    assert.equal(e.alive, false);
+    assert.equal(b.phase, 'won', '奇迹结算击杀全部敌人，应返回胜利而非 lost');
+    assert.equal(e.kingMiraclePending, 0);
+  }
+});
+
+// ---------- 凤源（ohtori_gen）六组羁绊：12 条效果 ----------
+
+test('凤源羁绊开局：诸星团①2 锐视 / 梅田通①3 护盾 / 阿斯特拉①1 护盾强化（开局护盾正确享受 dexterity）', () => {
+  const { b } = newBattle(5001, {
+    protagonist: 'ohtori_gen',
+    passives: [],
+    bonds: ['ohtori_moroboshi', 'ohtori_tooru', 'ohtori_astra'],
+  });
+  assert.equal(b.v.statuses.keen_sight, 2, '赛文已经不在了：开局 2 层锐视');
+  assert.equal(b.v.statuses.dexterity, 1, '幸免于难的弟弟：开局 1 层护盾强化');
+  assert.equal(b.v.block, 4, '保护妹妹的男子汉：3 点护盾经 dexterity +1 = 4（且未被回合开始清零）');
+  // 单独的梅田通①：3 点护盾（无 dexterity）
+  const { b: b2 } = newBattle(5002, { passives: [], bonds: ['ohtori_tooru'] });
+  assert.equal(b2.v.block, 3);
+  assert.equal(b2.v.statuses.dexterity, undefined);
+  // 单独的阿斯特拉①：只有 1 层护盾强化、不加盾
+  const { b: b3 } = newBattle(5003, { passives: [], bonds: ['ohtori_astra'] });
+  assert.equal(b3.v.statuses.dexterity, 1);
+  assert.equal(b3.v.block, 0);
+});
+
+test('凤源低耐久羁绊：诸星团② <30% 给 10 盾（严格阈值、每场一次、变身当前 actor 也生效）', () => {
+  {
+    const { b } = newBattle(5010, { passives: [], bonds: ['ohtori_moroboshi'], setup: (r) => r.bondAbilities.push('ohtori_moroboshi') });
+    const e = b.enemies[0];
+    const v = b.v;
+    Object.assign(v, { maxHp: 100, hp: 100, block: 0, statuses: {} });
+    b.dealDamage(v, 70, { attack: true, attacker: e });
+    assert.equal(v.hp, 30);
+    assert.equal(v.block, 0, '正好 30% 不触发（严格低于 30%）');
+    b.dealDamage(v, 1, { attack: true, attacker: e });
+    assert.equal(v.hp, 29);
+    assert.equal(v.block, 10, '低于 30% → 获得 10 点护盾');
+    v.block = 0;
+    b.dealDamage(v, 1, { attack: true, attacker: e });
+    assert.equal(v.block, 0, '同一场第二次低于 30% 不再触发');
+  }
+  {
+    // 变身之后当前 actor 是奥特曼：按其耐久判定阈值
+    const { b } = newBattle(5011, { passives: [], bonds: ['ohtori_moroboshi'], setup: (r) => r.bondAbilities.push('ohtori_moroboshi') });
+    b.transform();
+    const t = b.tiga;
+    Object.assign(t, { maxHp: 100, hp: 100, block: 0, statuses: {} });
+    b.dealDamage(t, 71, { attack: true, attacker: b.enemies[0] });
+    assert.equal(t.hp, 29);
+    assert.equal(t.block, 10, '变身阶段当前 actor 低于 30% 同样触发');
+  }
+});
+
+test('凤源低耐久羁绊：梅田通② <50% +1 力量、梅田香② <50% +5 护盾；严格阈值且同一击跨 50/30 各触发', () => {
+  {
+    const { b } = newBattle(5012, {
+      passives: [],
+      bonds: ['ohtori_tooru', 'ohtori_kaoru'],
+      setup: (r) => r.bondAbilities.push('ohtori_tooru', 'ohtori_kaoru'),
+    });
+    const e = b.enemies[0];
+    const v = b.v;
+    Object.assign(v, { maxHp: 100, hp: 100, block: 0, statuses: {} });
+    b.dealDamage(v, 50, { attack: true, attacker: e });
+    assert.equal(v.hp, 50);
+    assert.equal(v.statuses.strength, undefined, '正好 50% 不触发力量');
+    assert.equal(v.block, 0, '正好 50% 不触发护盾');
+    b.dealDamage(v, 30, { attack: true, attacker: e }); // 50 → 20：同时低于 50%
+    assert.equal(v.hp, 20);
+    assert.equal(v.statuses.strength, 1, '反败为胜的水晶球：+1 力量');
+    assert.equal(v.block, 5, '真正的妈妈不会不疼爱哥哥：+5 护盾');
+    v.block = 0;
+    b.dealDamage(v, 1, { attack: true, attacker: e });
+    assert.equal(v.block, 0, '两项均每场一次，不重复');
+  }
+  {
+    // 同一击从 100 直接到 20：同时跨过 50% 与 30%，三条独立阈值效果各自触发一次
+    const { b } = newBattle(5013, {
+      passives: [],
+      bonds: ['ohtori_moroboshi', 'ohtori_tooru', 'ohtori_kaoru'],
+      setup: (r) => r.bondAbilities.push('ohtori_moroboshi', 'ohtori_tooru', 'ohtori_kaoru'),
+    });
+    const v = b.v;
+    Object.assign(v, { maxHp: 100, hp: 100, block: 0, statuses: {} });
+    b.dealDamage(v, 80, { attack: true, attacker: b.enemies[0] });
+    assert.equal(v.hp, 20);
+    assert.equal(v.statuses.strength, 1, '梅田通② +1 力量');
+    assert.equal(v.block, 15, '诸星团② 10 盾 + 梅田香② 5 盾');
+  }
+  {
+    // 变身阶段的当前 actor 耐久也参与 50% 阈值
+    const { b } = newBattle(5014, {
+      passives: [],
+      bonds: ['ohtori_kaoru'],
+      setup: (r) => r.bondAbilities.push('ohtori_kaoru'),
+    });
+    b.transform();
+    const t = b.tiga;
+    Object.assign(t, { maxHp: 100, hp: 100, block: 0, statuses: {} });
+    b.dealDamage(t, 60, { attack: true, attacker: b.enemies[0] });
+    assert.equal(t.hp, 40);
+    assert.equal(t.block, 5, '变身后（tiga）低于 50% 获得 5 盾');
+  }
+});
+
+test('凤源每回合羁绊：山口百子①防御卡后 +1 锐视；野村猛①攻击卡命中后 +1 锐视（多段只一次、次回合重置）', () => {
+  {
+    const { b } = newBattle(5015, { passives: [], bonds: ['ohtori_momoko'] });
+    giveHand(b, ['evade', 'evade']);
+    assert.ok(b.playCard(0).ok);
+    assert.equal(b.v.statuses.keen_sight, 1);
+    assert.ok(b.playCard(0).ok);
+    assert.equal(b.v.statuses.keen_sight, 1, '同回合第二次防御卡不再加');
+    b.beginPlayerTurn();
+    giveHand(b, ['evade']);
+    assert.ok(b.playCard(0).ok);
+    assert.equal(b.v.statuses.keen_sight, 2, '下一回合首次防御卡重新触发');
+  }
+  {
+    const { b } = newBattle(5016, { passives: [], bonds: ['ohtori_takeshi'] });
+    const e = plainFoe(b);
+    b.hitChance = () => 1;
+    giveHand(b, ['vulcan', 'vulcan']);
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(b.v.statuses.keen_sight, 1, '多段攻击命中只触发一次（不是每段）');
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(b.v.statuses.keen_sight, 1, '同回合第二次攻击卡不再加');
+    b.beginPlayerTurn();
+    giveHand(b, ['vulcan']);
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(b.v.statuses.keen_sight, 2, '下一回合首次攻击卡命中重新触发');
+  }
+});
+
+test('凤源羁绊：山口百子②每回合首次受到攻击后 +3 护盾（完全格挡算、闪避不算、每回合一次）', () => {
+  {
+    const { b } = newBattle(5017, { passives: [], bonds: ['ohtori_momoko'], setup: (r) => r.bondAbilities.push('ohtori_momoko') });
+    const e = b.enemies[0];
+    b.v.hp = b.v.maxHp;
+    b.v.block = 100;
+    b.dealDamage(b.v, 1, { attack: true, attacker: e }); // 完全格挡（护盾 100→99），仍算受到攻击
+    assert.equal(b.v.hp, b.v.maxHp, '完全被护盾吸收、不掉血');
+    assert.equal(b.v.block, 102, '99 + 3 护盾 = 102');
+    b.dealDamage(b.v, 1, { attack: true, attacker: e });
+    assert.equal(b.v.block, 101, '同回合第二次受击不再给盾');
+  }
+  {
+    const { b } = newBattle(5018, { passives: [], bonds: ['ohtori_momoko'], setup: (r) => r.bondAbilities.push('ohtori_momoko') });
+    const e = b.enemies[0];
+    Object.assign(e, { hp: 1000, maxHp: 1000, spd: 0, statuses: {}, tags: [] });
+    const move = { id: 'om_atk', name: '攻击', damage: 5, times: 1, intent: 'attack' };
+    e.plans = [move];
+    e.move = move;
+    b.v.hp = b.v.maxHp;
+    b.v.block = 0;
+    b.enemyCritChance = () => 0;
+    b.nextEnemyDodgeChances = [100]; // 必定闪避本次敌方攻击
+    b.enemyAct(e);
+    assert.equal(b.v.hp, b.v.maxHp);
+    assert.equal(b.v.block, 0, '闪避不算受到攻击，不触发护盾');
+  }
+});
+
+test('凤源羁绊：梅田香①每场首次实际受到不良状态后 +1 力量（被抵消的不算、每场一次）', () => {
+  const { b } = newBattle(5019, { passives: [], bonds: ['ohtori_kaoru'] });
+  const v = b.v;
+  v.statuses.strength = 2;
+  b.addStatus(v, 'weakness', 1); // 虚弱被已有力量抵消到 0：未实际施加，不应触发
+  assert.equal(v.statuses.strength, 1);
+  assert.equal(v.statuses.weakness, undefined);
+  delete v.statuses.strength;
+  b.addStatus(v, 'vulnerable', 1); // 实际施加不良状态
+  assert.equal(v.statuses.strength, 1, '本场首次受到不良状态 → +1 力量');
+  b.addStatus(v, 'vulnerable', 1);
+  assert.equal(v.statuses.strength, 1, '同一场第二次不良状态不再加');
+  b.beginPlayerTurn();
+  b.addStatus(v, 'vulnerable', 1);
+  assert.equal(v.statuses.strength, 1, '每场一次，不是每回合');
+});
+
+test('凤源羁绊：野村猛②每场首次特殊卡命中 +5 羁绊伤害（多段只一次、非 special 不触发也不消耗、不递归）', () => {
+  {
+    const { b } = newBattle(5020, {
+      protagonist: 'ohtori_gen',
+      mechId: 'sakomizu_phoenix',
+      passives: [],
+      bonds: ['ohtori_takeshi'],
+      setup: (r) => r.bondAbilities.push('ohtori_takeshi'),
+    });
+    const e = plainFoe(b);
+    b.hitChance = () => 1;
+    giveHand(b, ['twin_rapid_cannon', 'meteor_spacium_missile', 'laser']);
+    const hp0 = e.hp;
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(hp0 - e.hp, 29, '特殊卡 twin 本体 24 + 额外 5（多段只一次、不递归）');
+    const hp1 = e.hp;
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(hp1 - e.hp, 24, '同场第二张特殊卡命中不再额外');
+    const hp2 = e.hp;
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(hp2 - e.hp, 7, '普通攻击卡不额外');
+  }
+  {
+    // 先打普通攻击卡：不触发、不消耗本场机会；之后的第一张 special 命中仍触发
+    const { b } = newBattle(5021, {
+      protagonist: 'ohtori_gen',
+      mechId: 'sakomizu_phoenix',
+      passives: [],
+      bonds: ['ohtori_takeshi'],
+      setup: (r) => r.bondAbilities.push('ohtori_takeshi'),
+    });
+    const e = plainFoe(b);
+    b.hitChance = () => 1;
+    giveHand(b, ['laser', 'twin_rapid_cannon']);
+    let hp0 = e.hp;
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(hp0 - e.hp, 7, '普通攻击卡不触发');
+    hp0 = e.hp;
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(hp0 - e.hp, 29, '非 special 不消耗机会；首张 special 命中仍 +5');
+  }
+});
+
+test('凤源羁绊：阿斯特拉②仅奥特曼阶段、每场一次、仅攻击卡命中后追加 8 羁绊伤害', () => {
+  const { b } = newBattle(5022, {
+    passives: [],
+    bonds: ['ohtori_astra'],
+    setup: (r) => r.bondAbilities.push('ohtori_astra'),
+  });
+  const e = plainFoe(b);
+  b.hitChance = () => 1;
+  giveHand(b, ['laser']);
+  let hp0 = e.hp;
+  assert.ok(b.playCard(0, e.uid).ok);
+  assert.equal(hp0 - e.hp, 7, '机体阶段的攻击命中不触发（尚未进入奥特曼阶段）');
+
+  b.transform();
+  b.tiga.energy = 99;
+  b.tiga.statuses = {};
+  b.piles.hand = [{ uid: 'om_t_evade', id: 'evade', mode: 'tiga' }];
+  assert.ok(b.playCard(0).ok, '奥特曼阶段先使用非攻击卡');
+  assert.equal(e.hp, hp0 - 7, '非攻击卡不触发、也不消耗本场机会');
+
+  b.tiga.energy = 99;
+  b.piles.hand = [{ uid: 'om_t_punch', id: 't_punch', mode: 'tiga' }];
+  hp0 = e.hp;
+  assert.ok(b.playCard(0, e.uid).ok);
+  assert.equal(hp0 - e.hp, 20, '奥特曼阶段首次攻击卡命中：光芒拳击 12 + 8 羁绊伤害');
+  b.tiga.energy = 99;
+  b.piles.hand = [{ uid: 'om_t_punch2', id: 't_punch', mode: 'tiga' }];
+  hp0 = e.hp;
+  assert.ok(b.playCard(0, e.uid).ok);
+  assert.equal(hp0 - e.hp, 12, '每场一次：第二次攻击卡命中不再追加');
+});
+
+test('凤源羁绊：进阶未解锁（仅持有普通 bond）时六条进阶效果均不触发', () => {
+  // 诸星团②：hp20 不给 10 盾
+  {
+    const { b } = newBattle(5030, { passives: [], bonds: ['ohtori_moroboshi'] });
+    const v = b.v;
+    Object.assign(v, { maxHp: 100, hp: 100, block: 0, statuses: {} });
+    b.dealDamage(v, 80, { attack: true, attacker: b.enemies[0] });
+    assert.equal(v.block, 0);
+  }
+  // 山口百子②：受击不给 3 盾
+  {
+    const { b } = newBattle(5031, { passives: [], bonds: ['ohtori_momoko'] });
+    b.v.block = 0;
+    b.v.hp = b.v.maxHp;
+    b.dealDamage(b.v, 1, { attack: true, attacker: b.enemies[0] });
+    assert.equal(b.v.block, 0);
+  }
+  // 梅田通②：hp20 不给力量
+  {
+    const { b } = newBattle(5032, { passives: [], bonds: ['ohtori_tooru'] });
+    const v = b.v;
+    Object.assign(v, { maxHp: 100, hp: 100, block: 0, statuses: {} });
+    b.dealDamage(v, 80, { attack: true, attacker: b.enemies[0] });
+    assert.equal(v.statuses.strength, undefined);
+  }
+  // 梅田香②：hp20 不给 5 盾
+  {
+    const { b } = newBattle(5033, { passives: [], bonds: ['ohtori_kaoru'] });
+    const v = b.v;
+    Object.assign(v, { maxHp: 100, hp: 100, block: 0, statuses: {} });
+    b.dealDamage(v, 80, { attack: true, attacker: b.enemies[0] });
+    assert.equal(v.block, 0);
+  }
+  // 野村猛②：特殊卡命中不额外 5
+  {
+    const { b } = newBattle(5034, {
+      protagonist: 'ohtori_gen',
+      mechId: 'sakomizu_phoenix',
+      passives: [],
+      bonds: ['ohtori_takeshi'],
+    });
+    const e = plainFoe(b);
+    b.hitChance = () => 1;
+    giveHand(b, ['twin_rapid_cannon']);
+    const hp0 = e.hp;
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(hp0 - e.hp, 24);
+  }
+  // 阿斯特拉②：奥特曼阶段攻击命中不额外 8
+  {
+    const { b } = newBattle(5035, { passives: [], bonds: ['ohtori_astra'] });
+    const e = plainFoe(b);
+    b.transform();
+    b.tiga.energy = 99;
+    b.tiga.statuses = {};
+    b.piles.hand = [{ uid: 'om_plain_punch', id: 't_punch', mode: 'tiga' }];
+    const hp0 = e.hp;
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(hp0 - e.hp, 12);
+  }
+});
+
+// ---------- XIO-ASUNA-REDO-01：山濑明日奈（xio_asuna）新效果 ----------
+
+test('xio_asuna 数据契约：普通①为体格 +1（passive），进阶②为回合结束同战，abilityEffects 为空', () => {
+  const x = db.bonds.get('xio_asuna');
+  assert.equal(x.name, '山濑明日奈·地狱训练');
+  assert.equal(x.desc, '人间体体格 +1。');
+  assert.equal(x.trigger, 'passive');
+  assert.deepEqual(x.effects, [{ type: 'upgrade', kind: 'human', key: 'physique', amount: 1 }]);
+  assert.equal(x.abilityName, '和你一起追逐这个梦想');
+  assert.equal(x.abilityDesc, '回合结束时，若场上怪兽大于 1，有 25% 几率给其中一只施加同战 1 回合。');
+  assert.deepEqual(x.abilityEffects, []);
+  assert.equal(db.bondList.length, 102, '追加大地 XIO 三条羁绊后总数为 102（xio_asuna 仅改内容）');
+});
+
+test('xio_asuna 普通①：带 daichi 选/获得羁绊时 humanUp.physique +1，tigaMaxHp 按公式上升；未选不加', () => {
+  const base = new Run(db, 7001, { protagonist: 'daichi', bonds: [], passives: [] });
+  assert.equal(base.humanUp.physique, 0);
+  const baseTiga = base.tigaMaxHp;
+  const run = new Run(db, 7001, { protagonist: 'daichi', bonds: ['xio_asuna'], passives: [] });
+  assert.equal(run.humanUp.physique, 1);
+  const mult = 1 + (db.config.human.physiqueScale / 100) * 1;
+  assert.equal(run.tigaMaxHp, Math.floor(run.vehicleMaxHp * run.ultra.hpMultiplier * mult));
+  assert.ok(run.tigaMaxHp > baseTiga, '体格 +1 让奥特曼最大耐久按公式上升');
+  // 通过 addBond 正常获得也加体格
+  const run2 = new Run(db, 7002, { protagonist: 'daichi', bonds: [], passives: [] });
+  assert.equal(run2.addBond('xio_asuna'), true);
+  assert.equal(run2.humanUp.physique, 1);
+  assert.equal(run2.tigaMaxHp, Math.floor(run2.vehicleMaxHp * run2.ultra.hpMultiplier * mult));
+});
+
+test('xio_asuna 进阶② 必须 unlockBondAbility；abilityEffects 为空，进阶后体格/耐久不再变化', () => {
+  const run = new Run(db, 7003, { protagonist: 'daichi', bonds: ['xio_asuna'], passives: [] });
+  assert.equal(run.humanUp.physique, 1);
+  const maxBefore = run.tigaMaxHp;
+  // 经费不够：不能解锁，也不改变体格
+  assert.equal(run.budget, 0);
+  assert.equal(run.canUnlockBondAbility('xio_asuna'), false);
+  assert.equal(run.unlockBondAbility('xio_asuna'), null);
+  assert.equal(run.bondAbilities.includes('xio_asuna'), false);
+  assert.equal(run.humanUp.physique, 1);
+  // 经费足够：走正常 unlockBondAbility；abilityEffects=[]，体格仍是普通①给的 1
+  run.budget = run.bondAbilityCost;
+  assert.equal(run.canUnlockBondAbility('xio_asuna'), true);
+  const unlocked = run.unlockBondAbility('xio_asuna');
+  assert.ok(unlocked);
+  assert.equal(run.bondAbilities.includes('xio_asuna'), true);
+  assert.equal(run.budget, 0);
+  assert.equal(run.humanUp.physique, 1, '进阶不再额外加体格');
+  assert.equal(run.tigaMaxHp, maxBefore, '进阶不改变奥特曼最大耐久');
+});
+
+test('xio_asuna 进阶②：≥2 存活敌人 + rng.next()=0 时回合结束恰给一只 ally 1 层；25% 边界/0.99 不触发', () => {
+  const { b } = newBattle(7004, {
+    protagonist: 'daichi',
+    bonds: ['xio_asuna'],
+    passives: [],
+    encounter: enc('e1_gorzan_melba'),
+    setup: (r) => {
+      r.budget = 1000;
+      r.unlockBondAbility('xio_asuna');
+    },
+  });
+  assert.equal(b.aliveEnemies().length, 2);
+  assert.equal(b.v.statuses.strength, undefined, '旧的战斗开始 +1 力量效果不再存在');
+  const alive = () => b.aliveEnemies();
+  const allyCount = () => alive().filter((e) => (e.statuses.ally || 0) > 0).length;
+  const hpSnapshot = alive().map((e) => e.hp);
+  b.rng.next = () => 0.25; // 正好 25%：判定为 <25，不触发
+  b.applyEndTurnBonds();
+  assert.equal(allyCount(), 0, '25% 边界不触发');
+  b.rng.next = () => 0.99;
+  b.applyEndTurnBonds();
+  assert.equal(allyCount(), 0, '99% 不触发');
+  b.rng.next = () => 0; // 必触发
+  b.applyEndTurnBonds();
+  assert.equal(allyCount(), 1, '命中后只给存活敌人中的一只 ally 1 层');
+  assert.equal(alive().reduce((n, e) => n + (e.statuses.ally || 0), 0), 1, '只施加 1 层（不重复给多只）');
+  assert.ok((b.fx || []).some((f) => f.kind === 'bond' && f.name === '和你一起追逐这个梦想'));
+  assert.deepEqual(alive().map((e) => e.hp), hpSnapshot, '不产生任何非预期伤害');
+  // 选中的目标必定是存活敌人之一
+  assert.ok(alive().some((e) => e.statuses.ally === 1));
+});
+
+test('xio_asuna 进阶②：只有 1 只存活（另一只已死）不触发也不消耗概率；无羁绊 / 未解锁进阶不触发', () => {
+  // 只活 1 只：agent 不调用 rng.next
+  {
+    const { b } = newBattle(7005, {
+      protagonist: 'daichi',
+      bonds: ['xio_asuna'],
+      passives: [],
+      encounter: enc('e1_gorzan_melba'),
+      setup: (r) => { r.budget = 1000; r.unlockBondAbility('xio_asuna'); },
+    });
+    b.enemies[1].alive = false;
+    b.enemies[1].hp = 0;
+    assert.equal(b.aliveEnemies().length, 1);
+    let nextCalls = 0;
+    b.rng.next = () => { nextCalls += 1; return 0; };
+    b.applyEndTurnBonds();
+    assert.equal(nextCalls, 0, '存活敌人 <=1 时连概率都不消耗');
+    assert.equal(b.aliveEnemies()[0].statuses.ally, undefined);
+  }
+  // 无羁绊
+  {
+    const { b } = newBattle(7006, { protagonist: 'daichi', bonds: [], passives: [], encounter: enc('e1_gorzan_melba') });
+    b.rng.next = () => 0;
+    b.applyEndTurnBonds();
+    assert.equal(b.aliveEnemies().filter((e) => e.statuses.ally).length, 0);
+  }
+  // 有羁绊但未解锁进阶：不触发
+  {
+    const { b } = newBattle(7007, { protagonist: 'daichi', bonds: ['xio_asuna'], passives: [], encounter: enc('e1_gorzan_melba') });
+    b.rng.next = () => 0;
+    b.applyEndTurnBonds();
+    assert.equal(b.aliveEnemies().filter((e) => e.statuses.ally).length, 0, '未进阶不触发');
+  }
+});
+
+test('xio_asuna 进阶②：机体阶段与奥特曼阶段都能触发；连续两个回合结束都能各触发一次（非每场一次）', () => {
+  const mk = (seed) => newBattle(seed, {
+    protagonist: 'daichi',
+    bonds: ['xio_asuna'],
+    passives: [],
+    encounter: enc('e1_gorzan_melba'),
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('xio_asuna'); },
+  }).b;
+  // 机体阶段
+  {
+    const b = mk(7008);
+    b.rng.next = () => 0;
+    b.applyEndTurnBonds();
+    assert.equal(b.aliveEnemies().filter((e) => e.statuses.ally).length, 1, '机体阶段可触发');
+  }
+  // 奥特曼阶段
+  {
+    const b = mk(7009);
+    b.transform();
+    assert.equal(b.phase, 'tiga');
+    b.rng.next = () => 0;
+    b.applyEndTurnBonds();
+    assert.equal(b.aliveEnemies().filter((e) => e.statuses.ally).length, 1, '奥特曼阶段同样可触发');
+  }
+  // 连续两个回合：真实 endTurn（敌方阶段桩掉只隔离回合末效果）；每次命中一只 ally
+  {
+    const b = mk(7010);
+    b.enemyPhase = () => {};
+    b.rng.next = () => 0;
+    b.endTurn();
+    assert.equal(b.aliveEnemies().filter((e) => e.statuses.ally).length, 1, '第 1 回合结束触发');
+    b.enemies.forEach((e) => { delete e.statuses.ally; });
+    b.endTurn();
+    assert.equal(b.aliveEnemies().filter((e) => e.statuses.ally).length, 1, '第 2 回合结束仍能触发（非每场一次）');
+  }
+});
+
+// ---------- XIO-DAICHI-BONDS-02：大空大地追加 3 条 XIO 羁绊 ----------
+
+test('xio_guruman① 卡片研制：每回合首次使用技能卡后 +1 层能源；第二次不触发；非技能不触发也不消耗机会', () => {
+  {
+    const { b } = newBattle(8001, { protagonist: 'daichi', bonds: ['xio_guruman'], passives: [] });
+    giveHand(b, ['evade', 'evade']);
+    assert.ok(b.playCard(0).ok);
+    assert.equal(b.v.statuses.energy, 1);
+    assert.ok(b.playCard(0).ok);
+    assert.equal(b.v.statuses.energy, 1, '同回合第二次技能卡不再加');
+    b.beginPlayerTurn();
+    giveHand(b, ['evade']);
+    assert.ok(b.playCard(0).ok);
+    assert.equal(b.v.statuses.energy, 2, '下一回合首次技能卡重新触发');
+  }
+  {
+    const { b } = newBattle(8002, { protagonist: 'daichi', bonds: ['xio_guruman'], passives: [] });
+    const e = plainFoe(b);
+    b.hitChance = () => 1;
+    giveHand(b, ['laser', 'evade']);
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(b.v.statuses.energy, undefined, '攻击卡不是技能卡：不触发');
+    assert.ok(b.playCard(0).ok);
+    assert.equal(b.v.statuses.energy, 1, '非技能不消耗本回合首次机会，后续技能卡仍触发');
+  }
+});
+
+test('xio_guruman② 来了我们的奥特曼：仅首次进入艾克斯奥特曼阶段给 2 炮火；形态切换不算；每场一次', () => {
+  const mk = (protagonist, seed) => newBattle(seed, {
+    protagonist,
+    bonds: ['xio_guruman'],
+    passives: [],
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('xio_guruman'); },
+  }).b;
+  {
+    const b = mk('daichi', 8003);
+    b.applyXioTransformBonds();
+    assert.equal(b.v.statuses.firepower, undefined, '机体阶段不触发（且无艾克斯阶段）');
+    b.transform();
+    assert.equal(b.tiga.statuses.firepower, 2, '首次进入艾克斯奥特曼阶段获得 2 层炮火');
+    b.switchForm('x_beta');
+    assert.equal(b.tiga.statuses.firepower, 2, 'switchForm 形态切换不算进入阶段，不再加');
+    b.applyXioTransformBonds();
+    assert.equal(b.tiga.statuses.firepower, 2, '每场一次：重复入口不叠加');
+  }
+  {
+    const b = mk('daigo', 8004);
+    b.transform();
+    assert.equal(b.tiga.statuses.firepower, undefined, '其他奥特曼（迪迦）不触发（仅艾克斯阶段）');
+  }
+  {
+    const b = newBattle(8005, { protagonist: 'daichi', bonds: ['xio_guruman'], passives: [] }).b;
+    b.transform();
+    assert.equal(b.tiga.statuses.firepower, undefined, '未解锁进阶不触发');
+  }
+});
+
+test('xio_sayuri① XIO 协同作战：攻击带异常状态敌人命中 +1 炮火；每回合一次、多段只一次；无 debuff/未命中不触发不消耗', () => {
+  const mk = (seed) => newBattle(seed, { protagonist: 'daichi', bonds: ['xio_sayuri'], passives: [] }).b;
+  {
+    const b = mk(8010);
+    const e = plainFoe(b, { statuses: { vulnerable: 1 } });
+    b.hitChance = () => 1;
+    giveHand(b, ['laser', 'laser']);
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(b.v.statuses.firepower, 1, '攻击异常状态敌人命中 → 炮火 +1');
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(b.v.statuses.firepower, 1, '同回合第二次命中不再加');
+    b.beginPlayerTurn();
+    giveHand(b, ['laser']);
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(b.v.statuses.firepower, 2, '下一回合首次命中再次触发');
+  }
+  {
+    const b = mk(8011);
+    const e = plainFoe(b, { statuses: { weak: 1 } });
+    b.hitChance = () => 1;
+    giveHand(b, ['vulcan']); // 3 段
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(b.v.statuses.firepower, 1, '多段命中只触发一次');
+  }
+  {
+    const b = mk(8012);
+    const e = plainFoe(b);
+    b.hitChance = () => 1;
+    giveHand(b, ['laser', 'laser']);
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(b.v.statuses.firepower, undefined, '目标没有异常状态：不触发');
+    e.statuses.vulnerable = 1;
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(b.v.statuses.firepower, 1, '无 debuff 时不消耗机会，之后命中异常敌人触发');
+  }
+  {
+    const b = mk(8013);
+    const e = plainFoe(b, { statuses: { vulnerable: 1 } });
+    b.hitChance = () => 0;
+    b.rng.next = () => 0.5; // hitChance 0 + rng 0.5 > 0 → miss
+    giveHand(b, ['laser', 'laser']);
+    const hp0 = e.hp;
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(e.hp, hp0, '未命中不造成伤害');
+    assert.equal(b.v.statuses.firepower, undefined, '未命中不触发');
+    b.hitChance = () => 1;
+    b.rng.next = () => 0;
+    assert.ok(b.playCard(0, e.uid).ok);
+    assert.equal(b.v.statuses.firepower, 1, '未命中不消耗本回合机会；后续命中触发');
+  }
+});
+
+test('xio_sayuri② 不要放弃：每场首次严格 <50% 耐久时当前 actor +3 力量 +3 能源；变身/炙蚀路径也触发；未进阶不触发', () => {
+  const mk = (seed) => newBattle(seed, {
+    protagonist: 'daichi',
+    bonds: ['xio_sayuri'],
+    passives: [],
+    setup: (r) => { r.budget = 1000; r.unlockBondAbility('xio_sayuri'); },
+  }).b;
+  {
+    const b = mk(8020);
+    const e = b.enemies[0];
+    const v = b.v;
+    Object.assign(v, { maxHp: 100, hp: 100, block: 0, statuses: {} });
+    b.dealDamage(v, 50, { attack: true, attacker: e });
+    assert.equal(v.hp, 50);
+    assert.equal(v.statuses.strength, undefined, '正好 50% 不触发');
+    assert.equal(v.statuses.energy, undefined, '正好 50% 不给能源');
+    b.dealDamage(v, 1, { attack: true, attacker: e });
+    assert.equal(v.hp, 49);
+    assert.equal(v.statuses.strength, 3, '+3 力量');
+    assert.equal(v.statuses.energy, 3, '+3 能源状态');
+    b.dealDamage(v, 1, { attack: true, attacker: e });
+    assert.equal(v.statuses.strength, 3, '每场一次，不再加力量');
+    assert.equal(v.statuses.energy, 3, '每场一次，不再加能源');
+  }
+  {
+    const b = mk(8021);
+    b.transform();
+    const t = b.tiga;
+    Object.assign(t, { maxHp: 100, hp: 100, block: 0, statuses: {} });
+    b.dealDamage(t, 60, { attack: true, attacker: b.enemies[0] });
+    assert.equal(t.hp, 40);
+    assert.equal(t.statuses.strength, 3, '变身后当前 actor（tiga）同样触发');
+    assert.equal(t.statuses.energy, 3);
+  }
+  {
+    // 炙蚀：tickPoison 内同样经过 markPlayerHpLoss
+    const b = mk(8022);
+    const v = b.v;
+    Object.assign(v, { maxHp: 100, hp: 100, block: 0, statuses: { poison: 60 } });
+    b.tickPoison(v);
+    assert.equal(v.hp, 40);
+    assert.equal(v.statuses.strength, 3, '炙蚀损失触发');
+    assert.equal(v.statuses.energy, 3);
+  }
+  {
+    // 未解锁进阶：hp49 也不触发
+    const b = newBattle(8023, { protagonist: 'daichi', bonds: ['xio_sayuri'], passives: [] }).b;
+    const v = b.v;
+    Object.assign(v, { maxHp: 100, hp: 100, block: 0, statuses: {} });
+    b.dealDamage(v, 51, { attack: true, attacker: b.enemies[0] });
+    assert.equal(v.hp, 49);
+    assert.equal(v.statuses.strength, undefined);
+    assert.equal(v.statuses.energy, undefined);
+  }
+  {
+    // 与凤源低血量进阶互不干扰：两条独立 once 键，可同时触发
+    const b = newBattle(8024, {
+      protagonist: 'daichi',
+      bonds: ['xio_sayuri', 'ohtori_tooru'],
+      passives: [],
+      setup: (r) => {
+        r.budget = 1000;
+        r.unlockBondAbility('xio_sayuri');
+        r.unlockBondAbility('ohtori_tooru');
+      },
+    }).b;
+    const v = b.v;
+    Object.assign(v, { maxHp: 100, hp: 100, block: 0, statuses: {} });
+    b.dealDamage(v, 80, { attack: true, attacker: b.enemies[0] });
+    assert.equal(v.statuses.strength, 4, '不要放弃 +3 与反败为胜的水晶球 +1 各自触发');
+    assert.equal(v.statuses.energy, 3);
+  }
+});
+
+test('xio_rui① 与奥特曼的合照：战斗开始首回合多抽 1 张；之后普通回合不再多抽；变身第一回合多抽 1 张', () => {
+  const base = newBattle(8030, { protagonist: 'daichi', bonds: [], passives: [] }).b;
+  const rui = newBattle(8031, { protagonist: 'daichi', bonds: ['xio_rui'], passives: [] }).b;
+  assert.equal(rui.piles.hand.length, base.piles.hand.length + 1, '车辆阶段战斗开始首回合多抽 1 张');
+  // 之后的普通车辆回合（first=false）：不多抽
+  rui.piles.hand = [];
+  rui.piles.draw = Array.from({ length: 20 }, (_, i) => ({ uid: `rui_rd${i}`, id: 'laser', mode: 'vehicle' }));
+  rui.piles.discard = [];
+  rui.beginPlayerTurn();
+  assert.equal(rui.piles.hand.length, base.piles.hand.length, '普通回合回到基础抽牌数，不再多抽 1');
+
+  const baseT = newBattle(8032, { protagonist: 'daichi', bonds: [], passives: [] }).b;
+  baseT.transform();
+  const ruiT = newBattle(8033, { protagonist: 'daichi', bonds: ['xio_rui'], passives: [] }).b;
+  ruiT.transform();
+  assert.equal(ruiT.piles.hand.length, baseT.piles.hand.length + 1, '变身第一回合多抽 1 张');
+  // 之后的普通奥特曼回合（first=false）：不多抽
+  ruiT.piles.hand = [];
+  ruiT.piles.tigaDiscard = [];
+  ruiT.piles.tigaDraw = Array.from({ length: 20 }, (_, i) => ({ uid: `rui_td${i}`, id: 't_punch', mode: 'tiga' }));
+  ruiT.beginPlayerTurn();
+  assert.equal(ruiT.piles.hand.length, baseT.piles.hand.length, '普通奥特曼回合不再多抽');
+});
+
+test('xio_rui② 装有与大家合照的相框：transform 给 tiga 1 层护盾强化、5 层锐视；无首次限制；形态切换不算；未进阶不触发', () => {
+  const mk = (seed, unlock) => newBattle(seed, {
+    protagonist: 'daichi',
+    bonds: ['xio_rui'],
+    passives: [],
+    setup: unlock ? (r) => { r.budget = 1000; r.unlockBondAbility('xio_rui'); } : undefined,
+  }).b;
+  const b = mk(8040, true);
+  assert.equal(b.tiga, null);
+  b.transform();
+  assert.equal(b.tiga.statuses.dexterity, 1, '进入奥特曼阶段获得 1 层护盾强化');
+  assert.equal(b.tiga.statuses.keen_sight, 5, '进入奥特曼阶段获得 5 层锐视');
+  b.switchForm('x_beta');
+  assert.equal(b.tiga.statuses.dexterity, 1, 'switchForm 不算进入奥特曼阶段：不再加');
+  assert.equal(b.tiga.statuses.keen_sight, 5, 'switchForm 不再加锐视');
+  b.applyXioTransformBonds(); // 模拟再次进入（无 oncePerBattle 限制）
+  assert.equal(b.tiga.statuses.dexterity, 2, '没有“首次”限定：再次进入仍 +1');
+  assert.equal(b.tiga.statuses.keen_sight, 10, '再次进入仍 +5 锐视');
+  const nb = mk(8041, false);
+  nb.transform();
+  assert.equal(nb.tiga.statuses.dexterity, undefined, '未解锁进阶不触发');
+  assert.equal(nb.tiga.statuses.keen_sight, undefined, '未解锁进阶不给锐视');
+});
+
+test('BALANCE-BATCH-01 数据同步：改名/数值/未来四机卡组与凤凰强袭流星技术', () => {
+  const crescent = db.cards.get('e_crescent');
+  assert.equal(crescent.name, '八分光轮');
+  assert.equal(crescent.cost, 2);
+  assert.deepEqual(crescent.effects, [{ type: 'damage', amount: 12 }, { type: 'block', amount: 8 }]);
+  assert.equal(db.cards.get('e_courage').name, '学生的声援');
+  assert.equal(db.cards.get('e_guard').name, '奥特V字屏障');
+  const mist = db.cards.get('u_mist_slash');
+  assert.deepEqual(mist.effects, [{ type: 'damage', amount: 9 }, { type: 'status_enemy', status: 'vulnerable', amount: 1, chance: 15 }]);
+  const axe = db.cards.get('s_phantom_axe');
+  assert.equal(axe.damageType, 'physical');
+  assert.deepEqual(axe.effects, [
+    { type: 'damage', amount: 6, times: 3 },
+    { type: 'status_enemy', status: 'vulnerable', amount: 1, chance: 20 },
+  ]);
+  assert.equal(db.cards.get('phoenix_strike').name, '流星技术·凤凰强袭');
+
+  const gan = db.config.mechs.find((m) => m.id === 'gan_strike_phoenix');
+  assert.equal(gan.deck.filter((id) => id === 'laser').length, 2, '强袭凤凰号原有 1 + 新 1 张 laser');
+  assert.equal(gan.deck.filter((id) => id === 'missile').length, 2, '导弹齐射变两张');
+  assert.equal(gan.deck.includes('phoenix_strike'), false, '凤凰强袭不在初始牌组');
+  assert.deepEqual(gan.meteor, { unlock: 'meteor_unlock', replace: ['brave_crusher_ray'], cards: ['phoenix_strike'] });
+  for (const id of ['gan_wing', 'gan_loader', 'gan_booster']) {
+    const m = db.config.mechs.find((x) => x.id === id);
+    assert.equal(m.deck.filter((c) => c === 'laser').length, 3, `${id} 未来四机各追加 1 张 laser`);
+  }
+});
+
+// ---------- STATUS-AUDIT-01：炙蚀 / 情报透明 / 出牌 fresh ----------
+
+test('炙蚀修复：敌人回合开始统一结算；2→1层、下回合再扣1并清；多动只一次；毒死直接判胜且不执行行动', () => {
+  // 真实 endTurn → enemyPhase 路径：不再靠直接调用 tickPoison
+  {
+    const { b } = newBattle(15101, { passives: [] });
+    const e = b.enemies[0];
+    Object.assign(e, {
+      hp: 1000, maxHp: 1000, def: 0, block: 0, spd: 0, tags: [],
+      statuses: { poison: 2 }, plans: [], move: null,
+    });
+    b.v.hp = b.v.maxHp;
+    b.v.block = 0;
+    b.v.statuses = {};
+    b.endTurn();
+    assert.equal(e.hp, 998, '炙蚀2层：敌方回合开始失去2点');
+    assert.equal(e.statuses.poison, 1, '随后减少1层');
+    e.plans = [];
+    e.move = null;
+    b.endTurn();
+    assert.equal(e.hp, 997, '下一回合1层：再失去1点');
+    assert.equal(e.statuses.poison, undefined, '层数归零消失');
+  }
+  // 多动敌人只 tick 一次（两次行动本身用桩记录，隔离伤害）
+  {
+    const { b } = newBattle(15102, { passives: [] });
+    const e = b.enemies[0];
+    const m1 = { id: 'audit_a', name: '连击一', damage: 1, times: 1, intent: 'attack' };
+    const m2 = { id: 'audit_b', name: '连击二', damage: 1, times: 1, intent: 'attack' };
+    Object.assign(e, {
+      hp: 1000, maxHp: 1000, def: 0, block: 0, spd: 0, tags: [],
+      statuses: { poison: 3 }, plans: [m1, m2], move: m1,
+    });
+    let acts = 0;
+    b.enemyAct = () => { acts += 1; };
+    b.enemyPhase();
+    assert.equal(acts, 2, '多动敌人仍执行两次行动');
+    assert.equal(e.hp, 997, '炙蚀3层只扣一次3');
+    assert.equal(e.statuses.poison, 2, '炙蚀只降一层（多动不重复 tick）');
+  }
+  // 毒死：行动前死亡，直接判胜，不执行原定攻击、不造成攻击伤害
+  {
+    const { b } = newBattle(15103, { passives: [] });
+    const e = b.enemies[0];
+    const kill = { id: 'audit_kill', name: '重击', damage: 50, times: 1, intent: 'attack' };
+    Object.assign(e, {
+      hp: 2, maxHp: 2, def: 0, block: 0, spd: 0, tags: [],
+      statuses: { poison: 2 }, plans: [kill], move: kill,
+    });
+    b.v.hp = b.v.maxHp;
+    b.v.block = 0;
+    b.endTurn();
+    assert.equal(e.hp, 0);
+    assert.equal(e.alive, false);
+    assert.equal(b.phase, 'won', '毒死最后敌人 → 判胜');
+    assert.equal(b.v.hp, b.v.maxHp, '敌方行动前已死，不执行攻击');
+    assert.equal(b.fx.some((f) => f.kind === 'damage' && f.target === b.v.uid), false, '玩家没有受到攻击伤害');
+  }
+  // 玩家侧炙蚀保持原有行为
+  {
+    const { b } = newBattle(15104, { passives: [] });
+    Object.assign(b.v, { maxHp: 100, hp: 100, block: 0, statuses: { poison: 2 } });
+    b.tickPoison(b.v);
+    assert.equal(b.v.hp, 98);
+    assert.equal(b.v.statuses.poison, 1);
+  }
+});
+
+test('情报透明修复：敌方回合结束 -1 至消失；受到减益几率翻倍', () => {
+  const { b } = newBattle(15110, { passives: [] });
+  const e = b.enemies[0];
+  Object.assign(e, {
+    hp: 1000, maxHp: 1000, def: 0, block: 0, spd: 0, tags: [],
+    statuses: { intel: 2 }, plans: [], move: null,
+  });
+  b.enemyAct = () => {};
+  b.enemyPhase();
+  assert.equal(e.statuses.intel, 1, '情报透明 2→1');
+  b.enemyPhase();
+  assert.equal(e.statuses.intel, undefined, '第2次到期消失');
+  // 30% 减益：无 intel rng0.4 不中，有 intel 翻倍 60% 命中
+  const view = { name: '审计减益', effects: [{ type: 'status_enemy', status: 'vulnerable', amount: 1, chance: 30 }] };
+  e.statuses = {};
+  b.rng.next = () => 0.4;
+  b.applyEffects(view, e);
+  assert.equal(e.statuses.vulnerable, undefined, '无 intel：30% 在 rng0.4 未命中');
+  b.addStatus(e, 'intel', 1);
+  b.applyEffects(view, e);
+  assert.equal(e.statuses.vulnerable, 1, 'intel 使 30% 翻倍到 60%，rng0.4 命中');
+});
+
+test('状态修复：玩家出牌获得的状态当回合不衰减（火力/力量能源/加速/爆发/自干扰/羁绊触发），下一次正常衰减', () => {
+  // 火力整备 4 层炮火：endTurn 后仍 4；下一次 endTurn 后 3
+  let { b } = newBattle(15120, { passives: [] });
+  b.enemyPhase = () => {};
+  b.v.energy = 99;
+  b.piles.hand = [{ uid: 'ft', id: 'fire_tune', mode: 'vehicle' }];
+  assert.equal(b.playCard(0).ok, true);
+  assert.equal(b.v.statuses.firepower, 4);
+  b.endTurn();
+  assert.equal(b.v.statuses.firepower, 4, '出牌当回合 fresh：endTurn 不衰减');
+  b.endTurn();
+  assert.equal(b.v.statuses.firepower, 3, '下一次回合结束正常 -1');
+
+  // 学生的声援：1 层力量 / 1 层能源 next turn 仍在
+  ({ b } = newBattle(15121, { passives: [] }));
+  b.enemyPhase = () => {};
+  b.transform();
+  b.tiga.statuses = {};
+  b.tiga.energy = 99;
+  b.piles.hand = [{ uid: 'ec', id: 'e_courage', mode: 'tiga' }];
+  assert.equal(b.playCard(0).ok, true);
+  assert.equal(b.tiga.statuses.strength, 1);
+  assert.equal(b.tiga.statuses.energy, 1);
+  b.endTurn();
+  assert.equal(b.tiga.statuses.strength, 1, '出牌给的 1 层力量未在当回合消失');
+  assert.equal(b.tiga.statuses.energy, 1, '出牌给的 1 层能源未在当回合消失');
+
+  // 幻影飞行：3 层加速 next turn 仍在
+  ({ b } = newBattle(15122, { passives: [] }));
+  b.enemyPhase = () => {};
+  b.v.energy = 99;
+  b.v.statuses = {};
+  b.piles.hand = [{ uid: 'pf', id: 'phantom_flight', mode: 'vehicle' }];
+  assert.equal(b.playCard(0).ok, true);
+  assert.equal(b.v.statuses.haste, 3);
+  b.endTurn();
+  assert.equal(b.v.statuses.haste, 3, '出牌给的 3 层加速 next turn 仍在');
+
+  // 斯特利姆光线：1 回合爆发按 fresh 口径，当回合不被清掉
+  ({ b } = newBattle(15123, { passives: [] }));
+  b.enemyPhase = () => {};
+  b.transform();
+  b.tiga.statuses = {};
+  b.tiga.energy = 99;
+  const stFoe = plainFoe(b);
+  b.piles.hand = [{ uid: 'sb', id: 's_strium_beam', mode: 'tiga' }];
+  assert.equal(b.playCard(0, stFoe.uid).ok, true);
+  assert.equal(b.tiga.statuses.burst, 1, '获得 1 回合爆发');
+  b.endTurn();
+  assert.equal(b.tiga.statuses.burst, 1, '出牌给的爆发当回合不衰减');
+
+  // 德拉克炮的自身干扰：同属出牌获得的状态，当回合不衰减；下一次回合才消失
+  ({ b } = newBattle(15124, { passives: [] }));
+  b.enemyPhase = () => {};
+  b.v.energy = 99;
+  b.v.statuses = {};
+  const dcFoe = plainFoe(b);
+  b.piles.hand = [{ uid: 'dc', id: 'delac_cannon', mode: 'vehicle' }];
+  assert.equal(b.playCard(0, dcFoe.uid).ok, true);
+  assert.equal(b.v.statuses.weak, 1, '自身干扰 1 层');
+  b.endTurn();
+  assert.equal(b.v.statuses.weak, 1, '自身 debuff 也按统一 fresh 口径不立即衰减');
+  b.endTurn();
+  assert.equal(b.v.statuses.weak, undefined, '下一次回合 normal 衰减消失');
+
+  // 出牌期间由羁绊触发给玩家的状态同样 fresh
+  ({ b } = newBattle(15125, { bonds: ['ohtori_takeshi'], passives: [] }));
+  b.enemyPhase = () => {};
+  b.hitChance = () => 1;
+  b.rng.next = () => 0.999;
+  const oFoe = plainFoe(b);
+  b.v.energy = 99;
+  b.piles.hand = [{ uid: 'oam', id: 'vulcan', mode: 'vehicle' }];
+  assert.equal(b.playCard(0, oFoe.uid).ok, true);
+  assert.equal(b.v.statuses.keen_sight, 1, '命中后羁绊给 1 层锐视');
+  b.endTurn();
+  assert.equal(b.v.statuses.keen_sight, 1, '出牌期间羁绊给的锐视也 fresh');
+
+  // 对照：不在 playingCard 上下文的直接加状态不自动 fresh，仍当回合衰减
+  ({ b } = newBattle(15126, { passives: [] }));
+  b.addStatus(b.v, 'strength', 1);
+  b.decayStatuses(b.v);
+  assert.equal(b.v.statuses.strength, undefined, '非出牌上下文（如回合开始/被动）不自动 fresh');
+});
+
+test('UGM的声援：出牌中失去耐久触发时四状态 fresh；当回合 endTurn 仍3，下一次 endTurn 后2', () => {
+  const { b } = newBattle(15127, {
+    protagonist: 'yamato_takeshi',
+    mechId: 'ugm_space7',
+    passives: [],
+    bonds: [],
+  });
+  b.enemyPhase = () => {};
+  Object.assign(b.v, { maxHp: 160, hp: 110, block: 0, statuses: {} });
+  b.v.energy = 99;
+  const foe = plainFoe(b);
+  b.piles.hand = [{ uid: 'sd', id: 'self_destruct', mode: 'vehicle' }];
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(b.v.hp, 100, 'lose_hp 10 → 110→100，低于65%(104) 但高于30%(48)');
+  assert.equal(b.v.statuses.strength, 3);
+  assert.equal(b.v.statuses.energy, 3);
+  assert.equal(b.v.statuses.firepower, 3);
+  assert.equal(b.v.statuses.haste, 3);
+  assert.equal(b.ugmSpaceSupport65Used, true);
+  b.endTurn();
+  assert.equal(b.v.statuses.strength, 3, '出牌中触发 fresh：当回合 endTurn 不衰减');
+  assert.equal(b.v.statuses.energy, 3);
+  assert.equal(b.v.statuses.firepower, 3);
+  assert.equal(b.v.statuses.haste, 3);
+  b.endTurn();
+  assert.equal(b.v.statuses.strength, 2, '下一次 endTurn 正常 -1');
+  assert.equal(b.v.statuses.energy, 2);
+  assert.equal(b.v.statuses.firepower, 2);
+  assert.equal(b.v.statuses.haste, 2);
+});
+
+// ---------- 全状态审计：33 个 status 的最小实际行为探针 ----------
+
+test('状态审计A：增伤/乘区——strength/weakness/energy/power_drain/firepower/out_of_ammo/weak/vulnerable/freeze/burst/light_sword/light', () => {
+  const mk = (seed) => {
+    const { b } = newBattle(seed, { passives: [] });
+    const e = plainFoe(b);
+    Object.assign(e, { def: 0, block: 0, spd: 0, tags: [], statuses: {} });
+    b.v.statuses = {};
+    b.v.block = 0;
+    return { b, e };
+  };
+  let { b, e } = mk(15201);
+  assert.equal(b.vehicleDamage(100, e, 'physical'), 100);
+  b.v.statuses = { strength: 2 };
+  assert.equal(b.vehicleDamage(100, e, 'physical'), 102, '力量：物理 +1/层');
+  b.v.statuses = { weakness: 3 };
+  assert.equal(b.vehicleDamage(100, e, 'physical'), 97, '虚弱：物理 -1/层');
+  b.v.statuses = { energy: 2 };
+  assert.equal(b.vehicleDamage(100, e, 'light'), 102, '能源：光线 +1/层');
+  b.v.statuses = { power_drain: 3 };
+  assert.equal(b.vehicleDamage(100, e, 'light'), 97, '空能：光线 -1/层');
+  b.v.statuses = { firepower: 2 };
+  assert.equal(b.vehicleDamage(100, e, 'firepower'), 102, '炮火：火力 +1/层');
+  b.v.statuses = { out_of_ammo: 3 };
+  assert.equal(b.vehicleDamage(100, e, 'firepower'), 97, '弹尽：火力 -1/层');
+  b.v.statuses = { weak: 1 };
+  assert.equal(b.vehicleDamage(100, e, 'physical'), 75, '干扰：造成的伤害 ×0.75');
+  b.v.statuses = { light_sword: 1 };
+  assert.equal(b.vehicleDamage(100, e, 'physical'), 125, '光剑：物理 ×1.25');
+  b.v.statuses = { burst: 1 };
+  assert.equal(b.vehicleDamage(100, e, 'physical'), 200, '爆发：造成的伤害 ×2');
+  b.v.statuses = { burst: 2 };
+  assert.equal(b.vehicleDamage(100, e, 'physical'), 200, '爆发层数是持续回合，2层仍只 ×2');
+
+  // 目标侧：装甲破损 +50%，冻结 +25%，光明无视防御
+  b.v.statuses = {};
+  e.statuses = { vulnerable: 1 };
+  assert.equal(b.vehicleDamage(100, e, 'physical'), 150, '装甲破损：受到伤害 +50%');
+  e.statuses = { freeze: 1 };
+  e.hp = 1000;
+  const fz0 = e.hp;
+  b.dealDamage(e, 100, { attack: true, type: 'physical' });
+  assert.equal(fz0 - e.hp, 125, '冻结：受到伤害 +25%');
+  e.statuses = {};
+  e.def = 5;
+  b.v.statuses = {};
+  assert.equal(b.vehicleDamage(100, e, 'physical'), 70, 'DEF=5 → 减伤30%');
+  b.addStatus(b.v, 'light', 1);
+  assert.equal(b.vehicleDamage(100, e, 'physical'), 100, '光明：攻击无视防御');
+});
+
+test('状态审计B：护盾/资源/暴击/速度/恢复——dexterity/power_block/power_draw/keen_sight/crit_up/haste/stall/imbalance/ammo/link/lifesteal/thorns', () => {
+  const mk = (seed) => {
+    const { b } = newBattle(seed, { passives: [] });
+    const e = plainFoe(b);
+    Object.assign(e, { def: 0, block: 0, spd: 0, tags: [], statuses: {} });
+    b.v.statuses = {};
+    b.v.block = 0;
+    return { b, e };
+  };
+  let { b, e } = mk(15211);
+  // dexterity
+  b.v.statuses = { dexterity: 2 };
+  b.v.block = 0;
+  b.gainBlock(b.v, 10);
+  assert.equal(b.v.block, 12, '护盾强化：获得护盾 +1/层');
+  // power_block
+  ({ b, e } = mk(15212));
+  b.v.statuses = { power_block: 5 };
+  b.v.block = 0;
+  b.beginPlayerTurn();
+  assert.equal(b.v.block, 5, '自动护盾：每回合开始获得等层护盾');
+  // power_draw
+  ({ b, e } = mk(15213));
+  b.v.statuses = { power_draw: 2 };
+  b.piles.hand = [];
+  b.piles.draw = Array.from({ length: 20 }, (_, i) => ({ uid: `adw${i}`, id: 'laser', mode: 'vehicle' }));
+  b.piles.discard = [];
+  b.beginPlayerTurn();
+  assert.equal(b.piles.hand.length, b.mech.draw + 2, '战术分析：每回合多抽等量张');
+  // keen_sight / crit_up
+  ({ b, e } = mk(15214));
+  delete b.critChanceOf;
+  b.v.statuses = {};
+  const baseCrit = b.critChanceOf(b.v);
+  b.addStatus(b.v, 'keen_sight', 2);
+  assert.equal(b.critChanceOf(b.v), baseCrit + 10, '锐视：每层 +5% 暴击');
+  b.addStatus(b.v, 'crit_up', 30);
+  assert.equal(b.critChanceOf(b.v), baseCrit + 10 + 30, '蓄力：暴击率 +数值%');
+  // haste / stall / imbalance（玩家与敌人速度）
+  ({ b, e } = mk(15215));
+  b.v.statuses = {};
+  const baseSpd = b.playerSpeed();
+  b.addStatus(b.v, 'haste', 2);
+  assert.equal(b.playerSpeed(), baseSpd + 2, '加速：速度 +N');
+  b.addStatus(b.v, 'stall', 1);
+  assert.equal(b.playerSpeed(), baseSpd + 1, '凝滞：速度 -N');
+  b.addStatus(b.v, 'imbalance', 1);
+  assert.equal(b.playerSpeed(), baseSpd, '失衡：速度 -1（玩家也生效）');
+  e.spd = 5;
+  assert.equal(b.speedOf(e), 5);
+  b.addStatus(e, 'haste', 2);
+  assert.equal(b.speedOf(e), 7, '敌人提速 +2');
+  b.addStatus(e, 'stall', 1);
+  assert.equal(b.speedOf(e), 6, '敌人凝滞 -1');
+  b.addStatus(e, 'imbalance', 1);
+  assert.equal(b.speedOf(e), 5, '敌人失衡 -1');
+  // ammo（机体 + 奥特曼）
+  ({ b, e } = mk(15216));
+  b.v.statuses = { ammo: 1 };
+  b.beginPlayerTurn();
+  assert.equal(b.v.energy, b.v.energyMax + 1, '弹药充足：本回合能量 +1');
+  ({ b, e } = mk(15217));
+  b.transform();
+  b.tiga.statuses = { ammo: 1 };
+  b.beginPlayerTurn();
+  assert.equal(b.tiga.energy, b.tiga.energyMax + 1, '奥特曼形态弹药也 +1 能量');
+  // link
+  ({ b, e } = mk(15218));
+  b.v.hp = b.v.maxHp - 20;
+  b.v.block = 0;
+  b.v.statuses = { link: 1 };
+  giveHand(b, ['evade']);
+  const linkBefore = b.v.hp;
+  assert.equal(b.playCard(0).ok, true);
+  const linkHeal = Math.max(1, Math.round(b.v.maxHp * 0.005));
+  assert.equal(b.v.hp, linkBefore + linkHeal, '链接：每次使用卡牌回复最大耐久0.5%');
+  // lifesteal（玩家实际攻击 + 非攻击伤害不吸血）
+  ({ b, e } = mk(15219));
+  b.v.hp = b.v.maxHp - 20;
+  b.v.block = 0;
+  b.v.statuses = { lifesteal: 1 };
+  b.hitChance = () => 1;
+  b.rng.next = () => 0.999;
+  giveHand(b, ['laser']);
+  const lstBefore = b.v.hp;
+  assert.equal(b.playCard(0, e.uid).ok, true);
+  assert.equal(b.v.hp, lstBefore + Math.max(1, Math.ceil(7 * 0.3)), '能量吸收：实际伤害 7 × 30% 回血（至少1）');
+  const lstAfter = b.v.hp;
+  b.dealDamage(e, 10, { type: 'physical' });
+  assert.equal(b.v.hp, lstAfter, '非攻击伤害不触发能量吸收');
+  // thorns（玩家反击50% + 机体阶段回合末到期；敌人反击等量）
+  ({ b, e } = mk(15220));
+  b.v.hp = 100;
+  b.v.block = 0;
+  b.v.statuses = { thorns: 1 };
+  const thBefore = e.hp;
+  b.dealDamage(b.v, 20, { attack: true, attacker: e });
+  assert.equal(thBefore - e.hp, 10, '玩家反击：反弹本次伤害的50%');
+  assert.equal(b.v.statuses.thorns, 1, '反击尚在');
+  b.decayCounter();
+  assert.equal(b.v.statuses.thorns, undefined, '机体阶段反击在敌方阶段后到期');
+  ({ b, e } = mk(15221));
+  e.statuses = { thorns: 1 };
+  b.v.hp = 100;
+  b.v.block = 0;
+  b.v.statuses = {};
+  b.hitChance = () => 1;
+  b.rng.next = () => 0.999;
+  giveHand(b, ['laser']);
+  const eTh0 = e.hp;
+  assert.equal(b.playCard(0, e.uid).ok, true);
+  assert.equal(eTh0 - e.hp, 7, '玩家攻击敌人本体 7');
+  assert.equal(b.v.hp, 93, '敌人反击等量7伤害（玩家卡牌攻击也能触发）');
+});
+
+test('状态审计C：持续伤害/控制/其他——poison/intel/radiance/paralyze/petrify/stun/weathering/ally/ultimate_ray_charge', () => {
+  const mk = (seed) => {
+    const { b } = newBattle(seed, { passives: [] });
+    const e = plainFoe(b);
+    Object.assign(e, { def: 0, block: 0, spd: 0, tags: [], statuses: {} });
+    b.v.statuses = {};
+    b.v.block = 0;
+    return { b, e };
+  };
+  let { b, e } = mk(15231);
+  // poison
+  e.hp = 100;
+  e.statuses = { poison: 2 };
+  b.tickPoison(e);
+  assert.equal(e.hp, 98, '炙蚀：回合开始失去等量2');
+  assert.equal(e.statuses.poison, 1, '随后减1层');
+  // intel
+  ({ b, e } = mk(15232));
+  b.addStatus(e, 'intel', 2);
+  b.decayStatuses(e);
+  assert.equal(e.statuses.intel, 1, '情报透明：每回合结束 -1');
+  b.decayStatuses(e);
+  assert.equal(e.statuses.intel, undefined, '到期消失');
+  // radiance
+  ({ b, e } = mk(15233));
+  b.addStatus(b.v, 'radiance', 1);
+  b.addStatus(b.v, 'strength', 2);
+  assert.equal(b.v.statuses.strength, undefined, '光芒：无法获得力量');
+  // paralyze / petrify
+  const atk = { id: 'audit_atk', name: '审计攻击', damage: 5, times: 1, intent: 'attack' };
+  ({ b, e } = mk(15234));
+  Object.assign(e, { statuses: { paralyze: 1 }, plans: [atk], move: atk });
+  b.v.hp = b.v.maxHp;
+  b.enemyPhase();
+  assert.equal(b.v.hp, b.v.maxHp, '麻痹：跳过行动');
+  assert.equal(e.statuses.paralyze, undefined, '麻痹消耗');
+  ({ b, e } = mk(15235));
+  Object.assign(e, { statuses: { petrify: 1 }, plans: [atk], move: atk });
+  b.v.hp = b.v.maxHp;
+  b.enemyPhase();
+  assert.equal(b.v.hp, b.v.maxHp, '石化：跳过行动');
+  assert.equal(e.statuses.petrify, undefined, '石化消耗');
+  // stun
+  ({ b, e } = mk(15236));
+  const atk2 = { ...atk, id: 'audit_atk2' };
+  Object.assign(e, { statuses: { stun: 1 }, plans: [atk, atk2], move: atk });
+  let acts = 0;
+  b.enemyAct = () => { acts += 1; };
+  b.enemyPhase();
+  assert.equal(acts, 1, '眩晕：多动敌人只行动1次');
+  assert.equal(e.statuses.stun, undefined, '眩晕消耗');
+  // weathering
+  ({ b, e } = mk(15237));
+  e.hp = 100;
+  e.statuses = { poison: 3, weathering: 1 };
+  b.tickPoison(e);
+  assert.equal(e.hp, 94, '风化：炙蚀伤害翻倍（3×2）');
+  assert.equal(e.statuses.poison, 2);
+  // ally
+  {
+    const { b: ba } = newBattle(15238, { passives: [], encounter: enc('e1_gorzan_melba') });
+    const [a1, a2] = ba.enemies;
+    Object.assign(a1, { hp: 1000, maxHp: 1000, def: 0, block: 0, statuses: { ally: 1 }, plans: [atk], move: atk, tags: ['audit'] });
+    Object.assign(a2, { hp: 1000, maxHp: 1000, def: 0, block: 0, statuses: {}, tags: ['audit'] });
+    ba.v.hp = ba.v.maxHp;
+    ba.v.block = 0;
+    const playerHp = ba.v.hp;
+    const allyHp = a2.hp;
+    ba.enemyAct(a1);
+    assert.equal(ba.v.hp, playerHp, '同战：攻击矛头转向同伴，不打玩家');
+    assert.ok(a2.hp < allyHp, '同战：同伴受到伤害');
+  }
+  // ultimate_ray_charge
+  ({ b, e } = mk(15239));
+  b.v.statuses = { ultimate_ray_charge: 2 };
+  const baseTurns = b.run.tigaTurns;
+  b.transform();
+  assert.equal(b.tiga.turnsLeft, baseTurns + 2, '光能：每层使奥特曼持续回合 +1');
+  assert.equal(b.tiga.statuses.ultimate_ray_charge, undefined, '光能：变身时清除不继承');
+});
+
+// ---------- ENEMY-FIRE-POISON-01：敌人火焰招式附加炙蚀（条目级 target:opponent） ----------
+
+test('敌人火焰招式：statuses 条目 target:opponent 的炙蚀给玩家，move 级 target:self 的自增益仍归敌人', () => {
+  const setup = (seed, encId, enemyId, moveId) => {
+    const { b } = newBattle(seed, { passives: [], encounter: enc(encId) });
+    const e = b.enemies.find((x) => x.tid === enemyId);
+    assert.ok(e, `${enemyId} in ${encId}`);
+    for (const other of b.enemies) if (other !== e) { other.alive = false; other.hp = 0; }
+    const move = db.enemies.get(enemyId).moves.find((m) => m.id === moveId);
+    assert.ok(move, `${enemyId}.${moveId}`);
+    Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 0, statuses: {} });
+    b.v.hp = b.v.maxHp;
+    b.v.block = 0;
+    b.v.statuses = {};
+    e.plans = [move];
+    e.move = move;
+    return { b, e, move };
+  };
+
+  // 哥尔赞·熔岩射线：move 级 target=self 保留 firepower 自增益，同时新条目 poison2 给玩家
+  {
+    const { b, e, move } = setup(15301, 'e1_gorzan', 'gorzan', 'lava');
+    assert.ok(
+      move.statuses.some((s) => s.status === 'poison' && s.amount === 2 && s.target === 'opponent'),
+      'data: 熔岩射线有 target:opponent 的炙蚀2'
+    );
+    b.enemyPhase();
+    assert.equal(b.v.statuses.poison, 2, '玩家获得2层炙蚀');
+    assert.equal(e.statuses.poison, undefined, '敌人没有误吃自己的炙蚀');
+    assert.equal(e.statuses.firepower, 1, '原 move 级 self 的炮火仍给敌人自己');
+    const text = b.moveText(e, move);
+    assert.ok(text.includes('炙蚀 +2'), 'moveText 显示新炙蚀 +2');
+    assert.ok(text.includes('炮火 +1'), 'moveText 仍显示自增益炮火');
+    assert.ok(b.intentText(e).includes('炙蚀 +2'), '意图预览使用 moveText 也显示炙蚀 +2');
+  }
+  // 凯里尔·火焰弹：同样的混合条目
+  {
+    const { b, e, move } = setup(15302, 'e1_kyriel', 'kyriel', 'flame');
+    assert.ok(move.statuses.some((s) => s.status === 'poison' && s.amount === 2 && s.target === 'opponent'));
+    b.enemyPhase();
+    assert.equal(b.v.statuses.poison, 2, '凯里尔火焰弹给玩家炙蚀2');
+    assert.equal(e.statuses.poison, undefined);
+    assert.equal(e.statuses.firepower, 1, '凯里尔自身获得炮火1');
+  }
+  // 凯里尔火焰狱（kyriel_flame.hell）：只有新条目，无 firepower 自增益
+  {
+    const { b, e, move } = setup(15303, 'e2_flame', 'kyriel_flame', 'hell');
+    assert.ok(move.statuses.some((s) => s.status === 'poison' && s.amount === 2 && s.target === 'opponent'));
+    b.enemyPhase();
+    assert.equal(b.v.statuses.poison, 2, '炎狱只有玩家获得炙蚀2');
+    assert.equal(e.statuses.poison, undefined, '炎狱不给自己挂毒');
+    assert.equal(e.statuses.firepower, undefined, '炎狱没有 firepower 自增益');
+  }
+  // 杰顿·一兆度火球：旧 m.status/m.amount 格式，poison 提到5
+  {
+    const { b, e, move } = setup(15304, 's1_boss', 'zetton', 'fireball');
+    assert.equal(move.status, 'poison');
+    assert.equal(move.amount, 5);
+    b.enemyPhase();
+    assert.equal(b.v.statuses.poison, 5, '杰顿火球给玩家炙蚀5');
+    assert.equal(e.statuses.poison, undefined, '旧格式也按非 self 给玩家');
+  }
+  // 非火焰招式（火箭炮）：不附炙蚀；move 级 self 的 firepower 仍给敌人
+  {
+    const { b, e, move } = setup(15305, 's2_elite', 'king_joe', 'rocket');
+    assert.equal(
+      (move.statuses || []).some((s) => s.status === 'poison'),
+      false,
+      'data: 火箭炮没有炙蚀条目'
+    );
+    b.enemyPhase();
+    assert.equal(b.v.statuses.poison, undefined, '非火焰的火箭炮不附毒');
+    assert.equal(e.statuses.firepower, 1, '火箭炮原自增益 firepower1 仍给敌人');
+  }
+});
+
+test('希波利特胶囊：真实 hipporit.capsule 命中给玩家石化1（无 chance 必中），玩家下回合被石化无法出牌', () => {
+  const { b } = newBattle(15310, { passives: [], encounter: enc('s4_elite') });
+  const e = b.enemies.find((x) => x.tid === 'hipporit');
+  assert.ok(e, 's4_elite 中有 hipporit');
+  for (const other of b.enemies) if (other !== e) { other.alive = false; other.hp = 0; }
+  const capsule = db.enemies.get('hipporit').moves.find((m) => m.id === 'capsule');
+  assert.ok(capsule, 'hipporit.capsule 已入库');
+  assert.equal(capsule.name, '希波利特胶囊');
+  assert.equal(capsule.intent, 'attack_debuff');
+  assert.equal(capsule.damage, 10);
+  if (capsule.status) {
+    assert.equal(capsule.status, 'petrify');
+    assert.equal(capsule.amount, 1);
+  } else {
+    const pet = (capsule.statuses || []).find((s) => s.status === 'petrify');
+    assert.ok(pet, 'capsule 带 petrify 状态');
+    assert.equal(pet.amount, 1);
+    assert.equal(pet.chance, undefined, '石化无 chance=必中');
+  }
+  assert.equal(capsule.chance, undefined, 'capsule 自身无 chance（不掷骰）');
+  Object.assign(e, { hp: 1000, maxHp: 1000, def: 0, block: 0, statuses: {} });
+  b.v.hp = b.v.maxHp;
+  b.v.block = 0;
+  b.v.statuses = {};
+  b.enemyCritChance = () => 0; // 固定不暴击，验证 capsule 基础伤害10
+  e.plans = [capsule];
+  e.move = capsule;
+  const hp0 = b.v.hp;
+  b.enemyAct(e);
+  assert.equal(b.v.statuses.petrify, 1, 'capsule 命中后玩家获得 petrify1（无 chance，必中）');
+  assert.equal(hp0 - b.v.hp, 10, 'capsule 同时造成 10 点伤害');
+
+  // 下一玩家回合：石化消耗；能量为0；连0费牌也不能打（真正跳过行动）
+  b.v.energy = 99;
+  b.piles.hand = [{ uid: 'probe0', id: 'boost', mode: 'vehicle' }]; // boost 0费
+  b.beginPlayerTurn();
+  assert.equal(b.v.statuses.petrify, undefined, '石化 1 层在玩家回合开始消耗');
+  assert.equal(b.v.energy, 0, '石化后玩家能量为0');
+  assert.equal(b.actionSkipped, true, '石化标记本回合无法行动');
+  assert.equal(b.canPlay(0).ok, false, '即使0费牌也不能使用：真正跳过行动');
+  assert.ok(b.fx.some((f) => f.kind === 'skip' && f.target === b.v.uid && f.status === 'petrify'));
+  // 下一回合重置后可正常行动
+  b.beginPlayerTurn();
+  assert.equal(b.actionSkipped, false, '下回合控制标记解除');
+  assert.ok(b.v.energy > 0, '下回合能量恢复');
 });

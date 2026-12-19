@@ -1,0 +1,107 @@
+# ART-DIRECTION-01 规格自检（自动生成）
+
+| # | id | 尺寸 | mode | 颜色数 | 字节 | sha256(前12) | 结论 |
+|---:|---|---|---|---:|---:|---|---|
+| 1 | falcon_armament | 375x200 | RGB | 40 | 37052 | bc6243ae1165 | N/A |
+| 2 | delac_cannon | 375x200 | RGB | 40 | 38687 | bf9849e6bd1b | PASS |
+| 3 | exj_freeze | 375x200 | RGB | 40 | 37874 | 3bfddb9d469b | PASS |
+| 4 | exj_heat | 375x200 | RGB | 40 | 37893 | 07293f747ac4 | PASS |
+| 5 | max_cannon | 375x200 | RGB | 40 | 31782 | 12578bd385c6 | PASS |
+| 6 | full_salvo | 375x200 | RGB | 40 | 34841 | fa5457ba3cff | 保留（披露） |
+| 7 | spark_cannon | 375x200 | RGB | 40 | 34350 | a4d3911b6f51 | 保留（披露） |
+| 8 | tornado | 375x200 | RGB | 40 | 33615 | a9fe6b7ff891 | PASS |
+| 9 | three_body | 375x200 | RGB | 40 | 43280 | 0950b6d773e9 | N/A |
+| 10 | tornado_three | 375x200 | RGB | 40 | 36962 | 5cb64fdf95eb | PASS |
+| 11 | neo_max_cannon | 375x200 | RGB | 40 | 30498 | 322644c3b339 | 保留（披露） |
+| 12 | gyuvern_cannon | 375x200 | RGB | 40 | 32095 | dd174b56a3a9 | 保留（披露） |
+| 13 | sssp_private_car | 375x200 | RGB | 40 | 31144 | 1be540753fa2 | N/A |
+| 14 | heavy_anesthetic | 375x200 | RGB | 40 | 25996 | acc64da66892 | N/A |
+| 15 | mars133_hoist | 375x200 | RGB | 40 | 30658 | d40b95859fb8 | PASS |
+| 16 | spark8_cover | 375x200 | RGB | 40 | 29514 | 6f5ce4c3ab20 | PASS |
+| 17 | hawk_alpha_beam | 375x200 | RGB | 40 | 21183 | 633425f79a45 | PASS |
+| 18 | hawk_precision | 375x200 | RGB | 40 | 19927 | 496a93f44414 | PASS |
+| 19 | hawk_emerium | 375x200 | RGB | 40 | 35624 | a73154dfaa05 | N/A |
+| 20 | hawk_high_laser | 375x200 | RGB | 40 | 26118 | 50567824a4ed | PASS |
+| 21 | hawk_separate | 375x200 | RGB | 40 | 30405 | f275214286d2 | N/A |
+| 22 | hawk_beta_cannon | 375x200 | RGB | 40 | 17254 | a76a0fb882b6 | PASS |
+| 23 | hawk_gamma_rocket | 375x200 | RGB | 40 | 25204 | 94a796f24e2e | PASS |
+| 24 | hawk_air_combine | 375x200 | RGB | 40 | 30259 | 1a81137cf3a1 | N/A |
+| 25 | hawk_missile | 375x200 | RGB | 40 | 31841 | ea92b79348f4 | PASS |
+| 26 | xio_scan | 375x200 | RGB | 40 | 40296 | 11476cbccc5c | N/A |
+| 27 | xio_particle_shot | 375x200 | RGB | 40 | 22226 | 0000c9e25619 | PASS |
+| 28 | xio_tactical_strike | 375x200 | RGB | 40 | 31938 | 6a8baed47ae8 | 保留（披露） |
+| 29 | xio_ultimate_particle | 375x200 | RGB | 40 | 32975 | d5ff3cdfa8e3 | PASS |
+| 30 | napalm | 375x200 | RGB | 40 | 30167 | d59c69743d3b | N/A |
+| 31 | water_jet | 375x200 | RGB | 40 | 28744 | 68263f200df9 | N/A |
+| 32 | warhead | 375x200 | RGB | 40 | 32032 | f2eba24f9479 | N/A |
+| 33 | laser_rocket | 375x200 | RGB | 40 | 61273 | a87517978afc | PASS |
+| 34 | red_flash | 375x200 | RGB | 40 | 19498 | 1689fbebd31b | PASS |
+| 35 | special_laser | 375x200 | RGB | 40 | 24766 | 603f737bf599 | PASS |
+| 36 | supersonic | 375x200 | RGB | 40 | 33376 | bcb4b834e46b | N/A |
+| 37 | rocket_barrage | 375x200 | RGB | 40 | 26870 | da7fdc2ce80c | PASS（已重绘） |
+| 38 | photon_beam | 375x200 | RGB | 40 | 46266 | 3541dc9a51e3 | PASS |
+| 39 | aerial_flip | 375x200 | RGB | 40 | 48912 | 00ba0614c008 | N/A |
+| 40 | heat_ray | 375x200 | RGB | 40 | 25797 | e7963f391c9e | PASS |
+| 41 | box_missile | 375x200 | RGB | 40 | 26972 | d0f674326224 | 保留（披露） |
+| 42 | grapple | 375x200 | RGB | 40 | 38873 | 9ea6abd258b2 | N/A |
+| 43 | missile_cluster | 375x200 | RGB | 40 | 25052 | f9fd49038bf7 | PASS |
+| 44 | self_destruct | 375x200 | RGB | 40 | 31764 | ed3300448740 | N/A |
+| 45 | mac2_separate | 375x200 | RGB | 40 | 27756 | 077c063c8f06 | N/A |
+| 46 | mac2_combine | 375x200 | RGB | 40 | 28804 | f29494c78c8f | N/A |
+| 47 | mac2_laser_missile | 375x200 | RGB | 40 | 25114 | 2c2da4a3aadd | PASS |
+| 48 | mac2_wide_strike | 375x200 | RGB | 40 | 27056 | 64bfe6db9dbd | 保留（披露） |
+| 49 | photon_engine | 375x200 | RGB | 40 | 26014 | b8246a607511 | N/A |
+| 50 | uranium_load | 375x200 | RGB | 40 | 32535 | 4f76b7aff1df | N/A |
+| 51 | un105x_bomb | 375x200 | RGB | 40 | 22738 | b9512cb8f6cd | N/A |
+| 52 | ugm_spark_ray | 375x200 | RGB | 40 | 33839 | 249ced26b704 | PASS |
+| 53 | ugm_r1_missile | 375x200 | RGB | 40 | 38660 | be650feb3c2c | N/A |
+| 54 | ugm_laser_gun | 375x200 | RGB | 40 | 27863 | 769d28f038cf | PASS |
+| 55 | ugm_flame_gun | 375x200 | RGB | 40 | 24975 | d8a75c0be7b9 | PASS |
+| 56 | amoeba_overflow | 375x200 | RGB | 40 | 61638 | b32daff0c613 | N/A |
+| 57 | ugm_monster_analysis | 375x200 | RGB | 40 | 36063 | d209c35ebb22 | N/A |
+| 58 | silver_eagle_joint | 375x200 | RGB | 40 | 32545 | 387a003a9061 | PASS |
+| 59 | silver_eagle_tactic | 375x200 | RGB | 40 | 41577 | e794e92db649 | N/A |
+| 60 | silver_eagle_split | 375x200 | RGB | 40 | 38893 | 62477f9f6421 | N/A |
+| 61 | silver_eagle_lure | 375x200 | RGB | 40 | 35555 | d3979b7405be | N/A |
+| 62 | silver_eagle_dash | 375x200 | RGB | 40 | 30409 | bc62da15947b | PASS |
+| 63 | silver_eagle_merge | 375x200 | RGB | 40 | 41539 | a9138d37590a | N/A |
+| 64 | ugm_mothership_repair | 375x200 | RGB | 40 | 44190 | 5aa8af6a2bd8 | N/A |
+| 65 | marin_burst | 375x200 | RGB | 40 | 22306 | 0a443d062a48 | PASS |
+| 66 | xig_space_laser | 375x200 | RGB | 40 | 32943 | 7c9d449c11f3 | PASS |
+| 67 | xig_light | 375x200 | RGB | 40 | 36802 | bb65ed49f8bf | N/A |
+| 68 | entasia_cannon | 375x200 | RGB | 40 | 32034 | 8ebd4ae84d6d | PASS |
+| 69 | auto_pilot | 375x200 | RGB | 40 | 37902 | ee3705b7173e | N/A |
+| 70 | abylock_missile | 375x200 | RGB | 40 | 35079 | d6418dc10b6d | PASS |
+| 71 | strike_vanisher | 375x200 | RGB | 40 | 34883 | 7e6688063ab4 | PASS |
+| 72 | mega_cannon_vanisher | 375x200 | RGB | 40 | 53791 | 23d9faa7f039 | PASS |
+| 73 | hyper_strike_vanisher | 375x200 | RGB | 40 | 42126 | f65213924157 | PASS |
+| 74 | ultimate_vanisher_charge | 375x200 | RGB | 40 | 47275 | ce132215f858 | N/A |
+| 75 | ultimate_vanisher_shot | 375x200 | RGB | 40 | 31066 | 4ab46b9600d7 | PASS |
+| 76 | dash_broadside_missiles | 375x200 | RGB | 40 | 30561 | 22103004188c | PASS |
+| 77 | dash_ray_wingblade | 375x200 | RGB | 40 | 31108 | a881b3a1a285 | PASS |
+| 78 | dash_melee_switch | 375x200 | RGB | 40 | 39982 | 197afae982e0 | N/A |
+| 79 | dash_energy_burst | 375x200 | RGB | 40 | 31129 | bcd71b50dc19 | PASS |
+| 80 | dash_cutting_blade | 375x200 | RGB | 40 | 33381 | 36166ecda47a | PASS |
+| 81 | dash_attack_switch | 375x200 | RGB | 40 | 52463 | f2e0cc38347a | N/A |
+| 82 | dash_ragnarok_missile | 375x200 | RGB | 40 | 44011 | 89e543ead5dd | PASS |
+| 83 | dash_final_laser | 375x200 | RGB | 40 | 39186 | 2b3126d6c50d | PASS |
+| 84 | rapid_fire_cannon | 375x200 | RGB | 40 | 34105 | c9ec5f8cc3b2 | PASS |
+| 85 | meteor_unlock | 375x200 | RGB | 40 | 62729 | 9f98f7180cbc | N/A |
+| 86 | meteor_spacium_missile | 375x200 | RGB | 40 | 29308 | eb99674a7bcc | PASS |
+| 87 | pulse_ray | 375x200 | RGB | 40 | 37743 | 52d1458a20c3 | PASS |
+| 88 | meteor_blinger_fan | 375x200 | RGB | 40 | 40010 | 002aa59d4680 | N/A |
+| 89 | gatling_detonator | 375x200 | RGB | 40 | 41032 | fea4966b9c75 | PASS |
+| 90 | meteor_spiral_wall | 375x200 | RGB | 40 | 45225 | ce01c3061812 | N/A |
+| 91 | brave_crusher_ray | 375x200 | RGB | 40 | 35445 | f22c5ceb163a | PASS |
+| 92 | phoenix_strike | 375x200 | RGB | 40 | 51312 | 529d3b6948a2 | N/A |
+| 93 | spacium_warhead_volley | 375x200 | RGB | 40 | 33861 | dc7270d4658b | PASS |
+| 94 | twin_rapid_cannon | 375x200 | RGB | 40 | 37610 | 144f5e330079 | PASS |
+| 95 | meteor_rearm | 375x200 | RGB | 40 | 66651 | ca0663fb9156 | N/A |
+| 96 | phoenix_cannon | 375x200 | RGB | 40 | 44681 | 9096bfbc0365 | 保留（披露） |
+| 97 | meteor_phoenix_miracle | 375x200 | RGB | 40 | 63378 | d6c0510da686 | N/A |
+
+- 97 张特有卡全部存在且 375×200 / RGB PNG / 精确 40 色：PASS
+- 重绘：rocket_barrage；旧 sha256 `acc38b14b8c4a7e80ffa68b5538f941e6471b8d45b54dbbc7c4642e0d8386d32`；新 sha256 `da7fdc2ce80c60910bc73f17bbd0ac387605918db4dbf934942947d52a7afe6b`；26870 bytes。
+- 审计判定计数（重绘后）：{"N/A": 39, "PASS": 50, "保留（披露）": 8}
+- 审计初判计数：{"N/A": 39, "PASS": 49, "保留（披露）": 8, "REDRAW": 1}
+- 2026-12-18 补充：`brave_crusher_ray` 已由 CARD-REDRAW-BRAVE-CRUSHER-01 重绘为雁-强袭凤凰号机体光束（PASS 结论不变；新 hash 见上表）；旧图备份 `card_art_samples/redraw-brave-crusher/before_brave_crusher_ray.png`。

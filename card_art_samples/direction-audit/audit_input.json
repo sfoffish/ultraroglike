@@ -1,0 +1,1701 @@
+[
+ {
+  "id": "falcon_armament",
+  "name": "武装化改造",
+  "type": "skill",
+  "art": "assets/art/cards/falcon_armament.png",
+  "text": "获得 6 层炮火。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "falcon1"
+  ],
+  "batches": [
+   "guts"
+  ]
+ },
+ {
+  "id": "delac_cannon",
+  "name": "德拉克炮",
+  "type": "attack",
+  "art": "assets/art/cards/delac_cannon.png",
+  "text": "消耗 1 能量，造成 16 点光线伤害；使用后自身获得 1 回合「干扰」。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "falcon2"
+  ],
+  "batches": [
+   "legacy-guts",
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "exj_freeze",
+  "name": "冷冻光束",
+  "type": "attack",
+  "art": "assets/art/cards/exj_freeze.png",
+  "text": "造成 7 点光线伤害，20% 几率冰冻。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "falcon_exj"
+  ],
+  "batches": [
+   "guts"
+  ]
+ },
+ {
+  "id": "exj_heat",
+  "name": "高热光束",
+  "type": "attack",
+  "art": "assets/art/cards/exj_heat.png",
+  "text": "造成 10 点光线伤害，给予 2 层装甲破损。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "falcon_exj"
+  ],
+  "batches": [
+   "guts"
+  ]
+ },
+ {
+  "id": "max_cannon",
+  "name": "麦克斯炮",
+  "type": "attack",
+  "art": "assets/art/cards/max_cannon.png",
+  "text": "消耗 3 能量，造成 40 点光线伤害。打出后消耗。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "yagdrasil"
+  ],
+  "batches": [
+   "guts"
+  ]
+ },
+ {
+  "id": "full_salvo",
+  "name": "全弹发射",
+  "type": "attack",
+  "art": "assets/art/cards/full_salvo.png",
+  "text": "消耗 3 能量，造成 10 点伤害×3；获得 5 层自动护盾。打出后消耗。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "yagdrasil"
+  ],
+  "batches": [
+   "legacy-guts",
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "spark_cannon",
+  "name": "火花轰炮",
+  "type": "attack",
+  "art": "assets/art/cards/spark_cannon.png",
+  "text": "造成 14 点火力伤害，给予 1 层装甲破损。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "sperio"
+  ],
+  "batches": [
+   "guts"
+  ]
+ },
+ {
+  "id": "tornado",
+  "name": "龙卷雷鸣",
+  "type": "attack",
+  "art": "assets/art/cards/tornado.png",
+  "text": "造成 18 点光线伤害，35% 几率使目标麻痹。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "eagle"
+  ],
+  "batches": [
+   "legacy-guts",
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "three_body",
+  "name": "三体战术",
+  "type": "skill",
+  "art": "assets/art/cards/three_body.png",
+  "text": "切换为分离形态：协战改为每回合 +3 护盾并净化 1 层装甲破损/炙蚀；龙卷雷鸣变为三机齐射。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "eagle"
+  ],
+  "batches": [
+   "guts"
+  ]
+ },
+ {
+  "id": "tornado_three",
+  "name": "三机齐射",
+  "type": "attack",
+  "art": "assets/art/cards/tornado_three.png",
+  "text": "造成 10 + 6×机体火力等级的伤害，并获得 1 回合弹药充足。",
+  "damageType": "light",
+  "refs": [
+   "variant"
+  ],
+  "mechs": [
+   "eagle"
+  ],
+  "batches": [
+   "legacy-guts",
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "neo_max_cannon",
+  "name": "新麦克斯炮",
+  "type": "attack",
+  "art": "assets/art/cards/neo_max_cannon.png",
+  "text": "造成 35 点光线伤害，25% 几率眩晕 1 回合；使用后清除自身护盾。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "kurakof"
+  ],
+  "batches": [
+   "guts"
+  ]
+ },
+ {
+  "id": "gyuvern_cannon",
+  "name": "居韦恩炮",
+  "type": "attack",
+  "art": "assets/art/cards/gyuvern_cannon.png",
+  "text": "造成 15 点伤害；目标处于眩晕时伤害 +25%。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "kurakof"
+  ],
+  "batches": [
+   "guts"
+  ]
+ },
+ {
+  "id": "sssp_private_car",
+  "name": "私车公用",
+  "type": "skill",
+  "art": "assets/art/cards/sssp_private_car.png",
+  "text": "为自身附加 2 回合光明（攻击无视防御）。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "sssp_car"
+  ],
+  "batches": [
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "heavy_anesthetic",
+  "name": "强效麻醉弹",
+  "type": "skill",
+  "art": "assets/art/cards/heavy_anesthetic.png",
+  "text": "使目标眩晕 2 回合。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "mini_vtol"
+  ],
+  "batches": [
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "mars133_hoist",
+  "name": "吊装",
+  "type": "attack",
+  "art": "assets/art/cards/mars133_hoist.png",
+  "text": "造成 2 点物理伤害，共 4 次；35% 几率获得 1 层力量。",
+  "damageType": "physical",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "jet_vtol"
+  ],
+  "batches": [
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "spark8_cover",
+  "name": "火花8号掩护",
+  "type": "attack",
+  "art": "assets/art/cards/spark8_cover.png",
+  "text": "对单体造成 11 + 炮火×2 的火力伤害。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "space_vtol",
+   "sakomizu_hyper_vtol"
+  ],
+  "batches": [
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "hawk_alpha_beam",
+  "name": "α光束",
+  "type": "attack",
+  "art": "assets/art/cards/hawk_alpha_beam.png",
+  "text": "造成 9 点光线伤害，并获得 1 层能源。",
+  "damageType": "light",
+  "refs": [
+   "special",
+   "variant"
+  ],
+  "mechs": [
+   "hawk1_alpha",
+   "hawk1",
+   "hawk1_kai"
+  ],
+  "batches": [
+   "hawk"
+  ]
+ },
+ {
+  "id": "hawk_precision",
+  "name": "宇宙精准打击",
+  "type": "attack",
+  "art": "assets/art/cards/hawk_precision.png",
+  "text": "造成 20 点光线伤害，给予 1 层装甲破损。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "hawk2"
+  ],
+  "batches": [
+   "hawk"
+  ]
+ },
+ {
+  "id": "hawk_emerium",
+  "name": "艾梅利姆能量供给",
+  "type": "skill",
+  "art": "assets/art/cards/hawk_emerium.png",
+  "text": "为自身赋予 6 层能源。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "hawk3"
+  ],
+  "batches": [
+   "hawk"
+  ]
+ },
+ {
+  "id": "hawk_high_laser",
+  "name": "高能激光",
+  "type": "attack",
+  "art": "assets/art/cards/hawk_high_laser.png",
+  "text": "造成 28 点光线伤害，并获得 2 层蓄力。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "hawk1",
+   "hawk1_kai"
+  ],
+  "batches": [
+   "hawk"
+  ]
+ },
+ {
+  "id": "hawk_separate",
+  "name": "分离战术",
+  "type": "skill",
+  "art": "assets/art/cards/hawk_separate.png",
+  "text": "分离成 α / β / γ 三机，收起「高能激光」，追加三机特有卡与 0 费「空中合体」；协战按分离后的形态生效。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "hawk1",
+   "hawk1_kai"
+  ],
+  "batches": [
+   "hawk"
+  ]
+ },
+ {
+  "id": "hawk_beta_cannon",
+  "name": "β激光炮",
+  "type": "attack",
+  "art": "assets/art/cards/hawk_beta_cannon.png",
+  "text": "造成 10 点火力伤害，并获得 1 层炮火。",
+  "damageType": "firepower",
+  "refs": [
+   "variant",
+   "special"
+  ],
+  "mechs": [
+   "hawk1",
+   "hawk1_beta",
+   "hawk1_kai"
+  ],
+  "batches": [
+   "hawk"
+  ]
+ },
+ {
+  "id": "hawk_gamma_rocket",
+  "name": "γ火箭炮",
+  "type": "attack",
+  "art": "assets/art/cards/hawk_gamma_rocket.png",
+  "text": "造成 10 点物理伤害，并获得 1 层力量。",
+  "damageType": "physical",
+  "refs": [
+   "variant",
+   "special"
+  ],
+  "mechs": [
+   "hawk1",
+   "hawk1_gamma",
+   "hawk1_kai"
+  ],
+  "batches": [
+   "hawk"
+  ]
+ },
+ {
+  "id": "hawk_air_combine",
+  "name": "空中合体",
+  "type": "skill",
+  "art": "assets/art/cards/hawk_air_combine.png",
+  "text": "α / β / γ 机空中合体，恢复为一体形态：收回三机的特有卡，重新获得「高能激光」。",
+  "damageType": null,
+  "refs": [
+   "variant"
+  ],
+  "mechs": [
+   "hawk1",
+   "hawk1_kai"
+  ],
+  "batches": [
+   "hawk",
+   "mac-xig",
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "hawk_missile",
+  "name": "飞鹰导弹",
+  "type": "attack",
+  "art": "assets/art/cards/hawk_missile.png",
+  "text": "对所有敌人造成 10 点火力伤害，并给予 1 层炙蚀。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "hawk3_kai"
+  ],
+  "batches": [
+   "hawk"
+  ]
+ },
+ {
+  "id": "xio_scan",
+  "name": "XIO 战术扫描",
+  "type": "skill",
+  "art": "assets/art/cards/xio_scan.png",
+  "text": "对一名敌人施加 1 层「装甲破损」，并抽 1 张牌。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "xio_alpha",
+   "xio_beta",
+   "xio_gamma",
+   "xio_ultimate"
+  ],
+  "batches": [
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "xio_particle_shot",
+  "name": "XIO 粒子射击",
+  "type": "attack",
+  "art": "assets/art/cards/xio_particle_shot.png",
+  "text": "造成 9 点火力伤害，并施加 1 层「装甲破损」。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "xio_alpha",
+   "xio_beta"
+  ],
+  "batches": [
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "xio_tactical_strike",
+  "name": "XIO 战术打击",
+  "type": "attack",
+  "art": "assets/art/cards/xio_tactical_strike.png",
+  "text": "造成 10 点物理伤害；若目标已有「装甲破损」，伤害提高 50%。",
+  "damageType": "physical",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "xio_beta",
+   "xio_gamma",
+   "xio_ultimate"
+  ],
+  "batches": [
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "xio_ultimate_particle",
+  "name": "XIO 终极粒子炮",
+  "type": "attack",
+  "art": "assets/art/cards/xio_ultimate_particle.png",
+  "text": "造成 22 点火力伤害，并施加 1 层「装甲破损」。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "xio_ultimate"
+  ],
+  "batches": [
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "napalm",
+  "name": "凝固汽油弹",
+  "type": "attack",
+  "art": "assets/art/cards/napalm.png",
+  "text": "造成 6 点火力伤害，施加 3 层炙蚀。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "mat_jiro"
+  ],
+  "batches": [
+   "mat-tac-zat"
+  ]
+ },
+ {
+  "id": "water_jet",
+  "name": "水流推进机动",
+  "type": "skill",
+  "art": "assets/art/cards/water_jet.png",
+  "text": "获得 12 点护盾，本回合速度 +2。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "mat_airo1"
+  ],
+  "batches": [
+   "mat-tac-zat",
+   "ugm"
+  ]
+ },
+ {
+  "id": "warhead",
+  "name": "加装弹头",
+  "type": "attack",
+  "art": "assets/art/cards/warhead.png",
+  "text": "造成 5 点火力伤害；根据当前弹头类型追加效果：燃烧弹施加 3 层炙蚀，冷冻弹有 10% 几率冻结 1 回合，电击弹有 20% 几率麻痹 1 回合。每场战斗初始为未加装。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "mat_airo_space"
+  ],
+  "batches": [
+   "mat-tac-zat",
+   "mirai-shingo"
+  ]
+ },
+ {
+  "id": "laser_rocket",
+  "name": "激光炮火箭",
+  "type": "attack",
+  "art": "assets/art/cards/laser_rocket.png",
+  "text": "先造成 12 点光线伤害，再造成 8 点火力伤害；两段伤害分别结算，可独立触发机体协战。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "mat_airo2"
+  ],
+  "batches": [
+   "laser-rocket-redo",
+   "mat-tac-zat"
+  ]
+ },
+ {
+  "id": "red_flash",
+  "name": "红色闪光炮",
+  "type": "attack",
+  "art": "assets/art/cards/red_flash.png",
+  "text": "造成 10 点光线伤害；若攻击前自身耐久比例低于目标，额外施加 1 层装甲破损。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "tac_fighter"
+  ],
+  "batches": [
+   "mat-tac-zat",
+   "ugm"
+  ]
+ },
+ {
+  "id": "special_laser",
+  "name": "特殊激光",
+  "type": "attack",
+  "art": "assets/art/cards/special_laser.png",
+  "text": "造成 14 点光线伤害；目标拥有装甲破损时，无视护盾。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "tac_airo"
+  ],
+  "batches": [
+   "mat-tac-zat"
+  ]
+ },
+ {
+  "id": "supersonic",
+  "name": "超音速飞行",
+  "type": "skill",
+  "art": "assets/art/cards/supersonic.png",
+  "text": "本回合速度 +3；下一张多段攻击卡不受连射命中衰减影响。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "tac_space"
+  ],
+  "batches": [
+   "mat-tac-zat"
+  ]
+ },
+ {
+  "id": "rocket_barrage",
+  "name": "联排火箭弹",
+  "type": "attack",
+  "art": "assets/art/cards/rocket_barrage.png",
+  "text": "造成 8 点火力伤害，共 4 次；目标倒下时，剩余攻击段自动转向耐久最低的存活敌人，切换目标不重置命中衰减。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "tac_eagle"
+  ],
+  "batches": [
+   "mat-tac-zat"
+  ]
+ },
+ {
+  "id": "photon_beam",
+  "name": "光子能量束",
+  "type": "attack",
+  "art": "assets/art/cards/photon_beam.png",
+  "text": "造成 10 点光线伤害；若本回合使用过火力攻击卡，则获得 2 层能源。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "zat_andromeda"
+  ],
+  "batches": [
+   "mat-tac-zat"
+  ]
+ },
+ {
+  "id": "aerial_flip",
+  "name": "空中翻筋斗",
+  "type": "skill",
+  "art": "assets/art/cards/aerial_flip.png",
+  "text": "获得 10 点护盾；下一次受到敌方攻击时有 40% 概率闪避，本回合结束后失效。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "zat_tsubame"
+  ],
+  "batches": [
+   "mat-tac-zat"
+  ]
+ },
+ {
+  "id": "heat_ray",
+  "name": "热能光束发射器",
+  "type": "attack",
+  "art": "assets/art/cards/heat_ray.png",
+  "text": "造成 18 点光线伤害；使目标已有炙蚀层数增加 50%，向下取整，最低 1 层、最高 5 层；目标没有炙蚀时不施加。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "zat_condor"
+  ],
+  "batches": [
+   "mat-tac-zat"
+  ]
+ },
+ {
+  "id": "box_missile",
+  "name": "箱型导弹",
+  "type": "attack",
+  "art": "assets/art/cards/box_missile.png",
+  "text": "对单体造成 9 点火力伤害，共 2 次；若目标处于失衡状态，额外施加 3 层炙蚀。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "zat_whale"
+  ],
+  "batches": [
+   "mat-tac-zat"
+  ]
+ },
+ {
+  "id": "grapple",
+  "name": "钩锁",
+  "type": "attack",
+  "art": "assets/art/cards/grapple.png",
+  "text": "造成 8 点物理伤害，使目标失衡 2 回合，自身获得 6 点护盾。",
+  "damageType": "physical",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "zat_whale"
+  ],
+  "batches": [
+   "mat-tac-zat"
+  ]
+ },
+ {
+  "id": "missile_cluster",
+  "name": "导弹集群打击",
+  "type": "attack",
+  "art": "assets/art/cards/missile_cluster.png",
+  "text": "随机攻击敌人 5 次，每次造成 5 点火力伤害；每段独立选择存活目标，遵循正常连射命中衰减。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "mac_f106"
+  ],
+  "batches": [
+   "mac-xig",
+   "ugm"
+  ]
+ },
+ {
+  "id": "self_destruct",
+  "name": "自爆突击",
+  "type": "attack",
+  "art": "assets/art/cards/self_destruct.png",
+  "text": "自身失去 10 点耐久，对目标造成 24 点物理伤害；自身耐久不足 11 点时无法使用。",
+  "damageType": "physical",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "mac_3"
+  ],
+  "batches": [
+   "mac-xig"
+  ]
+ },
+ {
+  "id": "mac2_separate",
+  "name": "分离机动",
+  "type": "skill",
+  "art": "assets/art/cards/mac2_separate.png",
+  "text": "分离为α号与β号，切换协战效果及专属卡牌。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "mac_2"
+  ],
+  "batches": [
+   "mac-xig",
+   "ugm"
+  ]
+ },
+ {
+  "id": "mac2_combine",
+  "name": "合体机动",
+  "type": "skill",
+  "art": "assets/art/cards/mac2_combine.png",
+  "text": "α号与β号重新合体，恢复原有协战及专属卡牌。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "mac_2"
+  ],
+  "batches": [
+   "mac-xig"
+  ]
+ },
+ {
+  "id": "mac2_laser_missile",
+  "name": "激光导弹连发",
+  "type": "attack",
+  "art": "assets/art/cards/mac2_laser_missile.png",
+  "text": "对单体造成 12 点光线伤害，共 2 次。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "mac_2"
+  ],
+  "batches": [
+   "mac-xig"
+  ]
+ },
+ {
+  "id": "mac2_wide_strike",
+  "name": "分离广域打击",
+  "type": "attack",
+  "art": "assets/art/cards/mac2_wide_strike.png",
+  "text": "对敌方全体造成 14 点光线伤害，单段攻击。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "mac_2"
+  ],
+  "batches": [
+   "mac-xig",
+   "ugm"
+  ]
+ },
+ {
+  "id": "photon_engine",
+  "name": "光子力引擎全开",
+  "type": "skill",
+  "art": "assets/art/cards/photon_engine.png",
+  "text": "消耗 1 点剩余燃油；本回合速度 +4，抽 3 张牌。剩余燃油不足 2 点时无法使用。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "mac_1"
+  ],
+  "batches": [
+   "mac-xig"
+  ]
+ },
+ {
+  "id": "uranium_load",
+  "name": "MAC铀燃料装填",
+  "type": "skill",
+  "art": "assets/art/cards/uranium_load.png",
+  "text": "获得 3 层炮火，强化本场战斗下一次使用的 UN-105X 炸弹；装填效果不可叠加。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "mac_1"
+  ],
+  "batches": [
+   "mac-xig"
+  ]
+ },
+ {
+  "id": "un105x_bomb",
+  "name": "UN-105X炸弹",
+  "type": "attack",
+  "art": "assets/art/cards/un105x_bomb.png",
+  "text": "对敌方全体造成 22 点火力伤害，施加 3 层炙蚀；完成 MAC 铀燃料装填后，炙蚀提高至 6 层并消耗装填效果。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "mac_1"
+  ],
+  "batches": [
+   "mac-xig"
+  ]
+ },
+ {
+  "id": "ugm_spark_ray",
+  "name": "电光棒射线",
+  "type": "attack",
+  "art": "assets/art/cards/ugm_spark_ray.png",
+  "text": "造成 9 点光线伤害。自身耐久低于 65% 时，额外获得 1 层能源。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "ugm_space7"
+  ],
+  "batches": [
+   "ugm"
+  ]
+ },
+ {
+  "id": "ugm_r1_missile",
+  "name": "在途R-1导弹",
+  "type": "skill",
+  "art": "assets/art/cards/ugm_r1_missile.png",
+  "text": "下一回合开始时，对敌方全体造成 16 点火力伤害。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "ugm_space7"
+  ],
+  "batches": [
+   "ugm"
+  ]
+ },
+ {
+  "id": "ugm_laser_gun",
+  "name": "UGM光线枪·激光",
+  "type": "attack",
+  "art": "assets/art/cards/ugm_laser_gun.png",
+  "text": "攻击前额外削减目标 4 点护盾，随后造成 8 点光线伤害。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "ugm_space7"
+  ],
+  "batches": [
+   "ugm"
+  ]
+ },
+ {
+  "id": "ugm_flame_gun",
+  "name": "UGM光线枪·火焰",
+  "type": "attack",
+  "art": "assets/art/cards/ugm_flame_gun.png",
+  "text": "造成 6 点火力伤害，施加 2 层炙蚀，移除手牌中 1 张外溢阿米巴。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "ugm_space7"
+  ],
+  "batches": [
+   "ugm"
+  ]
+ },
+ {
+  "id": "amoeba_overflow",
+  "name": "外溢阿米巴",
+  "type": "curse",
+  "art": "assets/art/cards/amoeba_overflow.png",
+  "text": "使用后消耗，无其他收益。回合结束时每张仍在手牌中的外溢阿米巴使自身失去 3 点耐久，随后正常进入弃牌堆。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "ugm_space7"
+  ],
+  "batches": [
+   "ugm"
+  ]
+ },
+ {
+  "id": "ugm_monster_analysis",
+  "name": "怪兽分析摄影",
+  "type": "skill",
+  "art": "assets/art/cards/ugm_monster_analysis.png",
+  "text": "对指定敌人施加 2 层装甲破损，自身获得 1 层战术分析。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "ugm_sky"
+  ],
+  "batches": [
+   "ugm"
+  ]
+ },
+ {
+  "id": "silver_eagle_joint",
+  "name": "银鹰联合射击",
+  "type": "attack",
+  "art": "assets/art/cards/silver_eagle_joint.png",
+  "text": "对单体造成 11 点火力伤害，共 2 次。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "ugm_silver_eagle"
+  ],
+  "batches": [
+   "ugm"
+  ]
+ },
+ {
+  "id": "silver_eagle_tactic",
+  "name": "战术机动",
+  "type": "skill",
+  "art": "assets/art/cards/silver_eagle_tactic.png",
+  "text": "获得 12 点护盾。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "ugm_silver_eagle"
+  ],
+  "batches": [
+   "ugm"
+  ]
+ },
+ {
+  "id": "silver_eagle_split",
+  "name": "分离机动",
+  "type": "skill",
+  "art": "assets/art/cards/silver_eagle_split.png",
+  "text": "分离为α号与β号，切换协战及其余专属卡牌。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "ugm_silver_eagle"
+  ],
+  "batches": [
+   "ugm"
+  ]
+ },
+ {
+  "id": "silver_eagle_lure",
+  "name": "β号诱敌机动",
+  "type": "skill",
+  "art": "assets/art/cards/silver_eagle_lure.png",
+  "text": "对指定敌人施加 1 层装甲破损，并将其标记为诱敌目标。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "ugm_silver_eagle"
+  ],
+  "batches": [
+   "ugm"
+  ]
+ },
+ {
+  "id": "silver_eagle_dash",
+  "name": "α号折刀飞行",
+  "type": "attack",
+  "art": "assets/art/cards/silver_eagle_dash.png",
+  "text": "造成 18 点火力伤害。攻击诱敌目标时伤害提高至 24 点并无视护盾，随后移除诱敌标记。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "ugm_silver_eagle"
+  ],
+  "batches": [
+   "ugm"
+  ]
+ },
+ {
+  "id": "silver_eagle_merge",
+  "name": "合体机动",
+  "type": "skill",
+  "art": "assets/art/cards/silver_eagle_merge.png",
+  "text": "恢复合体形态，切换协战及其余专属卡牌。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "ugm_silver_eagle"
+  ],
+  "batches": [
+   "ugm"
+  ]
+ },
+ {
+  "id": "ugm_mothership_repair",
+  "name": "母舰修整",
+  "type": "skill",
+  "art": "assets/art/cards/ugm_mothership_repair.png",
+  "text": "恢复自身 5% 最大耐久，获得 20 点护盾。不恢复燃油。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "ugm_mothership"
+  ],
+  "batches": [
+   "ugm"
+  ]
+ },
+ {
+  "id": "marin_burst",
+  "name": "马林爆裂炮",
+  "type": "attack",
+  "art": "assets/art/cards/marin_burst.png",
+  "text": "对指定敌人造成 16 点火力伤害，施加 2 层炙蚀。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "xig_swordfish"
+  ],
+  "batches": [
+   "mac-xig"
+  ]
+ },
+ {
+  "id": "xig_space_laser",
+  "name": "对空间激光系统",
+  "type": "attack",
+  "art": "assets/art/cards/xig_space_laser.png",
+  "text": "对指定敌人造成 18 点光线伤害，无视目标的闪避判定。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "xig_phoenix"
+  ],
+  "batches": [
+   "mac-xig",
+   "ugm"
+  ]
+ },
+ {
+  "id": "xig_light",
+  "name": "光！",
+  "type": "skill",
+  "art": "assets/art/cards/xig_light.png",
+  "text": "获得 2 回合光明，抽 1 张牌。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "xig_adventure"
+  ],
+  "batches": [
+   "mac-xig"
+  ]
+ },
+ {
+  "id": "entasia_cannon",
+  "name": "恩塔西亚炮",
+  "type": "attack",
+  "art": "assets/art/cards/entasia_cannon.png",
+  "text": "对指定敌人造成 8 点光线伤害，共 3 次。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "xig_fighter_ex"
+  ],
+  "batches": [
+   "mac-xig"
+  ]
+ },
+ {
+  "id": "auto_pilot",
+  "name": "智能驾驶模式",
+  "type": "skill",
+  "art": "assets/art/cards/auto_pilot.png",
+  "text": "获得 10 点护盾，抽 1 张牌。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "xig_fighter_ex"
+  ],
+  "batches": [
+   "mac-xig"
+  ]
+ },
+ {
+  "id": "abylock_missile",
+  "name": "阿比洛克导弹",
+  "type": "attack",
+  "art": "assets/art/cards/abylock_missile.png",
+  "text": "对指定敌人造成 8 点火力伤害，共 3 次；连射逐次判定命中并正常计算命中衰减，三段全部命中时，对目标施加 2 层炙蚀。非消耗。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "chester_assault"
+  ],
+  "batches": [
+   "chester",
+   "hawk",
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "strike_vanisher",
+  "name": "突击射线",
+  "type": "attack",
+  "art": "assets/art/cards/strike_vanisher.png",
+  "text": "对指定敌人造成 24 点光线伤害；自身没有不良状态时，额外对目标施加 2 层装甲破损。非消耗。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "chester_combine"
+  ],
+  "batches": [
+   "chester",
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "mega_cannon_vanisher",
+  "name": "百万加农突击射线",
+  "type": "attack",
+  "art": "assets/art/cards/mega_cannon_vanisher.png",
+  "text": "对指定敌人造成 36 点光线伤害；无视目标 50% 的护盾。非消耗。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "chester_mega_cannon"
+  ],
+  "batches": [
+   "chester",
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "hyper_strike_vanisher",
+  "name": "超级突入射击",
+  "type": "attack",
+  "art": "assets/art/cards/hyper_strike_vanisher.png",
+  "text": "对指定敌人造成 20 点光线伤害，施加 2 层装甲破损、1 回合失衡；自身拥有光明时，额外施加 2 层炙蚀。非消耗。",
+  "damageType": "light",
+  "refs": [
+   "special",
+   "loadout:chigusa_ren"
+  ],
+  "mechs": [
+   "chester_hyper_strike"
+  ],
+  "batches": [
+   "chester",
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "ultimate_vanisher_charge",
+  "name": "终极射线充能",
+  "type": "skill",
+  "art": "assets/art/cards/ultimate_vanisher_charge.png",
+  "text": "获得「终极射线充能」状态，抽 2 张牌。充能状态不可叠加，允许跨回合保留，不跨战斗保留，不继承至奥特曼（变身时清除）。非消耗。",
+  "damageType": null,
+  "refs": [
+   "loadout:himeya_jun"
+  ],
+  "mechs": [
+   "chester_hyper_strike"
+  ],
+  "batches": [
+   "chester",
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "ultimate_vanisher_shot",
+  "name": "终极射线射击",
+  "type": "attack",
+  "art": "assets/art/cards/ultimate_vanisher_shot.png",
+  "text": "对指定敌人造成 30 点光线伤害；自身拥有「终极射线充能」状态时，消耗该状态，将基础伤害提高至 55。非消耗。",
+  "damageType": "light",
+  "refs": [
+   "loadout:himeya_jun"
+  ],
+  "mechs": [
+   "chester_hyper_strike"
+  ],
+  "batches": [
+   "chester",
+   "xio-sssp"
+  ]
+ },
+ {
+  "id": "dash_broadside_missiles",
+  "name": "两舷导弹",
+  "type": "attack",
+  "art": "assets/art/cards/dash_broadside_missiles.png",
+  "text": "对指定敌人造成 10 点火力伤害，共 2 次。不附加异常状态。非消耗。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "dash_bird3"
+  ],
+  "batches": [
+   "kaito"
+  ]
+ },
+ {
+  "id": "dash_ray_wingblade",
+  "name": "切割射线翼刃",
+  "type": "attack",
+  "art": "assets/art/cards/dash_ray_wingblade.png",
+  "text": "对指定敌人造成 19 点物理伤害。不附加额外增伤。非消耗。",
+  "damageType": "physical",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "dash_bird2"
+  ],
+  "batches": [
+   "kaito"
+  ]
+ },
+ {
+  "id": "dash_melee_switch",
+  "name": "切换近战模式",
+  "type": "skill",
+  "art": "assets/art/cards/dash_melee_switch.png",
+  "text": "切换至近战模式：将手牌、抽牌堆、弃牌堆中的「能量波爆击」替换为「切割光线翼片」，协战切换为近战模式效果。不恢复耐久、能量、燃油，不重置协战触发次数；模式跨战斗保留。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "dash_bird1"
+  ],
+  "batches": [
+   "kaito"
+  ]
+ },
+ {
+  "id": "dash_energy_burst",
+  "name": "能量波爆击",
+  "type": "attack",
+  "art": "assets/art/cards/dash_energy_burst.png",
+  "text": "对指定敌人造成 22 点光线伤害。非消耗。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "dash_bird1"
+  ],
+  "batches": [
+   "kaito"
+  ]
+ },
+ {
+  "id": "dash_cutting_blade",
+  "name": "切割光线翼片",
+  "type": "attack",
+  "art": "assets/art/cards/dash_cutting_blade.png",
+  "text": "对指定敌人造成 22 点物理伤害。非消耗。",
+  "damageType": "physical",
+  "refs": [
+   "special",
+   "variant"
+  ],
+  "mechs": [
+   "dash_bird1"
+  ],
+  "batches": [
+   "kaito"
+  ]
+ },
+ {
+  "id": "dash_attack_switch",
+  "name": "切换攻击模式",
+  "type": "skill",
+  "art": "assets/art/cards/dash_attack_switch.png",
+  "text": "切换至攻击模式：将手牌、抽牌堆、弃牌堆中的「空对空诸神黄昏导弹」替换为「最终极限激光炮」，协战切换为攻击模式效果。不恢复耐久、能量、燃油，不重置协战触发次数；模式跨战斗保留。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "dash_mothership"
+  ],
+  "batches": [
+   "kaito"
+  ]
+ },
+ {
+  "id": "dash_ragnarok_missile",
+  "name": "空对空诸神黄昏导弹",
+  "type": "attack",
+  "art": "assets/art/cards/dash_ragnarok_missile.png",
+  "text": "对指定敌人造成 16 点火力伤害。非消耗。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "dash_mothership"
+  ],
+  "batches": [
+   "kaito"
+  ]
+ },
+ {
+  "id": "dash_final_laser",
+  "name": "最终极限激光炮",
+  "type": "attack",
+  "art": "assets/art/cards/dash_final_laser.png",
+  "text": "对指定敌人造成 32 点光线伤害。使用后消耗，每场战斗限用一次。",
+  "damageType": "light",
+  "refs": [
+   "special",
+   "variant"
+  ],
+  "mechs": [
+   "dash_mothership"
+  ],
+  "batches": [
+   "kaito"
+  ]
+ },
+ {
+  "id": "rapid_fire_cannon",
+  "name": "速射机炮",
+  "type": "attack",
+  "art": "assets/art/cards/rapid_fire_cannon.png",
+  "text": "对指定敌人造成 6 点火力伤害，共 4 次；并给予 1 层装甲破损。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "gan_wing"
+  ],
+  "batches": [
+   "mirai-shingo"
+  ]
+ },
+ {
+  "id": "meteor_unlock",
+  "name": "流星技术解禁",
+  "type": "skill",
+  "art": "assets/art/cards/meteor_unlock.png",
+  "text": "消耗。下回合开始时进入流星技术状态 1 回合：100% 回避攻击；当前机体的特殊卡替换为流星技术专属卡；将 1 张「幻影飞行」加入手牌。每场战斗只能使用一次。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "gan_wing",
+   "gan_loader",
+   "gan_booster",
+   "gan_strike_phoenix",
+   "sakomizu_phoenix",
+   "sakomizu_phoenix_nest"
+  ],
+  "batches": [
+   "mirai-shingo"
+  ]
+ },
+ {
+  "id": "meteor_spacium_missile",
+  "name": "流星技术·斯卑修姆弹头导弹",
+  "type": "attack",
+  "art": "assets/art/cards/meteor_spacium_missile.png",
+  "text": "对指定敌人造成 24 点光线伤害；无视目标 30% 的护盾。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "gan_wing",
+   "sakomizu_phoenix"
+  ],
+  "batches": [
+   "mirai-shingo"
+  ]
+ },
+ {
+  "id": "pulse_ray",
+  "name": "脉冲射线",
+  "type": "attack",
+  "art": "assets/art/cards/pulse_ray.png",
+  "text": "对指定敌人造成 18 点光线伤害，并无视目标 30% 的护盾。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "gan_loader"
+  ],
+  "batches": [
+   "mirai-shingo"
+  ]
+ },
+ {
+  "id": "meteor_blinger_fan",
+  "name": "流星技术·布灵格扇",
+  "type": "attack",
+  "art": "assets/art/cards/meteor_blinger_fan.png",
+  "text": "对所有敌人造成 10 点物理伤害；对指定敌人额外造成 8 点物理伤害，并给予 3 层「风化」。",
+  "damageType": "physical",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "gan_loader",
+   "sakomizu_phoenix"
+  ],
+  "batches": [
+   "mirai-shingo"
+  ]
+ },
+ {
+  "id": "gatling_detonator",
+  "name": "加特林引爆器",
+  "type": "attack",
+  "art": "assets/art/cards/gatling_detonator.png",
+  "text": "对指定敌人造成 8 点光线伤害，共 6 次。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "gan_booster"
+  ],
+  "batches": [
+   "mirai-shingo"
+  ]
+ },
+ {
+  "id": "meteor_spiral_wall",
+  "name": "流星技术·螺旋防御墙",
+  "type": "skill",
+  "art": "assets/art/cards/meteor_spiral_wall.png",
+  "text": "获得 18 点护盾，并获得 1 层护盾强化。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "gan_booster"
+  ],
+  "batches": [
+   "mirai-shingo"
+  ]
+ },
+ {
+  "id": "brave_crusher_ray",
+  "name": "英勇粉碎射线",
+  "type": "attack",
+  "art": "assets/art/cards/brave_crusher_ray.png",
+  "text": "对指定敌人造成 30 点光线伤害，并给予 2 层装甲破损。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "gan_strike_phoenix"
+  ],
+  "batches": [
+   "mirai-shingo"
+  ]
+ },
+ {
+  "id": "phoenix_strike",
+  "name": "凤凰强袭",
+  "type": "attack",
+  "art": "assets/art/cards/phoenix_strike.png",
+  "text": "对指定敌人造成 26 点火力伤害，并给予 3 层炙蚀。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "gan_strike_phoenix"
+  ],
+  "batches": [
+   "mirai-shingo"
+  ]
+ },
+ {
+  "id": "spacium_warhead_volley",
+  "name": "斯卑修姆弹头弹齐射",
+  "type": "attack",
+  "art": "assets/art/cards/spacium_warhead_volley.png",
+  "text": "对指定敌人造成 8 点光线伤害，共 3 次；全部命中时，给予目标 1 层装甲破损。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "sakomizu_cross"
+  ],
+  "batches": [
+   "mirai-shingo"
+  ]
+ },
+ {
+  "id": "twin_rapid_cannon",
+  "name": "联装速射机炮",
+  "type": "attack",
+  "art": "assets/art/cards/twin_rapid_cannon.png",
+  "text": "对指定敌人造成 8 点火力伤害，共 3 次；并获得 1 层炮火。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "sakomizu_phoenix"
+  ],
+  "batches": [
+   "mirai-shingo"
+  ]
+ },
+ {
+  "id": "meteor_rearm",
+  "name": "流星技术二次解禁",
+  "type": "skill",
+  "art": "assets/art/cards/meteor_rearm.png",
+  "text": "消耗。让凤凰号获得额外一次流星技术解禁机会。",
+  "damageType": null,
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "sakomizu_phoenix"
+  ],
+  "batches": [
+   "mirai-shingo"
+  ]
+ },
+ {
+  "id": "phoenix_cannon",
+  "name": "凤凰加农炮",
+  "type": "attack",
+  "art": "assets/art/cards/phoenix_cannon.png",
+  "text": "对指定敌人造成 32 点火力伤害，并给予 2 层炙蚀。",
+  "damageType": "firepower",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "sakomizu_phoenix_nest"
+  ],
+  "batches": [
+   "mirai-shingo"
+  ]
+ },
+ {
+  "id": "meteor_phoenix_miracle",
+  "name": "流星技术·凤凰奇迹",
+  "type": "attack",
+  "art": "assets/art/cards/meteor_phoenix_miracle.png",
+  "text": "对所有敌人造成 18 点光线伤害，并给予 2 层炙蚀；对指定敌人再造成 18 点光线伤害。",
+  "damageType": "light",
+  "refs": [
+   "special"
+  ],
+  "mechs": [
+   "sakomizu_phoenix_nest"
+  ],
+  "batches": [
+   "mirai-shingo"
+  ]
+ }
+]

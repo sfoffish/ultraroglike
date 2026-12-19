@@ -15,6 +15,7 @@ const KNOWN_EFFECTS = new Set([
   'add_card_random', 'add_curse', 'add_bond', 'add_bond_random', 'choose_upgrade', 'choose_remove',
   'lose_turn', 'add_turns', 'damage_bonus', 'damage_firepower', 'damage_speed', 'damage_salvo', 'damage_energy_ray', 'damage_energy_spend', 'separate', 'recombine', 'clear_block_self', 'cost_down', 'heal_pct', 'detonator', 'cleanse', 'cleanse_all', 'poison_double', 'gold_bonus', 'shop_discount', 'lethal_save', 'rest_bonus', 'first_turn_energy', 'strip_defense',
   'duo_switch', 'duo_v2', 'final_meteor', 'warhead_effect', 'next_multi_hit_no_decay',
+  'meteor_unlock', 'meteor_rearm',
   'status_self_if_firepower_used', 'next_attack_dodge', 'poison_grow', 'mac2_switch', 'uranium_load', 'un105x_poison',
   'status_self_if_hp_below', 'delayed_strike', 'strip_block', 'remove_hand_card',
   'silver_eagle_switch', 'silver_eagle_mark', 'silver_eagle_dash',
@@ -404,6 +405,11 @@ export const DASH_MOTHERSHIP_CARD_SWAP = {
   dash_ragnarok_missile: 'dash_final_laser',
 };
 
+// 母舰：攻击模式 → 普通模式的独立反向映射（不要并进正向表，fromJSON 只做正向幂等映射）。
+export const DASH_MOTHERSHIP_CARD_SWAP_REVERSE = {
+  dash_final_laser: 'dash_ragnarok_missile',
+};
+
 export function cardView(db, inst) {
   const c = db.cards.get(inst.id);
   if (!c) throw new Error(`未知卡牌：${inst.id}`);
@@ -430,6 +436,8 @@ export function cardView(db, inst) {
     minHp: c.minHp ?? null,
     minFuel: c.minFuel ?? null,
     oncePerBattle: !!c.oncePerBattle,
+    // 流星技术解禁 / 二次解禁 / 最终流星技术等：不吃普通减费（costOf 早返回，恒定为基础费用）。
+    unreducible: !!c.unreducible,
     followup: c.followup || null,
     target: needsTarget(effects),
   };

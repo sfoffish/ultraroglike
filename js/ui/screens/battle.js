@@ -69,10 +69,12 @@ function assistExtraPanel(app, b) {
         { class: 'warhead-modes' },
         ...modes.map((mode) => {
           const check = b.canSetWarhead?.(mode.id) || { ok: false, reason: '当前无法切换' };
+          const active = b.warheadMode === mode.id;
           return h(
             'button',
             {
-              class: `btn small ${b.warheadMode === mode.id ? 'gold' : ''}`,
+              class: `btn small ${active ? 'gold active' : ''}`,
+              'aria-pressed': active ? 'true' : 'false',
               disabled: app.busy || !check.ok,
               title: check.ok ? `消耗 ${cost} 能量，切换为「${mode.short || mode.name}」` : check.reason,
               onclick: (ev) => {
@@ -297,7 +299,7 @@ function assistExtraPanel(app, b) {
       state = `本回合${b.kaitoDash1AssistTurn === b.playerTurns ? '已' : '待'}触发`;
       rule = '两种模式共用每回合一次';
     } else if (isMothership) {
-      mode = b.dashMothershipForm === 'attack' ? '攻击模式' : '默认模式';
+      mode = b.dashMothershipForm === 'attack' ? '攻击模式' : '普通模式';
       state = `本回合${b.kaitoCarrierAssistTurn === b.playerTurns ? '已' : '待'}触发`;
       rule = '两种模式共用每回合一次';
     } else if (id === 'dash_bird3_assist') {
@@ -772,7 +774,8 @@ export function battleScreen(app) {
     { class: 'endturn-wrap' },
     h('button', { class: 'endturn', disabled: !canEnd, onclick: () => app.endTurn() }, '结束回合', h('small', {}, '空格')),
     h('button', {
-      class: 'btn ghost log-toggle',
+      class: `btn ghost log-toggle${app.mobileLog ? ' active' : ''}`,
+      'aria-pressed': app.mobileLog ? 'true' : 'false',
       onclick: () => {
         app.mobileLog = !app.mobileLog;
         app.render();

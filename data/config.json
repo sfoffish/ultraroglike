@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "title": "光之羁绊",
+  "title": "光之羁绊：同行",
   "subtitle": "人类与光 · 文字爬塔",
   "tagline": "怪兽频发期到来了，凭借人类的力量保护这个世界！",
   "protagonists": [
@@ -568,8 +568,7 @@
       "ultraman": "梦比优斯奥特曼",
       "desc": "从光之国来的新人，在地球构筑了宝贵的羁绊。",
       "enabled": false,
-      "locked": true,
-      "lockNote": "内容制作中",
+      "locked": false,
       "unlockCost": 600,
       "passives": [
         "excellent_rookie",
@@ -585,7 +584,12 @@
         320,
         480
       ],
-      "mechs": [],
+      "mechs": [
+        "gan_wing",
+        "gan_loader",
+        "gan_booster",
+        "gan_strike_phoenix"
+      ],
       "art": "assets/art/hibi_mirai.png",
       "banner": ""
     },
@@ -598,8 +602,7 @@
       "ultraman": "佐菲",
       "desc": "GUYS 日本分部的队长，总端着咖啡，只因与奥特曼的相见，战斗在第一线。",
       "enabled": false,
-      "locked": true,
-      "lockNote": "内容制作中",
+      "locked": false,
       "unlockCost": 600,
       "passives": [
         "someday",
@@ -615,7 +618,12 @@
         320,
         480
       ],
-      "mechs": [],
+      "mechs": [
+        "sakomizu_cross",
+        "sakomizu_phoenix",
+        "sakomizu_hyper_vtol",
+        "sakomizu_phoenix_nest"
+      ],
       "art": "assets/art/sakomizu_shingo.png",
       "banner": ""
     },
@@ -1374,7 +1382,7 @@
     },
     "king_miracle": {
       "name": "奥特之王的奇迹",
-      "desc": "自身回合结束时，敌方每 1 点护盾都转化为等量伤害。"
+      "desc": "每名敌人每场战斗首次护盾被清零时，记录被清零前的护盾值；该回合结束时，对该敌人造成等量伤害（光线、无视护盾的附加伤害，属于奥特之王的奇迹）。"
     },
     "seventh_brother": {
       "name": "第七位奥特兄弟",
@@ -2398,18 +2406,16 @@
         "laser",
         "missile",
         "hawk_alpha_beam",
-        "hawk_emerium",
-        "hawk_windom",
-        "hawk_windom"
+        "hawk_emerium"
       ],
       "special": [
         "hawk_emerium"
       ],
       "art": "assets/art/hawk3.png",
       "assist": {
-        "id": "windom",
-        "name": "乌英达姆",
-        "desc": "卡组获得两张「乌英达姆电击」（1 费：单体 12 火力伤害，25% 麻痹 1 回合）。"
+        "id": "ground_tank_energy_support",
+        "name": "地底战车能源支援",
+        "desc": "卡组获得一张「艾梅利姆能量供给」（1 费：为自身赋予 6 层能源）。"
       }
     },
     {
@@ -2806,7 +2812,8 @@
         "id": "mat_rocket",
         "name": "火箭炮支援",
         "desc": "回合结束时，对炙蚀层数最高的敌人造成 4 点火力伤害；没有炙蚀目标则不触发。"
-      }
+      },
+      "art": "assets/art/mat_jiro.png"
     },
     {
       "id": "mat_airo1",
@@ -2836,7 +2843,8 @@
         "id": "mat_tank_cover",
         "name": "MAT战车掩护",
         "desc": "每回合首次使用防御卡后，下一张多段攻击卡的连射命中衰减降低 15 个百分点。"
-      }
+      },
+      "art": "assets/art/mat_airo1.png"
     },
     {
       "id": "mat_airo_space",
@@ -2884,7 +2892,8 @@
             "short": "电击弹"
           }
         ]
-      }
+      },
+      "art": "assets/art/mat_airo_space.png"
     },
     {
       "id": "mat_airo2",
@@ -2914,7 +2923,8 @@
         "id": "mat_jeep",
         "name": "MAT吉普陆战援护",
         "desc": "同一回合内，光线与火力攻击均命中同一敌人时，给予目标 2 层装甲破损，自身获得 1 层锐视；每个目标每回合限一次。"
-      }
+      },
+      "art": "assets/art/mat_airo2.png"
     },
     {
       "id": "tac_fighter",
@@ -2944,7 +2954,8 @@
         "id": "tac_oil_truck",
         "name": "面包师傅驾驶的油罐车",
         "desc": "每场战斗首次因敌方攻击使耐久降至 50% 以下时，对敌方全体造成 10 点火力伤害，并施加 2 层炙蚀。"
-      }
+      },
+      "art": "assets/art/tac_fighter.png"
     },
     {
       "id": "tac_airo",
@@ -2974,7 +2985,8 @@
         "id": "tac_panther",
         "name": "黑豹号支援",
         "desc": "每回合首次攻击拥有至少 2 层装甲破损的敌人时，追加 6 点物理伤害。"
-      }
+      },
+      "art": "assets/art/tac_airo.png"
     },
     {
       "id": "tac_space",
@@ -3004,7 +3016,8 @@
         "id": "tac_platypus",
         "name": "鸭嘴兽装载机支援",
         "desc": "多段攻击卡全部攻击段命中时，获得 2 层炮火，每回合最多触发 2 次。"
-      }
+      },
+      "art": "assets/art/tac_space.png"
     },
     {
       "id": "tac_eagle",
@@ -3034,7 +3047,8 @@
         "id": "tac_silver_shark",
         "name": "银鲨炮架设",
         "desc": "每累计命中 6 次，追加 12 点光线伤害；计数可跨回合保留，每回合最多发射一次，发射后扣除 6 次计数，协战自身不计入充能。"
-      }
+      },
+      "art": "assets/art/tac_eagle.png"
     },
     {
       "id": "zat_andromeda",
@@ -3064,7 +3078,8 @@
         "id": "zat_dragon",
         "name": "飞龙直升机武器运输",
         "desc": "每次燃油耗尽时，从弃牌堆随机回收 1 张火力攻击卡至手牌。"
-      }
+      },
+      "art": "assets/art/zat_andromeda.png"
     },
     {
       "id": "zat_tsubame",
@@ -3094,7 +3109,8 @@
         "id": "zat_patrol",
         "name": "兔熊巡逻车突击",
         "desc": "每回合首次攻击未命中时，对该目标追加 8 点物理伤害。"
-      }
+      },
+      "art": "assets/art/zat_tsubame.png"
     },
     {
       "id": "zat_condor",
@@ -3124,7 +3140,8 @@
         "id": "zat_wolf777",
         "name": "野狼777放电牵制",
         "desc": "每回合首次对敌人施加炙蚀时，额外施加 1 层炙蚀，并有 25% 概率使目标麻痹 1 回合。"
-      }
+      },
+      "art": "assets/art/zat_condor.png"
     },
     {
       "id": "zat_whale",
@@ -3155,7 +3172,8 @@
         "id": "zat_chem_lab",
         "name": "内置化学分析室",
         "desc": "每回合首次攻击拥有至少两种减益状态的敌人后，从抽牌堆随机抽取 1 张技能卡，并使该卡本回合费用降低 1 点。"
-      }
+      },
+      "art": "assets/art/zat_whale.png"
     },
     {
       "id": "mac_f106",
@@ -3185,7 +3203,8 @@
         "id": "mac_sortie",
         "name": "多机出动",
         "desc": "每场战斗第 2 回合开始时，对敌方全体造成 4 点羁绊伤害，每招募两位羁绊额外增加 1 点伤害，最多额外增加 3 点。"
-      }
+      },
+      "art": "assets/art/mac_f106.png"
     },
     {
       "id": "mac_3",
@@ -3215,7 +3234,8 @@
         "id": "mac_mole",
         "name": "MAC鼹鼠号奔赴地下",
         "desc": "每回合首次因敌方攻击单次损失至少 10 点耐久时，下回合开始获得 1 张临时防御机动，该卡使用后消耗。"
-      }
+      },
+      "art": "assets/art/mac_3.png"
     },
     {
       "id": "mac_2",
@@ -3253,7 +3273,8 @@
         "id": "mac_cross",
         "name": "α号与β号交叉掩护",
         "desc": "每回合首次使用群体攻击卡时，每命中一名不同敌人获得 4 点护盾，最多获得 12 点。"
-      }
+      },
+      "art": "assets/art/mac_2.png"
     },
     {
       "id": "mac_1",
@@ -3285,7 +3306,8 @@
         "id": "mac_shark",
         "name": "MAC鲨鱼号潜入海底",
         "desc": "每回合结束时，获得相当于敌方剩余护盾总量 30% 的护盾，最多获得 15 点。在凤源「奥特之王的奇迹」结算前记录敌方护盾数值。"
-      }
+      },
+      "art": "assets/art/mac_1.png"
     },
     {
       "id": "ugm_space7",
@@ -3322,15 +3344,15 @@
       "assist": {
         "id": "ugm_space_support",
         "name": "UGM的声援",
-        "desc": "每场战斗首次耐久降至 65% 和 30% 以下时，各获得 1 层力量，并随机移除手牌、抽牌堆或弃牌堆中的 1 张外溢阿米巴。"
+        "desc": "每场战斗首次耐久降至 65% 和 30% 以下时，各获得 3 层力量、3 层能源、3 层炮火、3 层加速，并随机移除手牌、抽牌堆或弃牌堆中的 1 张外溢阿米巴。"
       },
       "erosion": {
         "name": "阿米巴侵蚀",
-        "desc": "每回合结束时失去 4% 最大耐久（无视护盾），并将 1 张外溢阿米巴加入弃牌堆；回合结束时每张仍在手牌中的外溢阿米巴使自身失去 3 点耐久，随后正常进入弃牌堆。",
+        "desc": "每回合结束时将 1 张外溢阿米巴加入弃牌堆；回合结束时每张仍在手牌中的外溢阿米巴使自身失去 3 点耐久，随后正常进入弃牌堆。",
         "card": "amoeba_overflow",
-        "hpPct": 4,
         "handPenalty": 3
-      }
+      },
+      "art": "assets/art/ugm_space7.png"
     },
     {
       "id": "ugm_sky",
@@ -3361,7 +3383,8 @@
         "id": "ugm_father_voice",
         "name": "响彻太空的奥特之父之声",
         "desc": "每场战斗首次受到眩晕、冰冻或麻痹时，获得 1 层力量与 1 层能源（不解除异常状态）。"
-      }
+      },
+      "art": "assets/art/ugm_sky.png"
     },
     {
       "id": "ugm_silver_eagle",
@@ -3403,7 +3426,8 @@
         "name": "大和阵型编排（分离）",
         "desc": "每回合首次通过技能卡施加装甲破损时，额外施加 1 层装甲破损。"
       },
-      "splitNote": "分离机动与合体机动相互替换；银鹰联合射击与α号折刀飞行相互替换；战术机动与β号诱敌机动相互替换。同步替换手牌、抽牌堆及弃牌堆中的对应卡牌，不额外生成卡牌。分离与合体不恢复耐久、能量、燃油，不重置协战触发次数；两种形态共享每回合一次的协战触发次数。战斗结束后保留当前形态，下场战斗以保留形态进入战斗。首次获得银色雄鹰时默认为合体状态。同时只允许存在一个诱敌标记，重新标记时覆盖旧标记；诱敌标记在被消耗、目标死亡、重新合体或战斗结束时移除。"
+      "splitNote": "分离机动与合体机动相互替换；银鹰联合射击与α号折刀飞行相互替换；战术机动与β号诱敌机动相互替换。同步替换手牌、抽牌堆及弃牌堆中的对应卡牌，不额外生成卡牌。分离与合体不恢复耐久、能量、燃油，不重置协战触发次数；两种形态共享每回合一次的协战触发次数。战斗结束后保留当前形态，下场战斗以保留形态进入战斗。首次获得银色雄鹰时默认为合体状态。同时只允许存在一个诱敌标记，重新标记时覆盖旧标记；诱敌标记在被消耗、目标死亡、重新合体或战斗结束时移除。",
+      "art": "assets/art/ugm_silver_eagle.png"
     },
     {
       "id": "ugm_mothership",
@@ -3435,7 +3459,8 @@
         "name": "空中战机搭乘",
         "desc": "手牌上限 +2，不增加每回合抽牌数量。",
         "handLimitBonus": 2
-      }
+      },
+      "art": "assets/art/ugm_mothership.png"
     },
     {
       "id": "xig_swordfish",
@@ -3466,7 +3491,8 @@
         "id": "xig_swordfish_support",
         "name": "箭鱼队支援",
         "desc": "每场战斗首次使用火力攻击卡命中敌人时，对目标额外施加 2 层炙蚀，仅结算一次。"
-      }
+      },
+      "art": "assets/art/xig_swordfish.png"
     },
     {
       "id": "xig_phoenix",
@@ -3497,7 +3523,8 @@
         "id": "xig_geo_hack",
         "name": "吉欧基地数据侵入",
         "desc": "每场战斗首次攻击拥有护盾的敌人时，在攻击伤害结算前额外削减目标 8 点护盾（最低削减至 0 点，不产生溢出伤害）。"
-      }
+      },
+      "art": "assets/art/xig_phoenix.png"
     },
     {
       "id": "xig_adventure",
@@ -3528,7 +3555,8 @@
         "id": "xig_adventure",
         "name": "穿越时空的思念",
         "desc": "变身时，将人类机体阶段最后使用的一张非消耗攻击卡的复制加入奥特曼手牌；复制卡具有消耗属性，仅在本场战斗内存在，每场战斗仅触发一次。"
-      }
+      },
+      "art": "assets/art/xig_adventure.png"
     },
     {
       "id": "xig_fighter_ex",
@@ -3560,7 +3588,8 @@
         "id": "xig_pal_ai",
         "name": "人工智能帕尔",
         "desc": "每回合首次使用技能卡后，下一张攻击卡的多段攻击命中率衰减降低 10 个百分点；该攻击卡结算后效果移除，回合结束清除未使用的效果。"
-      }
+      },
+      "art": "assets/art/xig_fighter_ex.png"
     },
     {
       "id": "chester_assault",
@@ -3592,7 +3621,8 @@
         "id": "chester_meta_field",
         "name": "突入美塔领域",
         "desc": "每回合首次攻击命中异生兽时，额外造成 5 点火力伤害（每回合最多触发一次；追加伤害不递归触发协战）。"
-      }
+      },
+      "art": "assets/art/chester_assault.png"
     },
     {
       "id": "chester_combine",
@@ -3624,7 +3654,8 @@
         "id": "chester_memory_clear",
         "name": "记忆警察影响消除",
         "desc": "每回合开始时，随机清除自身一种不良状态的全部层数或剩余持续回合（包括眩晕、冰冻、麻痹、石化等硬控，在硬控行动限制判定前结算）；没有不良状态时不触发。"
-      }
+      },
+      "art": "assets/art/chester_combine.png"
     },
     {
       "id": "chester_mega_cannon",
@@ -3656,7 +3687,8 @@
         "id": "chester_precog",
         "name": "预知者战术指导",
         "desc": "每回合抽牌结束后，随机选择手牌中一张当前费用不低于 2 的攻击卡，使其本回合费用降低 1 点；减费效果仅持续至本回合结束。"
-      }
+      },
+      "art": "assets/art/chester_mega_cannon.png"
     },
     {
       "id": "chester_hyper_strike",
@@ -3725,7 +3757,8 @@
         "id": "chester_cheer",
         "name": "加油！",
         "desc": "机体剩余燃油为 1 时，攻击卡造成的伤害提高 20%；在机体阶段取得战斗胜利时，恢复奈克瑟斯 3% 最大耐久。"
-      }
+      },
+      "art": "assets/art/chester_hyper_strike.png"
     },
     {
       "id": "dash_bird3",
@@ -3756,7 +3789,8 @@
         "id": "dash_bird3_assist",
         "name": "莱萨枪电击",
         "desc": "每场战斗首次使用攻击卡命中敌人时，有 20% 概率使目标麻痹 1 回合。"
-      }
+      },
+      "art": "assets/art/dash_bird3.png"
     },
     {
       "id": "dash_bird2",
@@ -3787,7 +3821,8 @@
         "id": "dash_bird2_assist",
         "name": "德林杰枪援护射击",
         "desc": "每回合首次使用攻击卡命中敌人时，追加 3 点火力伤害。"
-      }
+      },
+      "art": "assets/art/dash_bird2.png"
     },
     {
       "id": "dash_bird1",
@@ -3836,7 +3871,8 @@
       },
       "altModeName": "近战模式",
       "modeSwitchCard": "dash_melee_switch",
-      "modeNote": "首次获得时默认为默认模式。打出「切换近战模式」后进入近战模式，同步替换手牌、抽牌堆、弃牌堆中的「能量波爆击」为「切割光线翼片」；不恢复耐久、能量、燃油，不重置协战触发次数，战斗结束后保留当前模式。"
+      "modeNote": "首次获得时默认为默认模式。打出「切换近战模式」后进入近战模式，同步替换手牌、抽牌堆、弃牌堆中的「能量波爆击」为「切割光线翼片」；不恢复耐久、能量、燃油，不重置协战触发次数，战斗结束后保留当前模式。",
+      "art": "assets/art/dash_bird1.png"
     },
     {
       "id": "dash_mothership",
@@ -3847,7 +3883,7 @@
       "draw": 5,
       "fuelBase": 4,
       "glyph": "母",
-      "desc": "DASH队的空中指挥母舰，可在默认模式与攻击模式间切换，由DASH阿尔法三栖作战支援提供护盾。",
+      "desc": "DASH队的空中指挥母舰，可在普通模式与攻击模式间切换；普通模式由DASH阿尔法海陆支援提供护盾，攻击模式由DASH阿尔法空中支援提供光线追击。",
       "deck": [
         "vulcan",
         "vulcan",
@@ -3870,22 +3906,353 @@
           "id": "dash_final_laser",
           "from": "dash_ragnarok_missile",
           "tag": "攻击模式",
-          "note": "打出「切换攻击模式」后，手牌、抽牌堆、弃牌堆中的「空对空诸神黄昏导弹」全部替换为「最终极限激光炮」；模式跨战斗保留。"
+          "note": "打出「切换攻击模式」后，手牌、抽牌堆、弃牌堆中的「空对空诸神黄昏导弹」全部替换为「最终极限激光炮」；攻击模式下该卡变为「恢复普通模式」，打出后切回普通模式并还原卡牌与协战。模式跨战斗保留。"
         }
       ],
       "assist": {
         "id": "dash_mothership_assist",
-        "name": "DASH阿尔法三栖作战支援",
-        "desc": "默认模式：每回合首次使用技能卡后，获得 3 点护盾。两种模式共用每回合一次的协战触发次数。"
+        "name": "DASH阿尔法海陆支援",
+        "desc": "每回合首次使用战术卡时，获得 3 点护盾。战术卡：不造成伤害也不施加护盾的卡。两种模式共用每回合一次的协战触发次数。"
       },
       "assistAlt": {
         "id": "dash_mothership_assist_attack",
-        "name": "DASH阿尔法三栖作战支援",
-        "desc": "攻击模式：每回合首次使用光线攻击命中敌人时，获得 3 点护盾。两种模式共用每回合一次的协战触发次数。"
+        "name": "DASH阿尔法空中支援",
+        "desc": "每回合首次用光线攻击命中敌人时，对其造成 3 点伤害。两种模式共用每回合一次的协战触发次数。"
       },
       "altModeName": "攻击模式",
       "modeSwitchCard": "dash_attack_switch",
-      "modeNote": "首次获得时默认为默认模式。打出「切换攻击模式」后进入攻击模式，同步替换手牌、抽牌堆、弃牌堆中的「空对空诸神黄昏导弹」为「最终极限激光炮」；不恢复耐久、能量、燃油，不重置协战触发次数，战斗结束后保留当前模式。"
+      "modeNote": "首次获得时为普通模式。普通模式下打出「切换攻击模式」进入攻击模式，攻击模式下该卡变为「恢复普通模式」，打出后切回普通模式；切换会同步替换手牌、抽牌堆、弃牌堆中的「空对空诸神黄昏导弹」与「最终极限激光炮」，并切换对应协战。不恢复耐久、能量、燃油，不重置协战触发次数；模式跨战斗保留。",
+      "art": "assets/art/dash_mothership.png"
+    },
+    {
+      "id": "gan_wing",
+      "name": "雁-飞翼号",
+      "tier": 1,
+      "maxHp": 135,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "翼",
+      "desc": "雁系列的首机，由米克拉斯协战；以速射机炮和流星技术·斯卑修姆弹头导弹作战。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "rapid_fire_cannon",
+        "miclas_brute",
+        "meteor_unlock",
+        "laser"
+      ],
+      "special": [
+        "rapid_fire_cannon",
+        "meteor_unlock",
+        "meteor_spacium_missile"
+      ],
+      "assist": {
+        "id": "gan_miclas",
+        "name": "米克拉斯",
+        "desc": "机组卡组额外添加一张「米克拉斯蛮力」（1 费：造成 12 点物理伤害，并获得 1 层力量）。"
+      },
+      "meteor": {
+        "unlock": "meteor_unlock",
+        "replace": [
+          "rapid_fire_cannon"
+        ],
+        "cards": [
+          "meteor_spacium_missile"
+        ]
+      },
+      "art": "assets/art/gan_wing.png"
+    },
+    {
+      "id": "gan_loader",
+      "name": "雁-装载号",
+      "tier": 2,
+      "maxHp": 155,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "装",
+      "desc": "雁系列的装载机，由艾雷米克拉斯协战；以脉冲射线和流星技术·布灵格扇作战。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "pulse_ray",
+        "miclas_brute_shock",
+        "meteor_unlock",
+        "laser"
+      ],
+      "special": [
+        "pulse_ray",
+        "meteor_unlock",
+        "meteor_blinger_fan"
+      ],
+      "assist": {
+        "id": "gan_elekimiclas",
+        "name": "艾雷米克拉斯",
+        "desc": "机组卡组额外添加一张「米克拉斯蛮力电击」（2 费：对指定敌人造成 18 点物理伤害，并获得 1 层力量；25% 几率使目标麻痹 1 回合）。"
+      },
+      "meteor": {
+        "unlock": "meteor_unlock",
+        "replace": [
+          "pulse_ray"
+        ],
+        "cards": [
+          "meteor_blinger_fan"
+        ]
+      },
+      "art": "assets/art/gan_loader.png"
+    },
+    {
+      "id": "gan_booster",
+      "name": "雁-推进号",
+      "tier": 3,
+      "maxHp": 180,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "推",
+      "desc": "雁系列的推进机，由乌英达姆协战；以加特林引爆器和流星技术·螺旋防御墙作战。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "gatling_detonator",
+        "windom_beam",
+        "meteor_unlock",
+        "laser"
+      ],
+      "special": [
+        "gatling_detonator",
+        "meteor_unlock",
+        "meteor_spiral_wall"
+      ],
+      "assist": {
+        "id": "gan_windom",
+        "name": "乌英达姆",
+        "desc": "机组卡组额外添加一张「乌英达姆光束」（2 费：造成 16 点光线伤害，并获得 1 层能源）。"
+      },
+      "meteor": {
+        "unlock": "meteor_unlock",
+        "replace": [
+          "gatling_detonator"
+        ],
+        "cards": [
+          "meteor_spiral_wall"
+        ]
+      },
+      "art": "assets/art/gan_booster.png"
+    },
+    {
+      "id": "gan_strike_phoenix",
+      "name": "雁-强袭凤凰号",
+      "tier": 4,
+      "maxHp": 205,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "袭",
+      "desc": "雁系列的强袭凤凰号，由火焰乌英达姆协战；以英勇粉碎射线和流星技术·凤凰强袭作战。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "brave_crusher_ray",
+        "windom_flame",
+        "meteor_unlock"
+      ],
+      "special": [
+        "brave_crusher_ray",
+        "phoenix_strike",
+        "meteor_unlock"
+      ],
+      "assist": {
+        "id": "gan_fire_windom",
+        "name": "火焰乌英达姆",
+        "desc": "机组卡组额外添加一张「乌英达姆火焰放射」（2 费：对所有敌人造成 12 点火力伤害，并给予 2 层炙蚀）。"
+      },
+      "meteor": {
+        "unlock": "meteor_unlock",
+        "replace": [
+          "brave_crusher_ray"
+        ],
+        "cards": [
+          "phoenix_strike"
+        ]
+      },
+      "art": "assets/art/gan_strike_phoenix.png"
+    },
+    {
+      "id": "sakomizu_cross",
+      "name": "十字号",
+      "tier": 1,
+      "maxHp": 120,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "十",
+      "desc": "GUYS 的十字号，由防卫军战斗机群协战；以斯卑修姆弹头弹齐射作战。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "spacium_warhead_volley",
+        "spacium_warhead_volley"
+      ],
+      "special": [
+        "spacium_warhead_volley"
+      ],
+      "assist": {
+        "id": "defense_fighter_group",
+        "name": "防卫军战斗机群",
+        "desc": "每回合首次使用攻击卡命中敌人时，追加 3 点火力伤害。"
+      },
+      "art": "assets/art/sakomizu_cross.png"
+    },
+    {
+      "id": "sakomizu_phoenix",
+      "name": "凤凰号",
+      "tier": 2,
+      "maxHp": 140,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 3,
+      "glyph": "凤",
+      "desc": "GUYS 的凤凰号，凤凰的涂装强化机体；拥有两次流星技术解禁机会。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "twin_rapid_cannon",
+        "meteor_unlock",
+        "meteor_rearm"
+      ],
+      "special": [
+        "twin_rapid_cannon",
+        "meteor_unlock",
+        "meteor_rearm",
+        "meteor_blinger_fan",
+        "meteor_spacium_missile"
+      ],
+      "assist": {
+        "id": "phoenix_paint",
+        "name": "凤凰的涂装",
+        "desc": "每回合首次受到攻击时，获得 3 点护盾。"
+      },
+      "meteor": {
+        "unlock": "meteor_unlock",
+        "rearm": "meteor_rearm",
+        "replace": [
+          "twin_rapid_cannon"
+        ],
+        "cards": [
+          "meteor_blinger_fan",
+          "meteor_spacium_missile"
+        ]
+      },
+      "art": "assets/art/sakomizu_phoenix.png"
+    },
+    {
+      "id": "sakomizu_hyper_vtol",
+      "name": "超光速喷气威托",
+      "tier": 3,
+      "maxHp": 160,
+      "energy": 3,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "超",
+      "desc": "搭载超光速移动装置的超光速喷气威托，以火花8号掩护作战。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "spark8_cover",
+        "spark8_cover"
+      ],
+      "special": [
+        "spark8_cover"
+      ],
+      "assist": {
+        "id": "superluminal_device",
+        "name": "超光速移动装置",
+        "desc": "每回合首次受到攻击时，获得 1 层加速。"
+      },
+      "art": "assets/art/sakomizu_hyper_vtol.png"
+    },
+    {
+      "id": "sakomizu_phoenix_nest",
+      "name": "凤凰巢",
+      "tier": 4,
+      "maxHp": 180,
+      "energy": 4,
+      "draw": 5,
+      "fuelBase": 4,
+      "glyph": "巢",
+      "desc": "GUYS 的凤凰巢，由新流星技术·次元溶解器协战；以凤凰加农炮和流星技术·凤凰奇迹作战。",
+      "deck": [
+        "vulcan",
+        "vulcan",
+        "evade",
+        "evade",
+        "laser",
+        "laser",
+        "missile",
+        "missile",
+        "phoenix_cannon",
+        "meteor_unlock"
+      ],
+      "special": [
+        "phoenix_cannon",
+        "meteor_unlock",
+        "meteor_phoenix_miracle"
+      ],
+      "assist": {
+        "id": "meteor_dimension_dissolver",
+        "name": "新流星技术·次元溶解器",
+        "desc": "每场战斗首次使用光线攻击命中敌人时，额外造成 8 点光线伤害。"
+      },
+      "meteor": {
+        "unlock": "meteor_unlock",
+        "replace": [
+          "phoenix_cannon"
+        ],
+        "cards": [
+          "meteor_phoenix_miracle"
+        ]
+      },
+      "art": "assets/art/sakomizu_phoenix_nest.png"
     }
   ],
   "mechCosts": [
@@ -4211,7 +4578,7 @@
   },
   "seven": {
     "name": "奥特赛文",
-    "hpMultiplier": 2,
+    "hpMultiplier": 1.8,
     "baseTurns": 4,
     "baseCrit": 20,
     "energy": 3,
@@ -4595,7 +4962,7 @@
       "color": "#c98a3e",
       "type": "debuff",
       "decay": true,
-      "desc": "速度 -1，持续 3 回合。"
+      "desc": "速度 -1，每回合结束减少 1 层（层数＝持续回合）。"
     },
     "stall": {
       "name": "凝滞",
@@ -4611,7 +4978,7 @@
       "color": "#e8d48a",
       "type": "buff",
       "decay": true,
-      "desc": "攻击无视防御，持续 1 回合。"
+      "desc": "光系角色（或带「光」词条的敌人）攻击无视防御，持续 1 回合。"
     },
     "ammo": {
       "name": "弹药充足",
@@ -4742,14 +5109,13 @@
       "desc": "本回合攻击时会把矛头转向同伴，1 回合。"
     },
     "ultimate_ray_charge": {
-      "name": "终极射线充能",
-      "glyph": "充",
+      "name": "光能",
+      "glyph": "光",
       "color": "#e8d48a",
       "type": "buff",
       "decay": false,
-      "maxStacks": 1,
       "clearOnTransform": true,
-      "desc": "终极射线射击的基础伤害提高至 55，使用后消耗；不可叠加、跨回合保留、不跨战斗、变身时清除。"
+      "desc": "每有一层，奥特曼出现时持续回合 +1；拥有光能时，终极射线射击的基础伤害提高至 55，使用后清除光能；不跨战斗保留。"
     }
   },
   "map": {

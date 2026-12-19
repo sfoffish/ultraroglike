@@ -23,14 +23,14 @@
           "intent": "attack",
           "damage": 8,
           "target": "self",
-          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 55
         },
         {
           "id": "claw",
           "name": "巨爪",
           "intent": "attack",
-          "damage": 5,
+          "damage": 8,
           "times": 2,
           "weight": 30
         },
@@ -65,7 +65,7 @@
           "id": "dive",
           "name": "音速突袭",
           "intent": "attack",
-          "damage": 3,
+          "damage": 4,
           "times": 3,
           "weight": 55
         },
@@ -153,7 +153,7 @@
           "intent": "attack",
           "damage": 9,
           "target": "self",
-          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 50
         },
         {
@@ -252,7 +252,7 @@
           "id": "quake",
           "name": "地鸣",
           "intent": "attack",
-          "damage": 6,
+          "damage": 10,
           "times": 2,
           "weight": 30
         }
@@ -283,14 +283,14 @@
           "intent": "attack",
           "damage": 13,
           "target": "self",
-          "statuses": [{ "status": "firepower", "amount": 2 }],
+          "statuses": [{ "status": "firepower", "amount": 2 }, {"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 35
         },
         {
           "id": "claw",
           "name": "巨爪",
           "intent": "attack",
-          "damage": 7,
+          "damage": 11,
           "times": 2,
           "weight": 30
         },
@@ -334,6 +334,7 @@
           "name": "炎狱",
           "intent": "attack",
           "damage": 10,
+          "statuses": [{"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 45
         },
         {
@@ -426,7 +427,7 @@
           "id": "tentacle",
           "name": "鬼剑",
           "intent": "attack",
-          "damage": 6,
+          "damage": 7,
           "times": 2,
           "weight": 40
         },
@@ -469,7 +470,7 @@
           "id": "dark_fist",
           "name": "暗黑拳",
           "intent": "attack",
-          "damage": 7,
+          "damage": 10,
           "times": 2,
           "weight": 35
         },
@@ -506,6 +507,7 @@
           "name": "炎狱",
           "intent": "attack",
           "damage": 12,
+          "statuses": [{"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 30
         },
         {
@@ -558,7 +560,7 @@
           "id": "dive",
           "name": "俯冲",
           "intent": "attack",
-          "damage": 4,
+          "damage": 3,
           "times": 4,
           "weight": 50
         },
@@ -601,7 +603,7 @@
           "id": "tentacle",
           "name": "藤蔓抽打",
           "intent": "attack",
-          "damage": 7,
+          "damage": 8,
           "times": 2,
           "weight": 45
         },
@@ -647,7 +649,7 @@
           "intent": "attack",
           "damage": 13,
           "target": "self",
-          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 40
         },
         {
@@ -773,7 +775,7 @@
           "id": "tail",
           "name": "尾锤",
           "intent": "attack",
-          "damage": 7,
+          "damage": 10,
           "times": 2,
           "weight": 35
         },
@@ -814,7 +816,7 @@
           "id": "horn",
           "name": "角撞",
           "intent": "attack",
-          "damage": 9,
+          "damage": 10,
           "times": 2,
           "weight": 35
         },
@@ -849,7 +851,7 @@
           "id": "claw",
           "name": "暗黑爪击",
           "intent": "attack",
-          "damage": 8,
+          "damage": 9,
           "times": 2,
           "weight": 45
         },
@@ -937,7 +939,7 @@
           "id": "whip",
           "name": "黑暗光鞭",
           "intent": "attack",
-          "damage": 9,
+          "damage": 14,
           "times": 2,
           "weight": 40
         },
@@ -987,7 +989,7 @@
           "id": "rush",
           "name": "疾风连击",
           "intent": "attack",
-          "damage": 7,
+          "damage": 5,
           "times": 3,
           "weight": 40
         },
@@ -1093,7 +1095,7 @@
           "id": "tentacle",
           "name": "魔性触手",
           "intent": "attack",
-          "damage": 9,
+          "damage": 11,
           "times": 3,
           "weight": 28
         },
@@ -1246,7 +1248,7 @@
           "id": "wing",
           "name": "翼击",
           "intent": "attack",
-          "damage": 15,
+          "damage": 11,
           "times": 2,
           "weight": 45
         },
@@ -1397,7 +1399,7 @@
           "id": "gun",
           "name": "连装机枪",
           "intent": "attack",
-          "damage": 6,
+          "damage": 10,
           "times": 3,
           "weight": 40
         },
@@ -1459,7 +1461,7 @@
           "id": "fist",
           "name": "重拳",
           "intent": "attack",
-          "damage": 10,
+          "damage": 12,
           "times": 2,
           "weight": 35
         },
@@ -1503,7 +1505,7 @@
           "id": "claw",
           "name": "巨爪",
           "intent": "attack",
-          "damage": 14,
+          "damage": 11,
           "times": 2,
           "weight": 40
         },
@@ -1617,7 +1619,7 @@
           "id": "horn",
           "name": "双角冲撞",
           "intent": "attack",
-          "damage": 7,
+          "damage": 8,
           "times": 2,
           "weight": 35
         },
@@ -1655,7 +1657,7 @@
           "intent": "attack",
           "damage": 8,
           "target": "self",
-          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 40
         },
         {
@@ -1697,7 +1699,7 @@
           "id": "hypha_whip",
           "name": "菌丝鞭打",
           "intent": "attack",
-          "damage": 5,
+          "damage": 6,
           "times": 2,
           "weight": 45
         },
@@ -1740,14 +1742,14 @@
           "intent": "attack",
           "damage": 14,
           "target": "self",
-          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 40
         },
         {
           "id": "bite",
           "name": "咬击",
           "intent": "attack",
-          "damage": 9,
+          "damage": 11,
           "times": 2,
           "weight": 30
         },
@@ -1790,7 +1792,7 @@
           "id": "combo",
           "name": "三连击",
           "intent": "attack",
-          "damage": 6,
+          "damage": 5,
           "times": 3,
           "weight": 35
         },
@@ -1840,7 +1842,7 @@
           "id": "ray",
           "name": "破坏光线",
           "intent": "attack",
-          "damage": 10,
+          "damage": 9,
           "times": 2,
           "weight": 35
         },
@@ -1880,7 +1882,7 @@
           "damage": 12,
           "times": 2,
           "target": "self",
-          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 40
         },
         {
@@ -1888,6 +1890,7 @@
           "name": "爆炎弹",
           "intent": "attack",
           "damage": 19,
+          "statuses": [{"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 30
         },
         {
@@ -1982,7 +1985,7 @@
           "id": "dash",
           "name": "突进",
           "intent": "attack",
-          "damage": 7,
+          "damage": 8,
           "times": 2,
           "weight": 35
         },
@@ -2069,7 +2072,7 @@
           "id": "tail",
           "name": "尾鞭",
           "intent": "attack",
-          "damage": 8,
+          "damage": 10,
           "times": 2,
           "weight": 35
         },
@@ -2108,7 +2111,7 @@
           "intent": "attack_debuff",
           "damage": 16,
           "status": "poison",
-          "amount": 3,
+          "amount": 5,
           "weight": 35
         },
         {
@@ -2183,7 +2186,7 @@
           "id": "punch",
           "name": "机械拳",
           "intent": "attack",
-          "damage": 7,
+          "damage": 8,
           "times": 2,
           "weight": 35
         },
@@ -2263,10 +2266,10 @@
           "id": "twin_flame",
           "name": "双头火焰",
           "intent": "attack",
-          "damage": 9,
+          "damage": 10,
           "times": 2,
           "target": "self",
-          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 40
         },
         {
@@ -2407,7 +2410,7 @@
           "intent": "attack",
           "damage": 12,
           "target": "self",
-          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 35
         },
         {
@@ -2493,7 +2496,7 @@
           "id": "tide",
           "name": "海啸",
           "intent": "attack",
-          "damage": 7,
+          "damage": 8,
           "times": 2,
           "weight": 35
         },
@@ -2538,7 +2541,7 @@
           "id": "pounce",
           "name": "扑击",
           "intent": "attack",
-          "damage": 8,
+          "damage": 9,
           "times": 2,
           "weight": 35
         },
@@ -2581,7 +2584,7 @@
           "id": "horn",
           "name": "角击",
           "intent": "attack",
-          "damage": 14,
+          "damage": 12,
           "times": 2,
           "weight": 40
         },
@@ -2619,7 +2622,7 @@
           "id": "horn",
           "name": "角突",
           "intent": "attack",
-          "damage": 13,
+          "damage": 12,
           "times": 2,
           "weight": 40
         },
@@ -2629,7 +2632,7 @@
           "intent": "attack",
           "damage": 19,
           "target": "self",
-          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 35
         },
         {
@@ -2720,7 +2723,7 @@
           "id": "combo",
           "name": "连击",
           "intent": "attack",
-          "damage": 8,
+          "damage": 10,
           "times": 2,
           "weight": 35
         },
@@ -2749,7 +2752,7 @@
       "tags": [
         "宇宙"
       ],
-      "desc": "从宇宙来的火焰兽，身上的触手专门用来抓那些想跑的人。",
+      "desc": "宇宙射线与飞蛾结合生成的超兽，被打穿了胸膛也不会死。",
       "moves": [
         {
           "id": "flame",
@@ -2757,7 +2760,7 @@
           "intent": "attack",
           "damage": 13,
           "target": "self",
-          "statuses": [{ "status": "firepower", "amount": 1 }],
+          "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 40
         },
         {
@@ -2811,6 +2814,7 @@
           "name": "火焰弹",
           "intent": "attack",
           "damage": 15,
+          "statuses": [{"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 35
         },
         {
@@ -2859,11 +2863,21 @@
           "weight": 25
         },
         {
-          "id": "tentacle",
-          "name": "触手",
+          "id": "capsule",
+          "name": "希波利特胶囊",
+          "intent": "attack_debuff",
+          "damage": 10,
+          "status": "petrify",
+          "amount": 1,
+          "weight": 25
+        },
+        {
+          "id": "flame",
+          "name": "火焰放射",
           "intent": "attack",
-          "damage": 8,
+          "damage": 12,
           "times": 2,
+          "statuses": [{"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 40
         }
       ],
@@ -2895,7 +2909,7 @@
           "intent": "attack",
           "damage": 24,
           "target": "self",
-          "statuses": [{ "status": "firepower", "amount": 2 }],
+          "statuses": [{ "status": "firepower", "amount": 2 }, {"status": "poison", "amount": 2, "target": "opponent"}],
           "weight": 22
         },
         {
@@ -2948,9 +2962,9 @@
       "desc": "在海王星用过去败给奥特兄弟的怪兽身上最优秀的部位拼合而成。它接连击败佐菲、奥特曼、赛文、杰克、艾斯，最后在地球败给泰罗。",
       "art": "assets/art/tyrant.png",
       "moves": [
-        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 10, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }], "weight": 35 },
+        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 10, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}], "weight": 35 },
         { "id": "horn", "name": "巨角冲撞", "intent": "attack", "damage": 14, "weight": 25 },
-        { "id": "sickle", "name": "触手连击", "intent": "attack", "damage": 6, "times": 2, "weight": 25 },
+        { "id": "sickle", "name": "触手连击", "intent": "attack", "damage": 8, "times": 2, "weight": 25 },
         { "id": "ice_mist", "name": "冰雾放射", "intent": "attack_debuff", "damage": 8, "status": "freeze", "amount": 1, "chance": 30, "weight": 18 },
         { "id": "rampage", "name": "暴走", "intent": "buff", "status": "strength", "amount": 2, "block": 8, "weight": 15, "maxUses": 1, "maxHpPct": 50 }
       ]
@@ -2988,7 +3002,7 @@
       "desc": "从大熊山火山里的古代怪兽蛋中孵化出的肉食性怪鸟。钻石硬度的巨喙能贯穿身体，四万度的高热火焰曾点燃佐菲的头。",
       "art": "assets/art/birdon.png",
       "moves": [
-        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 12, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }], "weight": 35 },
+        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 12, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}], "weight": 35 },
         { "id": "beak", "name": "巨喙", "intent": "attack", "damage": 10, "weight": 30 },
         { "id": "dive", "name": "俯冲", "intent": "attack", "damage": 15, "weight": 20 },
         { "id": "wing", "name": "羽搏", "intent": "attack", "damage": 7, "times": 2, "weight": 15 }
@@ -3027,8 +3041,8 @@
       "desc": "泰罗在地球上遇到的第一只怪兽。乔古里斯花的种子落地后会放出红气、夜间生出食人触手，根部长成新的阿斯托罗姆斯。",
       "art": "assets/art/astromons.png",
       "moves": [
-        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 12, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }], "weight": 35 },
-        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 7, "times": 2, "weight": 35 },
+        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 12, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}], "weight": 35 },
+        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 10, "times": 2, "weight": 35 },
         { "id": "power", "name": "巨力", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 },
         { "id": "harden", "name": "硬化", "intent": "defend", "block": 12, "weight": 10 }
       ]
@@ -3047,7 +3061,7 @@
       "desc": "住在巴尔基星海洋里的宇宙怪兽，被巴尔基星人当作尖兵带到地球。擅长水中战，用尖锐的鼻子撞沉油轮。",
       "art": "assets/art/samekujira.png",
       "moves": [
-        { "id": "fang", "name": "鲨齿", "intent": "attack", "damage": 8, "times": 2, "weight": 35 },
+        { "id": "fang", "name": "鲨齿", "intent": "attack", "damage": 10, "times": 2, "weight": 35 },
         { "id": "nose", "name": "鼻端冲撞", "intent": "attack", "damage": 14, "weight": 30 },
         { "id": "tide", "name": "海啸", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 20 },
         { "id": "dive", "name": "潜航", "intent": "defend", "block": 12, "weight": 15 }
@@ -3068,7 +3082,7 @@
       "art": "assets/art/alien_magma.png",
       "moves": [
         { "id": "ray", "name": "马格马光线", "intent": "attack", "damage": 10, "target": "self", "statuses": [{ "status": "energy", "amount": 1 }], "weight": 35 },
-        { "id": "saber", "name": "佩刀", "intent": "attack", "damage": 5, "times": 2, "weight": 35 },
+        { "id": "saber", "name": "佩刀", "intent": "attack", "damage": 7, "times": 2, "weight": 35 },
         { "id": "command", "name": "指挥", "intent": "buff", "status": "strength", "amount": 2, "weight": 15 },
         { "id": "blink", "name": "瞬移", "intent": "defend", "block": 12, "weight": 15 }
       ]
@@ -3087,10 +3101,10 @@
       "desc": "马格玛星人的部下，与布莱克基拉斯是孪生兄弟怪兽中的弟弟，实力与哥哥几乎相同，也是毁灭 L77 的凶手之一。",
       "art": "assets/art/red_giras.png",
       "moves": [
-        { "id": "flame", "name": "火焰", "intent": "attack", "damage": 6, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }], "weight": 35 },
+        { "id": "flame", "name": "火焰", "intent": "attack", "damage": 6, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}], "weight": 35 },
         { "id": "horn", "name": "角撞", "intent": "attack", "damage": 8, "weight": 30 },
         { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 },
-        { "id": "claw", "name": "利爪", "intent": "attack", "damage": 4, "times": 2, "weight": 15 }
+        { "id": "claw", "name": "利爪", "intent": "attack", "damage": 6, "times": 2, "weight": 15 }
       ]
     },
     {
@@ -3108,7 +3122,7 @@
       "art": "assets/art/black_giras.png",
       "moves": [
         { "id": "cold", "name": "冷气", "intent": "attack_debuff", "damage": 6, "status": "weak", "amount": 2, "weight": 30 },
-        { "id": "claw", "name": "利爪", "intent": "attack", "damage": 4, "times": 2, "weight": 35 },
+        { "id": "claw", "name": "利爪", "intent": "attack", "damage": 6, "times": 2, "weight": 35 },
         { "id": "harden", "name": "硬化", "intent": "defend", "block": 14, "weight": 20 },
         { "id": "horn", "name": "角撞", "intent": "attack", "damage": 8, "weight": 15 }
       ]
@@ -3128,7 +3142,7 @@
       "art": "assets/art/alien_babarue.png",
       "moves": [
         { "id": "ray", "name": "破坏光线", "intent": "attack", "damage": 12, "target": "self", "statuses": [{ "status": "energy", "amount": 1 }], "weight": 35 },
-        { "id": "blade", "name": "双刃", "intent": "attack", "damage": 7, "times": 2, "weight": 30 },
+        { "id": "blade", "name": "双刃", "intent": "attack", "damage": 8, "times": 2, "weight": 30 },
         { "id": "mimic", "name": "变身", "intent": "buff", "status": "dexterity", "amount": 2, "block": 10, "weight": 20 },
         { "id": "trick", "name": "欺骗", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 15 }
       ]
@@ -3147,7 +3161,7 @@
       "desc": "布莱克星送来的第一号圆盘生物，由粉尘区的宇宙阿米巴变异而成。顶盖下伸出触手抓住猎物，再用黄色溶解液把人化掉。",
       "art": "assets/art/silvabulme.png",
       "moves": [
-        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 8, "times": 3, "weight": 35 },
+        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 7, "times": 3, "weight": 35 },
         { "id": "melt", "name": "溶解液", "intent": "attack_debuff", "damage": 10, "status": "poison", "amount": 3, "weight": 30 },
         { "id": "dive", "name": "圆盘突进", "intent": "attack", "damage": 16, "weight": 25 },
         { "id": "regen", "name": "再生", "intent": "heal", "heal": 8, "weight": 10 }
@@ -3168,8 +3182,8 @@
       "art": "assets/art/nova.png",
       "moves": [
         { "id": "red_gas", "name": "红色疯狂气体", "intent": "attack_debuff", "damage": 8, "status": "weak", "amount": 2, "weight": 30 },
-        { "id": "sickle", "name": "镰刀", "intent": "attack", "damage": 9, "times": 2, "weight": 30 },
-        { "id": "tentacle", "name": "三叉触手", "intent": "attack", "damage": 7, "times": 3, "weight": 25 },
+        { "id": "sickle", "name": "镰刀", "intent": "attack", "damage": 8, "times": 2, "weight": 30 },
+        { "id": "tentacle", "name": "三叉触手", "intent": "attack", "damage": 6, "times": 3, "weight": 25 },
         { "id": "ram", "name": "突进", "intent": "attack", "damage": 14, "weight": 15 }
       ]
     },
@@ -3188,7 +3202,7 @@
       "art": "assets/art/alien_kettle.png",
       "moves": [
         { "id": "gun", "name": "光线枪", "intent": "attack", "damage": 12, "weight": 35 },
-        { "id": "fight", "name": "格斗", "intent": "attack", "damage": 8, "times": 2, "weight": 30 },
+        { "id": "fight", "name": "格斗", "intent": "attack", "damage": 9, "times": 2, "weight": 30 },
         { "id": "command", "name": "指挥", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 },
         { "id": "jam", "name": "干扰", "intent": "debuff", "status": "weak", "amount": 2, "weight": 15 }
       ]
@@ -3207,8 +3221,8 @@
       "desc": "盘踞在怪兽岛上的吸血怪兽。用叫声操纵达隆，触手能缠住猎物吸血；岛上的怪兽大多听它指挥。",
       "art": "assets/art/gymaira.png",
       "moves": [
-        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 13, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }], "weight": 30 },
-        { "id": "claw", "name": "巨爪", "intent": "attack", "damage": 9, "times": 2, "weight": 30 },
+        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 13, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}], "weight": 30 },
+        { "id": "claw", "name": "巨爪", "intent": "attack", "damage": 8, "times": 2, "weight": 30 },
         { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 7, "times": 3, "weight": 20 },
         { "id": "drain", "name": "吸能", "intent": "attack_heal", "damage": 10, "heal": 6, "weight": 20 }
       ]
@@ -3227,7 +3241,7 @@
       "desc": "潮风岛近海的章鱼，被奇玛伊拉变异成怪兽。用触手缠住猎物并放出高压电流，在海里一天就能游到美国海岸。",
       "art": "assets/art/daron.png",
       "moves": [
-        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 8, "times": 2, "weight": 35 },
+        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 9, "times": 2, "weight": 35 },
         { "id": "current", "name": "高压电流", "intent": "attack", "damage": 12, "status": "paralyze", "amount": 1, "chance": 30, "weight": 30 },
         { "id": "ink", "name": "墨汁", "intent": "debuff", "status": "weak", "amount": 2, "weight": 20 },
         { "id": "ram", "name": "冲撞", "intent": "attack", "damage": 13, "weight": 15 }
@@ -3247,7 +3261,7 @@
       "desc": "巴姆星人设计并控制的机器人怪兽。以光线炮和导弹炮为主要火力，还能在四次元空间与三次元世界之间自由穿梭。",
       "art": "assets/art/mecha_giras.png",
       "moves": [
-        { "id": "missile", "name": "导弹", "intent": "attack", "damage": 10, "times": 2, "weight": 35 },
+        { "id": "missile", "name": "导弹", "intent": "attack", "damage": 9, "times": 2, "weight": 35 },
         { "id": "beam", "name": "光线炮", "intent": "attack", "damage": 14, "weight": 30 },
         { "id": "armor", "name": "装甲", "intent": "defend", "block": 16, "weight": 20 },
         { "id": "dimension", "name": "四次元穿梭", "intent": "defend", "block": 12, "statuses": [{ "status": "haste", "amount": 2 }], "weight": 15 }
@@ -3288,7 +3302,7 @@
       "art": "assets/art/red_king.png",
       "moves": [
         { "id": "rock", "name": "岩石投掷", "intent": "attack", "damage": 16, "weight": 30 },
-        { "id": "fist", "name": "巨拳", "intent": "attack", "damage": 9, "times": 2, "weight": 30 },
+        { "id": "fist", "name": "巨拳", "intent": "attack", "damage": 12, "times": 2, "weight": 30 },
         { "id": "roar", "name": "咆哮", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 },
         { "id": "rage", "name": "暴走", "intent": "buff", "status": "strength", "amount": 1, "block": 10, "weight": 20 }
       ]
@@ -3328,7 +3342,7 @@
       "art": "assets/art/minazma.png",
       "moves": [
         { "id": "minus_ray", "name": "负电荷光线", "intent": "attack", "damage": 13, "target": "self", "statuses": [{ "status": "energy", "amount": 1 }], "weight": 30 },
-        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 7, "times": 2, "weight": 25 },
+        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 9, "times": 2, "weight": 25 },
         { "id": "combine", "name": "合体", "intent": "buff", "status": "strength", "amount": 2, "block": 10, "weight": 25 },
         { "id": "shield", "name": "护盾", "intent": "defend", "block": 14, "weight": 20 }
       ]
@@ -3348,7 +3362,7 @@
       "art": "assets/art/punazma.png",
       "moves": [
         { "id": "plus_ray", "name": "正电荷光线", "intent": "attack", "damage": 13, "target": "self", "statuses": [{ "status": "energy", "amount": 1 }], "weight": 30 },
-        { "id": "claw", "name": "爪击", "intent": "attack", "damage": 8, "times": 2, "weight": 25 },
+        { "id": "claw", "name": "爪击", "intent": "attack", "damage": 9, "times": 2, "weight": 25 },
         { "id": "combine", "name": "合体", "intent": "buff", "status": "strength", "amount": 2, "block": 10, "weight": 25 },
         { "id": "regen", "name": "再生", "intent": "heal", "heal": 8, "weight": 20 }
       ]
@@ -3367,11 +3381,11 @@
       "desc": "极恶宇宙人帝国星人。蓝色的身体拥有匹敌奥特六兄弟的实力，狂妄到独自挑战六人，最后被六兄弟联手击败。",
       "art": "assets/art/alien_emperor.png",
       "moves": [
-        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 14, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }], "weight": 30 },
+        { "id": "flame", "name": "火焰放射", "intent": "attack", "damage": 14, "target": "self", "statuses": [{ "status": "firepower", "amount": 1 }, {"status": "poison", "amount": 2, "target": "opponent"}], "weight": 30 },
         { "id": "ray", "name": "光线", "intent": "attack", "damage": 16, "weight": 30 },
         { "id": "brothers_ray", "name": "奥特兄弟必杀光线", "intent": "attack", "damage": 16, "bonusVsUltraBrothers": 5, "weight": 22 },
         { "id": "grow", "name": "巨大化", "intent": "buff", "status": "strength", "amount": 2, "block": 12, "weight": 20 },
-        { "id": "whip", "name": "鞭击", "intent": "attack", "damage": 8, "times": 2, "weight": 20 }
+        { "id": "whip", "name": "鞭击", "intent": "attack", "damage": 10, "times": 2, "weight": 20 }
       ]
     },
     {
@@ -3389,7 +3403,7 @@
       "art": "assets/art/enmargo.png",
       "moves": [
         { "id": "poison_smoke", "name": "黑色毒烟", "intent": "attack_debuff", "damage": 8, "status": "paralyze", "amount": 1, "chance": 30, "weight": 30 },
-        { "id": "blade", "name": "宝刀", "intent": "attack", "damage": 10, "times": 2, "weight": 30 },
+        { "id": "blade", "name": "宝刀", "intent": "attack", "damage": 8, "times": 2, "weight": 30 },
         { "id": "shield", "name": "盾牌", "intent": "defend", "block": 18, "weight": 20 },
         { "id": "power", "name": "怪力", "intent": "buff", "status": "strength", "amount": 2, "weight": 20 }
       ]
@@ -3410,7 +3424,7 @@
         { "id": "ray", "name": "白色破坏光线", "intent": "attack", "damage": 14, "target": "self", "statuses": [{ "status": "energy", "amount": 1 }], "weight": 30 },
         { "id": "freeze", "name": "冷冻", "intent": "debuff", "status": "freeze", "amount": 1, "weight": 20 },
         { "id": "clone", "name": "分身", "intent": "defend", "block": 14, "statuses": [{ "status": "dexterity", "amount": 1 }], "weight": 25 },
-        { "id": "claw", "name": "巨钳", "intent": "attack", "damage": 8, "times": 2, "weight": 25 }
+        { "id": "claw", "name": "巨钳", "intent": "attack", "damage": 9, "times": 2, "weight": 25 }
       ],
       "art": "assets/art/baltan.png"
     },
@@ -3430,7 +3444,7 @@
       "art": "assets/art/grand_king.png",
       "moves": [
         { "id": "tail_laser", "name": "尾部激光", "intent": "attack", "damage": 20, "target": "self", "statuses": [{ "status": "energy", "amount": 2 }], "weight": 22 },
-        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 9, "times": 3, "weight": 28 },
+        { "id": "tentacle", "name": "触手", "intent": "attack", "damage": 10, "times": 3, "weight": 28 },
         { "id": "charge", "name": "巨型冲撞", "intent": "attack", "damage": 30, "cost": 2, "weight": 16 },
         { "id": "corrode", "name": "黑暗炙蚀", "intent": "attack_debuff", "damage": 10, "status": "poison", "amount": 4, "weight": 14 },
         { "id": "crush", "name": "压制", "intent": "debuff", "status": "vulnerable", "amount": 2, "weight": 10 },

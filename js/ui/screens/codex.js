@@ -139,6 +139,7 @@ function requireText(db, req = {}) {
   if (req.speedAbove != null) parts.push(`当前速度 > ${req.speedAbove}`);
   if (req.energyAbove != null) parts.push(`自身「能源」> ${req.energyAbove} 层`);
   if (req.chainHitsAbove != null) parts.push(`本次连击命中 > ${req.chainHitsAbove}`);
+  if (req.advancedBondsAbove != null) parts.push(`已解锁的进阶羁绊 > ${req.advancedBondsAbove} 个`);
   if (req.protagonist) {
     const list = Array.isArray(req.protagonist) ? req.protagonist : [req.protagonist];
     const names = list.map((id) =>
@@ -203,7 +204,7 @@ function followupSection(app, cfg = {}) {
                   })
                 )
               : h('div', { class: 'hint' }, '没有追击来源，只能通过其它方式获得。'),
-            h('div', { class: 'codex-followup-note' }, '追击不消耗能量、不进入牌堆，本场战斗可重复触发。')
+            h('div', { class: 'codex-followup-note' }, '追击不消耗能量、不进入牌堆；每张追击卡在一场战斗中只能触发一次。')
           )
         );
       })
@@ -442,13 +443,14 @@ function dashModeDeckSections(app, m) {
         : null;
   if (!swap) return null;
   const altName = m.altModeName || (m.id === 'dash_bird1' ? '近战模式' : '攻击模式');
+  const baseName = m.id === 'dash_mothership' ? '普通模式' : '默认模式';
   const swapped = (m.deck || []).map((id) => swap[id] || id);
   const changed = (m.deck || []).filter((id) => swap[id]);
   const fromNames = changed.map((id) => app.db.cards.get(id)?.name || id);
   const toNames = changed.map((id) => app.db.cards.get(swap[id])?.name || swap[id]);
   return [
     section(
-      '默认模式卡槽',
+      `${baseName}卡槽`,
       h(
         'div',
         { class: 'hint', style: { margin: '-3px 0 10px' } },

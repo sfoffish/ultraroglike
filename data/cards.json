@@ -2229,11 +2229,17 @@
       "cost": 1,
       "glyph": "斩",
       "damageType": "physical",
-      "text": "造成 9 点物理伤害。",
+      "text": "造成 9 点物理伤害，并有 15% 几率赋予「装甲破损」。",
       "effects": [
         {
           "type": "damage",
           "amount": 9
+        },
+        {
+          "type": "status_enemy",
+          "status": "vulnerable",
+          "amount": 1,
+          "chance": 15
         }
       ]
     },
@@ -2455,7 +2461,7 @@
       "glyph": "高",
       "art": "assets/art/cards/hawk_high_laser.png",
       "damageType": "light",
-      "text": "造成 28 点光线伤害，并获得 2 层蓄力。",
+      "text": "造成 28 点光线伤害，并获得 15 层蓄力。",
       "effects": [
         {
           "type": "damage",
@@ -2464,7 +2470,7 @@
         {
           "type": "status_self",
           "status": "crit_up",
-          "amount": 2
+          "amount": 15
         }
       ]
     },
@@ -2950,13 +2956,22 @@
       "rarity": "tiga",
       "cost": 0,
       "glyph": "幻",
-      "damageType": "light",
+      "damageType": "physical",
       "hidden": true,
       "unplayable": true,
-      "text": "造成 8 点光线伤害，17% 几率赋予「装甲破损」。",
+      "text": "造成 6 点物理伤害，共 3 次，20% 几率赋予「装甲破损」。",
       "effects": [
-        {"type": "damage", "amount": 8},
-        {"type": "status_enemy", "status": "vulnerable", "amount": 1, "chance": 17}
+        {
+          "type": "damage",
+          "amount": 6,
+          "times": 3
+        },
+        {
+          "type": "status_enemy",
+          "status": "vulnerable",
+          "amount": 1,
+          "chance": 20
+        }
       ]
     },
     {
@@ -2984,6 +2999,7 @@
       "glyph": "流",
       "art": "assets/art/cards/final_meteor.png",
       "text": "获得 2 回合爆发、2 回合弹药充足，自身获得 10 层炙蚀；第三、四幕关底战时改为 3 回合爆发、3 回合弹药充足、110 层炙蚀。",
+      "unreducible": true,
       "effects": [
         {"type": "final_meteor"}
       ]
@@ -3960,9 +3976,9 @@
       "glyph": "弹",
       "art": "assets/art/cards/ugm_r1_missile.png",
       "exhaust": true,
-      "text": "下一回合开始时，对敌方全体造成 16 点火力伤害。",
+      "text": "下一回合开始时，对敌方全体造成 20 点火力伤害。",
       "effects": [
-        {"type": "delayed_strike", "kind": "r1_missile", "amount": 16, "damageType": "firepower"}
+        {"type": "delayed_strike", "kind": "r1_missile", "amount": 20, "damageType": "firepower"}
       ]
     },
     {
@@ -4177,17 +4193,24 @@
     },
     {
       "id": "e_crescent",
-      "name": "月牙光刃",
+      "name": "八分光轮",
       "mode": "tiga",
       "form": "eighty",
       "type": "attack",
       "rarity": "tiga",
-      "cost": 1,
-      "glyph": "月",
-      "damageType": "light",
-      "text": "造成 6 点光线伤害，共 2 次。",
+      "cost": 2,
+      "glyph": "轮",
+      "damageType": "physical",
+      "text": "造成 12 点物理伤害，并获得 8 点护盾。",
       "effects": [
-        {"type": "damage", "amount": 6, "times": 2}
+        {
+          "type": "damage",
+          "amount": 12
+        },
+        {
+          "type": "block",
+          "amount": 8
+        }
       ]
     },
     {
@@ -4208,7 +4231,7 @@
     },
     {
       "id": "e_kick",
-      "name": "爱迪飞踢",
+      "name": "四百文飞踢",
       "mode": "tiga",
       "form": "eighty",
       "type": "attack",
@@ -4216,9 +4239,44 @@
       "cost": 1,
       "glyph": "踢",
       "damageType": "physical",
-      "text": "造成 12 点物理伤害。",
+      "text": "造成 11 点物理伤害。玩家进阶羁绊大于 3 个时，追击「蒙萨尔特飞踢」。",
       "effects": [
-        {"type": "damage", "amount": 12}
+        {
+          "type": "damage",
+          "amount": 11
+        }
+      ],
+      "followup": {
+        "card": "e_monsalt_kick",
+        "require": {
+          "advancedBondsAbove": 3
+        }
+      }
+    },
+    {
+      "id": "e_monsalt_kick",
+      "name": "蒙萨尔特飞踢",
+      "mode": "tiga",
+      "form": "eighty",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "蒙",
+      "damageType": "physical",
+      "hidden": true,
+      "unplayable": true,
+      "text": "造成 15 点物理伤害，并有 60% 几率赋予 1 回合「装甲破损」。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 15
+        },
+        {
+          "type": "status_enemy",
+          "status": "vulnerable",
+          "amount": 1,
+          "chance": 60
+        }
       ]
     },
     {
@@ -4239,7 +4297,7 @@
     },
     {
       "id": "e_guard",
-      "name": "爱迪屏障",
+      "name": "奥特V字屏障",
       "mode": "tiga",
       "form": "eighty",
       "type": "skill",
@@ -4248,12 +4306,15 @@
       "glyph": "障",
       "text": "获得 12 点护盾。",
       "effects": [
-        {"type": "block", "amount": 12}
+        {
+          "type": "block",
+          "amount": 12
+        }
       ]
     },
     {
       "id": "e_courage",
-      "name": "人类的勇气",
+      "name": "学生的声援",
       "mode": "tiga",
       "form": "eighty",
       "type": "skill",
@@ -4262,8 +4323,16 @@
       "glyph": "勇",
       "text": "获得 1 层力量与 1 层能源。",
       "effects": [
-        {"type": "status_self", "status": "strength", "amount": 1},
-        {"type": "status_self", "status": "energy", "amount": 1}
+        {
+          "type": "status_self",
+          "status": "strength",
+          "amount": 1
+        },
+        {
+          "type": "status_self",
+          "status": "energy",
+          "amount": 1
+        }
       ]
     },
     {
@@ -4353,7 +4422,7 @@
       "glyph": "阿",
       "art": "assets/art/cards/abylock_missile.png",
       "damageType": "firepower",
-      "text": "对指定敌人造成 8 点火力伤害，共 3 次；连射逐次判定命中并正常计算命中衰减，三段全部命中时，对目标施加 2 层炙蚀。非消耗。",
+      "text": "对指定敌人造成 8×3 点火力伤害；全部命中时，对其施加 2 层炙蚀。",
       "effects": [
         {"type": "damage", "amount": 8, "times": 3},
         {"type": "status_enemy", "status": "poison", "amount": 2, "requireAllHits": true, "onlyOriginalTarget": true}
@@ -4399,11 +4468,20 @@
       "cost": 1,
       "glyph": "充",
       "art": "assets/art/cards/ultimate_vanisher_charge.png",
-      "text": "获得「终极射线充能」状态，抽 2 张牌。充能状态不可叠加，允许跨回合保留，不跨战斗保留，不继承至奥特曼（变身时清除）。非消耗。",
+      "text": "获得 1 层「光能」，抽 2 张牌。消耗。每场战斗只能使用一次。光能：每有一层，奥特曼出现时持续回合 +1；拥有光能时，终极射线射击的基础伤害提高至 55，使用后清除光能；不跨战斗保留。",
       "effects": [
-        {"type": "status_self", "status": "ultimate_ray_charge", "amount": 1},
-        {"type": "draw", "amount": 2}
-      ]
+        {
+          "type": "status_self",
+          "status": "ultimate_ray_charge",
+          "amount": 1
+        },
+        {
+          "type": "draw",
+          "amount": 2
+        }
+      ],
+      "exhaust": true,
+      "oncePerBattle": true
     },
     {
       "id": "ultimate_vanisher_shot",
@@ -4415,9 +4493,15 @@
       "glyph": "射",
       "art": "assets/art/cards/ultimate_vanisher_shot.png",
       "damageType": "light",
-      "text": "对指定敌人造成 30 点光线伤害；自身拥有「终极射线充能」状态时，消耗该状态，将基础伤害提高至 55。非消耗。",
+      "text": "对指定敌人造成 30 点光线伤害；自身拥有「光能」时，消耗全部光能，将基础伤害提高至 55，使用后脱离光能状态。非消耗。",
       "effects": [
-        {"type": "damage", "amount": 30, "boostIfSelfStatus": "ultimate_ray_charge", "boostAmount": 55, "consumeSelfStatus": true}
+        {
+          "type": "damage",
+          "amount": 30,
+          "boostIfSelfStatus": "ultimate_ray_charge",
+          "boostAmount": 55,
+          "consumeSelfStatus": true
+        }
       ]
     },
     {
@@ -4537,7 +4621,7 @@
       "cost": 1,
       "glyph": "攻",
       "art": "assets/art/cards/dash_attack_switch.png",
-      "text": "切换至攻击模式：将手牌、抽牌堆、弃牌堆中的「空对空诸神黄昏导弹」替换为「最终极限激光炮」，协战切换为攻击模式效果。不恢复耐久、能量、燃油，不重置协战触发次数；模式跨战斗保留。",
+      "text": "切换至攻击模式：将手牌、抽牌堆、弃牌堆中的「空对空诸神黄昏导弹」替换为「最终极限激光炮」，协战切换为DASH阿尔法空中支援。不恢复耐久、能量、燃油，不重置协战触发次数；模式跨战斗保留。攻击模式下此卡变为「恢复普通模式」并切回普通模式。",
       "effects": [
         {
           "type": "dash_mothership_switch",
@@ -4580,6 +4664,436 @@
         {
           "type": "damage",
           "amount": 32
+        }
+      ]
+    },
+    {
+      "id": "rapid_fire_cannon",
+      "name": "速射机炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "射",
+      "art": "assets/art/cards/rapid_fire_cannon.png",
+      "damageType": "firepower",
+      "text": "对指定敌人造成 6 点火力伤害，共 4 次；并给予 1 层装甲破损。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 6,
+          "times": 4
+        },
+        {
+          "type": "status_enemy",
+          "status": "vulnerable",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "pulse_ray",
+      "name": "脉冲射线",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "脉",
+      "art": "assets/art/cards/pulse_ray.png",
+      "damageType": "light",
+      "text": "对指定敌人造成 18 点光线伤害，并无视目标 30% 的护盾。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 18,
+          "shieldIgnorePct": 30
+        }
+      ]
+    },
+    {
+      "id": "gatling_detonator",
+      "name": "加特林引爆器",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 2,
+      "glyph": "加",
+      "art": "assets/art/cards/gatling_detonator.png",
+      "damageType": "light",
+      "text": "对指定敌人造成 8 点光线伤害，共 6 次。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 8,
+          "times": 6
+        }
+      ]
+    },
+    {
+      "id": "brave_crusher_ray",
+      "name": "英勇粉碎射线",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "勇",
+      "art": "assets/art/cards/brave_crusher_ray.png",
+      "damageType": "light",
+      "text": "雁-强袭凤凰号发射机体光束，对指定敌人造成 30 点光线伤害，并给予 2 层装甲破损。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 30
+        },
+        {
+          "type": "status_enemy",
+          "status": "vulnerable",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "phoenix_strike",
+      "name": "流星技术·凤凰强袭",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "袭",
+      "art": "assets/art/cards/phoenix_strike.png",
+      "damageType": "firepower",
+      "text": "对指定敌人造成 26 点火力伤害，并给予 3 层炙蚀。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 26
+        },
+        {
+          "type": "status_enemy",
+          "status": "poison",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "miclas_brute",
+      "name": "米克拉斯蛮力",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 1,
+      "glyph": "蛮",
+      "art": "assets/art/cards/miclas_brute.png",
+      "damageType": "physical",
+      "text": "造成 12 点物理伤害，并获得 1 层力量。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 12
+        },
+        {
+          "type": "status_self",
+          "status": "strength",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "miclas_brute_shock",
+      "name": "米克拉斯蛮力电击",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "电",
+      "art": "assets/art/cards/miclas_brute_shock.png",
+      "damageType": "physical",
+      "text": "对指定敌人造成 18 点物理伤害，并获得 1 层力量；25% 几率使目标麻痹 1 回合。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 18
+        },
+        {
+          "type": "status_self",
+          "status": "strength",
+          "amount": 1
+        },
+        {
+          "type": "status_enemy",
+          "status": "paralyze",
+          "amount": 1,
+          "chance": 25
+        }
+      ]
+    },
+    {
+      "id": "windom_beam",
+      "name": "乌英达姆光束",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "乌",
+      "art": "assets/art/cards/windom_beam.png",
+      "damageType": "light",
+      "text": "造成 16 点光线伤害，并获得 1 层能源。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 16
+        },
+        {
+          "type": "status_self",
+          "status": "energy",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "windom_flame",
+      "name": "乌英达姆火焰放射",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 2,
+      "glyph": "焰",
+      "art": "assets/art/cards/windom_flame.png",
+      "damageType": "firepower",
+      "text": "对所有敌人造成 12 点火力伤害，并给予 2 层炙蚀。",
+      "effects": [
+        {
+          "type": "damage_all",
+          "amount": 12
+        },
+        {
+          "type": "status_all",
+          "status": "poison",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "meteor_spacium_missile",
+      "name": "流星技术·斯卑修姆弹头导弹",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 2,
+      "glyph": "导",
+      "art": "assets/art/cards/meteor_spacium_missile.png",
+      "damageType": "light",
+      "text": "对指定敌人造成 24 点光线伤害；无视目标 30% 的护盾。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 24,
+          "shieldIgnorePct": 30
+        }
+      ]
+    },
+    {
+      "id": "meteor_blinger_fan",
+      "name": "流星技术·布灵格扇",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 2,
+      "glyph": "扇",
+      "art": "assets/art/cards/meteor_blinger_fan.png",
+      "damageType": "physical",
+      "text": "对所有敌人造成 10 点物理伤害；对指定敌人额外造成 8 点物理伤害，并给予 3 层「风化」。",
+      "effects": [
+        {
+          "type": "damage_all",
+          "amount": 10
+        },
+        {
+          "type": "damage",
+          "amount": 8
+        },
+        {
+          "type": "status_enemy",
+          "status": "weathering",
+          "amount": 3
+        }
+      ]
+    },
+    {
+      "id": "meteor_spiral_wall",
+      "name": "流星技术·螺旋防御墙",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "epic",
+      "cost": 1,
+      "glyph": "墙",
+      "art": "assets/art/cards/meteor_spiral_wall.png",
+      "text": "获得 18 点护盾，并获得 1 层护盾强化。",
+      "effects": [
+        {
+          "type": "block",
+          "amount": 18
+        },
+        {
+          "type": "status_self",
+          "status": "dexterity",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "meteor_phoenix_miracle",
+      "name": "流星技术·凤凰奇迹",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "奇",
+      "art": "assets/art/cards/meteor_phoenix_miracle.png",
+      "damageType": "light",
+      "text": "对所有敌人造成 18 点光线伤害，并给予 2 层炙蚀；对指定敌人再造成 18 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage_all",
+          "amount": 18
+        },
+        {
+          "type": "status_all",
+          "status": "poison",
+          "amount": 2
+        },
+        {
+          "type": "damage",
+          "amount": 18
+        }
+      ]
+    },
+    {
+      "id": "spacium_warhead_volley",
+      "name": "斯卑修姆弹头弹齐射",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "齐",
+      "art": "assets/art/cards/spacium_warhead_volley.png",
+      "damageType": "light",
+      "text": "对指定敌人造成 8 点光线伤害，共 3 次；全部命中时，给予目标 1 层装甲破损。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 8,
+          "times": 3
+        },
+        {
+          "type": "status_enemy",
+          "status": "vulnerable",
+          "amount": 1,
+          "requireAllHits": true,
+          "onlyOriginalTarget": true
+        }
+      ]
+    },
+    {
+      "id": "twin_rapid_cannon",
+      "name": "联装速射机炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "rare",
+      "cost": 2,
+      "glyph": "联",
+      "art": "assets/art/cards/twin_rapid_cannon.png",
+      "damageType": "firepower",
+      "text": "对指定敌人造成 8 点火力伤害，共 3 次；并获得 1 层炮火。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 8,
+          "times": 3
+        },
+        {
+          "type": "status_self",
+          "status": "firepower",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "phoenix_cannon",
+      "name": "凤凰加农炮",
+      "mode": "vehicle",
+      "type": "attack",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "凤",
+      "art": "assets/art/cards/phoenix_cannon.png",
+      "damageType": "firepower",
+      "text": "对指定敌人造成 32 点火力伤害，并给予 2 层炙蚀。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 32
+        },
+        {
+          "type": "status_enemy",
+          "status": "poison",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "meteor_unlock",
+      "name": "流星技术解禁",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "禁",
+      "art": "assets/art/cards/meteor_unlock.png",
+      "text": "消耗。下回合开始时进入流星技术状态 1 回合：100% 回避攻击；当前机体的特殊卡替换为流星技术专属卡；将 1 张「幻影飞行」加入手牌。每场战斗只能使用一次。",
+      "effects": [
+        {
+          "type": "meteor_unlock"
+        }
+      ],
+      "exhaust": true,
+      "oncePerBattle": true,
+      "unreducible": true
+    },
+    {
+      "id": "meteor_rearm",
+      "name": "流星技术二次解禁",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "epic",
+      "cost": 3,
+      "glyph": "再",
+      "art": "assets/art/cards/meteor_rearm.png",
+      "text": "消耗。让凤凰号获得额外一次流星技术解禁机会。",
+      "effects": [
+        {
+          "type": "meteor_rearm"
+        }
+      ],
+      "exhaust": true,
+      "oncePerBattle": true,
+      "unreducible": true
+    },
+    {
+      "id": "phantom_flight",
+      "name": "幻影飞行",
+      "mode": "vehicle",
+      "type": "skill",
+      "rarity": "epic",
+      "cost": 1,
+      "glyph": "幻",
+      "art": "assets/art/cards/phantom_flight.png",
+      "text": "获得 3 层加速。",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "haste",
+          "amount": 3
         }
       ]
     }

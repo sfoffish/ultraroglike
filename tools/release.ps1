@@ -31,7 +31,7 @@ Set-Location $root
 
 $repo = 'sfoffish/ultraroglike'
 $tag = "v$Version"
-$zipName = "光之羁绊-$tag.zip"
+$zipName = "光之羁绊：同行-$tag.zip"
 $zipPath = Join-Path $root "release\$zipName"
 
 # ---------- 基本检查 ----------
@@ -95,7 +95,7 @@ Ok "version.json / package.json 已写入 $Version（最低支持 $minVer，说�
 
 # ---------- 重建网页包 ----------
 $stage = Join-Path $env:TEMP ("ultraroge-release-" + [guid]::NewGuid().ToString('N').Substring(0, 8))
-$out = Join-Path $stage '光之羁绊'
+$out = Join-Path $stage '光之羁绊：同行'
 New-Item -ItemType Directory -Path $out -Force | Out-Null
 
 Copy-Item (Join-Path $root 'index.html') -Destination $out
@@ -106,7 +106,7 @@ foreach ($d in @('css', 'js', 'data')) { Copy-Item (Join-Path $root $d) -Destina
 # 只收运行时资源：assets/ref、assets/raw、assets/art_hd 是本地素材（1.6 GB 级），绝不能进发布包
 New-Item -ItemType Directory -Path (Join-Path $out 'assets') -Force | Out-Null
 foreach ($d in @('art', 'bg')) { Copy-Item (Join-Path $root "assets\$d") -Destination (Join-Path $out "assets\$d") -Recurse }
-$readme = Join-Path $root 'release\光之羁绊\说明.txt'
+$readme = Join-Path $root 'release\光之羁绊：同行\说明.txt'
 if (Test-Path $readme) { Copy-Item $readme -Destination $out }
 
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
@@ -238,7 +238,7 @@ if (-not $release) {
 **Android**：``ultraroge-$Version.apk``（Android 8.0+，允许未知来源安装即可，无需联网）
 **Windows / 浏览器**：``$zipName``，解压后双击 ``开始游戏.bat``
 "@
-    $relPayload = @{ tag_name = $tag; name = "光之羁绊 $tag"; body = $relBody; draft = $false; prerelease = $false } | ConvertTo-Json
+    $relPayload = @{ tag_name = $tag; name = "光之羁绊：同行 $tag"; body = $relBody; draft = $false; prerelease = $false } | ConvertTo-Json
     # Windows PowerShell 5.1 会把字符串 body 按 ANSI 发送，中文会变成问号；显式用 UTF-8 字节
     $release = Invoke-RestMethod @irm -Uri "$apiBase/releases" -Method Post -Body ([System.Text.Encoding]::UTF8.GetBytes($relPayload)) -ContentType 'application/json; charset=utf-8'
     Ok "Release 已创建：$($release.html_url)"

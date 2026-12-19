@@ -50,7 +50,7 @@ try {
 }
 
 Write-Host ""
-Write-Host "  光之羁绊" -ForegroundColor Yellow
+Write-Host "  光之羁绊：同行" -ForegroundColor Yellow
 Write-Host "  本地地址: http://127.0.0.1:$Port"
 Write-Host "  关闭本窗口即可停止服务器"
 Write-Host ""

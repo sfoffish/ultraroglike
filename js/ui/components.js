@@ -29,7 +29,7 @@ export function topBar(app) {
   return h(
     'div',
     { class: 'topbar' },
-    h('div', { class: 'brand' }, '光之羁绊', h('small', {}, 'ULTRA')),
+    h('div', { class: 'brand' }, '光之羁绊：同行', h('small', {}, 'ULTRA')),
     run.trial ? h('span', { class: 'tb-trial', title: '本篇免费试用：只有第一条被动与初始机体' }, '试用') : null,
     h(
       'div',
@@ -178,6 +178,7 @@ export function cardEl(app, inst, opts = {}) {
   const cls = ['card'];
   if (opts.selected) cls.push('selected');
   if (opts.disabled) cls.push('disabled');
+  if (opts.onClick || opts.onPointerDown) cls.push('clickable');
   if (opts.extraClass) cls.push(opts.extraClass);
   const dataType = view.mode === 'tiga' ? 'tiga' : view.type;
   const el = h(

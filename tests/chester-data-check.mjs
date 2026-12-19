@@ -215,7 +215,8 @@ for (const spec of CHESTER_MECHS) {
       fuelTransform: m.fuelTransform, glyph: m.glyph },
     { name: spec.name, tier: spec.tier, maxHp: spec.maxHp, energy: spec.energy, draw: spec.draw, fuelBase: spec.fuelBase,
       fuelTransform: true, glyph: spec.glyph });
-  check(`${spec.id} 无 art 字段（本轮无机身立绘）`, !Object.hasOwn(m, 'art'), String(m.art));
+  check(`${spec.id} art 已接线为约定机体图路径`,
+    m.art === `assets/art/${spec.id}.png`, String(m.art));
   checkEq(`${spec.id} deck 与契约精确一致`, m.deck, spec.deck);
   checkEq(`${spec.id} special 与契约精确一致`, m.special, spec.special);
   check(`${spec.id} special 均在 deck 中`, (m.special || []).every((id) => (m.deck || []).includes(id)));
@@ -298,7 +299,8 @@ const NEW_CARDS = [
       { type: 'damage', amount: 8, times: 3 },
       { type: 'status_enemy', status: 'poison', amount: 2, requireAllHits: true, onlyOriginalTarget: true },
     ],
-    tokens: ['8点火力伤害', '共3次', '逐次判定命中', '命中衰减', '三段全部命中', '2层炙蚀', '非消耗'],
+    // ABYLOCK-DESC-01：仅文案精确更新；非消耗由 data 不写 exhaust 的断言检查，文案不再重复写“非消耗”。
+    tokens: ['8×3点火力伤害', '全部命中时', '2层炙蚀'],
   },
   {
     id: 'strike_vanisher', name: '突击射线', type: 'attack', cost: 2, damageType: 'light',

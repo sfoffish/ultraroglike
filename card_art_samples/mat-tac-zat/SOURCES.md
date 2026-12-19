@@ -228,3 +228,15 @@
 - 弃用的纯文生图草稿：`laser_rocket_full_a.png`（sha256 `279bb5d2…`；`card_art_samples/laser-rocket-redo/rejected_text2img_generic_jet.jpg`）——生成的是普通双垂尾战机而非 MAT Arrow 2，未采用。
 - 诚实披露：新版对官方机体使用了 img2img 重绘（舱盖/面板/红条边缘有变化，不是纯官方像素）；半圆翼、方框尾架、红白涂装与整体轮廓以官方透明渲染为基底，未用纯文生图另造机体；背景为 Z-Image 生成（非官方场景），火箭弹体/激光/爆炸为程序合成演出，非官方武器设定。其余 12 张卡图未变。
 - 重下参考图（原临时目录清理后）：`assets/ref/cardart-mat-tac-zat/MAT-ARROW-2.png`、`MAT_Arrow_2_HD_003.png`（实为 WebP；`assets/ref` 不入库）。脚本与证据：`tools/cardart-laser-rocket-redo/`、`card_art_samples/laser-rocket-redo/`、`shots/laser-rocket-redo/`。
+
+## 9. 2026-12-18 炮火射击方向修正：`rocket_barrage`（ART-DIRECTION-01，REDRAW）
+
+- 任务：lead 派发 **ART-DIRECTION-01**（97 张特有卡炮火方向全量复查 + 严重偏离重绘）。全量逐卡报告在 **`card_art_samples/direction-audit/REPORT.md`**、`direction_audit.json`（本批只有 `rocket_barrage` 判 REDRAW）。
+- **旧图问题（方向严重反向）**：旧图把官方俯视透明图 `TAC_Falcon.png` 逆时针旋转 90°（`rot=-90°`）使机首朝右，但原 recipe 的四波 12 道火箭全部射向画面左下方（机身尾部一侧）——机头朝右、火箭向机尾方向飞。旧图（sha256 `acc38b14b8c4a7e80ffa68b5538f941e6471b8d45b54dbbc7c4642e0d8386d32`，29052 bytes）已备份为 **`card_art_samples/direction-audit/before_rocket_barrage.png`**（逐字节一致）；旧 compare 备份 `card_art_samples/direction-audit/legacy_compare_rocket_barrage.png`。
+- **官方参考（未换素材）**：仍为 `TAC_Falcon.png`（816×1438 RGBA；Fandom Ultraman Wiki `File:TAC_Falcon.png`，官方透明俯视道具图，机首原本朝下；原 URL 见本文件 §2.2）。因原临时参考已删除，本轮从仓库现有 `assets/ref/mech-gap/TAC_Falcon.png` 取得同一文件（字节为 WEBP、扩展名 .png；已用 Pillow 转存真 PNG 到临时 `assets/ref/cardart-mat-tac-zat/TAC_Falcon.png` 后抠出透明主体，尺寸一致）。
+- **炮口依据（官方本体结构）**：TAC Falcon 官方俯视图的机首（双座舱 + 机首探针）位于画面下端、X 形尾翼在画面上端；两主翼下有整排火箭发射管（原 recipe 的 4 个发射位坐标 `(200,360),(600,360),(220,470),(580,470)` 即取自该翼下发射区）。修正后**顺时针**旋转 90°（`rot=+90°`）使机首朝左，这 4 个翼下发射位在画面右侧，火箭朝画面左侧/左下方（机首前半区）扇形射出，目标爆点全部在机首前方。**没有镜像机体**（避免反字/反涂装），没有重绘、补全或新增结构。
+- **修正做了什么**（`tools/cardart-direction-audit.py`）：只改旋转方向（-90° → +90°）与火箭目标/爆点位置；沿用同一官方透明图（等比 0.68）、同一背景 `bg_night_battle`（`tools/cardart-mat-tac-zat-procbg.py` 程序背景）、同一轮廓光/色调、同一『四波 × 三枚 = 12 道』火箭尾焰 + 爆点语汇。发射位仍是翼下 4 个原坐标（`launches`），目标改为画面左侧前方四组 12 点。
+- **新图规格**：`assets/art/cards/rocket_barrage.png`，375×200 / RGB / 精确 40 色，**26870 bytes**，sha256 **`da7fdc2ce80c60910bc73f17bbd0ac387605918db4dbf934942947d52a7afe6b`**。自检：2× 图可见机首探针/座舱朝左，尾翼在右，12 道火箭自翼下向画面左前扇形射出、爆点在左前；机体可辨性与旧图一致（官方透明图，无重绘）；无人物/叠字。
+- **证据与更新**：`card_art_samples/direction-audit/compare_rocket_barrage_before_after.png`（前后对比）、`after_contact_sheet.png`（受影响卡总览）、`REPORT.md`（97 张逐卡表；**初判 PASS 49 / 保留（披露）8 / N/A 39 / REDRAW 1；重绘后 PASS 50 / 保留 8 / N/A 39 / REDRAW 0**）。本批 `compare_rocket_barrage.png` 已换为修正后成品（左官方参考沿用原 compare 面板）；`batch_contact_sheet.png` 已用原 `cardart-mat-tac-zat-sheets.py::make_contact()` 重生；`hash_before_after.txt` 记新旧 hash。**其余 12 张本批卡与全仓其余 96 张特有卡未改动**。
+- **对 QA 的提醒**：`shots/art-specials/baseline-manifest.json` 中 `rocket_barrage` 的旧 hash 会因本次授权重绘失配，需更新为 `da7fdc2c…`（该文件不在 art 可写范围，本轮未动）。
+- **临时文件**：`assets/ref/cardart-mat-tac-zat/`（仅本轮重下载的 TAC_Falcon 参考）与 `assets/raw/cardart-mat-tac-zat/`（重绘用背景/抠图/母版）已在收尾删除；`assets/ref/mech-gap/**` 为其他任务现有参考目录，未改未删。参考像素已内嵌 `direction-audit` 的对比图与 `compare_rocket_barrage.png` 留档。

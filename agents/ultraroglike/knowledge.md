@@ -1,6 +1,6 @@
 # 项目知识库（归档版）
 
-最后更新：2026-12-17（角色图鉴：盖亚&阿古茹、罗索&布鲁、哥莫拉立绘；`laser_rocket` 卡图重做为 Z-Image img2img + 程序光效；东马快斗 / DASH：四阶机体、8 张专属/替换卡、6 组普通+进阶羁绊与卡图，角色仍锁定；此前：姬矢准 / 千树怜四阶切斯特、矢的猛 / 爱迪、高山我梦 XIG、阿米巴侵蚀、银色雄鹰、在途 R-1 导弹、异生兽词条）。
+最后更新：2026-12-19（ENEMY-FIRE-POISON-01 / HIPPORIT-01：24 个火焰攻击附炙蚀、希波利特胶囊、多拉格里新描述；STATUS-AUDIT-01 状态审计（33 状态逐一核对）；UGM-BALANCE-02；HAWK3 改为地底战车能源支援；当前六文件 530/530、合并回归 609/609。此前 2026-12-18：DASH母舰双向切换与协战改名、BALANCE-BATCH-01、UI-POLISH-01、敌人多段平衡、64/64 机体图）。
 
 ## 1. 战斗流程
 
@@ -11,6 +11,7 @@
 5. 胜利后 `afterBattle()`：奖励、3% 维修、回地图；最终 boss 胜利则结算光粒子并结束。
 6. 失败：机体在道中归零会 `pendingTransform` 强制变身；最终战归零/回合耗尽/石化等判负。
 7. 变身继承：`transform()` 会把机体身上的**全部状态**（buff 与 debuff，含层数）搬到奥特曼身上，并把机体侧清空、`freshStatuses` 一起带过去（避免当回合立刻衰减）。**控制类例外**：眩晕 / 冻结 / 石化 / 麻痹在变身时解除，不继承。早川里美进阶「不要忘了你就是你」在继承前处理（控制类状态也能甩给敌方），之后再过滤控制类状态。
+- `freshStatuses`（2026-12-19 状态审计）：玩家在出牌（`playingCard` 期间）由 `addStatus` 获得的状态（玩家 actor 且 amount>0，含出牌期间 bond / assist 触发）会记为 fresh，当回合结束不衰减，下一次再正常衰减；回合开始被动、敌方阶段获得的状态不套用。
 
 核心文件：`js/core/battle.js`。
 
@@ -82,16 +83,16 @@
 **冻结（2026-12-16 调整）**：玩家在 `beginPlayerTurn` 两条能量初始化分支中扣 1 点基础能量（最低 1），敌人则在 `enemyPhase` 按原计划行动数扣 1（最低 1）；`dealDamage` 统一对冻结目标伤害 ×1.25（向下取整）。重复施加只增加层数/持续时间，不再叠加行动减少或易伤倍率；施加状态的当前攻击段在状态生效前结算，不吃这次 +25%。`enemyAttackPreview` 也同步显示冻结易伤。
 | vulnerable | 装甲破损 | 受伤 +50%，回合 -1 |
 | weak | 干扰 | 伤害 -25%，回合 -1 |
-| poison | 炙蚀 | 回合开始失去等量耐久，然后 -1 |
-| light | 光明 | 光系角色攻击无视防御，1 回合 |
+| poison | 炙蚀 | 回合开始失去等量耐久，然后 -1 层；玩家侧不变，敌人每个敌人回合开始结算一次（多动只一次；可毒死并结束战斗） |
+| light | 光明 | 光系角色（或带「光」词条的敌人）攻击无视防御，1 回合 |
 | radiance | 光芒 | 非光系无法获得力量，1 回合 |
 | lifesteal | 能量吸收 | 攻击命中回复造成伤害 30%，1 回合 |
 | paralyze/petrify | 麻痹/石化 | 跳过行动 |
 | freeze | 冻结 | 玩家基础能量 -1（最低 1）；敌人行动次数 -1（最低 1）；受到伤害 +25%；重复叠加只延长持续时间 |
 | stun | 眩晕 | 玩家只回 1 能量；敌人只行动 1 次 |
-| ammo | 弹药充足 | 下回合能量 +1 |
+| ammo | 弹药充足 | 本回合行动次数 +1（多 1 点能量），对机体与奥特曼均生效，持续 1 回合 |
 | crit_up | 蓄力 | 暴击率 +X%，每回合降低 10 点（不足 10 清空） |
-| imbalance/slow | 失衡/减速 | 速度 -1 |
+| imbalance | 失衡 | 速度 -1；每回合结束减少 1 层（层数＝持续回合） |
 
 新增卡用到的判定型 effect（都在 `applyEffects` 里，已进 `KNOWN_EFFECTS` / `needsTarget` / `describeEffects`）：
 - `damage_speed_gap`：9 + 速度差×5，速度差 = 我方 `speedTotal + speedTemp + bondSpeed` − `speedOf(目标)`（高速打击）。
@@ -145,38 +146,37 @@
 
 ### 早田的奥特曼：初代（ultraman）
 - 单形态模板，`startForm: "ultra"`，没有 `switchGraph` / 切换卡；生命 = 机体耐久 ×2，4 回合，3 能量，4 手牌，暴击 20%。
-- 卡池 9 张（`decks.ultra`）：三面英雄 0 费 ×1（力量/能源/炮火各 +1）、断雾斩 1 费 ×2（9 物理）、岩石抛落 1 费 ×2（6×2 物理）、奥特甩动 1 费 ×1（11 物理）、斯派修姆光线 2 费 ×1（25 光线）、八分光轮 2 费 ×1（12 物理 + 8 护盾）、奥特攻击光线 2 费 ×1（13 光线 + 35% 眩晕）。
-- 斯派修姆的追击：自身「能源」层数 > 3 时自动追击隐藏卡「千兆斯派修姆光线」（`u_giga_specium`，`hidden/unplayable`）。追击条件走 `resolveFollowup` 的新字段 `energyAbove`；伤害用 effect `damage_energy_ray`（25 + 能源×3，带 `skipStatus` 避免 `tigaAttack` 再把能源算一遍），随后 `consume_status` 清空能源。
+- 卡池 9 张（`decks.ultra`）：三面英雄 0 费 ×1（力量/能源/炮火各 +1）、断雾斩 1 费 ×2（9 物理 + 15% 破甲）、岩石抛落 1 费 ×2（6×2 物理）、奥特甩动 1 费 ×1（11 物理）、斯派修姆光线 2 费 ×1（25 光线）、八分光轮 2 费 ×1（12 物理 + 8 护盾）、奥特攻击光线 2 费 ×1（13 光线 + 35% 眩晕）。
+- 斯派修姆的追击：自身「能源」层数 > 3 时自动追击隐藏卡「千兆斯派修姆光线」（`u_giga_specium`，`hidden/unplayable`）。追击条件走 `resolveFollowup` 的新字段 `energyAbove`；伤害用 effect `damage_energy_ray`（25 + 能源×3，带 `skipStatus` 避免 `tigaAttack` 再把能源算一遍），随后 `consume_status` 清空能源。每张追击卡每场战斗最多触发 1 次（`followupUsedThisBattle` 共用记录）。
 - 隐藏的追击卡不需要写进牌组：图鉴「追击卡」区会自动从各卡的 `followup` 反查出触发条件（`requireText` 也支持 `energyAbove`）。
 - `ultraList` 是硬编码数组（tiga / dyna / gaia / ultraman / seven），新增奥特曼要同时改它，图鉴「已实装」与 `ultraByName` 都靠它。
 - 立绘直接用 `assets/art/ultra_ultraman.png`（开局立绘库里的那张），没有单独做 4 张形态图。
 
 ### 奥特飞鹰线（诸星团 / 风森正辉，机体与赛文模板已入库）
 - 诸星团 `dan_moroboshi`：奥特飞鹰一号α → 二号 → 三号 → 一号；风森正辉 `kazamori_masaki`：一号β → 一号γ → 三号改 → 一号改。两人都用 `ultra: "seven"`（奥特赛文），`locked=false`、600 光粒子解锁。
-- 协战钩子：`hawk_break`（飞鹰解体攻击，多段卡追加一次「机体速度」= `speedTotal + speedTemp + bondSpeed` 的物理伤害，每张卡一次，在 `playCard` 里调 `tryHawkBreak`）/ `tunnel_ram`（每次攻击削 1 层 `power_block` 自动护盾；三号改用乌英达姆后暂无机体使用，钩子保留）/ `wave_scout`（未分离伤害 +2，分离后受伤 -2）/ `hound_patrol`（火力 +2）。`hawk_supply` / `windom` / `miclas` 只是「卡组获得卡牌」，没有战斗钩子。
-- 三号 `hawk3` 的协战是乌英达姆（`windom`），卡组 11 张，带两张「乌英达姆电击」（1 费 12 火力，25% 麻痹）；一号 `hawk1` 卡组 10 张，防御机动 ×3。
+- 协战钩子：`hawk_break`（飞鹰解体攻击，多段卡追加一次「机体速度」= `speedTotal + speedTemp + bondSpeed` 的物理伤害，每张卡一次，在 `playCard` 里调 `tryHawkBreak`）/ `tunnel_ram`（每次攻击削 1 层 `power_block` 自动护盾；现暂无机体使用，钩子保留）/ `wave_scout`（未分离伤害 +2，分离后受伤 -2）/ `hound_patrol`（火力 +2）。`hawk_supply` / `ground_tank_energy_support` / `windom`（仅三号改仍在用） / `miclas` 只是「卡组获得卡牌」，没有战斗钩子。
+- 三号 `hawk3` 的协战是「地底战车能源支援」（`ground_tank_energy_support`）：卡组获得一张「艾梅利姆能量供给」（1 费：为自身赋予 6 层能源）；卡组 9 张（`vulcan`×2 / `evade`×2 / `laser`×2 / `missile` / `hawk_alpha_beam` / `hawk_emerium`），只保留 1 张 `hawk_emerium`。三号改 `hawk3_kai` 仍是乌英达姆（`windom`），带两张「乌英达姆电击」；一号 `hawk1` 卡组 10 张，防御机动 ×3。
 - 分离战术：`hawk_separate` 走通用 `separate` → `enterSeparated()`（已去掉「胜利神鹰」硬编码文本）；只有 `dig` 会在分离后换成每回合 +3 护盾，其余机体的分离只改变协战判定。
 - 奥特飞鹰一号 / 一号改的分离：`hawk_separate` 各 1 张。`HAWK_SPLIT_MECHS`（battle.js）里的机体打出分离战术后，`separateHawkCards()` 会从所有牌堆收起「高能激光」，往抽牌堆追加 α光束 / β激光炮 / γ火箭炮 与 0 费「空中合体」；`hawk_air_combine` 的 `recombine` 效果走 `leaveSeparated()` → `combineHawkCards()`，收回四张追加卡、拿回「高能激光」并恢复一体形态（一号改的米克拉斯一直保留）。图鉴用 `mechs[].variants` 展示这些「分离后追加」的卡。
-- 8 台机体暂时没有立绘（`art` 为空，图鉴显示 T# 占位），需要单独出图。
+- 8 台机体均已补机体图（`assets/art/<id>.png`，对应 `mechs[].art`）。
 
 ### 奥特赛文（seven）
-- 单形态模板 `config.seven`：生命 = 机体耐久 ×2，4 回合，3 能量，4 手牌，暴击 20%，`startForm: "seven"`；诸星团 / 风森正辉用 `ultra: "seven"`，自定义主角解锁任一人后也可选。
+- 单形态模板 `config.seven`：生命 = 机体耐久 ×1.8（`hpMultiplier:1.8`），4 回合，3 能量，4 手牌，暴击 20%，`startForm: "seven"`；诸星团 / 风森正辉用 `ultra: "seven"`，自定义主角解锁任一人后也可选。
 - 卡池 12 张：艾梅利姆光线 1 费 ×3（12 光线）/ 手里剑光线 2 费 ×2（5×4 光线）/ 冰斧劈砍 1 费 ×2（8 物理 + 17% 破甲）/ 冰斧念力切割 1 费 ×2（8 火力 + 17% 破甲）/ 集束光线 0 费 ×1（消耗全部能量，每点 8 光线，走 `damage_energy_spend`）/ 太阳能蓄力 2 费 ×1（蓄力 +30）/ 装甲板吸能 2 费 ×1（`add_turns` +2，会把回合数抬到 `turnsMax` 以上，回合编号用 `turnsMax` 反推）。
-- 追击（`resolveFollowup` 新增判定字段：`protagonist` / `crit` / `turnsFull` / `sameIceAx`，`cardCrit` 在 `tigaAttack` / `vehicleDamage` 暴击时置位，`lastCardId` 每回合重置）：
+- 追击（`resolveFollowup` 判定字段：`protagonist` / `crit` / `turnsFull` / `sameIceAx` / `advancedBondsAbove`；`cardCrit` 在 `tigaAttack` / `vehicleDamage` 暴击时置位，`lastCardId` 每回合重置）：**每张追击卡每场战斗最多触发 1 次**（`followupUsedThisBattle` 按追击卡 id 记录；多次满足条件不重复触发，两张冰斧共享同一张幻影冰斧的一次机会）。
   - 奥特十字攻击 `s_cross_attack`：风森正辉的集束光线暴击后追击；15 光线 + `strip_defense`（清空护盾 / 自动护盾 / 护盾强化）。
   - 头镖撞击战法 `s_slugger_ram`：诸星团的太阳能蓄力后，若 `turnsLeft >= turnsMax` 追击；17 火力 `damage_pierce` 无视护盾。
-  - 幻影冰斧 `s_phantom_axe`：自定义主角本回合连续两张冰斧卡时追击；8 光线 + 17% 破甲。
+  - 幻影冰斧 `s_phantom_axe`：自定义主角本回合连续两张冰斧卡时追击；6 点物理伤害 ×3 段，20% 几率赋予「装甲破损」。
+  - 四百文飞踢 `e_kick`：玩家已解锁的进阶羁绊严格大于 3 个时（`require.advancedBondsAbove: 3`，`run.bondAbilities.length > 3`）追击「蒙萨尔特飞踢」`e_monsalt_kick`（0 费物理 15 + 60% 破甲）；每张追击卡每场一次。
 - 蓄力（`crit_up`）现在每回合降低 10 点（`decayStatuses` 单独处理，不再是 -1 层），30% 蓄力约持续 3 回合。
-- 8 台机体暂时没有立绘（`art` 为空，图鉴显示 T# 占位），需要单独出图。
+- 8 台机体均已补机体图（`assets/art/<id>.png`，对应 `mechs[].art`）。
 
-### 制作中的八位人间体（五位机体 / 羁绊未做；姬矢准 / 千树怜 / 东马快斗已补机体与羁绊但仍锁定）
-这八位仍是 `locked: true`（界面「内容制作中」），`protagonists[].passives` 与 `passiveInfo` 已经补齐，图鉴能看到五条被动。其中姬矢准 / 千树怜已补四阶切斯特机体、6 张专属卡、12 条羁绊与卡图，东马快斗已补四阶 DASH 机体、8 张专属/替换卡、6 组普通+进阶羁绊与卡图；三人仍保持 `locked:true / enabled:false / lockNote:"内容制作中"`，分别没有奈克瑟斯 / 麦克斯模板与卡池，也没有招募事件；其余五位机体 / 羁绊仍未做。
+### 制作中的六位人间体（姬矢准 / 千树怜 / 东马快斗已补机体与羁绊但仍锁定；杰克辛多 / 建一凯恩 / 雷蒙仅被动）
+原「制作中的八位」中，日比野未来 / 迫水真吾已于 2026-12-17 实装并解除锁定（见「日比野未来 / 迫水真吾」节）；本节剩六位仍是 `locked: true`（界面「内容制作中」），`protagonists[].passives` 与 `passiveInfo` 已经补齐，图鉴能看到五条被动。其中姬矢准 / 千树怜已补四阶切斯特机体、6 张专属卡、12 条羁绊与卡图，东马快斗已补四阶 DASH 机体、8 张专属/替换卡、6 组普通+进阶羁绊与卡图；三人仍保持 `locked:true / enabled:false / lockNote:"内容制作中"`，分别没有奈克瑟斯 / 麦克斯模板与卡池，也没有招募事件；其余三位（杰克辛多 / 建一凯恩 / 雷蒙）的机体 / 羁绊仍未做。
 
 - 姬矢准 `himeya_jun`：战地摄像 `war_camera` / 疗伤的石之翼 `stone_wing` / 与宿命战斗 `fight_fate` / 绝不放弃希望 `hope_power` / 光是纽带 `light_bond`。
 - 千树怜 `chigusa_ren`：普罗米修斯之子 `prometheus_son` / 生命的倒计时 `life_countdown` / 竭尽全力的呐喊 `desperate_cry` / 星空之鸟欲渡大洋 `star_bird` / 拉斐尔 `raphael`。
 - 东马快斗 `toma_kaito`：共同作战的青年 `young_ally` / 文明监视员 `civilization_observer` / 麦克斯银河充能 `max_galaxy_charge` / 亲手抓住未来 `grab_future` / 我也是麦克斯 `i_am_max`。
-- 日比野未来 `hibi_mirai`：优秀新人 `excellent_rookie` / 保护了些什么 `protected_something` / 未来的每一天 `future_days` / 火焰的图案 `flame_pattern` / 珍藏的图拉依伽枪 `turayga_gun`。
-- 迫水真吾 `sakomizu_shingo`：终有一日 `someday` / 总监的责任 `director_duty` / 回应奥特曼的期盼 `ultraman_wish` / 一起去吧 `together` / 衷心的话语 `heartfelt_words`。
 - 杰克辛多 `jack_shindo`：火星救援 `mars_rescue` / 它自由了 `its_free` / 为自己的生命而骄傲 `proud_of_life` / 即便你赢了也是输 `even_if_you_win` / 火与混沌归于石中 `fire_chaos_stone`。
 - 建一凯恩 `kenichi_cain`：时间所剩无几 `time_running_out` / 比太阳还强的光 `brighter_than_sun` / 接化发 `jujutsu` / 同伴的救助 `companion_rescue` / 睁开眼睛就能看见我 `open_eyes`。
 - 雷蒙 `reimon`：雷奥尼克斯格斗 `reionics_fight` / Neo格斗仪 `neo_battle_nizer` / 并非为了支配的战斗 `not_for_domination` / 心口的伤痕 `scar_on_heart` / 一百头怪兽们，听听我的心声 `hundred_monsters`。
@@ -208,26 +208,26 @@
 
 姬矢准 `himeya_jun` / 千树怜 `chigusa_ren` 已补四阶切斯特机体、6 张专属卡、12 条羁绊与六张卡图，但 `locked:true / enabled:false / lockNote:"内容制作中"` 均未改：没有奈克瑟斯红 / 蓝青年模板与卡池、`ultraList` 仍未注册、不新增招募事件；变身 / 耐久继承 / 最终 Boss 回满 / 胜利治疗在测试中用内存替身模板验证，不能当作正式可玩。
 
-- 机体（`data/config.json` 的 `mechs`，两人 `protagonists[].mechs` 都列这四台；均 `fuelTransform:true`、`draw:5`，无 `art` 仅 glyph）：
+- 机体（`data/config.json` 的 `mechs`，两人 `protagonists[].mechs` 都列这四台；均 `fuelTransform:true`、`draw:5`；机体图已补齐为 `assets/art/<id>.png`，并写入 `mechs[].art`）：
   - T1 `chester_assault`（耐久 155 / 能量 3 / 抽 5 / 燃油 3，协战 `chester_meta_field`：每回合首次攻击卡命中异生兽追加 5 火伤）
   - T2 `chester_combine`（180 / 3 / 5 / 3，协战 `chester_memory_clear`：回合开始随机清除自身一种不良状态全部层数 / 持续回合，先于冻结惩罚与硬控判定）
   - T3 `chester_mega_cannon`（205 / 4 / 5 / 4，协战 `chester_precog`：抽牌 + 补牌结束后随机使一张当前费用≥2的攻击卡本回合费用 -1）
   - T4 `chester_hyper_strike`（230 / 4 / 5 / 4，协战 `chester_cheer`：剩余燃油=1 时攻击卡伤害 Math.round(+20%)；机体阶段胜利恢复奈克瑟斯 3% 最大耐久，两人共用）
 - T4 用 `chester_hyper_strike.loadouts[protagonistId]` 区分 `deck` / `special`：`himeya_jun` 版专属 `ultimate_vanisher_charge`、`ultimate_vanisher_shot`（初始卡组含各 1 张）；`chigusa_ren` 版专属 `hyper_strike_vanisher`（初始卡组 2 张）；顶层 `deck` / `special` 保留千树怜版完整 fallback。`data.js` 的 `mechFor(db, mechId, protagonistId)` 合并 loadout（不修改原配置），`Run.mech` / `deck` / `fromJSON` 缺省回退 / `supplyOptions` 封禁列表均按当前主角解析；`validate` 校验各 loadout 的 deck / special 卡 id。
-- 六张专属卡（均 `mode:"vehicle"`、非消耗；`assets/art/cards/<id>.png`）：
+- 六张专属卡（均 `mode:"vehicle"`；`ultimate_vanisher_charge` 为 `exhaust` + `oncePerBattle`，其余非消耗；`assets/art/cards/<id>.png`）：
   - `abylock_missile` 阿比洛克导弹：2 费、8×3 火力；仅当本卡全部攻击段命中原始目标（目标仍存活）时施加 2 层炙蚀（`requireAllHits` / `onlyOriginalTarget`）。
   - `strike_vanisher` 突击射线：2 费、24 光线；自身无 debuff 时施加 2 层装甲破损（`ifSelfNoDebuff`）。
   - `mega_cannon_vanisher` 百万加农突击射线：3 费、36 光线；无视目标当前护盾的 50%（`shieldIgnorePct:50`，有效吸收上限 `block - floor(block*pct/100)`）。
-  - `ultimate_vanisher_charge` 终极射线充能：1 费技能；获得 `ultimate_ray_charge`、抽 2 张。
-  - `ultimate_vanisher_shot` 终极射线射击：3 费、基础 30 光线；有充能时消耗并把基础伤害提高到 55（`boostIfSelfStatus` / `boostAmount` / `consumeSelfStatus`）。
+  - `ultimate_vanisher_charge` 终极射线充能（卡名保留；内部 id 未变）：1 费技能，**消耗、每场战斗限用一次**（`exhaust:true`、`oncePerBattle:true`）；获得 1 层 `ultimate_ray_charge`（显示名「光能」）、抽 2 张。
+  - `ultimate_vanisher_shot` 终极射线射击：3 费、基础 30 光线；自身有「光能」时消耗全部光能并把基础伤害提高到 55（`boostIfSelfStatus` / `boostAmount` / `consumeSelfStatus`，按层数仍固定 55），使用后脱离光能状态；非消耗。
   - `hyper_strike_vanisher` 超级突入射击：2 费、20 光线；施加 2 层装甲破损 + 1 回合失衡，自身有光明时额外 2 层炙蚀（`ifSelfStatus:"light"`）。
-- 状态 `ultimate_ray_charge`（终极射线充能）：`config.statuses` 中 `type:"buff"`、`decay:false`、`maxStacks:1`、`clearOnTransform:true`；不进 `decayStatuses`，只存 `Battle` 机体侧，不写 Run 存档；`addStatus` 已支持 `maxStacks` 上限；`transform()` 的 `carried` 按 `clearOnTransform` 排除，故跨回合保留、不跨战斗、变身清除；不属于 debuff，T2 / 普通净化不清。
+- 状态 `ultimate_ray_charge`（显示名「光能」，卡名仍是「终极射线充能」）：`config.statuses` 中 `type:"buff"`、`glyph:"光"`、`decay:false`、`clearOnTransform:true`；已删除 `maxStacks`，**可叠层**；不进 `decayStatuses`，只存 `Battle` 机体侧，不写 Run 存档；跨回合保留、不跨战斗、变身时不继承；`transform()` 在清除前按层数给奥特曼持续回合 +1（`this.tiga.turnsLeft += 层数`）；不属于 debuff，T2 / 普通净化不清。
 - 12 条羁绊（均 `trigger:"passive"`、`effects:[]`；普通 + 进阶同时生效，不要求人间体被动解锁；未限定阶段者两阶段生效）：
   - 千树怜：`chigusa_nonomiya`（成功清除自身 debuff 给 6 护盾，每种一次，T2 / 卡牌 / 效果清除走统一 `clearDebuffByKey` → `notifyDebuffCleared`；HP<40% 本次护盾 +25%）、`chigusa_komon`（按实际新增光明的持续回合累计，每 4 回合给 1 层能源；奥特曼阶段胜利后回 4% 奈克瑟斯耐久）、`chigusa_nagi`（HP<50% 整次敌方攻击 +10% 闪避；最后燃油回合或奈克瑟斯最后持续回合每次攻击卡命中回 1）、`chigusa_kirazawa`（成功受 debuff 每回合首次 +1 战术分析；有光且命中 ≥2 种 debuff 敌人每卡首次 +3）、`chigusa_umimoto`（胜利快照 <50% 回 2%；解锁进阶后每 3 胜回 6%，记入 `bondProgress.chigusa_umimoto.victories`）、`chigusa_mizuhara`（异生兽兑现 pending 强化时给 1 战术分析、每敌实例一次；有光时新受 debuff 数值 -1，减到 0 不算成功施加）。
   - 姬矢准：`himeya_sera`（每 3 次暴击 +1 战术分析；奈克瑟斯战斗实际治疗 >0 时额外获得 `floor(实际恢复量×50%)` 护盾）、`himeya_komon`（每 5 张光线攻击卡给当前 actor 1 回合光明；HP<30% 每回合开始 +1 力量 / +1 能源）、`himeya_nagi`（攻击卡未命中每漏一段 / 目标 +1 锐视，每回合最多 2 次；每回合首次暴击 +8 护盾）、`himeya_kirazawa`（仅奥特曼阶段敌方攻击命中奈克瑟斯，每 3 次 +1 战术分析；每回合首次命中带盾敌人该 hit 无视 25% 护盾，可与卡牌 `shieldIgnorePct` 相加封顶 100%）、`himeya_sakuta`（进入休整节点回 5% 奈克瑟斯耐久；完整回合末未损失 HP 回当前 actor 1% 最大耐久，与石之翼可同回合触发）、`himeya_negoro`（击杀新种类敌人记 `bondProgress.himeya_negoro.species`，每 2 种 +15 经费；命中带力量 / 能源 / 炮火的敌人每卡首次 +5）。
 - 命中 / 结算口径：攻击卡伤害段未被闪避并进入 `dealDamage` 即算命中（护盾全吸收、拉斐尔免疫等降为 0 也算；自伤 / 持续伤害 / 被闪避不算）；协战 / 羁绊的额外伤害（如 T1 的 `assistBonus` 追伤、千树吉良与根来的 `bond:true` 追伤）不算新命中且不递归；每回合上限用跨变身单调的 `playerTurns`，每卡标记（`bondTriggeredThisCard`）在 `playCard` 开始重置；塞拉暴击、孤门光线卡 / 光明累计、姬矢吉良敌方命中为 Battle 内计数（跨变身保留、每战清零、不存档）。
 - 恢复与存档：`Run.healUltraPct(percent)` 只改 `run.ultraHp`（null 返回 0 且保持 null；按 `run.tigaMaxHp` 取 `max(1,floor(...))` 并封顶；不触发战斗内 `heal` / 塞拉护盾）；`finish()` 同步 `vehicleHp` / `ultraHp` 后按治疗前快照依序：T4 机体阶段胜利 3% → 千树孤门进阶奥特曼阶段胜利 4% → 千树海本普通 <50% 2%，并用 `finishSettled` 防重复结算；`Run.recordVictory()` 接海本进阶胜场；`Run.travel()` 到 `rest` 节点接佐久田普通 5%；佐久田进阶在完整回合（含敌方阶段）末尾、下一回合 `beginPlayerTurn` 前结算，追踪 `dealDamage` / `tickPoison` / `applyDirectLoss` / `lose_hp` 等 HP 损失，治疗回满不抵消。`Run.bondProgress` 随 `toJSON` / `fromJSON` 存档并归一化（旧档缺省 `{}`、不升级 `SAVE_VERSION`）。
-- 当前欠账：两位角色仍锁定、不能选人 / 试用；无奈克瑟斯红 / 蓝青年模板与卡池，`ultraList` 未改；正式敌人仍无 `异生兽` 标签（T1 协战与水原普通只用测试 fixture 验证）；四阶切斯特无机身立绘（仅六张专属卡图，图鉴按 glyph）；平衡仅来自 `--allow-locked --standin-ultra ultraman` 的替身相对结论（Q1 显示 `himeya_jun` T4 低于 T3、两人同阶有明显差距，主因保留被动差异与替身 / AI 限制；未改数据或阈值），正式平衡待模板与后续决策。
+- 当前欠账：两位角色仍锁定、不能选人 / 试用；无奈克瑟斯红 / 蓝青年模板与卡池，`ultraList` 未改；正式敌人仍无 `异生兽` 标签（T1 协战与水原普通只用测试 fixture 验证）；四阶切斯特机体图已补齐；平衡仅来自 `--allow-locked --standin-ultra ultraman` 的替身相对结论（Q1 显示 `himeya_jun` T4 低于 T3、两人同阶有明显差距，主因保留被动差异与替身 / AI 限制；未改数据或阈值），正式平衡待模板与后续决策。
 - 测试 / 验收入口：`tests/chester-data-check.mjs`、`tests/chester-art-check.py`、`tests/chester-acceptance.mjs`、`tests/chester-smoke.mjs`；平衡 `tests/balance.mjs --allow-locked --standin-ultra ultraman`；证据在 `shots/chester/`（含 Q0 / Q1 截图与日志）。独立验收结论：功能全过、平衡部分通过。
 - 美术 / 工具：六张卡图 `assets/art/cards/<六ID>.png`（375×200 / 40 色，来源为 2024 官方商品图 + 合成光效）、取样 `card_art_samples/chester/`、工具 `tools/chester-card-*.{py,mjs}`；参考图已清理。
 
@@ -235,30 +235,51 @@
 
 东马快斗 `toma_kaito` 已补四阶 DASH 机体、8 张专属/替换卡、6 组普通+进阶羁绊与 8 张卡图，但延续项目当前阶段保持 `locked:true / enabled:false / lockNote:"内容制作中"`：不设置 `ultra`、无麦克斯奥特曼模板/卡池、不新增招募事件，`ultraList` 仍为 8 个模板。引擎测试直接 `newBattle` / `transform()` 进入 `phase:'tiga'` 验证“麦克斯阶段”羁绊。
 
-- 四机（`data/config.json` 的 `mechs`；Kaito `mechs` 按 T1→T4；不 `fuelTransform`，无机身立绘，仅 glyph）：
+- 四机（`data/config.json` 的 `mechs`；Kaito `mechs` 按 T1→T4；不 `fuelTransform`，机体图已补齐为 `assets/art/<id>.png`）：
   - T1 `dash_bird3` DASH飞鸟3号（135 / 3 / 5 / 3；10 张：火神炮×3、防御机动×3、激光炮×2、导弹齐射、两舷导弹；协战 `dash_bird3_assist` 莱萨枪电击：每场首次攻击卡命中 20% 麻痹 1 回合）
   - T2 `dash_bird2` DASH飞鸟2号（155 / 3 / 5 / 3；10 张：火神炮×2、防御机动×3、激光炮×2、导弹齐射、切割射线翼刃×2；协战 `dash_bird2_assist` 德林杰枪援护射击：每回合首次攻击卡命中追加 3 点火伤）
   - T3 `dash_bird1` DASH飞鸟1号（175 / 3 / 5 / 4；10 张：火神炮×2、防御机动×2、激光炮、实心弹打击、导弹齐射、能量波爆击×2、切换近战模式；协战 `dash_bird1_assist` 默认每回合首次物理攻击命中 +3 护盾 / `dash_bird1_assist_melee` 近战每回合首次物理攻击命中追加 3 物理，共享 `kaitoDash1AssistTurn`）
-  - T4 `dash_mothership` DASH母舰（205 / 4 / 5 / 4；10 张：火神炮×2、防御机动×2、激光炮×2、导弹齐射×2、空对空诸神黄昏导弹、切换攻击模式；协战 `dash_mothership_assist` 默认每回合首次使用技能卡后 +3 护盾 / `dash_mothership_assist_attack` 攻击模式每回合首次光线攻击命中 +3 护盾，共享 `kaitoCarrierAssistTurn`）
+  - T4 `dash_mothership` DASH母舰（205 / 4 / 5 / 4；10 张：火神炮×2、防御机动×2、激光炮×2、导弹齐射×2、空对空诸神黄昏导弹、切换攻击模式；普通模式 `dash_mothership_assist`「DASH阿尔法海陆支援」：每回合首次使用战术卡（不造成伤害也不施加护盾的卡）时 +3 护盾 / 攻击模式 `dash_mothership_assist_attack`「DASH阿尔法空中支援」：每回合首次用光线攻击命中敌人时，对其造成 3 点伤害；共享 `kaitoCarrierAssistTurn`）
 - 8 张专属/替换卡（均 `mode:"vehicle"`；`assets/art/cards/<id>.png`）：
   - `dash_broadside_missiles` 两舷导弹：2 费 10×2 火力，单目标，不附加状态，非消耗。
   - `dash_ray_wingblade` 切割射线翼刃：2 费 19 物理，单目标，无额外增伤 / 状态，非消耗。
   - `dash_energy_burst` 能量波爆击：2 费 22 光线、非消耗；`dash_cutting_blade` 切割光线翼片：2 费 22 物理、非消耗。
   - `dash_ragnarok_missile` 空对空诸神黄昏导弹：2 费 16 火力、非消耗；`dash_final_laser` 最终极限激光炮：3 费 32 光线、`exhaust:true`、`oncePerBattle:true`（`cardView.oncePerBattle` + `Battle.cardsUsedOncePerBattle`；每场首次进入出牌即记已用，多副本/回收也不能再用，新战斗清零）。
-  - `dash_melee_switch` 切换近战模式 / `dash_attack_switch` 切换攻击模式：1 费技能，effect `dash_bird1_switch` / `dash_mothership_switch`（均新增进 `KNOWN_EFFECTS`）。
-- 模式切换（单向、跨战斗保留）：
+  - `dash_melee_switch` 切换近战模式 / `dash_attack_switch` 切换攻击模式（攻击模式下动态显示「恢复普通模式」并可切回普通模式）：1 费技能，effect `dash_bird1_switch` / `dash_mothership_switch`（均新增进 `KNOWN_EFFECTS`）。
+- 模式切换（跨战斗保留；DASH飞鸟1号单向，DASH母舰普通 ↔ 攻击双向）：
   - `Run.dashBird1Form`（`default`/`melee`）与 `Run.dashMothershipForm`（`default`/`attack`）随 `toJSON/fromJSON` 保存；`Run.setDashBird1Form` / `setDashMothershipForm` 同步替换 `run.deck`；`DASH_BIRD1_CARD_SWAP` / `DASH_MOTHERSHIP_CARD_SWAP` 在 `data.js`，`battle` / `run` / `supplyOptions` / `codex` 共用。旧档缺字段按默认；牌堆已含替换卡时自动推断对应模式并归一化牌堆。
-  - 切换只替换 `hand` / `draw` / `discard`（正在打出的 `playingCard` 也按表替换，当前切换牌自身不在表内），不改 `exhaust`；不恢复 hp / energy / fuel，不重置协战触发回合标记。已处于目标模式时再次使用切换牌不改变模式 / 不重置 / 仍支付 1 费；`battle.viewCard` 会改提示为“已处于…模式”。
-  - 母舰默认“每回合首次使用技能卡后 +3 护盾”在 `applyKaitoCardUseBonds`（卡牌效果结算后）按当前协战判定：新回合第一张打 `切换攻击模式` 后已属攻击模式，不触发默认技能协战，随后首次光线命中可触发攻击协战；先用默认技能触发后再切攻击，再光线命中不会第二次给盾（共享标记）。`supplyOptions` 按当前模式映射基础牌组，切换后只提供当前模式替换卡。
+  - 切换只替换 `hand` / `draw` / `discard`（正在打出的 `playingCard` 也按表替换，当前切换牌自身不在表内），不改 `exhaust`；不恢复 hp / energy / fuel，不重置协战触发回合标记。DASH飞鸟1号已处于近战模式时再次使用切换牌不改变模式 / 不重置 / 仍支付 1 费；DASH母舰攻击模式下 `dash_attack_switch` 动态改名为「恢复普通模式」并切回普通模式（还原卡牌与协战）。
+  - 母舰协战：普通模式 `dash_mothership_assist`（DASH阿尔法海陆支援）每回合首次使用战术卡（卡牌效果不含 `block` 且无伤害效果）后 +3 护盾；攻击模式 `dash_mothership_assist_attack`（DASH阿尔法空中支援）每回合首次光线攻击命中时，对其造成 3 点伤害；两种模式共用 `kaitoCarrierAssistTurn`（每回合一次）。`supplyOptions` 按当前模式映射基础牌组，切换后只提供当前模式替换卡。
 - 六组羁绊（均 `trigger:"passive"`、`effects:[]`、`abilityEffects:[]`；普通①与进阶②分别硬编码、叠加生效；per-turn 用跨变身单调的 `playerTurns`）：
   - `kaito_mizuki`：① `addStatus` 末尾——当前 actor 实际受到 debuff 后每回合首次 +1 锐视（免疫/抵抗/减到 0 不触发）；② 仅 `phase==='tiga'`，每回合首次攻击卡命中 `isBuffed` 敌人额外 3（bond 额外伤害，不递归）。
-  - `kaito_elly`：① `drawCards` / `drawTigaHand` / `drawOneTigaCard` 实际抽到牌后调用 `tryKaitoAfterDraw`；每回合只检查第一次抽牌（若首次没有技能卡，后续抽牌不再补判），手牌有 `type==='skill'` 则 +1 锐视；② 进阶每回合首次使用技能卡后 +3 护盾。
+  - `kaito_elly`：① `drawCards` / `drawTigaHand` / `drawOneTigaCard` 实际抽到牌后调用 `tryKaitoAfterDraw`；每回合只检查第一次抽牌（首次没满足也消耗本回合机会，后续抽牌不再补判），手牌中不存在任何效果含 `block` 的卡（带护盾的卡）时 +1 锐视；② 进阶每回合首次使用技能卡后 +3 护盾。
   - `kaito_hijikata`：① 每回合首次使用防御卡（`category==='defense'`）后 +3 护盾；② 进阶每回合首次使用 `mech.special` 中的卡后，push `kaitoNextAttackBonuses {amount:3}`；`playCard` 对下一张攻击卡取出，主体效果后由 `applyKaitoPendingAttackBonuses` 对 `resolveTarget(target)` 追加一次 raw 3（多段只追加一次、`bond+extraDamage` 不递归、未消耗则 `endTurn`/`beginPlayerTurn` 清空）。
-  - `kaito_sean`：① 每回合首次使用技能卡后 push 下一张攻击卡 +3；② A.G. MASER（进阶）：仅 `kaitoVehicleLike` 且 `playingView` 为当前机体 `special` 中的攻击卡，每回合第一次命中额外 +5（多段只一次、bond 额外伤害）。
+  - `kaito_sean`：① 每回合首次使用攻击卡后，给下一张攻击卡 +3（在 `playCard` 结算后入队，由后续攻击卡读取；当回合未用则清空）；② A.G. MASER（进阶）：仅机体阶段（`kaitoVehicleLike`）、`playingView` 为攻击卡且 `damageType === 'firepower'`，每回合首次命中额外 +5（多段只一次、bond 额外伤害、不递归）。
   - `kaito_kiba`：① 每回合首次受到敌方攻击后若自身仍 hp>0 → +1 力量（`tryKaitoFirstAttacked`；护盾全吸收也算，闪避/未命中不进入 `dealDamage`）；② 进阶每场首次使用防御卡额外 +5 护盾（`start()` 清零、变身不重置）。
   - `kaito_tomioka`：① 仅 `kaitoVehicleLike` + `mech.special` 卡，每回合首次 +3 护盾；② 进阶：在 `dealDamage` 护盾吸收前，若自身当前 hp 严格 <50%，每回合首次受到敌方攻击 `Math.round(dmg*0.9)` 最低 1。**边界口径（已确认保留）**：按每段伤害结算时的当前 hp 判定，每回合只触发一次；多段攻击若首段时 hp≥50% 则首段不减且不消耗机会，若后续段时已 <50%，该段触发减伤并消耗（同一多段后续段不再减）；若首段时已 <50%，仅首段减、后续段不减。高耐久时先不消耗，同回合随后跌到 50% 以下的下一次受击可触发。
-- 平衡与验收：`tests/kaito.test.mjs`（14 项，覆盖数据契约、四机协战、两套模式切换与三堆替换、资源/次数/跨战斗/变身、每场限一次、六组羁绊及叠加、阶段限制、多段、预览、补给池、存档）；`tests/kaito-acceptance.mjs`（独立 QA 另写：ENGINE 194/194；GATE 0/4 仅锁定/无麦克斯模板/无专属事件，默认 exit 0、`--strict-gate` exit 1；K 组记录富冈②已定边界）；`tests/dash-balance.mjs 24`（真实 Battle 同阶对比，`base` 仅机体 / `passives` 五项被动 / `full` 本线现有羁绊普通进阶全开；原始 JSON/TXT 在 `shots/kaito-balance/`；`--same-suite=3` 做纵向同遭遇对比；`--no-switch` 复检 Kaito 默认模式；完整口径与表格见 `agents/ultraroglike/tasks/kaito-balance-report.md`）。要点：**未发现 DASH 超过最强同阶（飞燕/MAT）的硬证据，但不能写成同阶均衡已通过**——base/passives 下 T1–T3 中上/并列第一、T4 偏低；full 下 T1 100%/80.5% HP、T2 100%/82.6%、T3 99.3%/68.3%、T4 69.0%/48.9%，飞燕为 100%/99.2%、100%/98.3%、100%/93.9%、100%/94.2%；独立 QA 64 seeds 方向一致（full T3 98.7%、T4 70.1%；passives T3 80.5% 对最强 80.2% 基本打平）。**MAC(`ohtori_gen`) 现状 0 条羁绊**，其 full 只有五项被动，不能与六羁绊满配混比（报告另列除 MAC 四线均值）。T4 弱项集中在跨剧本关底 `s3_boss`（布莱克王与纳克尔星人）与 `f3_boss`（泰拉诺伊德与奈奥盖加雷德）0/24；full 下飞燕/MAT 对两者均 24/24，并非所有线都被同样克制；换 6 种初始牌组也只到 71.4%；未改用户指定数值，后续有正式麦克斯模板/整局模拟再评估。提示：`full` 把六羁绊开局全开（T1–T3 实际开局上限 1/2/2），且切换牌评分（Kaito 12/14、UGM/MAC 8）是手调敏感性口径；`--no-switch`（24 seeds）下 T4 full 71.4% vs 69.0%，T3 97.2% vs 99.3%，结论不变。
-- 当前欠账：角色仍锁定（不能选人 / 试用）；无麦克斯模板与卡池、无专属招募事件；无机身立绘（仅 8 张卡图，图鉴按 glyph）；模式仅提供“切去”牌，单向不可逆；卡图来源见 `card_art_samples/kaito/SOURCES.md`。
+- 平衡与验收：`tests/kaito.test.mjs`（17 项，覆盖数据契约、四机协战、两套模式切换与三堆替换、资源/次数/跨战斗/变身、每场限一次、六组羁绊及叠加、阶段限制、多段、预览、补给池、存档；新增 DASH母舰双向切换与恢复普通模式 / 新协战名与效果 / kaito 新羁绊口径）；`tests/kaito-acceptance.mjs`（旧稿历史存疑：ENGINE 194/194、GATE 0/4 仅锁定/无麦克斯模板/无专属事件、默认 exit 0 与 `--strict-gate` exit 1 均为旧稿记录；**现 QA 入口 26/26 通过**，以现状为准）；`tests/dash-balance.mjs 24`（真实 Battle 同阶对比，`base` 仅机体 / `passives` 五项被动 / `full` 本线现有羁绊普通进阶全开；原始 JSON/TXT 在 `shots/kaito-balance/`；`--same-suite=3` 做纵向同遭遇对比；`--no-switch` 复检 Kaito 默认模式；完整口径与表格见 `agents/ultraroglike/tasks/kaito-balance-report.md`）。要点：**未发现 DASH 超过最强同阶（飞燕/MAT）的硬证据，但不能写成同阶均衡已通过**——base/passives 下 T1–T3 中上/并列第一、T4 偏低；full 下 T1 100%/80.5% HP、T2 100%/82.6%、T3 99.3%/68.3%、T4 69.0%/48.9%，飞燕为 100%/99.2%、100%/98.3%、100%/93.9%、100%/94.2%；独立 QA 64 seeds 方向一致（full T3 98.7%、T4 70.1%；passives T3 80.5% 对最强 80.2% 基本打平）。**MAC(`ohtori_gen`) 当时 0 条羁绊**（该报告时；2026-12-17 已实装六组羁绊，见「凤源六组羁绊」节），其 full 只有五项被动，不能与六羁绊满配混比（报告另列除 MAC 四线均值）。T4 弱项集中在跨剧本关底 `s3_boss`（布莱克王与纳克尔星人）与 `f3_boss`（泰拉诺伊德与奈奥盖加雷德）0/24；full 下飞燕/MAT 对两者均 24/24，并非所有线都被同样克制；换 6 种初始牌组也只到 71.4%；未改用户指定数值，后续有正式麦克斯模板/整局模拟再评估。提示：`full` 把六羁绊开局全开（T1–T3 实际开局上限 1/2/2），且切换牌评分（Kaito 12/14、UGM/MAC 8）是手调敏感性口径；`--no-switch`（24 seeds）下 T4 full 71.4% vs 69.0%，T3 97.2% vs 99.3%，结论不变。
+- 当前欠账：角色仍锁定（不能选人 / 试用）；无麦克斯模板与卡池、无专属招募事件；四机机体图与 8 张专属卡图均已补齐；DASH飞鸟1号的模式仅提供“切去”牌（单向不可逆），DASH母舰可在普通 ↔ 攻击模式间双向切回；卡图来源见 `card_art_samples/kaito/SOURCES.md`。
+
+### 日比野未来 / 迫水真吾：8 台机体、24 条羁绊与流星技术（2026-12-17，已开放）
+
+`hibi_mirai`（日比野未来）/ `sakomizu_shingo`（迫水真吾）已解除锁定：`locked:false`、移除 `lockNote`，保留 `enabled:false`、`unlockCost:600`、原 `passives` / `passiveCosts` 不变；`mechs` 各挂 T1→T4 四台机体，`bonds.json` 各 6 个记录（普通 `desc` + 进阶 `abilityDesc`，共 24 条效果）。两人均**没有 `ultra` 字段**，`ultraList` 仍为 8 个模板；用户确认梦比优斯 / 佐菲模板后补，目前变身后走现有默认回退（迪迦模板）；也不在 `scenarios.json` 的 `freeHosts` 试用名单。既有 10 条被动（5+5）的文案/数值与既有实现口径偏差本轮未改（如 `turayga_gun` 的「当回合」文案与引擎实际「下回合抽牌后加入」）。
+
+- **机体（`data/config.json`；未来四机各 11 张 deck（各多 1 张 `laser`；强袭凤凰号 `missile`×2），迫水四机各 10 张；机体图已补齐为 `assets/art/<id>.png`，写入 `mechs[].art`；`mechs` 56→64）**：
+  - 未来：`gan_wing` 雁-飞翼号 T1（135/3/5/3，协战 `gan_miclas` 米克拉斯→`miclas_brute`）、`gan_loader` 雁-装载号 T2（155/3/5/3，`gan_elekimiclas` 艾雷米克拉斯→`miclas_brute_shock`）、`gan_booster` 雁-推进号 T3（180/3/5/4，`gan_windom` 乌英达姆→`windom_beam`）、`gan_strike_phoenix` 雁-强袭凤凰号 T4（205/4/5/4，`gan_fire_windom` 火焰乌英达姆→`windom_flame`）。四张协战卡已直接进 deck；协战只是“机组卡组额外添加一张对应卡”，**不要在引擎里再补一次**。
+  - 迫水：`sakomizu_cross` 十字号 T1（120/3/5/3，`defense_fighter_group` 防卫军战斗机群）、`sakomizu_phoenix` 凤凰号 T2（140/3/5/3，`phoenix_paint` 凤凰的涂装）、`sakomizu_hyper_vtol` 超光速喷气威托 T3（160/3/5/4，`superluminal_device` 超光速移动装置）、`sakomizu_phoenix_nest` 凤凰巢 T4（180/4/5/4，`meteor_dimension_dissolver` 新流星技术·次元溶解器）。四机无追加卡，协战为每回合/每场触发钩子：十字号每回合首次攻击卡命中追加 3 火力；凤凰号每回合首次受击 +3 护盾；超光速喷气威托每回合首次受击 +1 加速；凤凰巢每场首次光线攻击命中追加 8 光线。超光速喷气威托的 `spark8_cover` 复用已有卡。
+- **流星技术配置（`mechs[].meteor`，`unlock` / 可选 `rearm` / `replace` / `cards`）**：`gan_wing` `rapid_fire_cannon`→`meteor_spacium_missile`；`gan_loader` `pulse_ray`→`meteor_blinger_fan`；`gan_booster` `gatling_detonator`→`meteor_spiral_wall`；`gan_strike_phoenix` `replace:["brave_crusher_ray"]`、`cards:["phoenix_strike"]`（「流星技术·凤凰强袭」，已移出初始 deck，流星窗口替换「英勇粉碎射线」）；`sakomizu_phoenix` `twin_rapid_cannon`→`meteor_blinger_fan` + `meteor_spacium_missile`，`rearm:"meteor_rearm"`；`sakomizu_phoenix_nest` `phoenix_cannon`→`meteor_phoenix_miracle`。6 台初始 deck 各 1 张 `meteor_unlock`，仅凤凰号另有 1 张 `meteor_rearm`；十字号、超光速喷气威托无 `meteor`、无解禁卡。初始 deck 不含流星专属替换卡与 `phantom_flight`；流星专属替换卡只在状态中出现，但仍列入 `special`（用于图鉴 / 特殊卡判定）；`phantom_flight` 只在状态中临时生成，不进 deck，也不在任何 `special` 列表。
+- **新卡（`data/cards.json`，255→274）**：19 张新卡 id：`rapid_fire_cannon` / `pulse_ray` / `gatling_detonator` / `brave_crusher_ray` / `phoenix_strike` / `miclas_brute` / `miclas_brute_shock` / `windom_beam` / `windom_flame` / `meteor_spacium_missile` / `meteor_blinger_fan` / `meteor_spiral_wall` / `meteor_phoenix_miracle` / `spacium_warhead_volley` / `twin_rapid_cannon` / `phoenix_cannon` / `meteor_unlock` / `meteor_rearm` / `phantom_flight`。`final_meteor` 原有卡只加 `unreducible:true`；`spark8_cover` 复用。新效果类型仅 `meteor_unlock`、`meteor_rearm`（已加入 `KNOWN_EFFECTS` 并实现）；`phantom_flight` 用现有 `status_self` + `haste` 3 层。19 张新卡图已 **19/19 补齐**（375×200 / 40 色；来源 / 自检见 `card_art_samples/mirai-shingo/`）。
+- **羁绊（`data/bonds.json`，81→93 个记录 = 12 组 × 普通/进阶共 24 条效果）**：`mirai_ryu` / `mirai_george` / `mirai_marina` / `mirai_midori` / `mirai_teppei` / `mirai_sakomizu` / `sakomizu_mirai` / `sakomizu_toriyama` / `sakomizu_misaki` / `sakomizu_serizawa` / `sakomizu_fujisawa` / `sakomizu_takenaka`。全部 `trigger:"passive"`、`effects:[]`、`abilityEffects:[]`，普通与进阶在 `battle.js` 按 id 硬编码并各自检查 `run.hasBond` / `hasAbility`；`sakomizu_misaki` / `sakomizu_fujisawa` / `sakomizu_takenaka` 的部分条件依赖 `isSpecialCard`（`mech.special` 口径：含解禁/二次解禁/流星专属卡，不含 `phantom_flight` / `final_meteor`）。`sakomizu_fujisawa` 普通减费不可用于 `unreducible` 卡、也不消耗机会；“远程攻击卡”口径为 `damageType` 是 `light` / `firepower` 的攻击卡。命中类钩子只统计玩家攻击卡本体段（带 `assistBonus` / `bond` / `extraDamage` 的追加伤害不会再触发）。
+- **引擎实现**：
+  - `Battle` 新状态 `meteorPending` / `meteorActive` / `meteorUnlockUsed` / `meteorUnlockLimit`（初始 1）/ `meteorSwapped` / `meteorPhantom` / `meteorPhantomSpent`；`meteor_unlock` 只置 pending，**下回合 `beginPlayerTurn` 才调用 `startMeteorWindow()`**；窗口覆盖该玩家回合与随后 `enemyPhase`，`endTurn` 在敌方阶段后调用 `endMeteorWindow()`（战斗胜/负、`finish` 也清理）；窗口内 `transform()` 不提前断，奥特曼阶段仍回避，敌方阶段后到期。
+  - 回避：`dealDamage` 中 `meteorActive && target === this.actor` 时整次敌方攻击按闪避处理（整次只触发一次 `onDodgeSuccess(..., "meteor_technology")`）；非攻击类附带效果不取消。
+  - 换卡：`startMeteorWindow()` 按“手牌 → 抽牌堆 → 弃牌堆 → 消耗堆”收集 `replace` 原实例，按 `cards` 顺序**原地改 id 轮流替换**；`cards` 多于原卡的部分只在抽牌堆补临时实例（`meteorTemp`）；`replace` 为空不生成专属卡。`endMeteorWindow()` 移除全部 `meteorTemp`、把原实例 id 恢复（含窗口内打出/变身后移堆的牌），不写回 `run.deck`；临时卡若被打进消耗堆而原卡本非消耗/能力，移回弃牌堆。
+  - 幻影飞行：`startMeteorWindow()` 只建 1 个 `meteorPhantom` 实例（`temp:true`）；`ensureMeteorPhantom()` 只在同一实例不在手牌且未打出时放回，打出后 `meteorPhantomSpent` 不再补；不进入正式牌组，窗口结束清除；变身重建手牌时保留同一实例。
+  - 二次解禁：`meteor_rearm` 将 `meteorUnlockLimit` 1→2（已为 2 时不再增加）；不结束当前窗口、不复制解禁牌；首次窗口结束 `endMeteorWindow()` → `restoreMeteorUnlockForExtraUse()` 把消耗/弃牌堆里的解禁牌返还手牌；第二次窗口后不返还；`canPlay` 拒绝第三次（“解禁次数已用尽”），且待机/生效期间不能再打第二张解禁；`meteor_rearm` 自身只消耗不返还。
+  - `unreducible`：`cardView` 新增透传；`costOf` 对 `unreducible` 早返回基础费用，跳过空仓、单卡折扣、下一张折扣、`sakomizu_fujisawa`、优马、MAT 等全部普通减费；`meteor_unlock` / `meteor_rearm` / `final_meteor` 已标；`oncePerBattle` / `exhaust` 继续用现有字段，解禁另由 `meteorUnlockUsed/Limit` 门控。
+  - 每回合首次 helper：`oncePerTurn(key)` 用 `oncePerTurnKeys` Set 去重，`beginPlayerTurn` 清空；每场首次用 `oncePerBattle(key)`；`onDodgeSuccess` 新增统一成功闪避钩子；`mirai_midori` 进阶按 `playerTurns === 4`。4 个迫水协战钩子按 `assist.id` 在命中/受击回调。
+- **测试**：新增 `tests/mirai-shingo.test.mjs`（27 项：10 项流星机制 + 12 条羁绊 + 4 个协战 + 1 个真实数据全流程 smoke），`package.json` 的 `npm test` 已加入；2026-12-17 全量 **481 项全过**（engine 407 + mirai-shingo 27 + kaito 14 + codex-art 3 + update 10 + scenario 20）；`engine.test.mjs` 中羁绊/机体计数断言同步为 93 / 64。
+- **已知遗留**：梦比优斯 / 佐菲的奥特曼模板与卡池未做（无 `ultra` 绑定，现状按默认迪迦回退），用户确认后补；既有 10 条被动文案/数值与既有实现口径偏差未改。
 
 ### 礼堂光 & 翔（银河 / 维克特利：机制已接，机体与羁绊未做）
 `locked: true`，但 `config.ginga`、卡组与五条被动都已入库，`protagonists[].ultra = ginga`。
@@ -275,12 +296,14 @@
 - 斯特利姆借用奥特兄弟的光线：`g_specium`（银河版斯派修姆，2 费 25，**不带**千兆追击）、`s_emerium`（赛文）、`a_metallium`（艾斯，2 费 18 + 破甲，新卡）。初代自己的 `u_specium` 仍保留「能源 >3 追 `u_giga_specium`」，两张同名卡是刻意分开的。卡的 `form` 字段只是归类，不限制谁能用——盖亚的屏障卡也跨形态共用。
 
 ### 大空大地（艾克斯 / XIO）
-`daichi` 已开放（`locked: false`，600 光粒子解锁），`ultra = "x"`，四机 `xio_alpha → xio_beta → xio_gamma → xio_ultimate`（XIO火枪手 → 空战马斯凯迪 → 宇宙玛斯凯迪号 → 陆上玛斯凯迪号），XIO 线 3 位羁绊和 3 个招募事件。
+`daichi` 已开放（`locked: false`，600 光粒子解锁），`ultra = "x"`，四机 `xio_alpha → xio_beta → xio_gamma → xio_ultimate`（XIO火枪手 → 空战马斯凯迪 → 宇宙玛斯凯迪号 → 陆上玛斯凯迪号），XIO 线 6 位羁绊（既有 3 个招募事件只覆盖山濑明日奈 / 风间渡 / 神木正太郎，新增三条暂无专属事件）。
 
 - 形态不走 `duo`，而是 `config.x.switchGraph` 单向循环：`x → x_beta → x_zero → x`，分别由 `x_switch_beta / x_switch_zero / x_switch_base` 触发 `switch_form`；每个形态独立 `decks`。
 - `battle.js` 的五个被动钩子：`gomoraCompanion`（开局与变身各 +1 护盾强化，物理 +2）、`earthNotOnlyHumans`（`isDebuffed` 判断 `statuses` 表 `type=debuff`，每次攻击伤害 +3）、`yourNameAndMine`（`addStatus` 成功施加敌方 debuff 时，用 `daichiDebuffPlayerTurn` 对 `playerTurns` 去重，每玩家回合获得 1 层 `power_draw`）、`bestFusion`（`switchForm` 成功时 +8 护盾 +1 层能源）、`lightConnectingSkyAndEarth`（`applyTurnStartPassives` 检查 3 层 `power_draw`）。
 - 机体协战用通用 `assist.startStatuses` 字段，在 `start()` 首次抽牌前生效；XIO 四机逐级叠加 `power_draw / dexterity / energy`。
 - 机体专属卡：`xio_scan / xio_particle_shot / xio_tactical_strike / xio_ultimate_particle`；奥特曼卡池见 `data/cards.json` 的 `x_*`。四机机体图已补齐为 `assets/art/xio_musketty.png` / `sky_musketty.png` / `space_musketty.png` / `land_musketty.png`（官方机体图抠图 + 深色场景背景），三形态共用 `ultra_x.png`。
+- 2026-12-17 明日奈羁绊改写（`xio_asuna`）：普通改名「地狱训练」，`desc`「人间体体格 +1。」，`trigger:"passive"`，`effects` 直接为 `upgrade human physique +1`（由原 `abilityEffects` 移入，获得羁绊即生效）；进阶改名「和你一起追逐这个梦想」，`abilityDesc`「回合结束时，若场上怪兽大于 1，有 25% 几率给其中一只施加同战 1 回合。」，`abilityEffects:[]`，进阶效果由 engine 按 `xio_asuna` id 硬编码。`glyph「奈」` / `role「XIO 实战队员」` / `protagonist「daichi」` 不变；风间渡、神木正太郎两条羁绊未改。2026-12-17 QA 最终全量回归 **509 项全过**（engine 435 + mirai-shingo 27 + kaito 14 + codex-art 3 + update 10 + scenario 20；本轮 engine 新增 6 条明日奈测试）。
+- 2026-12-17 追加 XIO 三条羁绊（`data/bonds.json` 99→102，`daichi` 羁绊 3→6）：均 `protagonist:"daichi"`、`trigger:"passive"`、`effects:[]`、`abilityEffects:[]`，由 engine 按 id 硬编码。`xio_guruman` 格尔曼博士·卡片研制（glyph「格」/ XIO 研究员）：①每回合首次使用技能卡后，获得 1 层能源；②「来了我们的奥特曼」每场战斗首次进入艾克斯奥特曼阶段时，获得 2 层炮火。`xio_sayuri` 橘小百合·XIO 协同作战（glyph「橘」/ XIO 队长）：①每回合首次攻击异常状态敌人后，获得 1 层炮火；②「不要放弃」每场战斗首次耐久低于 50% 时，获得 3 层力量和 3 层能源。`xio_rui` 高田琉依·与奥特曼的合照（glyph「琉」/ XIO 队员）：①战斗开始或变身第一回合时，抽 1 张牌；②「装有与大家合照的相框」进入奥特曼阶段时，获得 1 层护盾强化和 5 层锐视。既有 XIO 招募事件仅旧三位，新三条暂无专属招募事件。2026-12-17 QA 最终全量回归 **515 项全过**（engine 441 + mirai-shingo 27 + kaito 14 + codex-art 3 + update 10 + scenario 20；本轮 engine 新增 6 条大地新羁绊测试）；QA 独立探针 **20/20 通过**。
 
 ### 乡秀树 / 东光太郎（五条被动 + 六条羁绊已入库；奥特曼模板 / 招募事件未做）
 两人仍 `locked: true`，但 `data/bonds.json` 已写入 12 条羁绊，战斗引擎已接。基础效果用 `trigger/effects` 或 `battle.js` 的羁绊钩子：
@@ -299,7 +322,7 @@
 - 协战钩子：`tryMatRocket` 在 `endTurn`；`tryMatJeepSupport` / `tryTacOilTruck` / `tryTacPanther` 在 `dealDamage`；`tryTacEagleShot` 在 `dealDamage` 末尾累计命中并在 6 层时追加 12 光线；`applyTurnAssist` 之外的 `airo1` 精度减免、`tac_platypus` 全中炮火在 `playCard`；`warhead_effect` / `next_multi_hit_no_decay` 在 `applyEffects`。
 - 宇宙爱罗号的弹头切换是独立操作：`Battle.canSetWarhead / setWarhead`，`main.setWarhead` 接 UI，按钮在战斗左栏；`Battle.viewCard` 让「加装弹头」实时显示当前模式。鹰号的 `tacEagleCharge` / `tacEagleFiredThisTurn` 在战斗左栏显示充能进度。
 - 联排火箭弹用 `damage.retargetLowest` 与原 `hitChance(i)` 连续计数，确保转火不重置命中衰减，也只让实际击杀段的溢出伤害进入北斗的 `grudge`。
-- 新机体和新卡暂无专属美术，`battle` / `upgrade` / `codex` 对无图机体用 `glyph` 占位，卡面用 `glyph` 回退。
+- 本批 8 台机体与新卡图均已补齐（机体图见 `data/config.json` 的 `mechs[].art`，卡图见 `cards.json.art`）；全 64 台机体 64/64 均有 `art`。
 
 ### 东光太郎 / 凤源：四阶机体路线（2026-12-16）
 
@@ -311,7 +334,25 @@
 - 凤源钩子：`tryMacSortie` 在 `beginPlayerTurn` 第 2 回合开始时按 `run.bonds.length` 计算羁绊伤害；`tryMacMoleQueue` 在 `dealDamage` 玩家被敌方攻击单次损失 ≥10 时排队一张临时 `evade`；`tryMacSharkShield` 位于 `endTurn` 的 `kingMiracle` 之前；`photon_engine` 与 `self_destruct` 通过卡片字段 `minFuel` / `minHp` 在 `canPlay` 判定（`self_destruct` 的 `lose_hp` 直接扣耐久，避免触发受伤被动）。
 - 麦基二号：`mac2_switch` 走 `Battle.switchMac2Form`，同时给 `run.deck`、手牌、抽牌堆、弃牌堆与当前正在打出的牌做双向替换（当前牌由 `playingCard` 单列）；`Run.mac2Form` 进入存档，`Battle` 构造时读取，`Run.supplyOptions` 按形态调整本机牌池。`mac2_heli` / `mac2_cross` 映射在 `mac2HeliUsedThisTurn` / `mac2CrossUsedThisTurn` 中每回合各限一次；分离协战按 `cardHitTargetsThisCard` 统计本张卡实际命中的不同敌人。`assistSeparated` 只在运行时由 `get assist` 返回，图鉴与选人页展示两种协战。
 - 麦基一号：`macUraniumLoaded` 在战斗内保存，战斗左栏 `assistExtraPanel` 显示已装填 / 未装填；`un105x_poison` 在 3 层与 6 层之间切换并消耗装填。`photon_engine` 的 `fuel -1` 仍走现有 `fuel` 效果，不会补回能量或跳过补给规则。
-- 新机体和新卡仍没有专属美术，UI 以 `glyph` 回退。
+- 本批 8 台机体与新卡图均已补齐（机体图见 `data/config.json` 的 `mechs[].art`，卡图见 `cards.json.art`）；全 64 台机体 64/64 均有 `art`。
+
+### 凤源六组羁绊（2026-12-17；`ohtori_gen` 仍锁定）
+
+`data/bonds.json` 追加 6 条（93→99，`protagonist:"ohtori_gen"`），每条含普通 `desc` 与进阶 `abilityDesc`，共 12 条效果（`trigger:"passive"`、`effects:[]`、`abilityEffects:[]`）。凤源仍 `locked:true`、`enabled:false`、无 `ultra` 字段 / 模板、无招募事件；五条被动与四阶机体未改。用户只要求实装六组羁绊，未要求解锁。
+
+- `ohtori_moroboshi` 诸星团·赛文已经不在了：①战斗开始 2 层锐视；②每场首次耐久 <30% 时 10 护盾。
+- `ohtori_momoko` 山口百子·梦见你来救我：①每回合首次防御卡后 +1 锐视；②每回合首次受击后 +3 护盾。
+- `ohtori_tooru` 梅田通·保护妹妹的男子汉：①战斗开始 3 护盾；②每场首次耐久 <50% 时 +1 力量。
+- `ohtori_kaoru` 梅田香·娇惯不是真的同情：①每场首次实际受到不良状态后 +1 力量；②每场首次耐久 <50% 时 +5 护盾。
+- `ohtori_takeshi` 野村猛·俱乐部的同好：①每回合首次攻击卡命中后 +1 锐视；②每场首次特殊卡命中时 +5 羁绊伤害。
+- `ohtori_astra` 阿斯特拉·幸免于难的弟弟：①战斗开始 1 层护盾强化；②进入奥特曼阶段后每场首次攻击卡命中 +8 羁绊伤害。
+- 实现（`battle.js`；沿用并扩展既有“未来 / 迫水”钩子函数）：
+  - `applyMiraiShingoStartBonds()`（`start()` 中 `beginPlayerTurn(true)` 之后）：`ohtori_moroboshi`① 开局 `keen_sight+2`；`ohtori_astra`① 先加 `dexterity+1`，`ohtori_tooru`① 再 `gainBlock(3)`，所以两普通同时持有开局盾为 4（护盾强化对开局护盾生效，且不会被回合开始清零）。
+  - `applyMiraiShingoCardUseBonds()`：`ohtori_momoko`① 防御卡后 `keen_sight+1`（`oncePerTurn("ohtori_momoko_defense")`）。`applyMiraiShingoAttackedHooks()`：`ohtori_momoko`② 每回合首次受击后 `gainBlock(3)`（`oncePerTurn("ohtori_momoko_attacked")`；完全格挡算受击，闪避不算）。
+  - `addStatus` 玩家侧末尾：`ohtori_kaoru`① 实际施加 debuff 后 `strength+1`（`oncePerBattle("ohtori_kaoru_debuff")`；免疫 / 抵抗 / 减到 0 提前返回不触发）。
+  - `applyMiraiShingoHitBonds()`：`ohtori_takeshi`① 每回合首次攻击卡命中 `keen_sight+1`（`ohtori_takeshi_hit`）；`ohtori_takeshi`② 每场首次 `isSpecialCard(view)` 命中追加 5 羁绊伤害（`ohtori_takeshi_special_hit`；非 special 命中不消耗机会；多段只一次、`bond:true` 不递归）；`ohtori_astra`② 仅 `phase==='tiga'` 且 `view.type==='attack'`，每场首次命中追加 8 羁绊伤害（`ohtori_astra_tiga_hit`；机体阶段命中不消耗机会）。
+  - `checkOhtoriLowHp(target)`：由 `markPlayerHpLoss`（攻击 / 直接损失 / 炙蚀等统一入口）调用，以当前 `actor`（机体或奥特曼）的 HP 判定，严格 `<30%` / `<50%`；每个效果每场一次（`oncePerBattle` key），同一击跨过多个阈值可分别触发；`ohtori_moroboshi`② 10 盾、`ohtori_tooru`② +1 力量、`ohtori_kaoru`② +5 盾。进阶效果均需 `hasAbility(id)`，仅持普通 bond 不触发（测试覆盖）。
+- **测试（2026-12-17）**：`tests/engine.test.mjs` 新增 9 条（开局 / 低耐久阈值 / 每回合首次 / 实际 debuff / 特殊卡命中 / 奥特曼阶段 / 进阶未解锁），`node --test tests/engine.test.mjs tests/mirai-shingo.test.mjs` → **456 项全过**（engine 429 + mirai-shingo 27）；`engine.test.mjs` 的 `bondList.length` 断言同步为 99。 含前序凤源「奥特之王的奇迹」修复后全量 `npm test` **503 项全过**（engine 429 + mirai-shingo 27 + kaito 14 + codex-art 3 + update 10 + scenario 20；该时点快照，最新全量 509 项见上文明日奈条）。
 
 ### 仅实装被动的十三位（角色仍锁定）
 红凯 `hong_kai` / 朝仓陆 `asakura_riku` / 伊栗贺令人 `izuka_reito` / 凑活海 & 凑勇海 `minato_katsumi_ishami` / 工藤优幸 `kudo_yuki` / 夏川遥辉 `natsukawa_haruki` / 真中剑悟 `manaka_kengo` / 明日见奏大 `asumi_kanata` / 飞世优马 `hiyoshi_yuma` / 比留间弦人 `biruma_gento` / 朝日胜人 `asahi_katsuto` / 神乐元气 `kagura_genki` / 光石息吹 `mitsuishi_ibuki`：六十五个被动已写入 `passiveInfo` 并接上引擎，但十三人仍是 `locked: true`、`mechs: []`，没有机体、奥特曼模板、卡组、羁绊或事件。
@@ -362,7 +403,7 @@
 - 开局立绘：候选 = `menuHeroes.order` + `ultraArts`（迪迦 / 戴拿额外写在 `menuHeroes.arts`），英文标题在 `menuHeroes.english`，列表短名在 `labels`，两位奥特曼同框的立绘列在 `duo`（列表里带 ×2 角标）；玩家选择存在 `meta.menuHero`（预设存 id，自定义图存 data URL + 两行英文），UI 在 `js/ui/screens/menu-hero.js`。
 - **角色图鉴立绘解析（2026-12-17）**：`js/ui/screens/codex.js` 导出 `ultraCodexArt(db, id)`——带 `/` 的双人条目优先取 `ultraArts[完整双人名]`（盖亚&阿古茹、罗索&布鲁、**银河&维克特利→`ultra_ginga_victory_duo.png` 二人并立图，用户确认此图即该条目图鉴图**），再取已实装模板 `art`，无模板时回退到同名怪兽 `art`（奥特曼页的「哥莫拉」）；`ultraDetail` 对带 `/` 条目显示完整双人名标题。用户提供三张图适配为：`ultra_gaia_agul.png`（200×200 / 60 色）、`ultra_rosso_blu.png`（200×200 / 60 色）、`gomora.png`（154×200 / 40 色，同时供怪兽页与奥特曼页哥莫拉条目）；裁切/调色见 `tools/codex-character-art.py`，来源/裁切框/哈希/前后截图在 `shots/codex-characters/SOURCES.md`。只替换这两个双人同框图与哥莫拉，单人/形态立绘（盖亚 V1/V2、阿古茹 V1/V2、盖亚 SV、罗索/布鲁单人、罗布）未动；测试 `tests/codex-art.test.mjs` + `tests/browser-smoke.mjs` 角色图鉴断言（盖亚&阿古茹、罗索&布鲁、银河&维克特利、奥特曼页/怪兽页哥莫拉）。
 - 奥特曼模板：`config.tiga` / `config.dyna` / `config.gaia` / `config.ultraman` / `config.seven` / `config.ginga` / `config.x` / `config.eighty`；`protagonists[].ultra` 指向它，`run.ultra` 解析（自定义主角按选中的奥特曼名字认）。`forms[form]` 可带 `crit` / `blockPerTurn` / `handBonus` / `note` / `color`。爱迪（`eighty`）是单形态模板，`hpMultiplier: 1.5`，未强化时宇宙妈咪号最大耐久 260 → 爱迪 390；所有机体共用这套倍率，不再对妈咪号特判。
-- 机体专属字段：`mechs[].erosion`（太空七号阿米巴侵蚀：`hpPct` / `handPenalty` / `card`）、`mechs[].splitNote`（图鉴的分离/合体说明）、`assist.handLimitBonus`（妈咪号手牌上限 +2）、`assistSeparated`（麦基二号 / 银色雄鹰分离协战）。分离/合体成对换牌表统一放在 `js/core/data.js` 的 `SILVER_EAGLE_CARD_SWAP`，`run.js` / `battle.js` / 图鉴共用。
+- 机体专属字段：`mechs[].erosion`（太空七号阿米巴侵蚀：`handPenalty` / `card`；现在无 `hpPct`，不再每回合按最大耐久百分比扣耐久）、`mechs[].splitNote`（图鉴的分离/合体说明）、`assist.handLimitBonus`（妈咪号手牌上限 +2）、`assistSeparated`（麦基二号 / 银色雄鹰分离协战）。分离/合体成对换牌表统一放在 `js/core/data.js` 的 `SILVER_EAGLE_CARD_SWAP`，`run.js` / `battle.js` / 图鉴共用。
 - 矢的猛（2026-12-16）引擎钩子：`phaseFirst`（人类机体 / 奥特曼阶段各自的「每阶段首次」，形态切换不重置）、`tryYamatoLowHpBonds`、`applyDirectLoss`（侵蚀 / 阿米巴手牌损失：无视护盾、不视为敌方攻击，但触发低耐久被动与羁绊，并走复活 / 击毁结算）、`applyAmoebaEndTurn`、`resolvePendingTurnStart`（在途 R-1 导弹）、`switchSilverEagleForm`、`trySilverEagleFormationAssist`、`handLimit()`。新增效果类型：`status_self_if_hp_below`、`delayed_strike`、`strip_block`、`remove_hand_card`、`silver_eagle_switch`、`silver_eagle_mark`、`silver_eagle_dash`。
 - 高山我梦（2026-12-16；2026-12-17 调整吉井玲子）：四阶 XIG 机体 `xig_swordfish / xig_phoenix / xig_adventure / xig_fighter_ex`，六位羁绊 `sasaki_atsuko / ishimuro / kajio / nunaki / daniel / yoshii`。核心钩子：`applyXigCardUse`（技能卡计数、消耗技能抽牌、帕尔待用、梶尾攻击计数）、`tryXigGeoHack`（攻击前削 8 护盾）、`tryXigSwordfishSupport`（首次火力攻击命中炙蚀 +2）、`applyXigAdventureAssist`（变身时复制最后一张非消耗攻击卡）、`applyXigTurnStartBonds`（佐佐木低耐久爆发）、`applyXigEndTurnBonds`（壬龙回复 / 宇宙词条援护、吉井连续回合力量）、`tryXigDanielPowerDrawOverflow`（战术分析到 4 层消耗 3 层换光明）。丹尼尔进阶已按用户修改为「4 层阈值主动消耗」，不再依赖原先缺失的通用消耗事件；壬龙进阶按用户修改为仅判定 `tags` 中的「宇宙」词条。**吉井玲子当前数值：普通「自身耐久低于 30% 时，攻击卡造成的伤害提高 20%」；进阶「每连续 3 个自身回合使用过攻击卡，获得 2 层力量，随后重新计数」**（原 +10% / +1 层，2026-12-17 按用户要求上调；`vehicleDamage` 与 `tigaAttack` 两处均用 `Math.round(d * 1.2)`，覆盖机体与奥特曼阶段）。新增通用支持：`cardView` 读取实例字段 `copyExhaust`（冒险号复制卡的消耗属性）、伤害效果字段 `ignoreDodge`（跳过命中 / 闪避判定，对空间激光系统使用）、`hitChance` 的 `xigPalDecayActive` 衰减 -10 叠加。
 - `mechs[].variants`：开战不在牌组、满足条件后才替换进来的形态卡（胜利神鹰号三体战术 → 三机齐射）；图鉴「形态卡」与强化页「特有卡」都会读取。
@@ -397,15 +438,20 @@
 
 ### 全机体特有卡卡图（2026-12-17）
 
-- 范围与结果（ART-QF5 基线）：`mechs[].special`、`loadouts[*].special`、`variants[].id` 去重共 75 张。**75/75 完成**（64 张新图 + 11 张既有；**0 blocked**；QA 最终验收通过）：已有 11 张保留（3 张按官方参考重做：`hawk_air_combine`、`tornado`、`tornado_three`；6 张切斯特既有卡保留；旧 GUTS 的 `delac_cannon`、`full_salvo` 保留旧图并补来源）；新增 64 张（GUTS 8、Hawk 8、XIO+SSSP 8、UGM 13、MAC+XIG 14、MAT+TAC+ZAT 13；UGM 13/13、MAC+XIG 14/14）。全仓 `cards.json.art` 128 张卡图（`assets/art/cards/` 128 个 PNG）。后续东马快斗/DASH 追加 8 张，现行总数为 **83/83**、全仓 art **136** 张（见下条）。
+- 范围与结果（ART-QF5 基线）：`mechs[].special`、`loadouts[*].special`、`variants[].id` 去重共 75 张。**75/75 完成**（64 张新图 + 11 张既有；**0 blocked**；QA 最终验收通过）：已有 11 张保留（3 张按官方参考重做：`hawk_air_combine`、`tornado`、`tornado_three`；6 张切斯特既有卡保留；旧 GUTS 的 `delac_cannon`、`full_salvo` 保留旧图并补来源）；新增 64 张（GUTS 8、Hawk 8、XIO+SSSP 8、UGM 13、MAC+XIG 14、MAT+TAC+ZAT 13；UGM 13/13、MAC+XIG 14/14）。全仓 `cards.json.art` 128 张卡图（`assets/art/cards/` 128 个 PNG）。后续东马快斗/DASH 追加 8 张，特有卡门禁当时为 **83/83**（见下条）；全仓卡图最新计数见本节末条。
 - UGM 线 13/13 完成，含 5 张补漏：`ugm_spark_ray`（官方 Space 7 剧照 + 程序电光）、`amoeba_overflow`（官方阿米巴剧照 + 程序污染表现）、`ugm_r1_missile`（UGM 页面官方 R-1 导弹剧照）、`ugm_laser_gun`/`ugm_flame_gun`（UGM 页面官方低清 Riser Gun 道具照 `File:Laser-Gun.jpg`，250×188 + 程序演出；lead 接受“官方低清道具照”口径，compare 已明示）。
 - 此前解 block 3 张（遗留口径保留）：`mac2_separate`/`mac2_wide_strike` 取自 Fandom 收录官方旧刊 MAC 页书页扫描 `File:MAC_III.jpg`/`File:MAC_IV.jpg` 的 α/β 分离形态（**原刊名/年份/版权未能确认**；已排除 2023《ウルトラメカ大全》、2024 写真集、同人 GK 与合体拆解；扫描分辨率有限）；`xig_space_laser` 取 Fandom `File:GUARD 7.png` 官方 G.U.A.R.D. 对空间激光卫星剧照（**画面主体为官方卫星系统、非 Phoenix 机体**；卡名对应系统，持有者仍 `xig_phoenix`，口径已披露）。
 - `missile_cluster`（最后一张）：使用用户 2026-12-17 提供并确认“这个就是f106”的官方参考图（378×284、三架红色 F-106 编队，sha256 `16c67509…`；证据副本 `card_art_samples/mac-xig/user_f106_reference.png`，SOURCES §13）；整幅原图裁切/保守放大，未重绘、未补造机体；导弹轨迹/尾焰/着弹爆点/锁定环为程序演出（**非官方导弹造型**，未画弹体结构）；原图低清口径已披露（单机偏软、身份依据为用户确认）。
 - 来源口径：造型全部来自官方本体（官方商品/设定/剧照；XIO 透明官方 CG 渲染经 Fandom；SSSP/MAC/Hawk 等为官方商品图/模型；MAT/TAC/ZAT 为官方剧照/商品；UGM 为官方剧照/HMA/Fujimi），不做 AI 重绘/自由设计；光效/背景为程序合成。各批 `SOURCES.md`、`compare_<id>.png` 在 `card_art_samples/<batch>/`（`chester`、`guts`、`hawk`、`legacy-guts`、`xio-sssp`、`ugm`、`mac-xig`、`mat-tac-zat`）。
 - 验收：QA ART-QF5 最终全量验收通过“美术通过、**75/75 完成**（64 新 + 11 既有）、0 blocked”；门禁 `mech-special-art-check.py --final` **exit 0 / complete=true / existing=75 / pending=0**；回归 engine 407/407、engine+update+scenario 437/437、backup 15/15、daily 8/8、chester-data-check 299/299、`tests/browser-smoke.mjs` 通过；128/128 卡图 HTTP 200。证据：`shots/art-specials/final/ART-QF5-final-report.md`、`full-inventory.md`、`mech-special-art-final.txt`、`ART-QF5-*.txt`。
-- 已知旧问题（只记录，未修改）：`delac_cannon` 卡名“德拉克炮”与官方归属/GUTS Wing 2 的德克萨斯光束不符；`assets/art_hd/sperio.png` 旧立绘与官方 SGM-09 不符（新卡 `spark_cannon` 用官方商品照）；`yagdrasil` 与官方 Artdessei 命名差异；Hawk 一号改/三号改无独立官方造型；`dist/` 未重建。
-- 2026-12-17 东马快斗 / DASH 追加 8 张卡图（`dash_broadside_missiles`、`dash_ray_wingblade`、`dash_melee_switch`、`dash_energy_burst`、`dash_cutting_blade`、`dash_attack_switch`、`dash_ragnarok_missile`、`dash_final_laser`）：机体像素取自 Bandai 2005「ダッシュマシンシリーズ」官方可变形玩具商品图（飞鸟 1/2/3 号、母舰；只抠图 / 等比缩放 / 统一色调与轮廓光，**未重绘、未改造型**），武器光效 / 导弹弹体 / 翼刃 / 背景为程序合成或 Z-Image 纯背景；证据 `card_art_samples/kaito/SOURCES.md`、8 张 `compare_dash_*.png`、`batch_contact_sheet.png`，工具 `tools/kaito-card-{art,sheets}.py`、`tools/kaito-card-bg.mjs`。未核实点（如实披露）：参考基准是官方商品图而非剧中道具 / 设定画扫描；翼刃形状/配色、能量波、导弹枚数/弹体、激光炮发射口/颜色等为卡面演出假设；`dash_energy_burst` 对应官方「ブレイクショット」为推断。门禁 `mech-special-art-check.py --final --baseline-manifest shots/art-specials/baseline-manifest.json` 现为 **83/83、existing=83、pending=0、0 blocked、RESULT PASS**；既有 11 张基线哈希未变。全仓 `cards.json.art` 136 / `assets/art/cards` 136 PNG。
+- 已知旧问题（只记录，未修改）：`delac_cannon` 卡名“德拉克炮”与官方归属/GUTS Wing 2 的德克萨斯光束不符；`assets/art_hd/sperio.png` 旧立绘与官方 SGM-09 不符（新卡 `spark_cannon` 用官方商品照）；`yagdrasil` 与官方 Artdessei 命名差异；Hawk 一号改/三号改无独立官方造型；`dist/` 已于 2026-12-19 重建。
+- 2026-12-17 东马快斗 / DASH 追加 8 张卡图（`dash_broadside_missiles`、`dash_ray_wingblade`、`dash_melee_switch`、`dash_energy_burst`、`dash_cutting_blade`、`dash_attack_switch`、`dash_ragnarok_missile`、`dash_final_laser`）：机体像素取自 Bandai 2005「ダッシュマシンシリーズ」官方可变形玩具商品图（飞鸟 1/2/3 号、母舰；只抠图 / 等比缩放 / 统一色调与轮廓光，**未重绘、未改造型**），武器光效 / 导弹弹体 / 翼刃 / 背景为程序合成或 Z-Image 纯背景；证据 `card_art_samples/kaito/SOURCES.md`、8 张 `compare_dash_*.png`、`batch_contact_sheet.png`，工具 `tools/kaito-card-{art,sheets}.py`、`tools/kaito-card-bg.mjs`。未核实点（如实披露）：参考基准是官方商品图而非剧中道具 / 设定画扫描；翼刃形状/配色、能量波、导弹枚数/弹体、激光炮发射口/颜色等为卡面演出假设；`dash_energy_burst` 对应官方「ブレイクショット」为推断。门禁 `mech-special-art-check.py --final --baseline-manifest shots/art-specials/baseline-manifest.json` 当时为 **83/83、existing=83、pending=0、0 blocked、RESULT PASS**；既有 11 张基线哈希未变。后来未来 / 迫水追加 19 张，最新计数见本节末条。
 - 2026-12-17 `laser_rocket`（激光炮火箭）按用户“太难看了，重新做”重做：旧版官方透明渲染直接贴程序背景 + 宽白激光，改为 **官方 MAT-ARROW-2.png 透明渲染 → Z-Image 纯风暴海夜背景 → img2img denoise 0.55 统一云层/光影/机体质感 → 程序合成两束青白激光 + 三枚火箭（白灰弹体/红鼻锥/尾焰）+ 三处橙黄白爆炸 → 1536×832 母版 → 375×200 / 40 色**。新图 sha256 `a87517978afc8588…`、61273 bytes；旧图 `c9d25079…` 备份 `card_art_samples/laser-rocket-redo/legacy_laser_rocket.png`。**如实披露**：新版对官方机体用了 img2img（表面细节/红条边缘被重绘，不是逐像素官方原图），纯文生图草稿（普通双垂尾战机，非 MAT Arrow 2）被弃用；背景为 Z-Image 生成，武器/爆炸为程序合成。证据 `card_art_samples/laser-rocket-redo/SOURCES.md`、`compare_laser_rocket.png`、旧版对比表、`shots/laser-rocket-redo/`（含 battle 手牌截图 `ui-battle-hand.png`）；工具 `tools/cardart-laser-rocket-redo/{make-base.py,img2img.mjs,effects.py,make-sheet.py}`。门禁仍 **83/83、existing=83、pending=0、BASELINE mismatch 空、RESULT PASS**；核心 454/454、浏览器冒烟通过。
+
+- 2026-12-17 日比野未来 / 迫水真吾实装后：新增 19 张卡图已 **19/19 补齐**（QA Pillow 确认均为真实非空 PNG、375×200、RGB、40 色；来源 / 自检见 `card_art_samples/mirai-shingo/`）；全仓 `cards.json.art` 155 条、`assets/art/cards` 155 PNG（原 136 + 新 19）。当时新增的 8 台机体其后已补机体图（见下条）。上面「83/83」为上一批特有卡基线，不含本轮新增的 special / 流星专属卡。
+- 2026-12-18 机体图接线（ART-MECH-WIRE-01）：art-mech 交付 39 张机体图到 `assets/art/<mech id>.png`（375×200 / RGB / 40 色），`data/config.json` 的 39 个 `mechs[].art` 已接入；随后最后一张 `xig_phoenix`（凤凰喷气机）补齐并接入，**全 64 台机体 64/64 有图，0 blocked**。`xig_phoenix` 取《盖亚奥特曼》第36话「再会の空」正片 15:54.05 帧的藤宫博也专用机「フェニックス」（非 XIG 制式机；保留官方虫洞背景，未 AI 重绘；披露见 `card_art_samples/mech-images/SOURCES.md` §2.22）；`VERIFICATION` 为 done 40 / blocked 0。来源 / 自检见 `card_art_samples/mech-images/SOURCES.md`、`card_art_samples/mech-images/VERIFICATION.md`；高分辨率母版在 `assets/art_hd/<id>.png`（不入库规则照旧）。
+- 2026-12-18 炮火射击方向审计：复查 97/97 张特有卡，唯一严重反向 `rocket_barrage`（联排火箭弹）已重绘（机首左向、火箭朝机首前方）；其余 96 张未改。报告 `card_art_samples/direction-audit/REPORT.md`，前后对比 `card_art_samples/direction-audit/compare_rocket_barrage_before_after.png`。
+- `brave_crusher_ray` 卡图已由梦比优斯光线重画为雁-强袭凤凰号机体光束（text 同步改为机体光束描述，旧卡面说明作废）。
 
 ## 7. UI 与移动端
 
@@ -414,6 +460,7 @@
 - 羁绊圆点点击 `app.showBondInfo(id)` 打开详情：总体效果 + 当前实现效果。
 - 图鉴人间体页显示该人间体羁绊；羁绊详情/整备也按主角过滤。
 - 最终 boss 前 `finalPrep` 界面：进行强化 / 出击；`run.finalPrepped` 防止重复。
+- 2026-12-18 UI-POLISH-01（QA 通过）：`css/style.css` 追加交互质感层——所有按钮 / 选项 hover 背景变深，选中 / active / picked / current 统一暖金高亮，补齐 focus-visible / active / disabled 状态与点击区，菜单标题响应式（新标题「光之羁绊：同行」完整显示）；frontend 在 `js/ui/components.js` / `js/ui/screens/battle.js` / `js/ui/screens/bond.js` / `js/ui/screens/menu-hero.js` 4 个 UI 小文件同步状态类与 `aria-pressed`（clickable / active / picked / on 等），不改规则。
 
 ## 8. 测试与发布
 
@@ -442,3 +489,52 @@ python serve.py 8000
 - 新增 `KNOWN_EFFECTS` 前，数据校验测试会一直失败。
 - 状态衰减列表在 `battle.js` 的 `decayStatuses`，新增需要衰减的状态记得加。
 - 敌方 `atk` 不再是伤害，而是暴击率；不要把它加进伤害公式。
+
+## 10. 更名记录（2026-12-18）
+
+- 显示名由《光之羁绊》改为《光之羁绊：同行》（全角冒号「：」）。
+- 内部标识 / 存档 key（`ultraman_tiga.meta.v1`、`ultraman_tiga.run.v2`）/ 备份格式 `ultraroglike-backup` / 仓库 slug `ultraroglike` / 目录与路径 `ultraroglike`（`D:\ultraroglike`）均保持不变；`agent.json` 的 `name:"ultraroglike-maintainer"`、`project.slug`、`project.workingDirectory`、`project.repository` 未改。
+- 游戏内「光之羁绊」光粒子面板名（README.md 的「光之羁绊」面板）保留不改，不是项目更名对象。
+- 本次 content 侧改动文件：`data/config.json`（`title`）、`README.md`（H1）、`agents/ultraroglike/agent.md`（标题 / 首句）、`agents/ultraroglike/agent.json`（displayName / description / project.name）、`agents/ultraroglike/README.md`（H1）、`agents/ultraroglike/knowledge.md`（本条）。团队预设 `team/**` 由 lead 处理，前端 / js / assets / tests / android / DEPLOY.md / package.json 由对应负责人处理；`ARCHIVE.md` 与 shots/card_art_samples 历史记录不追溯改。
+
+## 11. 2026-12-18 BALANCE-BATCH-01（卡牌 / 数值批次）
+
+- 数据：`data/cards.json` 274→275（新增隐藏追击 `e_monsalt_kick` 蒙萨尔特飞踢）；`data/config.json` 的 `seven.hpMultiplier` 2→1.8；`data/bonds.json` 102 条（只改 `kaito_elly` / `kaito_sean` 文案）。现有卡图 155 张；无卡图的 120 张均为 `mode:"tiga"`（含新增隐藏卡）。
+- 初代 / 赛文 / 爱迪：`u_mist_slash` 断雾斩 9 物理 + 15% 破甲；`e_crescent` 改名「八分光轮」并改为 2 费 12 物理 + 8 护盾（同 `u_slice`）；`e_kick` 改名「四百文飞踢」11 物理，进阶羁绊严格 >3 时追击 0 费隐藏「蒙萨尔特飞踢」（15 物理 + 60% 破甲）；`e_guard` →「奥特V字屏障」、`e_courage` →「学生的声援」（效果不变）；`s_phantom_axe` 改为 6 物理 ×3、20% 破甲。爱迪初始卡组仍 12 张（八分光轮 ×2、四百文飞踢 ×2 等）。
+- 未来四机初始 deck 各 +1 张 `laser` → 11 张（迫水四机仍 10 张）；`gan_strike_phoenix` 的 deck 为 `vulcan`×2 / `evade`×2 / `laser`×2 / `missile`×2 / `brave_crusher_ray` / `windom_flame` / `meteor_unlock`，`meteor.replace:["brave_crusher_ray"]`、`cards:["phoenix_strike"]`；`phoenix_strike` 改名「流星技术·凤凰强袭」；`brave_crusher_ray` 文本改为雁-强袭凤凰号机体光束（30 光线 + 2 层破甲）。
+- 终极射线：卡名仍是 `ultimate_vanisher_charge`「终极射线充能」（1 费技能，`exhaust:true` + `oncePerBattle:true`，获得 1 层「光能」并抽 2 张）；状态 `ultimate_ray_charge` 显示名「光能」、可叠层（删除 `maxStacks`）、每层在奥特曼出现时持续回合 +1、不跨战斗保留且变身时清除；「终极射线射击」有光能时仍固定 55、消耗全部光能并脱离光能状态。
+- `kaito_elly` 普通改「每回合首次抽牌后，若手牌中不存在带护盾的卡，获得 1 层锐视」（每回合只判首次抽牌，护盾卡按卡牌效果含 `block`）；`kaito_sean` 普通改「每回合首次使用攻击卡后，下一张攻击卡额外造成 3 点伤害」，进阶 A.G. MASER 改「机体阶段每回合首次使用火力攻击卡命中敌人时，额外造成 5 点伤害」。
+- engine：`resolveFollowup` 增加 `advancedBondsAbove`（`run.bondAbilities.length > 3` 严格大于），并用 `followupUsedThisBattle` 让每张追击卡每场战斗最多触发 1 次（新战斗重置、变身不清）；光能层数结算、`exhaust` / `oncePerBattle` 与 `kaito_elly` / `kaito_sean` 新判定已接入。frontend codex 同步追击「每场一次」说明与 `advancedBondsAbove` 触发条件。
+- 测试：2026-12-19 QA 最终六文件 `node --test tests/engine.test.mjs tests/kaito.test.mjs tests/mirai-shingo.test.mjs tests/codex-art.test.mjs tests/update.test.mjs tests/scenario.test.mjs` = **530/530 全过**（engine 453 + kaito 17 + mirai-shingo 27 + codex-art 3 + update 10 + scenario 20；旧 528 为上一轮快照，521/518/515 为更早快照）；`backup+daily` = **23/23**；QA 新独立验收 **13/13 + 30/30** 全过；QA 新 DASH 独立探针 **11/11** 全过；QA 新 status-audit **37/37** 全过；QA 新 ugm-hawk **9/9** 全过；QA 新 enemy-fire-poison-acceptance **10/10** 全过；合并回归 **609/609** 全过（官方六文件 530 + backup+daily 23 + status 37 + ugm-hawk 9 + enemy-fire 10）。
+
+## 12. 2026-12-18 敌人多段攻击平衡（ENEMY-MULTIHIT-BALANCE-01）
+
+- 口径：以该怪兽所有单段招式（`damage>0` 且 `times<2`）的平均伤害为基准；2 段目标总伤 ≈ 平均 + 5 − `spd`，3 段及以上 ≈ 平均 + 8 − `spd`（4 段也按 8 算），每段伤害取 `Math.round(targetTotal / times)`。无单段招式的宿那鬼 / 齐杰拉 / 弗加斯各段 +1；`boss_gatanothor` 整只不动。
+- 结果（只改 `data/enemies.json` 的 `damage`）：87 只中 73 只共 75 个多段招式；排除加坦杰厄后 74 个中 **54 改 / 20 不变**。最大误差为奇玛伊拉触手 `gymaira.tentacle` **+1.5**（7×3，目标 19.5，整数舍入），其余有单段基准的招式误差 ≤1；无单段基准的三只：宿那鬼 7×2 / 齐杰拉 8×2 / 弗加斯 6×2。QA 独立 **37/37 通过**；当时六文件 **521/521**（上一轮快照）。
+
+## 13. 2026-12-19 UGM 平衡调整（UGM-BALANCE-02）
+
+- `ugm_space7.erosion`：删除 `hpPct`（现在无 `hpPct`，不再每回合按最大耐久百分比扣耐久）；保留 `card:"amoeba_overflow"`、`handPenalty:3`。`desc`：「每回合结束时将 1 张外溢阿米巴加入弃牌堆；回合结束时每张仍在手牌中的外溢阿米巴使自身失去 3 点耐久，随后正常进入弃牌堆。」
+- `ugm_space7.assist`（id `ugm_space_support`，名称「UGM的声援」）：65% / 30% 两档阈值不变；每档改为获得 3 层力量、3 层能源、3 层炮火、3 层加速，并随机移除手牌、抽牌堆或弃牌堆中的 1 张外溢阿米巴。
+- `ugm_r1_missile`：`delayed_strike.amount` 16→20，`text` 同步「下一回合开始时，对敌方全体造成 20 点火力伤害。」；cost 1、exhaust、art 等未动。
+
+## 14. 2026-12-19 状态审计（STATUS-AUDIT-01）
+
+- 33 个状态逐一真行为核对；修复项如下，其余 26 个状态原实现通过。QA 新独立 status-audit **37/37 通过**；ugm-hawk **9/9 通过**。
+- ① 敌方 `poison`（炙蚀）此前不 tick；现每个敌人回合开始 tick 一次（多动只一次），毒死会死亡并结束战斗；玩家侧不变。
+- ② `intel`（情报透明）此前未入 decay 表；现回合结束 -1 层。
+- ③ 玩家出牌（`playingCard`）期间 `addStatus` 获得状态此前无 fresh，1 层力量 / 炮火 / 能源 / 加速会当回合消失；现玩家 actor 且 amount>0 会记入 `freshStatuses`，当回合不衰减、下一次正常衰减，出牌期间 bond / assist 触发也覆盖；回合开始被动、敌方阶段不变。
+- ④ `imbalance`（失衡）现进入 `playerSpeed` / `actorSpeed`；`desc` 改为「速度 -1，每回合结束减少 1 层（层数＝持续回合）。」
+- ⑤ `ammo`（弹药充足）现对奥特曼也 +1 能量（不再只作用于机体）；本回合行动次数 +1，持续 1 回合。
+- ⑥ `lifesteal`（能量吸收）现使用解析后的 attacker，且仅 `attack` 命中回复造成伤害的 30%。
+- ⑦ `thorns`（反击）现使用解析后的 attacker，且 `decayCounter` 对机体 / 奥特曼（v / tiga）都到期清除；玩家反弹本次伤害的 50%，敌人造成等量伤害。
+- ⑧ 敌人 `petrify`（石化）现在会跳过行动。
+- `light.desc` 补适用范围：「光系角色（或带「光」词条的敌人）攻击无视防御，持续 1 回合。」；状态表 `poison` / `ammo` / `light` / `imbalance` 行已同步真实描述。
+
+## 15. 2026-12-19 火焰攻击附加炙蚀 / 希波利特胶囊（ENEMY-FIRE-POISON-01 + HIPPORIT-01）
+
+- 口径：`damage>0` 且招式名含「火 / 焰 / 炎 / 熔岩」的伤害招式（不含「火箭炮」；无伤害招式不算）共 **24 个**。其余 23 个（22 个原有火焰攻击 + 希波利特星人改名后的 `hipporit.flame`）均通过 `statuses` 追加 `{"status":"poison","amount":2,"target":"opponent"}`；原有自机 firepower / energy 等 statuses 原样保留，原本没有 statuses 的则新建数组。
+- `zetton.fireball` 一兆度火球仅将现有 `status:"poison"` 的 `amount` 3→5，不新增重复 statuses 项。
+- 希波利特星人 `hipporit`：新增 `capsule` 希波利特胶囊（name「希波利特胶囊」、intent `attack_debuff`、damage 10、status `petrify`、amount 1、weight 25、无 chance＝必中）；原 `tentacle` 触手 → id `flame`、name「火焰放射」，保留 damage 12、times 2、weight 40，并加 `statuses:[{"status":"poison","amount":2,"target":"opponent"}]`。
+- 多拉格里 `doragori.desc` 精确改为「宇宙射线与飞蛾结合生成的超兽，被打穿了胸膛也不会死。」。
+- engine（QA 验证）：`enemyAct` 的 `statuses` 条目支持逐条 `target:"opponent"` / `"self"`；不写 target 沿用 move 级 target；`m.chance` 只对实际施加给对手的条目掷骰。火焰攻击的自身火力 / 能源增益仍留在敌机，炙蚀 2 层施加给玩家。新增 `actionSkipped`：玩家被石化 / 麻痹后真正无法出牌（含 0 费牌，`canPlay` 拒绝；下回合重置），结束回合不被锁。

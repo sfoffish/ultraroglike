@@ -87,7 +87,7 @@ test('东马快斗数据契约：四阶 DASH 机体、八张专属卡、六组�
       special: ['dash_melee_switch', 'dash_energy_burst', 'dash_cutting_blade'], assist: ['dash_bird1_assist', 'DASH杜卡迪机车援护突进'] },
     { id: 'dash_mothership', name: 'DASH母舰', tier: 4, maxHp: 205, energy: 4, draw: 5, fuelBase: 4,
       deck: ['vulcan', 'vulcan', 'evade', 'evade', 'laser', 'laser', 'missile', 'missile', 'dash_ragnarok_missile', 'dash_attack_switch'],
-      special: ['dash_attack_switch', 'dash_ragnarok_missile', 'dash_final_laser'], assist: ['dash_mothership_assist', 'DASH阿尔法三栖作战支援'] },
+      special: ['dash_attack_switch', 'dash_ragnarok_missile', 'dash_final_laser'], assist: ['dash_mothership_assist', 'DASH阿尔法海陆支援'] },
   ];
   for (const s of specs) {
     const m = cfg.mechs.find((x) => x.id === s.id);
@@ -114,14 +114,17 @@ test('东马快斗数据契约：四阶 DASH 机体、八张专属卡、六组�
   assert.deepEqual(bird1.variants.map((v) => [v.id, v.from, v.tag]), [['dash_cutting_blade', 'dash_energy_burst', '近战模式']]);
   const ship = cfg.mechs.find((x) => x.id === 'dash_mothership');
   assert.equal(ship.assistAlt.id, 'dash_mothership_assist_attack');
-  assert.equal(ship.assistAlt.name, 'DASH阿尔法三栖作战支援');
+  assert.equal(ship.assistAlt.name, 'DASH阿尔法空中支援');
   assert.equal(ship.altModeName, '攻击模式');
   assert.equal(ship.modeSwitchCard, 'dash_attack_switch');
   assert.deepEqual(ship.variants.map((v) => [v.id, v.from, v.tag]), [['dash_final_laser', 'dash_ragnarok_missile', '攻击模式']]);
   assert.ok(bird1.assistAlt.desc.includes('额外造成 3 点物理伤害'));
-  assert.ok(ship.assistAlt.desc.includes('光线攻击命中敌人时，获得 3 点护盾'));
+  assert.ok(ship.assistAlt.desc.includes('光线攻击命中敌人时，对其造成 3 点伤害'));
+  assert.ok(ship.assist.desc.includes('每回合首次使用战术卡时，获得 3 点护盾'));
+  assert.ok(ship.assist.desc.includes('不造成伤害也不施加护盾的卡'));
   assert.ok(bird1.modeNote.includes('不恢复耐久、能量、燃油，不重置协战触发次数，战斗结束后保留当前模式'));
-  assert.ok(ship.modeNote.includes('不恢复耐久、能量、燃油，不重置协战触发次数，战斗结束后保留当前模式'));
+  assert.ok(ship.modeNote.includes('不恢复耐久、能量、燃油，不重置协战触发次数；模式跨战斗保留'));
+  assert.ok(ship.modeNote.includes('恢复普通模式'));
 
   const cardSpecs = {
     dash_broadside_missiles: { name: '两舷导弹', type: 'attack', cost: 2, damageType: 'firepower', glyph: '舷', effects: [{ type: 'damage', amount: 10, times: 2 }], exhaust: false },
@@ -178,9 +181,10 @@ test('东马快斗数据契约：四阶 DASH 机体、八张专属卡、六组�
     assert.ok(b.glyph && b.role);
   }
   assert.ok(db.bondList.find((b) => b.id === 'kaito_mizuki').desc.includes('每回合首次受到不良状态影响后，获得 1 层锐视'));
-  assert.ok(db.bondList.find((b) => b.id === 'kaito_elly').desc.includes('每回合首次抽牌后，若手牌中存在技能卡，获得 1 层锐视'));
+  assert.ok(db.bondList.find((b) => b.id === 'kaito_elly').desc.includes('每回合首次抽牌后，若手牌中不存在带护盾的卡，获得 1 层锐视'));
   assert.ok(db.bondList.find((b) => b.id === 'kaito_hijikata').desc.includes('每回合首次使用防御卡后，获得 3 点护盾'));
-  assert.ok(db.bondList.find((b) => b.id === 'kaito_sean').desc.includes('每回合首次使用技能卡后，下一张攻击卡额外造成 3 点伤害'));
+  assert.ok(db.bondList.find((b) => b.id === 'kaito_sean').desc.includes('每回合首次使用攻击卡后，下一张攻击卡额外造成 3 点伤害'));
+  assert.ok(db.bondList.find((b) => b.id === 'kaito_sean').abilityDesc.includes('机体阶段每回合首次使用火力攻击卡命中敌人时，额外造成 5 点伤害'));
   assert.ok(db.bondList.find((b) => b.id === 'kaito_kiba').desc.includes('每回合首次受到攻击后，若自身仍有耐久，获得 1 层力量'));
   assert.ok(db.bondList.find((b) => b.id === 'kaito_tomioka').desc.includes('机体阶段每回合首次使用机体特殊卡后，获得 3 点护盾'));
   assert.equal(db.warnings.length, 0, db.warnings.join('\n'));
@@ -365,28 +369,18 @@ test('DASH飞鸟1号：默认模式首次物理命中给 3 盾；切换近战同
   assert.ok(!allPiles.includes('dash_energy_burst'));
 });
 
-test('DASH母舰：默认技能给盾→切攻击共享次数；最终极限激光炮消耗且每场限一次，模式与限次跨变身/跨战斗正确', () => {
+test('DASH母舰：普通⇄攻击可逆切换，三堆同步交换、exhaust不动、资源与次数不重置、viewCard 双向', () => {
   const { run, b } = kaitoBattle(5005, 'dash_mothership');
   const foe = plainFoe(b);
   assert.equal(b.dashMothershipForm, 'default');
   assert.equal(b.assistId(), 'dash_mothership_assist');
+  assert.equal(b.assist.name, 'DASH阿尔法海陆支援');
+  assert.equal(run.currentAssist.name, 'DASH阿尔法海陆支援');
+  const defaultView = b.viewCard({ id: 'dash_attack_switch' });
+  assert.equal(defaultView.name, '切换攻击模式');
+  assert.ok(defaultView.text.includes('切换至攻击模式'));
 
-  // 默认模式：首次技能卡给 +3 盾
-  b.piles.hand = [
-    { uid: 'ev0', id: 'evade', mode: 'vehicle' },
-    { uid: 'ev1', id: 'evade', mode: 'vehicle' },
-  ];
-  b.v.energy = 9;
-  b.rng.next = () => 0.999;
-  assert.equal(b.playCard(0, foe.uid).ok, true);
-  assert.equal(b.v.block, 11, '防御机动 8 + 母舰默认技能协战 3');
-  const marker = b.kaitoCarrierAssistTurn;
-  assert.equal(marker, b.playerTurns);
-  assert.equal(b.playCard(0, foe.uid).ok, true);
-  assert.equal(b.v.block, 19, '同回合第二个技能不再加 3');
-  assert.equal(b.kaitoCarrierAssistTurn, marker);
-
-  // 切换攻击模式：同回合已触发过协战，不重置
+  // 普通 → 攻击：三堆 + 正在打出的卡由 forward map 替换
   b.piles.hand = [
     { uid: 'sw', id: 'dash_attack_switch', mode: 'vehicle' },
     { uid: 'rag-h', id: 'dash_ragnarok_missile', mode: 'vehicle' },
@@ -400,94 +394,349 @@ test('DASH母舰：默认技能给盾→切攻击共享次数；最终极限激�
     { uid: 'rag-x', id: 'dash_ragnarok_missile', mode: 'vehicle' },
     { uid: 'old-x', id: 'evade', mode: 'vehicle' },
   ];
+  // 预先放一张在 exhaust：切换不得触碰 exhaust
   b.piles.exhaust = [{ uid: 'rag-e', id: 'dash_ragnarok_missile', mode: 'vehicle' }];
   b.v.hp = 100;
-  b.v.energy = 2;
+  b.v.energy = 9;
   b.fuel = 2;
-  assert.equal(b.playCard(0).ok, true, '切换至攻击模式');
+  b.v.block = 0;
+  b.rng.next = () => 0.999;
+  assert.equal(b.kaitoCarrierAssistTurn, -1);
+  assert.equal(b.playCard(0).ok, true);
   assert.equal(b.dashMothershipForm, 'attack');
   assert.equal(b.assistId(), 'dash_mothership_assist_attack');
+  assert.equal(b.assist.name, 'DASH阿尔法空中支援');
   assert.equal(run.dashMothershipForm, 'attack');
   assert.equal(run.currentAssist.id, 'dash_mothership_assist_attack');
   assert.equal(b.v.hp, 100, '不恢复耐久');
-  assert.equal(b.v.energy, 1, '只支付 1 费，不恢复能量');
+  assert.equal(b.v.energy, 8, '只支付切换牌 1 费，不恢复能量');
   assert.equal(b.fuel, 2, '不恢复燃油');
-  assert.equal(b.v.block, 19, '切换本身不增加/重置护盾');
-  assert.equal(b.kaitoCarrierAssistTurn, marker, '不重置协战触发次数');
+  assert.equal(b.v.block, 0, '普通→攻击这张牌结算后已不在普通模式，不触发海陆支援');
+  assert.equal(b.kaitoCarrierAssistTurn, -1, '切换不消耗/不重置协战次数');
   assert.deepEqual(b.piles.hand.map((c) => c.id), ['dash_final_laser', 'laser']);
   assert.deepEqual(b.piles.draw.map((c) => c.id), ['dash_final_laser', 'laser']);
   assert.deepEqual(b.piles.discard.map((c) => c.id).sort(), ['dash_attack_switch', 'dash_final_laser', 'evade'].sort());
-  assert.deepEqual(b.piles.exhaust.map((c) => c.id), ['dash_ragnarok_missile']);
+  assert.deepEqual(b.piles.exhaust.map((c) => c.id), ['dash_ragnarok_missile'], 'exhaust 不被触碰');
   assert.ok(run.deck.some((c) => c.id === 'dash_final_laser'));
   assert.ok(!run.deck.some((c) => c.id === 'dash_ragnarok_missile'));
-  assert.ok(b.viewCard({ id: 'dash_attack_switch' }).text.includes('已处于攻击模式'));
-  const shipOptions = run.supplyOptions(run.rng, 999);
-  assert.ok(shipOptions.includes('dash_final_laser'), '攻击模式补给池提供替换后的最终极限激光炮');
-  assert.ok(!shipOptions.includes('dash_ragnarok_missile'), '攻击模式补给池不再提供空对空诸神黄昏导弹');
+  const attackView = b.viewCard({ id: 'dash_attack_switch' });
+  assert.equal(attackView.name, '恢复普通模式');
+  assert.ok(attackView.text.includes('最终极限激光炮') && attackView.text.includes('空对空诸神黄昏导弹'));
+  assert.ok(attackView.text.includes('海陆支援'));
+  assert.ok(attackView.text.includes('不恢复耐久、能量、燃油，不重置协战触发次数，模式跨战斗保留'));
+  assert.ok(!attackView.text.includes('已处于攻击模式'));
+  b.piles.hand.push({ uid: 'sw-check', id: 'dash_attack_switch', mode: 'vehicle' });
+  assert.equal(b.canPlay(2).view.name, '恢复普通模式', 'canPlay 的动态 view 也使用 viewCard 的名称');
+  b.piles.hand.pop();
+  assert.ok(!b.fx.some((f) => f.kind === 'assist' && f.id === 'dash_mothership_assist'), '普通→攻击不触发海陆支援');
+  let shipOptions = run.supplyOptions(run.rng, 999);
+  assert.ok(shipOptions.includes('dash_final_laser'));
+  assert.ok(!shipOptions.includes('dash_ragnarok_missile'));
 
-  // 同回合已用过协战：攻击模式光线命中不再给盾
+  // 攻击模式首次光线命中：空中支援 3 点伤害（不是护盾）并占掉本回合共用次数
+  const foeHp0 = foe.hp;
   b.rng.next = () => 0.999;
-  assert.equal(b.playCard(1, foe.uid).ok, true, '激光炮 7 光线');
-  assert.equal(foe.hp, 993);
-  assert.equal(b.v.block, 19, '同回合光线命中不会重置再给 3 盾');
-
-  // 最终极限激光炮：32 光线，消耗，每场限一次
-  putHand(b, ['dash_final_laser']);
-  b.rng.next = () => 0.999;
-  assert.equal(b.playCard(0, foe.uid).ok, true);
-  assert.equal(foe.hp, 961, '激光炮 32 光线');
-  assert.ok(b.piles.exhaust.some((c) => c.id === 'dash_final_laser'));
+  assert.equal(b.playCard(0, foe.uid).ok, true, '最终极限激光炮（手牌 index0）');
+  assert.equal(foe.hp, foeHp0 - 32 - 3, '32 光线 + 空中支援 3 伤害');
+  assert.equal(b.v.block, 0, '空中支援不再给盾');
+  assert.equal(b.kaitoCarrierAssistTurn, b.playerTurns, '空中支援占用共用每回合次数');
+  assert.ok(b.piles.exhaust.some((c) => c.id === 'dash_final_laser'), '激光炮使用后进 exhaust');
   assert.equal(b.cardsUsedOncePerBattle.has('dash_final_laser'), true);
+
+  // 攻击 → 普通：此次不打新的光线命中，改打切换牌；exhaust 不得换回导弹
+  b.piles.hand = [
+    { uid: 'sw-back', id: 'dash_attack_switch', mode: 'vehicle' },
+    { uid: 'fin-h', id: 'dash_final_laser', mode: 'vehicle' },
+  ];
+  b.piles.draw = [
+    { uid: 'fin-d', id: 'dash_final_laser', mode: 'vehicle' },
+    { uid: 'laser-d2', id: 'laser', mode: 'vehicle' },
+  ];
+  b.piles.discard = [
+    { uid: 'fin-x', id: 'dash_final_laser', mode: 'vehicle' },
+    { uid: 'ev-x2', id: 'evade', mode: 'vehicle' },
+  ];
+  const exhaustBefore = b.piles.exhaust.map((c) => c.id);
+  const marker = b.kaitoCarrierAssistTurn;
+  b.v.hp = 100;
+  b.v.energy = 4;
+  b.fuel = 2;
+  b.v.block = 17;
+  b.rng.next = () => 0.999;
+  assert.equal(b.playCard(0).ok, true, '恢复普通模式');
+  assert.equal(b.dashMothershipForm, 'default');
+  assert.equal(b.assistId(), 'dash_mothership_assist');
+  assert.equal(b.assist.name, 'DASH阿尔法海陆支援');
+  assert.equal(run.dashMothershipForm, 'default');
+  assert.equal(run.currentAssist.id, 'dash_mothership_assist');
+  assert.equal(b.v.hp, 100);
+  assert.equal(b.v.energy, 3, '只支付切换牌 1 费');
+  assert.equal(b.fuel, 2);
+  assert.equal(b.v.block, 17, '本回合协战次数已用：恢复普通模式这张战术卡不再加 3 盾');
+  assert.equal(b.kaitoCarrierAssistTurn, marker, '切换不重置协战次数');
+  assert.equal(b.cardsUsedOncePerBattle.has('dash_final_laser'), true, '不重置每场一次记录');
+  assert.deepEqual(b.piles.exhaust.map((c) => c.id), exhaustBefore, 'exhaust 保持不动（已消耗的最终极限激光炮仍在 exhaust）');
+  assert.ok(b.piles.exhaust.some((c) => c.id === 'dash_final_laser'));
+  assert.equal(b.piles.exhaust.filter((c) => c.id === 'dash_ragnarok_missile').length, 1);
+  assert.deepEqual(b.piles.hand.map((c) => c.id), ['dash_ragnarok_missile']);
+  assert.deepEqual(b.piles.draw.map((c) => c.id), ['dash_ragnarok_missile', 'laser']);
+  assert.deepEqual(b.piles.discard.map((c) => c.id).sort(), ['dash_attack_switch', 'dash_ragnarok_missile', 'evade'].sort());
+  assert.ok(run.deck.some((c) => c.id === 'dash_ragnarok_missile'));
+  assert.ok(!run.deck.some((c) => c.id === 'dash_final_laser'));
+  const backView = b.viewCard({ id: 'dash_attack_switch' });
+  assert.equal(backView.name, '切换攻击模式');
+  assert.ok(backView.text.includes('切换至攻击模式'));
+  shipOptions = run.supplyOptions(run.rng, 999);
+  assert.ok(shipOptions.includes('dash_ragnarok_missile'));
+  assert.ok(!shipOptions.includes('dash_final_laser'));
+  // 每场一次记录不因恢复普通模式而重置
   putHand(b, ['dash_final_laser']);
   assert.equal(b.canPlay(0).ok, false);
   assert.match(b.canPlay(0).reason, /每场战斗限用一次/);
-  assert.equal(b.v.block, 19, '已用协战，不再给盾');
 
-  // 下一回合：重置每回合协战次数与护盾；攻击模式光线命中重新给盾
-  b.beginPlayerTurn();
-  assert.equal(b.v.block, 0);
-  putHand(b, ['laser', 'dash_final_laser']);
-  b.rng.next = () => 0.999;
-  assert.equal(b.playCard(0, foe.uid).ok, true);
-  assert.equal(foe.hp, 954, '7 光线');
-  assert.equal(b.v.block, 3, '攻击模式每回合首次光线命中：护盾 +3');
-  const laserIndex = b.piles.hand.findIndex((c) => c.id === 'dash_final_laser');
-  assert.ok(laserIndex >= 0);
-  assert.equal(b.canPlay(laserIndex).ok, false, '每场限用一次跨回合保持');
-  assert.match(b.canPlay(laserIndex).reason, /每场战斗限用一次/);
-
-  // 新一场战斗：模式保留、限次重置、牌堆为攻击模式卡
-  const next = new Battle({ run, encounter: enc('e1_gorzan'), db, rng: new Rng(500599) });
-  next.start();
-  next.critChanceOf = () => 0;
-  assert.equal(next.dashMothershipForm, 'attack');
-  assert.equal(next.assistId(), 'dash_mothership_assist_attack');
-  assert.equal(next.cardsUsedOncePerBattle.size, 0);
-  const allPiles = [...next.piles.hand, ...next.piles.draw, ...next.piles.discard, ...next.piles.exhaust].map((c) => c.id);
-  assert.ok(allPiles.includes('dash_final_laser'));
-  assert.ok(!allPiles.includes('dash_ragnarok_missile'));
-  const nextFoe = plainFoe(next);
-  next.piles.hand = [{ uid: 'next-laser', id: 'dash_final_laser', mode: 'vehicle' }];
-  next.v.energy = 99;
-  next.rng.next = () => 0.999;
-  assert.equal(next.canPlay(0).ok, true, '新模式新战斗可再次使用一次');
-  assert.equal(next.playCard(0, nextFoe.uid).ok, true);
-  assert.equal(nextFoe.hp, 968);
-
-  // 切换牌作为新回合第一张牌：不触发默认技能协战，切换后的首次光线命中给盾
-  const fresh = kaitoBattle(5006, 'dash_mothership').b;
-  const freshFoe = plainFoe(fresh);
-  fresh.piles.hand = [
-    { uid: 'sw-first', id: 'dash_attack_switch', mode: 'vehicle' },
-    { uid: 'laser-first', id: 'laser', mode: 'vehicle' },
+  // 允许再次往返：普通→攻击→普通
+  b.v.energy = 9;
+  b.piles.hand = [
+    { uid: 'sw-a2', id: 'dash_attack_switch', mode: 'vehicle' },
+    { uid: 'rag-a2', id: 'dash_ragnarok_missile', mode: 'vehicle' },
   ];
-  fresh.v.energy = 9;
-  fresh.rng.next = () => 0.999;
-  assert.equal(fresh.playCard(0).ok, true);
-  assert.equal(fresh.dashMothershipForm, 'attack');
-  assert.equal(fresh.v.block, 0, '切换牌结算后已属攻击模式，不触发默认技能协战');
-  assert.equal(fresh.playCard(0, freshFoe.uid).ok, true);
-  assert.equal(fresh.v.block, 3, '攻击模式首次光线命中给盾');
+  assert.equal(b.playCard(0).ok, true);
+  assert.equal(b.dashMothershipForm, 'attack');
+  assert.deepEqual(b.piles.hand.map((c) => c.id), ['dash_final_laser']);
+  b.v.energy = 9;
+  b.piles.hand = [
+    { uid: 'sw-d2', id: 'dash_attack_switch', mode: 'vehicle' },
+    { uid: 'fin-d2', id: 'dash_final_laser', mode: 'vehicle' },
+  ];
+  assert.equal(b.playCard(0).ok, true);
+  assert.equal(b.dashMothershipForm, 'default');
+  assert.deepEqual(b.piles.hand.map((c) => c.id), ['dash_ragnarok_missile']);
+});
+
+test('DASH母舰：模式跨战斗保留、新战斗按 run.deck 当前模式；fromJSON attack 存档 final 不被反向误改', () => {
+  const run = new Run(db, 5007, { protagonist: 'toma_kaito', mechId: 'dash_mothership' });
+  assert.equal(run.currentAssist.id, 'dash_mothership_assist');
+  assert.equal(run.setDashMothershipForm('default'), false, '已是普通模式');
+  assert.equal(run.setDashMothershipForm('attack'), true);
+  assert.equal(run.setDashMothershipForm('attack'), false, '重复进入攻击模式沿用 guard');
+  assert.ok(run.deck.some((c) => c.id === 'dash_final_laser'));
+  assert.ok(!run.deck.some((c) => c.id === 'dash_ragnarok_missile'));
+  const attackBattle = new Battle({ run, encounter: enc('e1_gorzan'), db, rng: new Rng(500599) });
+  attackBattle.start();
+  assert.equal(attackBattle.dashMothershipForm, 'attack');
+  assert.equal(attackBattle.assistId(), 'dash_mothership_assist_attack');
+  assert.equal(attackBattle.assist.name, 'DASH阿尔法空中支援');
+  assert.equal(attackBattle.cardsUsedOncePerBattle.size, 0, '新战斗重置每场一次');
+  const attackPiles = [...attackBattle.piles.hand, ...attackBattle.piles.draw, ...attackBattle.piles.discard, ...attackBattle.piles.exhaust].map((c) => c.id);
+  assert.ok(attackPiles.includes('dash_final_laser'));
+  assert.ok(!attackPiles.includes('dash_ragnarok_missile'));
+
+  // 切回普通模式后再开新 Battle：按 run.deck 的当前模式（导弹）
+  assert.equal(run.setDashMothershipForm('default'), true);
+  assert.equal(run.setDashMothershipForm('default'), false);
+  assert.ok(run.deck.some((c) => c.id === 'dash_ragnarok_missile'));
+  assert.ok(!run.deck.some((c) => c.id === 'dash_final_laser'));
+  const defaultBattle = new Battle({ run, encounter: enc('e1_gorzan'), db, rng: new Rng(500600) });
+  defaultBattle.start();
+  assert.equal(defaultBattle.dashMothershipForm, 'default');
+  assert.equal(defaultBattle.assistId(), 'dash_mothership_assist');
+  assert.equal(defaultBattle.assist.name, 'DASH阿尔法海陆支援');
+  const defaultPiles = [...defaultBattle.piles.hand, ...defaultBattle.piles.draw, ...defaultBattle.piles.discard, ...defaultBattle.piles.exhaust].map((c) => c.id);
+  assert.ok(defaultPiles.includes('dash_ragnarok_missile'));
+  assert.ok(!defaultPiles.includes('dash_final_laser'));
+
+  // attack 存档 deck 中的 final laser 不应被 fromJSON 的反向 map 误改
+  assert.equal(run.setDashMothershipForm('attack'), true);
+  const saved = JSON.parse(JSON.stringify(run.toJSON()));
+  const restored = Run.fromJSON(db, saved);
+  assert.equal(restored.dashMothershipForm, 'attack');
+  assert.equal(restored.currentAssist.id, 'dash_mothership_assist_attack');
+  assert.ok(restored.deck.some((c) => c.id === 'dash_final_laser'), 'attack 存档仍为 final laser');
+  assert.ok(!restored.deck.some((c) => c.id === 'dash_ragnarok_missile'), '不会被误反向为导弹');
+  const old = JSON.parse(JSON.stringify(saved));
+  delete old.dashMothershipForm;
+  const restoredOld = Run.fromJSON(db, old);
+  assert.equal(restoredOld.dashMothershipForm, 'attack', '旧档缺字段时按牌堆 final 推断 attack');
+  assert.ok(restoredOld.deck.some((c) => c.id === 'dash_final_laser'));
+});
+
+test('DASH母舰·海陆支援：每回合首次战术卡（无伤害无护盾）+3 盾；非战术不消耗；切换牌按结算后当前模式', () => {
+  {
+    const { b } = kaitoBattle(5010, 'dash_mothership');
+    const foe = plainFoe(b);
+    b.hitChance = () => 1;
+    b.rng.next = () => 0.999;
+    // 带护盾的防御卡：不是战术卡，不触发、不消耗
+    putHand(b, ['evade']);
+    assert.equal(b.playCard(0).ok, true);
+    assert.equal(b.v.block, 8, '防御机动带 block：仅卡牌护盾');
+    assert.equal(b.kaitoCarrierAssistTurn, -1, '非战术卡不消耗协战机会');
+    // 有伤害的攻击卡：不是战术卡，不触发、不消耗
+    putHand(b, ['laser']);
+    let hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 7, '普通模式光线攻击不触发空中支援');
+    assert.equal(b.v.block, 8);
+    assert.equal(b.kaitoCarrierAssistTurn, -1, '攻击卡不消耗海陆支援机会');
+    // 首次战术卡（无伤害无护盾的技能卡）→ +3 盾
+    putHand(b, ['weakness_scout', 'phys_train']);
+    assert.equal(b.playCard(0).ok, true);
+    assert.equal(b.v.block, 11, '8 + 海陆支援 3');
+    assert.equal(b.kaitoCarrierAssistTurn, b.playerTurns);
+    assert.ok(b.fx.some((f) => f.kind === 'assist' && f.id === 'dash_mothership_assist' && f.name === 'DASH阿尔法海陆支援'));
+    // 同回合第二张战术卡不再触发
+    assert.equal(b.playCard(0).ok, true);
+    assert.equal(b.v.block, 11, '同回合第二张战术卡不再 +3');
+    // 下回合重置
+    b.beginPlayerTurn();
+    assert.equal(b.v.block, 0);
+    putHand(b, ['weakness_scout']);
+    assert.equal(b.playCard(0).ok, true);
+    assert.equal(b.v.block, 3, '下回合首次战术卡再次 +3');
+    assert.equal(b.kaitoCarrierAssistTurn, b.playerTurns);
+  }
+  {
+    // 普通模式打出切换攻击模式：结算后已成攻击模式，不触发海陆支援，也不消耗共用次数
+    const { b } = kaitoBattle(5011, 'dash_mothership');
+    putHand(b, ['dash_attack_switch']);
+    assert.equal(b.playCard(0).ok, true);
+    assert.equal(b.dashMothershipForm, 'attack');
+    assert.equal(b.v.block, 0, '切换到攻击模式后不触发海陆支援');
+    assert.equal(b.kaitoCarrierAssistTurn, -1, '未消耗协战次数');
+    const foe = plainFoe(b);
+    putHand(b, ['laser']);
+    let hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 10, '同回合首次光线命中：7 + 空中支援 3');
+    assert.equal(b.v.block, 0);
+    assert.equal(b.kaitoCarrierAssistTurn, b.playerTurns);
+  }
+  {
+    // 攻击模式（本回合协战尚未触发）打出「恢复普通模式」：无伤害无护盾 → 结算后默认模式触发海陆支援 +3 盾
+    const { b } = kaitoBattle(5012, 'dash_mothership', { setup: (run) => run.setDashMothershipForm('attack') });
+    assert.equal(b.dashMothershipForm, 'attack');
+    assert.equal(b.assistId(), 'dash_mothership_assist_attack');
+    putHand(b, ['dash_attack_switch']);
+    assert.equal(b.playCard(0).ok, true);
+    assert.equal(b.dashMothershipForm, 'default');
+    assert.equal(b.assistId(), 'dash_mothership_assist');
+    assert.equal(b.v.block, 3, '恢复普通模式这张战术卡触发海陆支援 +3 盾');
+    assert.equal(b.kaitoCarrierAssistTurn, b.playerTurns);
+    assert.equal(b.viewCard({ id: 'dash_attack_switch' }).name, '切换攻击模式');
+  }
+});
+
+test('DASH母舰·空中支援：攻击模式每回合首次光线命中对目标追加 3 光线伤害（不是护盾）；多段只一次；两种模式共用次数', () => {
+  const mk = (seed) => kaitoBattle(seed, 'dash_mothership', { setup: (run) => run.setDashMothershipForm('attack') }).b;
+  {
+    const b = mk(5020);
+    const foe = plainFoe(b);
+    assert.equal(b.assistId(), 'dash_mothership_assist_attack');
+    assert.equal(b.assist.name, 'DASH阿尔法空中支援');
+    b.hitChance = () => 1;
+    b.rng.next = () => 0.999;
+    putHand(b, ['laser']);
+    let hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 10, '激光炮 7 + 空中支援 3 伤害');
+    assert.equal(b.v.block, 0, '空中支援不再给护盾');
+    assert.equal(b.kaitoCarrierAssistTurn, b.playerTurns);
+    const support = b.fx.filter((f) => f.kind === 'damage' && (f.sources || []).includes('DASH阿尔法空中支援'));
+    assert.equal(support.length, 1);
+    assert.equal(support[0].amount, 3);
+    assert.equal(support[0].type, 'light');
+    // 同回合第二次光线命中不再触发
+    putHand(b, ['laser']);
+    hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 7, '同回合第二次光线命中不再追加');
+    // 下回合：多段光线攻击只触发一次
+    b.beginPlayerTurn();
+    b.takeFx();
+    putHand(b, ['mac2_laser_missile']);
+    hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 12 * 2 + 3, '两段 12×2 + 只一次 3');
+    assert.equal(b.fx.filter((f) => f.kind === 'damage' && (f.sources || []).includes('DASH阿尔法空中支援')).length, 1);
+  }
+  {
+    // 非光线、未命中均不触发/不消耗；之后光线命中触发
+    const b = mk(5021);
+    const foe = plainFoe(b);
+    b.hitChance = () => 1;
+    b.rng.next = () => 0.999;
+    putHand(b, ['vulcan']);
+    let hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 18, '火力攻击不触发空中支援');
+    assert.equal(b.kaitoCarrierAssistTurn, -1, '非光线不消耗机会');
+    putHand(b, ['laser']);
+    b.hitChance = () => 0;
+    b.rng.next = () => 0.5;
+    hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(foe.hp, hp0, '未命中不掉血');
+    assert.equal(b.kaitoCarrierAssistTurn, -1, '未命中不消耗机会');
+    putHand(b, ['laser']);
+    b.hitChance = () => 1;
+    b.rng.next = () => 0.999;
+    hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 10, '之后首次光线命中触发 7+3');
+  }
+  {
+    // 默认模式先触发海陆支援 → 同回合切攻击模式后光线命中不再触发空中支援（共用次数）
+    const { b } = kaitoBattle(5022, 'dash_mothership');
+    const foe = plainFoe(b);
+    b.hitChance = () => 1;
+    b.rng.next = () => 0.999;
+    putHand(b, ['weakness_scout']);
+    assert.equal(b.playCard(0).ok, true);
+    assert.equal(b.v.block, 3);
+    putHand(b, ['dash_attack_switch']);
+    assert.equal(b.playCard(0).ok, true);
+    assert.equal(b.dashMothershipForm, 'attack');
+    putHand(b, ['laser']);
+    const hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 7, '本回合次数已由海陆支援用掉，空中支援不触发');
+    assert.equal(b.v.block, 3, '空中支援不再 +3 盾');
+  }
+  {
+    // 攻击模式先触发空中支援 → 同回合切回普通模式也不触发海陆支援（共用次数）；下回合重置后可触发
+    const b = mk(5023);
+    const foe = plainFoe(b);
+    b.hitChance = () => 1;
+    b.rng.next = () => 0.999;
+    putHand(b, ['laser']);
+    let hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 10);
+    assert.equal(b.kaitoCarrierAssistTurn, b.playerTurns);
+    putHand(b, ['dash_attack_switch']);
+    assert.equal(b.playCard(0).ok, true);
+    assert.equal(b.dashMothershipForm, 'default');
+    assert.equal(b.v.block, 0, '本回合次数已用：恢复普通模式的战术卡也不触发海陆支援');
+    putHand(b, ['weakness_scout']);
+    assert.equal(b.playCard(0).ok, true);
+    assert.equal(b.v.block, 0, '同回合第二张战术卡仍不触发');
+    b.beginPlayerTurn();
+    putHand(b, ['weakness_scout']);
+    assert.equal(b.playCard(0).ok, true);
+    assert.equal(b.v.block, 3, '下回合重置后海陆支援照常 +3');
+  }
+  {
+    // 目标已死：本体击杀后不再产生 3 点追加伤害
+    const b = mk(5024);
+    const foe = plainFoe(b);
+    b.hitChance = () => 1;
+    b.rng.next = () => 0.999;
+    foe.hp = 7;
+    putHand(b, ['laser']);
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(foe.alive, false);
+    assert.equal(b.fx.filter((f) => f.kind === 'damage' && (f.sources || []).includes('DASH阿尔法空中支援')).length, 0, '目标已死不追加');
+  }
 });
 
 test('东马快斗羁绊·小石川瑞希：首次受不良状态给锐视；麦克斯阶段首次命中强化敌人额外 3 伤', () => {
@@ -543,35 +792,46 @@ test('东马快斗羁绊·小石川瑞希：首次受不良状态给锐视；麦
   assert.equal(b.tiga.statuses.keen_sight, 1, '麦克斯阶段同样触发锐视');
 });
 
-test('东马快斗羁绊·艾莉：首次抽牌有技能卡给锐视；首次技能给 3 盾（仅进阶）', () => {
-  // 起手抽牌即触发普通效果
-  const { b } = kaitoBattle(5201, 'dash_bird3', { bonds: ['kaito_elly'] });
-  assert.ok(b.piles.hand.some((c) => db.cards.get(c.id).type === 'skill'));
-  assert.equal(b.v.statuses.keen_sight, 1, '起手首次抽牌含技能卡：锐视 +1');
-  assert.equal(b.kaitoEllyDrawTurn, b.playerTurns);
-  // 没有进阶时首次技能不给盾
-  putHand(b, ['evade']);
-  b.playCard(0);
-  assert.equal(b.v.block, 8, '未解锁“你一定可以”时仅卡牌护盾');
-
-  // 起手无技能卡：不获得锐视；本回合第二次抽牌也不补判
-  const noSkill = kaitoBattle(5202, 'dash_bird3', {
+test('东马快斗羁绊·艾莉：每回合首次抽牌后按有无护盾卡判定锐视；首次技能 +3 盾（仅进阶）', () => {
+  // 起手抽牌全是护盾卡（evade effect type=block）：不给锐视，且本回合首次机会已消耗
+  const { b: withBlock } = kaitoBattle(5201, 'dash_bird3', {
     bonds: ['kaito_elly'],
-    setup: (run) => {
-      run.deck = run.deck.filter((c) => db.cards.get(c.id).type !== 'skill');
-    },
-  }).b;
-  assert.equal(noSkill.v.statuses.keen_sight, undefined);
-  assert.equal(noSkill.kaitoEllyDrawTurn, 1, '首次抽牌已检查');
-  noSkill.piles.draw.push({ uid: 'late-skill', id: 'evade', mode: 'vehicle' });
-  noSkill.drawCards(1);
-  assert.ok(noSkill.piles.hand.some((c) => db.cards.get(c.id).type === 'skill'));
-  assert.equal(noSkill.v.statuses.keen_sight, undefined, '第二次抽牌不再判定');
-  noSkill.beginPlayerTurn();
-  assert.equal(noSkill.v.statuses.keen_sight, 1, '下回合首次抽牌重新判定');
+    setup: (run) => { run.deck = Array.from({ length: 10 }, (_, i) => ({ uid: `elly-deck-b${i}`, id: 'evade' })); },
+  });
+  assert.equal(withBlock.v.statuses.keen_sight, undefined, '起手有护盾卡：不给锐视');
+  assert.equal(withBlock.kaitoEllyDrawTurn, withBlock.playerTurns, '首次抽牌后已判定并消耗本回合机会');
+  withBlock.piles.hand = [{ uid: 'elly-x', id: 'laser', mode: 'vehicle' }];
+  withBlock.piles.draw.push({ uid: 'elly-y', id: 'laser', mode: 'vehicle' });
+  withBlock.drawCards(1);
+  assert.equal(withBlock.v.statuses.keen_sight, undefined, '本回合第二次抽牌不再判定（即使此时手上/抽到已无护盾卡）');
+  // 下回合重置：抽到全无护盾卡 → 给锐视
+  withBlock.piles.hand = [];
+  withBlock.piles.draw = Array.from({ length: 20 }, (_, i) => ({ uid: `elly-nd${i}`, id: 'laser', mode: 'vehicle' }));
+  withBlock.piles.discard = [];
+  withBlock.beginPlayerTurn();
+  assert.equal(withBlock.v.statuses.keen_sight, 1, '下回合首次抽牌无护盾卡：锐视 +1');
+
+  // 起手抽牌全是无 block 效果的攻击卡 → 给锐视
+  const { b: noBlock } = kaitoBattle(5202, 'dash_bird3', {
+    bonds: ['kaito_elly'],
+    setup: (run) => { run.deck = Array.from({ length: 10 }, (_, i) => ({ uid: `elly-deck-n${i}`, id: 'laser' })); },
+  });
+  assert.equal(noBlock.v.statuses.keen_sight, 1, '起手全无护盾卡：锐视 +1');
+  assert.equal(noBlock.kaitoEllyDrawTurn, noBlock.playerTurns);
+
+  // 空手也算“没有带护盾的卡”
+  const { b: emptyHand } = kaitoBattle(5203, 'dash_bird3', {
+    bonds: ['kaito_elly'],
+    setup: (run) => { run.deck = Array.from({ length: 10 }, (_, i) => ({ uid: `elly-deck-e${i}`, id: 'evade' })); },
+  });
+  assert.equal(emptyHand.v.statuses.keen_sight, undefined);
+  emptyHand.piles.hand = [];
+  emptyHand.kaitoEllyDrawTurn = -1;
+  assert.equal(emptyHand.tryKaitoAfterDraw(), true, '空手也视为没有护盾卡');
+  assert.equal(emptyHand.v.statuses.keen_sight, 1);
 
   // 进阶：每回合首次使用技能卡后 +3 盾；第二次不再给；下回合再给
-  const adv = kaitoBattle(5203, 'dash_bird3', { bonds: ['kaito_elly'], advanced: ['kaito_elly'] });
+  const adv = kaitoBattle(5204, 'dash_bird3', { bonds: ['kaito_elly'], advanced: ['kaito_elly'] });
   const ab = adv.b;
   delete ab.v.statuses.keen_sight;
   putHand(ab, ['evade']);
@@ -584,6 +844,12 @@ test('东马快斗羁绊·艾莉：首次抽牌有技能卡给锐视；首次技
   putHand(ab, ['evade']);
   assert.equal(ab.playCard(0).ok, true);
   assert.equal(ab.v.block, 11, '下回合首次技能再次 +3');
+  // 没有进阶时首次技能不给额外护盾
+  const basic = kaitoBattle(5205, 'dash_bird3', { bonds: ['kaito_elly'] });
+  delete basic.b.v.statuses.keen_sight;
+  putHand(basic.b, ['evade']);
+  assert.equal(basic.b.playCard(0).ok, true);
+  assert.equal(basic.b.v.block, 8, '未解锁“你一定可以”时仅卡牌护盾 8');
 });
 
 test('东马快斗羁绊·土方茂：首次防御 +3 盾；首次机体特殊卡后下一张攻击卡 +3（每回合一次、多段只加一次）', () => {
@@ -634,50 +900,78 @@ test('东马快斗羁绊·土方茂：首次防御 +3 盾；首次机体特殊�
   assert.equal(b.kaitoNextAttackBonuses.length, 1, '下回合首次特殊卡重新触发');
 });
 
-test('东马快斗羁绊·希恩·怀特：首次技能后下一张攻击卡 +3；A.G. MASER 仅机体阶段特殊攻击每回合首次 +5', () => {
-  const { b } = kaitoBattle(5401, 'dash_bird3', { bonds: ['kaito_sean'], advanced: ['kaito_sean'] });
-  const foe = plainFoe(b);
-  // 普通：首次技能 -> 下一张多段攻击只 +3 一次
-  putHand(b, ['evade']);
-  assert.equal(b.playCard(0).ok, true);
-  assert.deepEqual(b.kaitoNextAttackBonuses, [{ amount: 3, name: '天才的灵感' }]);
-  putHand(b, ['vulcan']);
-  b.rng.next = () => 0;
-  assert.equal(b.playCard(0, foe.uid).ok, true);
-  assert.equal(foe.hp, 979, '火神炮 18 + 天才的灵感 3（多段只加一次）');
-  // 同回合第二个技能不再设置
-  putHand(b, ['evade']);
-  b.playCard(0);
-  assert.equal(b.kaitoNextAttackBonuses.length, 0, '同回合第二个技能不再触发');
-  // 待结算加伤不跨回合：设置后直接进入下一回合会清空
-  b.beginPlayerTurn();
-  putHand(b, ['evade']);
-  b.playCard(0);
-  assert.equal(b.kaitoNextAttackBonuses.length, 1);
-  b.beginPlayerTurn();
-  assert.equal(b.kaitoNextAttackBonuses.length, 0, '待结算加伤不跨回合保留');
+test('东马快斗羁绊·希恩·怀特：首次使用攻击卡后下一张攻击卡 +3；A.G. MASER 机体阶段每回合首次火力攻击命中 +5', () => {
+  // 普通：技能卡不再触发；首次攻击卡只给之后的攻击卡 +3，自身不吃
+  {
+    const { b } = kaitoBattle(5401, 'dash_bird3', { bonds: ['kaito_sean'] });
+    const foe = plainFoe(b);
+    b.hitChance = () => 1;
+    b.rng.next = () => 0.999;
+    putHand(b, ['evade']);
+    assert.equal(b.playCard(0).ok, true);
+    assert.equal(b.kaitoNextAttackBonuses.length, 0, '技能卡不是触发条件');
+    putHand(b, ['laser']);
+    let hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 7, '首次攻击卡本身不吃 +3');
+    assert.deepEqual(b.kaitoNextAttackBonuses, [{ amount: 3, name: '天才的灵感' }], '给之后的下一张攻击卡 +3');
+    putHand(b, ['vulcan']);
+    hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 21, '火神炮 18 + 天才的灵感 3（多段只加一次）');
+    assert.equal(b.kaitoNextAttackBonuses.length, 0);
+    putHand(b, ['laser']);
+    hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 7, '同回合第二张攻击卡不再设置加伤');
+    assert.equal(b.kaitoNextAttackBonuses.length, 0);
+    b.beginPlayerTurn();
+    putHand(b, ['laser']);
+    hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 7);
+    assert.deepEqual(b.kaitoNextAttackBonuses, [{ amount: 3, name: '天才的灵感' }], '下回合首次攻击卡重新触发');
+  }
+  // 进阶 A.G. MASER：只认机体阶段 火力攻击卡；多段只 +5 一次；同回合首次；技能/非火力不消耗机会
+  {
+    const { b } = kaitoBattle(5402, 'dash_bird3', { bonds: ['kaito_sean'], advanced: ['kaito_sean'] });
+    const foe = plainFoe(b);
+    b.hitChance = () => 1;
+    b.rng.next = () => 0.999;
+    putHand(b, ['dash_broadside_missiles']); // 10×2 火力攻击
+    let hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 25, '两舷导弹 20 + A.G. MASER 5');
+    assert.equal(damageFrom(b, 'A.G. MASER').length, 1, '多段只额外 5 一次');
+    assert.deepEqual(b.kaitoNextAttackBonuses, [{ amount: 3, name: '天才的灵感' }], '攻击后给下一张攻击 +3');
+    putHand(b, ['dash_broadside_missiles']);
+    hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 23, '同回合第二次火力攻击：只吃上一张天才的灵感 +3，不再有 MASER');
+    assert.equal(damageFrom(b, 'A.G. MASER').length, 1);
+    assert.equal(b.kaitoNextAttackBonuses.length, 0, '同回合第二次攻击不再设置天才的灵感');
 
-  // 进阶：机体阶段特殊攻击卡命中，多段只追加一次 5；同回合第二张特殊攻击不再加
-  putHand(b, ['dash_broadside_missiles']);
-  b.rng.next = () => 0;
-  assert.equal(b.playCard(0, foe.uid).ok, true);
-  assert.equal(foe.hp, 979 - 20 - 5, '两舷导弹 20 + A.G. MASER 5');
-  assert.equal(damageFrom(b, 'A.G. MASER').length, 1);
-  putHand(b, ['dash_broadside_missiles']);
-  b.rng.next = () => 0;
-  b.playCard(0, foe.uid);
-  assert.equal(foe.hp, 954 - 20, '同回合第二次特殊攻击不再 +5');
-  // 非特殊攻击卡不触发 MASER
-  putHand(b, ['laser']);
-  b.rng.next = () => 0.999;
-  b.playCard(0, foe.uid);
-  assert.equal(foe.hp, 934 - 7, '激光炮 7 不触发 MASER');
-  // 下一回合首次特殊攻击再次 +5
-  b.beginPlayerTurn();
-  putHand(b, ['dash_broadside_missiles']);
-  b.rng.next = () => 0;
-  b.playCard(0, foe.uid);
-  assert.equal(foe.hp, 927 - 20 - 5);
+    b.beginPlayerTurn();
+    putHand(b, ['evade']);
+    assert.equal(b.playCard(0).ok, true);
+    assert.equal(damageFrom(b, 'A.G. MASER').length, 1, '技能卡不触发/不消耗 MASER 机会');
+    putHand(b, ['laser']);
+    hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 7, '非火力攻击不触发 MASER');
+    assert.equal(damageFrom(b, 'A.G. MASER').length, 1, '非火力攻击不消耗 MASER 机会');
+    assert.deepEqual(b.kaitoNextAttackBonuses, [{ amount: 3, name: '天才的灵感' }]);
+    putHand(b, ['vulcan']);
+    hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 18 + 3 + 5, '火神炮 18 + 天才的灵感 3 + MASER 5');
+    assert.equal(damageFrom(b, 'A.G. MASER').length, 2, '此前只用掉第一回合那一次；本回合首次火力命中再次触发');
+    putHand(b, ['dash_broadside_missiles']);
+    hp0 = foe.hp;
+    assert.equal(b.playCard(0, foe.uid).ok, true);
+    assert.equal(hp0 - foe.hp, 20, '同回合第二张火力攻击不再 +5');
+    assert.equal(damageFrom(b, 'A.G. MASER').length, 2);
+  }
 });
 
 test('东马快斗羁绊·木庭健次郎：首次受攻击后仍有耐久给 1 力量；每场首次防御 +5 盾（仅进阶），变身不重置', () => {
@@ -793,33 +1087,35 @@ test('东马快斗羁绊叠加：同事件同类增益正常累加、每项守�
   const foe = plainFoe(b);
   // 起手已由艾莉 AI 分析获得锐视；清掉便于隔离
   delete b.v.statuses.keen_sight;
-  // 第一张牌是防御 + 技能：艾莉② +3、土方① +3、木庭② +5、母舰默认协战 +3、希恩①下一张攻击 +3
+  // 第一张牌是带护盾的防御卡：艾莉② +3、土方① +3、木庭② +5；带 block 不是战术卡，不触发海陆支援
   putHand(b, ['evade', 'laser']);
   b.rng.next = () => 0.999;
   assert.equal(b.playCard(0, foe.uid).ok, true);
-  assert.equal(b.v.block, 22, '防御机动 8 + 艾莉 3 + 土方 3 + 木庭 5 + 母舰 3');
-  assert.deepEqual(b.kaitoNextAttackBonuses, [{ amount: 3, name: '天才的灵感' }]);
-  // 下一张攻击：7 + 3；母舰默认模式不按光线命中给盾
+  assert.equal(b.v.block, 19, '防御机动 8 + 艾莉 3 + 土方 3 + 木庭 5（母舰海陆支援不触发）');
+  assert.equal(b.kaitoNextAttackBonuses.length, 0, '技能卡不再触发希恩①');
+  // 首张攻击：只有 7（自身不吃后续加伤）；命中后希恩①才给下一张攻击 +3
   assert.equal(b.playCard(0, foe.uid).ok, true);
-  assert.equal(foe.hp, 990);
-  assert.equal(b.v.block, 22);
-  assert.equal(b.kaitoNextAttackBonuses.length, 0);
-  // 下回合切攻击模式：艾莉② +3、富冈① +3；土方②与希恩①各给下一张攻击卡 +3；共 2 条
+  assert.equal(foe.hp, 993);
+  assert.equal(b.v.block, 19);
+  assert.deepEqual(b.kaitoNextAttackBonuses, [{ amount: 3, name: '天才的灵感' }]);
+  // 下回合切攻击模式：艾莉② +3、富冈① +3；这张特殊卡触发土方②的“下一张攻击卡 +3”（希恩①不再是技能触发）
   b.beginPlayerTurn();
   b.v.block = 0;
   putHand(b, ['dash_attack_switch']);
   assert.equal(b.playCard(0).ok, true);
-  assert.equal(b.v.block, 6, '切换牌本身：艾莉 3 + 富冈 3；不触发默认技能协战');
-  assert.equal(b.kaitoNextAttackBonuses.length, 2);
-  assert.deepEqual(b.kaitoNextAttackBonuses.map((x) => x.amount), [3, 3]);
-  // 最终激光炮：主体 32 + 土方 3 + 希恩 3 + MASER 5（特殊攻击卡）= 43；攻击模式协战 +3 盾
+  assert.equal(b.v.block, 6, '切换牌本身：艾莉 3 + 富冈 3；普通→攻击结算后不触发海陆支援');
+  assert.equal(b.kaitoNextAttackBonuses.length, 1);
+  assert.deepEqual(b.kaitoNextAttackBonuses, [{ amount: 3, name: '我们自己也要战斗' }]);
+  // 最终极限激光炮（光线攻击，不是火力）：主体 32 + 土方 3 + 空中支援 3 = 38；A.G. MASER 只认火力攻击不触发
   const foe2 = plainFoe(b);
   putHand(b, ['dash_final_laser']);
   b.rng.next = () => 0.999;
   assert.equal(b.playCard(0, foe2.uid).ok, true);
-  assert.equal(foe2.hp, 1000 - 32 - 3 - 3 - 5, '同类增伤全部结算，额外伤害不再触发 MASER/协战');
-  assert.equal(b.v.block, 9, '攻击模式首次光线命中额外 +3 盾');
-  assert.equal(damageFrom(b, 'A.G. MASER').length, 1);
+  assert.equal(foe2.hp, 1000 - 32 - 3 - 3, '32 + 土方留下的 3 + 空中支援 3 伤害；不触发 MASER +5');
+  assert.equal(b.v.block, 6, '空中支援是 3 点伤害，不再给盾');
+  assert.ok(b.fx.some((f) => f.kind === 'assist' && f.id === 'dash_mothership_assist_attack'), '空中支援已触发');
+  assert.equal(damageFrom(b, 'A.G. MASER').length, 0, 'A.G. MASER 只认火力攻击卡');
+  assert.deepEqual(b.kaitoNextAttackBonuses, [{ amount: 3, name: '天才的灵感' }], '这张攻击命中后给下一张攻击卡 +3');
   assert.equal(assistFx(b, 'dash_bird2_assist').length, 0);
   assert.equal(b.cardsUsedOncePerBattle.has('dash_final_laser'), true);
 });
@@ -839,12 +1135,13 @@ test('东马快斗羁绊阶段覆盖：不限阶段的羁绊在麦克斯阶段�
   putHand(b, ['evade', 'solid_shot'], 'tiga');
   b.rng.next = () => 0.999;
   assert.equal(b.playCard(0, foe.uid).ok, true);
-  // 防御卡是技能卡：希恩① 给下一张攻击卡 +3；小石川② 是攻击命中触发，尚未触发
+  // 防御卡是技能卡：希恩① 已改为攻击卡触发，技能卡不再设置下一张加伤；小石川② 尚未触发
   assert.equal(b.tiga.block, 19, '8 + 艾莉 3 + 土方 3 + 木庭 5');
-  assert.deepEqual(b.kaitoNextAttackBonuses, [{ amount: 3, name: '天才的灵感' }]);
-  // 攻击：物理 8 + 土方/希恩里只待结算的希恩 3 + 小石川② 3（敌人有强化状态）
+  assert.equal(b.kaitoNextAttackBonuses.length, 0, '技能卡不触发希恩①');
+  // 攻击：物理 8 + 小石川② 3（敌人有强化状态）；这张攻击命中后才设置希恩①的下一张 +3
   assert.equal(b.playCard(0, foe.uid).ok, true);
-  assert.equal(foe.hp, 1000 - 8 - 3 - 3, '麦克斯阶段：8 + 待结算 3 + 你就是麦克斯 3');
+  assert.equal(foe.hp, 1000 - 8 - 3, '麦克斯阶段：8 + 你就是麦克斯 3；本次攻击自身吃不到后来的 +3');
+  assert.deepEqual(b.kaitoNextAttackBonuses, [{ amount: 3, name: '天才的灵感' }], '攻击卡使用后给下一张攻击 +3（不要求机体阶段）');
   assert.equal(damageFrom(b, '你就是麦克斯').length, 1);
   // 木庭①：麦克斯阶段首次受攻击仍有耐久 -> 力量 +1
   b.tiga.block = 0;

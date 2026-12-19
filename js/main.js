@@ -44,6 +44,7 @@ import { restScreen } from './ui/screens/rest.js';
 import { finalPrepScreen } from './ui/screens/finalPrep.js';
 import { eventScreen } from './ui/screens/event.js';
 import { endScreen } from './ui/screens/end.js';
+import { rescueScreen } from './ui/screens/rescue.js';
 import { codexScreen } from './ui/screens/codex.js';
 import { metaScreen } from './ui/screens/meta.js';
 
@@ -118,6 +119,7 @@ class App {
       case 'finalPrep': el = finalPrepScreen(this); break;
       case 'event': el = eventScreen(this); break;
       case 'end': el = endScreen(this); break;
+      case 'rescue': el = rescueScreen(this); break;
       case 'codex': el = codexScreen(this); break;
       case 'meta': el = metaScreen(this); break;
       default: el = h('div', { class: 'screen' }, '未知界面');
@@ -1243,8 +1245,9 @@ class App {
     const reward = this.run.rewardFor(node, !rescued);
     reward.repair = repair;
     reward.light = light;
+    reward.rescued = !!rescued;
     this.run.addBudget(reward.budget);
-    this.payload = { reward, node };
+    this.payload = { reward, node, rescued: !!rescued };
     this.postBattleNode = node;
     this.screen = 'reward';
     this.save();

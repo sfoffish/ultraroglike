@@ -9,6 +9,7 @@ import {
   SILVER_EAGLE_CARD_SWAP,
   DASH_BIRD1_CARD_SWAP,
   DASH_MOTHERSHIP_CARD_SWAP,
+  DASH_MOTHERSHIP_CARD_SWAP_REVERSE,
 } from './data.js';
 
 const SAVE_VERSION = 2;
@@ -164,11 +165,13 @@ export class Run {
     return true;
   }
 
-  // 母舰：默认模式 → 攻击模式（单向，跨战斗保留）。只替换对应卡牌，不改资源。
+  // 母舰：默认模式 ⇄ 攻击模式（可逆，跨战斗保留）。只替换对应卡牌，不改资源。
   setDashMothershipForm(form) {
-    if (form !== 'attack' || this.mechId !== 'dash_mothership' || this.dashMothershipForm === 'attack') return false;
-    this.deck = this.deck.map((c) => ({ ...c, id: DASH_MOTHERSHIP_CARD_SWAP[c.id] || c.id }));
-    this.dashMothershipForm = 'attack';
+    if (form !== 'attack' && form !== 'default') return false;
+    if (this.mechId !== 'dash_mothership' || this.dashMothershipForm === form) return false;
+    const swap = form === 'attack' ? DASH_MOTHERSHIP_CARD_SWAP : DASH_MOTHERSHIP_CARD_SWAP_REVERSE;
+    this.deck = this.deck.map((c) => ({ ...c, id: swap[c.id] || c.id }));
+    this.dashMothershipForm = form;
     return true;
   }
 

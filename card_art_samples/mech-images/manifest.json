@@ -1,0 +1,1483 @@
+{
+ "mat_airo1": {
+  "id": "mat_airo1",
+  "name": "爱罗一号",
+  "group": "乡秀树",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/mat_airo1.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 45712,
+  "sha256": "7a4b4c6ea15b6b8cc43b90362ddeb468351ecf8befccdc0b4122abb08351399e",
+  "hd": "assets/art_hd/mat_airo1.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "8d33c98078f710246061e560960cd6ee38f4974d7beb49316bc8e6ec6860690f",
+  "cut": "assets/raw/mechgap/cut_mat_airo1.png",
+  "bg": "a",
+  "src": {
+   "kind": "Fandom 收录官方透明渲染",
+   "title": "MAT-ARROW1.png",
+   "page": "https://ultra.fandom.com/wiki/File:MAT-ARROW1.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/f/f4/MAT-ARROW1.png",
+   "ref": "907×516 RGBA",
+   "form": "MAT Arrow 1（爱罗一号）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。"
+  },
+  "still": null
+ },
+ "xig_swordfish": {
+  "id": "xig_swordfish",
+  "name": "箭鱼7500",
+  "group": "高山我梦&藤宫博也",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/xig_swordfish.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 49247,
+  "sha256": "a6c1a7d47b00f2e8da79004d8dbfb885cb5ebffea2b10e2f0fcf0306500ab1cd",
+  "hd": "assets/art_hd/xig_swordfish.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "6b356d2e9b50139a603354b5280812da6610ba37b912f5c5a71466fe942d7466",
+  "cut": "assets/raw/mechgap/cut_xig_swordfish.png",
+  "bg": "a",
+  "src": {
+   "kind": "Fandom 收录官方透明图",
+   "title": "Siren 7500.png",
+   "page": "https://ultra.fandom.com/wiki/File:Siren_7500.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/1/1e/Siren_7500.png",
+   "ref": "2514×1807 RGBA",
+   "form": "セイレーン7500 / Siren 7500（箭鱼7500）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。比旧卡用的 omochagura 商品实拍更清晰；官方形象一致。"
+  },
+  "still": null
+ },
+ "chester_combine": {
+  "id": "chester_combine",
+  "name": "突击型切斯特·合体",
+  "group": "姬矢准/千树怜",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/chester_combine.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 58949,
+  "sha256": "3711618ee21c8678a8e12afb4f45cbc88d53709a333cf4733585f55a16c72690",
+  "hd": "assets/art_hd/chester_combine.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "6fc28ac313d7cc9863d7d5ff312218e6edfe9aea6352d5cf651e3b0e6a7fd3ec",
+  "cut": "assets/raw/mechgap/cut_chester_combine.png",
+  "bg": "b",
+  "src": {
+   "kind": "Bandai 2024 Ultraid Chronicle 官方新闻稿商品图（@Press）",
+   "title": "LL_img_399136_7.jpg（ストライクチェスター）",
+   "page": "https://www.atpress.ne.jp/news/399136",
+   "url": "https://www.atpress.ne.jp/releases/399136/LL_img_399136_7.jpg",
+   "ref": "828×828 RGB",
+   "form": "ストライクチェスター（Strike Chester，α+β+γ 三机合体）",
+   "how": "同上 atpress 抠图；画面为三机合体形态（data 名称带『合体』）。"
+  },
+  "still": null
+ },
+ "dash_bird2": {
+  "id": "dash_bird2",
+  "name": "DASH飞鸟2号",
+  "group": "东马快斗",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/dash_bird2.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 55595,
+  "sha256": "1cdb479b5452811841b34a7ae32a59ae7bfe66575fa54518328f381996762d03",
+  "hd": "assets/art_hd/dash_bird2.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "a4928f6c8209c5a09b033d44b5178bb8ef335163d2eacb07e10884e4214142d4",
+  "cut": "assets/raw/mechgap/cut_dash_bird2.png",
+  "bg": "b",
+  "src": {
+   "kind": "Bandai 2005 ダッシュマシンシリーズ 官方商品图",
+   "title": "bandai_bird2.jpg → 1000070633_1.jpg（上：通常モード）",
+   "page": "https://www.bandai.co.jp/catalog/item.php?jan_cd=4543112329578000",
+   "url": "https://bandai-a.akamaihd.net/bc/img/model/b/1000070633_1.jpg",
+   "ref": "560×560 RGB；取上方 通常モード 单机",
+   "form": "DASH Bird 2 · 通常模式（data 名称无模式；取主形态 通常モード，非下方必杀模式/左侧待机）",
+   "how": "本批新抠：裁 (200,12)-(558,202) 的上方『通常モード』单机 → GrabCut → 最大连通域 → 填洞 → 1px 收边/0.8px 羽化。"
+  },
+  "still": null
+ },
+ "gan_wing": {
+  "id": "gan_wing",
+  "name": "雁-飞翼号",
+  "group": "日比野未来",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/gan_wing.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 45292,
+  "sha256": "8e9e56c045e629d6dc515e6c9d0773f66021ce7122d5976aea83584aa10f7763",
+  "hd": "assets/art_hd/gan_wing.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "8ba44d7b3054e5d2ef806483c0eedd41aedb4e2ecd0d6e2e5ad389ad8da875bc",
+  "cut": "assets/raw/mechgap/cut_gan_wing.png",
+  "bg": "a",
+  "src": {
+   "kind": "Fandom 收录官方透明图（Bandai ガイズマシンシリーズ商品图）",
+   "title": "Gun Winger.png",
+   "page": "https://ultra.fandom.com/wiki/File:Gun_Winger.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/5/59/Gun_Winger.png",
+   "ref": "3426×1283 RGBA",
+   "form": "ガンウィンガー（Gun Winger；雁-飞翼号）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。同前批 mirai 卡的 Bandai 商品图一致，但分辨率更高。"
+  },
+  "still": null
+ },
+ "mat_jiro": {
+  "id": "mat_jiro",
+  "name": "杰罗号",
+  "group": "乡秀树",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/mat_jiro.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 56617,
+  "sha256": "ed1678ac956f8ffcad888cfcd41f44e31ddd878e91310114cbe5395e227d2a72",
+  "hd": "assets/art_hd/mat_jiro.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "b1605171f4da55d5987968ba434076b2edef9d529e3a1ff07baf17da0c5bd6ab",
+  "cut": "assets/raw/mechgap/cut_mat_jiro.png",
+  "bg": "a",
+  "src": {
+   "kind": "Fandom 收录官方透明渲染",
+   "title": "MAT Gyro Full.png",
+   "page": "https://ultra.fandom.com/wiki/File:MAT_Gyro_Full.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/e/ec/MAT_Gyro_Full.png",
+   "ref": "379×259 RGBA",
+   "form": "MAT Gyro（杰罗号）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。"
+  },
+  "still": null
+ },
+ "mat_airo_space": {
+  "id": "mat_airo_space",
+  "name": "宇宙爱罗号",
+  "group": "乡秀树",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/mat_airo_space.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 52027,
+  "sha256": "daf6f449e847083d18cd431ea10d17b46be068e829571b54eee3378647434898",
+  "hd": "assets/art_hd/mat_airo_space.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "2cfe00e80f7005699fd70c390411ace1c50ae9d699c23c246ebc190712e4873f",
+  "cut": "assets/raw/mechgap/cut_mat_airo_space.png",
+  "bg": "b",
+  "src": {
+   "kind": "Fandom 收录官方透明渲染",
+   "title": "SPACE-ARROW.png",
+   "page": "https://ultra.fandom.com/wiki/File:SPACE-ARROW.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/b/ba/SPACE-ARROW.png",
+   "ref": "604×441 RGBA",
+   "form": "Space Arrow（宇宙爱罗号）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。"
+  },
+  "still": null
+ },
+ "mat_airo2": {
+  "id": "mat_airo2",
+  "name": "爱罗二号",
+  "group": "乡秀树",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/mat_airo2.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 55520,
+  "sha256": "8435eb4cf9242cb4630c4c3138d61a10932778b94de809a526f2b61ed7b5b4f6",
+  "hd": "assets/art_hd/mat_airo2.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "c9b10e8467705aa84f7ea8202695f6ab2e18ba00a147b6430caeb4aff1793367",
+  "cut": "assets/raw/mechgap/cut_mat_airo2.png",
+  "bg": "c",
+  "src": {
+   "kind": "Fandom 收录官方透明渲染",
+   "title": "MAT-ARROW-2.png",
+   "page": "https://ultra.fandom.com/wiki/File:MAT-ARROW-2.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/c/cb/MAT-ARROW-2.png",
+   "ref": "780×541 RGBA",
+   "form": "MAT Arrow 2（爱罗二号）",
+   "how": "RGBA 官方透明图，取 alpha 裁边；本批亦与 assets/ref/cardart-mat-tac-zat/MAT-ARROW-2.png 为同一图。"
+  },
+  "still": null
+ },
+ "tac_fighter": {
+  "id": "tac_fighter",
+  "name": "防卫军战机",
+  "group": "北斗星司&南夕子",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/tac_fighter.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 45227,
+  "sha256": "f6aff1939e36f1f414c83c800c537a1bae542d40e83501c5bb27605944d0a40a",
+  "hd": "assets/art_hd/tac_fighter.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "ababb00734c566caef283e0de16e8d8adca12315822e56fbab827401c8227030",
+  "cut": "assets/raw/mechgap/cut_tac_fighter.png",
+  "bg": "a",
+  "src": {
+   "kind": "Fandom 收录官方剧照",
+   "title": "F-4.png",
+   "page": "https://ultra.fandom.com/wiki/File:F-4.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/5/57/F-4.png",
+   "ref": "1614×1200 RGB（四机编队）",
+   "form": "地球防卫军 F-4 Phantom II 单机（取左上）",
+   "how": "官方四机编队剧照裁剪左上单机 → 以天空蓝差(B−R<74)取机体 mask + 形态学开闭/填小洞/1px 收边 0.8px 羽化；未重绘。"
+  },
+  "still": null
+ },
+ "tac_airo": {
+  "id": "tac_airo",
+  "name": "TAC爱罗号",
+  "group": "北斗星司&南夕子",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/tac_airo.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 48274,
+  "sha256": "22cb8090403ee38c49217c049b5edaebef38fe8fd4d8facf19dc0a780f2632bf",
+  "hd": "assets/art_hd/tac_airo.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "746d6968c3cd4435b7b00efcd7c13c0cdb2fafea002a76e355622ee3df116b16",
+  "cut": "assets/raw/mechgap/cut_tac_airo.png",
+  "bg": "a",
+  "src": {
+   "kind": "Fandom 收录官方透明渲染",
+   "title": "TAC_Arrow.png",
+   "page": "https://ultra.fandom.com/wiki/File:TAC_Arrow.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/3/3e/TAC_Arrow.png",
+   "ref": "1440×930 RGBA",
+   "form": "TAC Arrow（TAC爱罗号）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。"
+  },
+  "still": null
+ },
+ "tac_space": {
+  "id": "tac_space",
+  "name": "宇宙号",
+  "group": "北斗星司&南夕子",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/tac_space.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 54365,
+  "sha256": "873e363248d3b98848a5cde1706c0b7a7c1857ccdb8efb28ef6518db88c114ef",
+  "hd": "assets/art_hd/tac_space.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "2292d9015be8cc89ba18087a871916ac2a36eb582b99cb95e25e3e15ce2c8595",
+  "cut": "assets/raw/mechgap/cut_tac_space.png",
+  "bg": "c",
+  "src": {
+   "kind": "Fandom 收录官方透明渲染",
+   "title": "TAC_Space.png",
+   "page": "https://ultra.fandom.com/wiki/File:TAC_Space.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/d/d2/TAC_Space.png",
+   "ref": "1428×860 RGBA",
+   "form": "TAC Space（宇宙号）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。"
+  },
+  "still": null
+ },
+ "tac_eagle": {
+  "id": "tac_eagle",
+  "name": "鹰号",
+  "group": "北斗星司&南夕子",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/tac_eagle.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 51941,
+  "sha256": "1310c781405226c41ccee0cfadcf1fb96a0064cf5599f91dd0956d25dbcd838e",
+  "hd": "assets/art_hd/tac_eagle.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "aef0f5d62aed07570f2cfc6ff2693f413eda41d7ee25be6badd320bf1e6b337a",
+  "cut": "assets/raw/mechgap/cut_tac_eagle.png",
+  "bg": "b",
+  "src": {
+   "kind": "Fandom 收录官方透明渲染",
+   "title": "TAC_Falcon.png",
+   "page": "https://ultra.fandom.com/wiki/File:TAC_Falcon.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/0/0a/TAC_Falcon.png",
+   "ref": "816×1438 RGBA（官方俯视透明图）",
+   "form": "TAC Falcon（鹰号）",
+   "how": "RGBA 官方俯视图，整机逆时针旋转 90° 以适配 16:9 构图（与 mirai 批次同一旋转方向）；未改结构涂装。"
+  },
+  "still": null
+ },
+ "zat_andromeda": {
+  "id": "zat_andromeda",
+  "name": "安德罗米达",
+  "group": "东光太郎",
+  "status": "done",
+  "kind": "official-still",
+  "out": "assets/art/zat_andromeda.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 47408,
+  "sha256": "5970bfc56cd4cc423a030ac3c878c18ec318aae79bed2baccb5108f05c50b050",
+  "hd": "assets/art_hd/zat_andromeda.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "79f8c814c4c939f917cf6fc5ef4b2841ac29410312fe20ecf7b9a0bd42a5917a",
+  "cut": "assets/raw/mechgap/cut_zat_andromeda.png",
+  "bg": null,
+  "src": {
+   "kind": "Fandom 收录官方 OP 剧照",
+   "title": "Andromeda.png",
+   "page": "https://ultra.fandom.com/wiki/File:Andromeda.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/e/e6/Andromeda.png",
+   "ref": "1608×1208 RGB",
+   "form": "Andromeda（安德罗米达）",
+   "how": "官方 OP 剧照 16:9 裁切 (0,300)-(1608,1205) → 1500×800，整体提亮+冷蓝调；未抠图未重绘（船体透视与发射井保留）。"
+  },
+  "still": {
+   "src": "Andromeda.png",
+   "crop": [
+    0,
+    300,
+    1608,
+    1205
+   ],
+   "size": [
+    1608,
+    1208
+   ],
+   "gamma": 0.66,
+   "gain": [
+    0.93,
+    0.99,
+    1.1
+   ],
+   "blue": 0.13,
+   "contrast": 1.05,
+   "note": "官方 OP 剧照取下方红银船体区（16:9）；保留发射井结构与原始透视。"
+  }
+ },
+ "zat_tsubame": {
+  "id": "zat_tsubame",
+  "name": "燕子号",
+  "group": "东光太郎",
+  "status": "done",
+  "kind": "official-still",
+  "out": "assets/art/zat_tsubame.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 46775,
+  "sha256": "abad9a434f9916d71b7460b83a87f5b46cc2403c0fa1077e405da0bb71fffe8b",
+  "hd": "assets/art_hd/zat_tsubame.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "63c0e3d3e32e2e7c96ff28917cd94cd2a0995d474fe688a579ed10e2b344fbe5",
+  "cut": "assets/raw/mechgap/cut_zat_tsubame.png",
+  "bg": null,
+  "src": {
+   "kind": "Fandom 收录官方剧照",
+   "title": "Super_Swallow.png",
+   "page": "https://ultra.fandom.com/wiki/File:Super_Swallow.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/5/57/Super_Swallow.png",
+   "ref": "1610×1208 RGB",
+   "form": "Super Swallow（燕子号）官方机库特写剧照（交叉核对：Sky_Whale_OP_1.png 官方 OP 俯视画面）",
+   "how": "官方剧照 16:9 裁切 (0,150)-(1610,1055) → 1500×800，冷蓝压色 + 暗角；未抠图未重绘。机首/座舱/前翼与官方造型一致。"
+  },
+  "still": {
+   "src": "Super_Swallow.png",
+   "crop": [
+    0,
+    150,
+    1610,
+    1055
+   ],
+   "size": [
+    1610,
+    1208
+   ],
+   "gamma": 0.9,
+   "gain": [
+    0.88,
+    0.97,
+    1.1
+   ],
+   "blue": 0.16,
+   "contrast": 1.08,
+   "note": "官方 Super Swallow 机库特写剧照 16:9 裁切 (0,150)-(1610,1055)；保留红色机首/座舱/前翼与官方机库环境（同源第二参考 Sky_Whale_OP_1.png 为交叉核对）。"
+  }
+ },
+ "zat_condor": {
+  "id": "zat_condor",
+  "name": "神鹰号",
+  "group": "东光太郎",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/zat_condor.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 53862,
+  "sha256": "22bc854130f0cda59016d70e3dfbc0373912ab6b70aecde4fe08c5860aa21dc2",
+  "hd": "assets/art_hd/zat_condor.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "85b232a2f2ff7cfebd0ac5a88b3ae05cd8e5e263a22e12acf271daf76f55d75c",
+  "cut": "assets/raw/mechgap/cut_zat_condor.png",
+  "bg": "a",
+  "src": {
+   "kind": "Fandom 收录官方透明渲染",
+   "title": "Condor_1.png",
+   "page": "https://ultra.fandom.com/wiki/File:Condor_1.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/d/dc/Condor_1.png",
+   "ref": "1548×1179 RGBA",
+   "form": "Condor 1（神鹰号）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。"
+  },
+  "still": null
+ },
+ "zat_whale": {
+  "id": "zat_whale",
+  "name": "天鲸号",
+  "group": "东光太郎",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/zat_whale.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 55971,
+  "sha256": "71a5f65e65bccabdb36db931845f85c01c3a501b3668f500ba4ca4ad0ad279b1",
+  "hd": "assets/art_hd/zat_whale.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "e3d80582df6dbdff52a48ba52eb115eb9f9625965d8bd7583fe0a443dcfc07eb",
+  "cut": "assets/raw/mechgap/cut_zat_whale.png",
+  "bg": "b",
+  "src": {
+   "kind": "Fandom 收录官方透明渲染",
+   "title": "Sky_Whale_HD_0001.png",
+   "page": "https://ultra.fandom.com/wiki/File:Sky_Whale_HD_0001.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/b/b7/Sky_Whale_HD_0001.png",
+   "ref": "1200×996 RGBA",
+   "form": "Sky Whale（天鲸号）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。"
+  },
+  "still": null
+ },
+ "mac_f106": {
+  "id": "mac_f106",
+  "name": "F-106战斗机",
+  "group": "凤源",
+  "status": "done",
+  "kind": "official-still",
+  "out": "assets/art/mac_f106.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 17413,
+  "sha256": "e4f7a3e35fd38bdf0f1378778b0aef638327a7d01e2ff7917fe603b90bb996a9",
+  "hd": "assets/art_hd/mac_f106.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "11f6ddf126a874d35f197f1acf03c780712b6252360de485450000a745d26c37",
+  "cut": "assets/raw/mechgap/cut_mac_f106.png",
+  "bg": null,
+  "src": {
+   "kind": "用户提供并确认的官方机型参考",
+   "title": "user_f106_reference.png（card_art_samples/mac-xig 证据副本）",
+   "page": "",
+   "url": "",
+   "ref": "378×284 RGB（三架红色 F-106 编队）",
+   "form": "F-106 战斗机（三机编队原图）",
+   "how": "证据副本（sha256 16c675091d161693b41d1db7515e42a75c838331664a21c206ff783bcddcae6e）裁 y=42..243 → 等比放大到 1500×800 + 深蓝调色/暗角。未 AI 超分；低清风险已披露。"
+  },
+  "still": {
+   "src": "user_f106_reference.png",
+   "crop": [
+    0,
+    42,
+    378,
+    243
+   ],
+   "size": [
+    378,
+    284
+   ],
+   "gamma": 1.2,
+   "gain": [
+    1.04,
+    0.98,
+    1.0
+   ],
+   "blue": 0.0,
+   "contrast": 1.12,
+   "upscale": true,
+   "note": "用户本人提供并确认『这个就是 f106』的 378×284 参考（sha256 16c67509…）；原图三机编队，裁 y=42..243 → 375×200 等比。原图低清已如实披露。"
+  }
+ },
+ "mac_3": {
+  "id": "mac_3",
+  "name": "麦基三号",
+  "group": "凤源",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/mac_3.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 49229,
+  "sha256": "859749ebe30ae36cb8cc5707e5d311df43930563cdd6fdbdf6c6f457acb83917",
+  "hd": "assets/art_hd/mac_3.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "5d9de045daafc6d91f7d5e2f87512cc97efd8d53e5b6b455b7e591cf95b33840",
+  "cut": "assets/raw/mechgap/cut_mac_3.png",
+  "bg": "a",
+  "src": {
+   "kind": "Fandom 收录官方透明渲染",
+   "title": "Maccy 3.png",
+   "page": "https://ultra.fandom.com/wiki/File:Maccy_3.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/b/bc/Maccy_3.png",
+   "ref": "216×394 RGBA",
+   "form": "Maccy 3（麦基三号）",
+   "how": "RGBA 官方透明渲染，整机顺时针旋转 90° 适配横构图；原始分辨率仅 216×394（放大后略软，已披露）。"
+  },
+  "still": null
+ },
+ "mac_2": {
+  "id": "mac_2",
+  "name": "麦基二号",
+  "group": "凤源",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/mac_2.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 53455,
+  "sha256": "ef27ba6172bf3c7cdb17bfbe3fe3bd57aa67e3991e9f95f6a5a0396adae5ace7",
+  "hd": "assets/art_hd/mac_2.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "1773c4bcfd574098712540af109f553840bdb24d6c02abe6142ed4f138804307",
+  "cut": "assets/raw/mechgap/cut_mac_2.png",
+  "bg": "b",
+  "src": {
+   "kind": "Fandom 收录官方透明渲染",
+   "title": "Maccy 2.png",
+   "page": "https://ultra.fandom.com/wiki/File:Maccy_2.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/5/5a/Maccy_2.png",
+   "ref": "553×352 RGBA",
+   "form": "Maccy 2 合体形态（data 名称『麦基二号』主形态；非分离 α/β）",
+   "how": "RGBA 官方透明图，取 alpha 裁边；未用分离形态。"
+  },
+  "still": null
+ },
+ "mac_1": {
+  "id": "mac_1",
+  "name": "麦基一号",
+  "group": "凤源",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/mac_1.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 53827,
+  "sha256": "c2236020e67920f6012ad4952d8b3e095ba8a2511f1a6dfac56deac1103c10bf",
+  "hd": "assets/art_hd/mac_1.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "d41ec6f579d3c7e1972bc66b3a3b5295ff6ac4a00cf75057bfc444544ca05eb8",
+  "cut": "assets/raw/mechgap/cut_mac_1.png",
+  "bg": "c",
+  "src": {
+   "kind": "Fandom 收录官方透明渲染",
+   "title": "Maccy 1.png",
+   "page": "https://ultra.fandom.com/wiki/File:Maccy_1.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/c/cd/Maccy_1.png",
+   "ref": "2185×1465 RGBA",
+   "form": "Maccy 1（麦基一号）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。"
+  },
+  "still": null
+ },
+ "ugm_space7": {
+  "id": "ugm_space7",
+  "name": "太空七号",
+  "group": "矢的猛",
+  "status": "done",
+  "kind": "official-still",
+  "out": "assets/art/ugm_space7.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 25687,
+  "sha256": "3a439909e88f6f519bead6d172b03f134df9e0e6ed93285abab1fca70ddac96e",
+  "hd": "assets/art_hd/ugm_space7.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "f419626640bd57147c56c60bb3c02fae374d660a645fa90b6c6d2b1ae7e33099",
+  "cut": "assets/raw/mechgap/cut_ugm_space7.png",
+  "bg": null,
+  "src": {
+   "kind": "Fandom 收录官方剧照",
+   "title": "Space 7.png",
+   "page": "https://ultra.fandom.com/wiki/File:Space_7.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/e/e1/Space_7.png",
+   "ref": "2306×1138 RGB",
+   "form": "スペース7号 / Space 7（太空七号）",
+   "how": "官方第23话剧照 16:9 裁切 (86,0)-(2220,1138) → 1500×800 + 深蓝调色/暗角；保留完整舰体。"
+  },
+  "still": {
+   "src": "Space_7.png",
+   "crop": [
+    86,
+    0,
+    2220,
+    1138
+   ],
+   "size": [
+    2306,
+    1138
+   ],
+   "gamma": 0.84,
+   "gain": [
+    0.86,
+    0.96,
+    1.12
+   ],
+   "blue": 0.2,
+   "contrast": 1.1,
+   "note": "官方第23话剧照的 Space 7 整舰；16:9 裁切（裁掉两侧少量留白）。"
+  }
+ },
+ "ugm_sky": {
+  "id": "ugm_sky",
+  "name": "空中战车",
+  "group": "矢的猛",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/ugm_sky.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 49497,
+  "sha256": "b90421991db3a368e984d02b66d4b57d11fce6d4ad700b0974f78e5320ca57ac",
+  "hd": "assets/art_hd/ugm_sky.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "5aa1794387fa33c3208a99c147d73aee00404c28d0b1278fc2cbbdf3bc3188b7",
+  "cut": "assets/raw/mechgap/cut_ugm_sky.png",
+  "bg": "a",
+  "src": {
+   "kind": "Fujimi 官方商品图（经 HLJ 官方 CDN）",
+   "title": "fuj09226_0.jpg",
+   "page": "https://fujimimokei.com/item/items/4968728092263/",
+   "url": "https://www.hlj.com/productimages/fuj/fuj09226_0.jpg",
+   "ref": "2093×991 RGB",
+   "form": "スカイハイヤー / Sky Higher（空中战车）1/350 Fujimi 官方商品图（飞行形态）",
+   "how": "白底差分+GrabCut 精修（最大连通域、填小洞、1px 收边、0.8px 羽化）；右下 © 角标区域置为背景不进入抠图。"
+  },
+  "still": null
+ },
+ "ugm_silver_eagle": {
+  "id": "ugm_silver_eagle",
+  "name": "银色雄鹰",
+  "group": "矢的猛",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/ugm_silver_eagle.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 58000,
+  "sha256": "2fef665ac8faf414585012e53f1745cccd2cf454cd3b32c894efefaab2a56491",
+  "hd": "assets/art_hd/ugm_silver_eagle.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "a578cd54416c7e435288797b185837cc7850e76339cab41d073657a56378b569",
+  "cut": "assets/raw/mechgap/cut_ugm_silver_eagle.png",
+  "bg": "b",
+  "src": {
+   "kind": "HMA 官方商品图（经 HLJ 官方 CDN）",
+   "title": "hma83243_0.jpg",
+   "page": "https://www.hlj.com/ultraman-80-ugm-main-fighter-silver-gull-plastic-model-kit-hma83243",
+   "url": "https://www.hlj.com/productimages/hma/hma83243_0.jpg",
+   "ref": "1924×1406 RGB",
+   "form": "シルバーガル合体形态（Silver Gull；项目名 银色雄鹰）— data 默认合体形态",
+   "how": "裁 y<1215 避开底部日文注记/©；白底差分+GrabCut（最大连通域、填小洞、1px 收边、0.8px 羽化）。官方注记『開発中の3Dモデル』已按官方图呈现、未改色。"
+  },
+  "still": null
+ },
+ "ugm_mothership": {
+  "id": "ugm_mothership",
+  "name": "宇宙妈咪号",
+  "group": "矢的猛",
+  "status": "done",
+  "kind": "official-still",
+  "out": "assets/art/ugm_mothership.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 31465,
+  "sha256": "25122247b53aa4a8e8d0f1d89b080d73f4f856881d0b370fdbcd7c01aad16794",
+  "hd": "assets/art_hd/ugm_mothership.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "aaec069d1953a0e94929557d0a124a03b4ec9237fcf49172e451bf965c73087a",
+  "cut": "assets/raw/mechgap/cut_ugm_mothership.png",
+  "bg": null,
+  "src": {
+   "kind": "Fandom 收录官方剧照",
+   "title": "Space Mammy Miscellaneous 01.png",
+   "page": "https://ultra.fandom.com/wiki/File:Space_Mammy_Miscellaneous_01.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/7/7f/Space_Mammy_Miscellaneous_01.png",
+   "ref": "952×546 RGB",
+   "form": "スペースマミー / Space Mammy（宇宙妈咪号）",
+   "how": "官方剧照 16:9 裁切 (0,5)-(952,540) → 1500×800 + 深蓝压色/暗角；原图无文字无水印，保留海天场景。"
+  },
+  "still": {
+   "src": "Space_Mammy_Misc_01.png",
+   "crop": [
+    0,
+    5,
+    952,
+    540
+   ],
+   "size": [
+    952,
+    546
+   ],
+   "gamma": 1.02,
+   "gain": [
+    0.82,
+    0.93,
+    1.1
+   ],
+   "blue": 0.22,
+   "contrast": 1.08,
+   "note": "官方剧照（无版权字的 Miscellaneous 01）16:9 裁切；保留原海天场景，压成深蓝冷调。"
+  }
+ },
+ "xig_phoenix": {
+  "id": "xig_phoenix",
+  "name": "凤凰喷气机",
+  "group": "高山我梦&藤宫博也",
+  "status": "done",
+  "kind": "official-still",
+  "out": "assets/art/xig_phoenix.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 23686,
+  "sha256": "dd9ca5fff0e5142a56f8cae4cc8470e3d8a3d67ab2f7eb407e472d2dd872a6dc",
+  "hd": "assets/art_hd/xig_phoenix.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "d4f71c99866d8a9479f3c8a44efffa2b9932c56a4e4c33bb6f17dabc680ee1ad",
+  "cut": "assets/raw/mechgap/cut_xig_phoenix.png",
+  "bg": null,
+  "src": {
+   "kind": "官方特摄剧画面（第36话正片一帧；官方作品画面，YouTube 用户上传的 1080p BDrip）",
+   "title": "ウルトラマンガイア 第36話「再会の空」15:54.05 フェニックス（藤宮専用機）",
+   "page": "https://www.youtube.com/watch?v=VHJRZxQcvJU",
+   "url": "",
+   "ref": "1440×1080 RGB 视频帧（16:9 裁切区 1440×810）；原帧 sha256 3f7b24bca7bcde173d0e6daa4691f321460410144032473e1d3053b835ab3db9",
+   "form": "藤宮専用機「フェニックス」（Phoenix；白色自製カスタムジェット、自爆装置搭載）。盖亚第36话；非 XIG 制式机。画面为自机后下方视角：细长机身、平直长主翼 + 翼尖荚舱、双发尾喷、T 尾。",
+   "how": "官方正片帧（BDrip 1080p，YouTube 视频 id VHJRZxQcvJU，1080p 格式）用 OpenCV 按时间 954.05s 取帧 → 16:9 裁切 (0,270)-(1440,1080)（1440×810）→ Lanczos 放大到 1500×800 母版；不抠图、不换背景（保留官方虫洞漩涡），不做 AI 超分/重绘；仅亮度/饱和/对比微调后量化 40 色（加权 k-means 调色板保留橙色发动机尾焰）。"
+  },
+  "still": {
+   "src": "xig_phoenix_official_frame.png",
+   "crop": [
+    0,
+    270,
+    1440,
+    1080
+   ],
+   "size": [
+    1440,
+    1080
+   ],
+   "note": "第36话 15:54.05 官方帧：虫洞中的藤宫专用机「フェニックス」全机（自机后下方视角）；16:9 裁切 (0,270)-(1440,1080)，保留官方虫洞背景，未抠图、未合成虚构图。"
+  },
+  "official_frame": "assets/raw/mechgap/xig_phoenix_official_frame.png",
+  "official_frame_sha256": "3f7b24bca7bcde173d0e6daa4691f321460410144032473e1d3053b835ab3db9"
+ },
+ "xig_adventure": {
+  "id": "xig_adventure",
+  "name": "冒险号",
+  "group": "高山我梦&藤宫博也",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/xig_adventure.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 57676,
+  "sha256": "73d5023a3d562687f8786df72b03a0bf9bef5557fb5b5ae6af3a7e5ad0928b20",
+  "hd": "assets/art_hd/xig_adventure.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "5e8b02f22b505f414b000764d19337f1fd924f3e1e068b7356754c8ca08abc3c",
+  "cut": "assets/raw/mechgap/cut_xig_adventure.png",
+  "bg": "b",
+  "src": {
+   "kind": "Bandai ポピニカ 官方商品实拍（omochagura 收藏资料站）",
+   "title": "gaia0141.jpg",
+   "page": "http://omochagura.sakura.ne.jp/bandai/gaia/gaia6.html",
+   "url": "http://omochagura.sakura.ne.jp/bandai/gaia/gaia0141.jpg",
+   "ref": "900×634 RGB",
+   "form": "XIG Adventure（シグアドベンチャー）battle mode（CV-10）",
+   "how": "GrabCut(55,30)-(875,615) 抠图 → 最大连通域、仅填小洞(<1200px)、1px 收边 0.8px 羽化。官方商品实拍（非官网渲染，同前批口径）。"
+  },
+  "still": null
+ },
+ "xig_fighter_ex": {
+  "id": "xig_fighter_ex",
+  "name": "希格战斗机EX",
+  "group": "高山我梦&藤宫博也",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/xig_fighter_ex.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 65334,
+  "sha256": "385a479e44fb7ff0acb30c8dd81f50a18b5490238076d1a3da5f6ca632daeaa3",
+  "hd": "assets/art_hd/xig_fighter_ex.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "11c40058afb6ded53464a091bf7e51ddc884b109899db2ad26f26f8250b1b1be",
+  "cut": "assets/raw/mechgap/cut_xig_fighter_ex.png",
+  "bg": "c",
+  "src": {
+   "kind": "Fandom 收录官方透明商品图",
+   "title": "XIG Fighter EX.png",
+   "page": "https://ultra.fandom.com/wiki/File:XIG_Fighter_EX.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/a/a7/XIG_Fighter_EX.png",
+   "ref": "2091×1239 RGBA",
+   "form": "XIG Fighter EX（希格战斗机EX）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。与 atpress 新闻稿商品图造型一致但更清晰；右下 © 字已不在透明图内。"
+  },
+  "still": null
+ },
+ "chester_assault": {
+  "id": "chester_assault",
+  "name": "突击型切斯特",
+  "group": "姬矢准/千树怜",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/chester_assault.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 59011,
+  "sha256": "2715ff85315854b8bca9f9e7aa68c22f1cc0c1eede0656e8b143315295a25b06",
+  "hd": "assets/art_hd/chester_assault.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "4353cfe41a8e13d0d45468b6522a70bf5e3ec9da94e6fd80671ebf70f6d61530",
+  "cut": "assets/raw/mechgap/cut_chester_assault.png",
+  "bg": "a",
+  "src": {
+   "kind": "Bandai 2024 Ultraid Chronicle 官方新闻稿商品图（@Press）",
+   "title": "LL_img_399136_5.jpg（クロムチェスターγ 单机）",
+   "page": "https://www.atpress.ne.jp/news/399136",
+   "url": "https://www.atpress.ne.jp/releases/399136/LL_img_399136_5.jpg",
+   "ref": "828×828 RGB",
+   "form": "クロムチェスターγ（Chrom Chester γ）单机（T1 特有卡 abylock_missile 官方来源即 γ 机）；T1 取单机形态，T2 起才是合体",
+   "how": "沿用 chester-card-art.py 的 atpress 抠图口径：行边缘中值背景 → 颜色差>18 → 主连通域 → 填洞 → 1px 收边/0.7px 羽化；mask 排除底部 © 円谷プロ 区域。"
+  },
+  "still": null
+ },
+ "chester_mega_cannon": {
+  "id": "chester_mega_cannon",
+  "name": "百万加农炮切斯特",
+  "group": "姬矢准/千树怜",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/chester_mega_cannon.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 66125,
+  "sha256": "e27dcf9bd4f5d4f96a3e374a4cd2559e7994e0d67ab44794200307dbcb350a9b",
+  "hd": "assets/art_hd/chester_mega_cannon.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "7ae9415f9b152ebec1fb317cd8dd4b4e13f8a098856e4dc35c6463a670d77c90",
+  "cut": "assets/raw/mechgap/cut_chester_mega_cannon.png",
+  "bg": "c",
+  "src": {
+   "kind": "Bandai 2024 Ultraid Chronicle 官方新闻稿商品图（@Press）",
+   "title": "LL_img_399136_8.jpg（メガキャノンチェスター）",
+   "page": "https://www.atpress.ne.jp/news/399136",
+   "url": "https://www.atpress.ne.jp/releases/399136/LL_img_399136_8.jpg",
+   "ref": "827×827 RGB",
+   "form": "メガキャノンチェスター（Mega Cannon Chester，α+β+γ 陆战炮形态）",
+   "how": "同上 atpress 抠图。"
+  },
+  "still": null
+ },
+ "chester_hyper_strike": {
+  "id": "chester_hyper_strike",
+  "name": "超高音速强击型切斯特",
+  "group": "姬矢准/千树怜",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/chester_hyper_strike.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 57385,
+  "sha256": "c911768af102b79989ae53e53584fc51be623df28c471c547d0569d0064b9f35",
+  "hd": "assets/art_hd/chester_hyper_strike.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "d8319fca261dc75497346b4ad16800272c67444b982ffb22995ce7fc649c861e",
+  "cut": "assets/raw/mechgap/cut_chester_hyper_strike.png",
+  "bg": "b",
+  "src": {
+   "kind": "Bandai 2024 Ultraid Chronicle 官方新闻稿商品图（@Press）",
+   "title": "LL_img_399136_2.jpg（ハイパーストライクチェスター）",
+   "page": "https://www.atpress.ne.jp/news/399136",
+   "url": "https://www.atpress.ne.jp/releases/399136/LL_img_399136_2.jpg",
+   "ref": "827×827 RGB",
+   "form": "ハイパーストライクチェスター（Hyper Strike Chester，4 机全合体）",
+   "how": "同上 atpress 抠图。"
+  },
+  "still": null
+ },
+ "dash_bird3": {
+  "id": "dash_bird3",
+  "name": "DASH飞鸟3号",
+  "group": "东马快斗",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/dash_bird3.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 49403,
+  "sha256": "c97e9b0eb54808ba2843e36e1d62743c0963b810ad631e43b881e92e05c7ae0c",
+  "hd": "assets/art_hd/dash_bird3.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "05d204d66cf54256c0e8dafab0171d83b493df566599b388fcf793776b8b1eaa",
+  "cut": "assets/raw/mechgap/cut_dash_bird3.png",
+  "bg": "a",
+  "src": {
+   "kind": "Bandai 2005 ダッシュマシンシリーズ 官方商品图（kaito 批次既有官方抠图缓存）",
+   "title": "kaito_cut_bird3_jet.png ← 1000070235_1.jpg（ジェットモード）",
+   "page": "https://www.bandai.co.jp/catalog/item.php?jan_cd=4543112349088000",
+   "url": "https://bandai-a.akamaihd.net/bc/img/model/b/1000070235_1.jpg",
+   "ref": "291×189 RGBA（raw 抠图）",
+   "form": "DASH Bird 3 · 飞行/喷气模式（data 默认机体；与专属卡 dash_broadside_missiles 同源同形态）",
+   "how": "复用 assets/raw/kaito_cut_bird3_jet.png（来自 Bandai 商品图逐模式抠图）；未重做/未重绘。"
+  },
+  "still": null
+ },
+ "dash_bird1": {
+  "id": "dash_bird1",
+  "name": "DASH飞鸟1号",
+  "group": "东马快斗",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/dash_bird1.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 56855,
+  "sha256": "e04b57ff0c7d172976b80eca0daa381d4f0cf5b6b20e2b3c0c31d2deaba2f649",
+  "hd": "assets/art_hd/dash_bird1.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "77ea6051e6bfb40cced9b0d740a6775ed97f278f3d88367cfa778f98559acdf5",
+  "cut": "assets/raw/mechgap/cut_dash_bird1.png",
+  "bg": "c",
+  "src": {
+   "kind": "Bandai 2005 ダッシュマシンシリーズ 官方商品图（kaito 批次既有抠图缓存）",
+   "title": "kaito_cut_bird1_normal.png ← 1000070789_1.jpg（ノーマルモード）",
+   "page": "https://www.bandai.co.jp/catalog/item.php?jan_cd=4543112329561000",
+   "url": "https://bandai-a.akamaihd.net/bc/img/model/b/1000070789_1.jpg",
+   "ref": "380×216 RGBA（raw 抠图）",
+   "form": "DASH Bird 1 · 通常/默认模式（data 默认形态，非攻击/近战模式）",
+   "how": "复用 assets/raw/kaito_cut_bird1_normal.png；未重绘。"
+  },
+  "still": null
+ },
+ "dash_mothership": {
+  "id": "dash_mothership",
+  "name": "DASH母舰",
+  "group": "东马快斗",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/dash_mothership.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 53005,
+  "sha256": "c6b30d279a991e75b8c11aba16b89aae8153a458d809a6e518885ed838664553",
+  "hd": "assets/art_hd/dash_mothership.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "4b831815741a0e81e6e1903a28d14236829a10e959f24d825d0b6b83522c7954",
+  "cut": "assets/raw/mechgap/cut_dash_mothership.png",
+  "bg": "a",
+  "src": {
+   "kind": "Bandai 2005 ダッシュマシンシリーズ 官方商品图（kaito 批次既有抠图缓存）",
+   "title": "kaito_cut_mother_normal.png ← 1000070632_1.jpg（通常モード）",
+   "page": "https://www.bandai.co.jp/catalog/item.php?jan_cd=4543112329585000",
+   "url": "https://bandai-a.akamaihd.net/bc/img/model/b/1000070632_1.jpg",
+   "ref": "348×279 RGBA（raw 抠图）",
+   "form": "DASH Mother · 通常（巡航）模式（data 默认形态，非爆击模式）",
+   "how": "复用 assets/raw/kaito_cut_mother_normal.png；未重绘。"
+  },
+  "still": null
+ },
+ "gan_loader": {
+  "id": "gan_loader",
+  "name": "雁-装载号",
+  "group": "日比野未来",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/gan_loader.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 58762,
+  "sha256": "4af318141553cb5514821a6c289cee1f5bb8950f3271f45f66600c5b9f20b598",
+  "hd": "assets/art_hd/gan_loader.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "5c86e74fb82ff778704494884f015efa3a5a95e896bd44a49d132272ecd6093e",
+  "cut": "assets/raw/mechgap/cut_gan_loader.png",
+  "bg": "b",
+  "src": {
+   "kind": "Fandom 收录官方透明图（Bandai 商品图）",
+   "title": "Gun Loader.png",
+   "page": "https://ultra.fandom.com/wiki/File:Gun_Loader.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/d/d1/Gun_Loader.png",
+   "ref": "2817×1977 RGBA",
+   "form": "ガンローダー（Gun Loader；雁-装载号）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。"
+  },
+  "still": null
+ },
+ "gan_booster": {
+  "id": "gan_booster",
+  "name": "雁-推进号",
+  "group": "日比野未来",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/gan_booster.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 53752,
+  "sha256": "860af1ccc35fb418f78b104750e2648874bd91dc3d99500cb1ecf09221565607",
+  "hd": "assets/art_hd/gan_booster.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "89c357f6c23653e5945535c9da9c6cdc687fc8f20184c0ad14a5469f860facea",
+  "cut": "assets/raw/mechgap/cut_gan_booster.png",
+  "bg": "c",
+  "src": {
+   "kind": "Fandom 收录官方透明图（Bandai 商品图）",
+   "title": "Gun Booster.png",
+   "page": "https://ultra.fandom.com/wiki/File:Gun_Booster.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/c/cc/Gun_Booster.png",
+   "ref": "2350×1918 RGBA",
+   "form": "ガンブースター（Gun Booster；雁-推进号）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。"
+  },
+  "still": null
+ },
+ "gan_strike_phoenix": {
+  "id": "gan_strike_phoenix",
+  "name": "雁-强袭凤凰号",
+  "group": "日比野未来",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/gan_strike_phoenix.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 56809,
+  "sha256": "3751fc4b412c24cfcd98ad39f8eebfa02f9ef9ae51fe654fc77707018ed9e0e8",
+  "hd": "assets/art_hd/gan_strike_phoenix.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "f50737b0572bbaa55bb802e2d570475e9c7a98c1fa1e5d8d2ac58bf36e1bfb00",
+  "cut": "assets/raw/mechgap/cut_gan_strike_phoenix.png",
+  "bg": "b",
+  "src": {
+   "kind": "Fandom 收录官方透明图（Bandai DX 商品图）",
+   "title": "Gun Phoenix Striker.png",
+   "page": "https://ultra.fandom.com/wiki/File:Gun_Phoenix_Striker.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/c/ca/Gun_Phoenix_Striker.png",
+   "ref": "4160×2704 RGBA",
+   "form": "ガンフェニックストライカー（Gun Phoenix Striker；雁-强袭凤凰号，三机 DX 合体）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。"
+  },
+  "still": null
+ },
+ "sakomizu_cross": {
+  "id": "sakomizu_cross",
+  "name": "十字号",
+  "group": "迫水真吾",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/sakomizu_cross.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 60713,
+  "sha256": "72064302a4db8e44a5e98f8c57d5a32fd66ba5ebd3ef97d622e14f844ccb882f",
+  "hd": "assets/art_hd/sakomizu_cross.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "ae7500a0ac6f9a894e7ec90d3553f906184ac0f437e129e10fc01bf6aae09ed6",
+  "cut": "assets/raw/mechgap/cut_sakomizu_cross.png",
+  "bg": "a",
+  "src": {
+   "kind": "Fandom 收录官方透明图",
+   "title": "Gun Crusader.png",
+   "page": "https://ultra.fandom.com/wiki/File:Gun_Crusader.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/1/1e/Gun_Crusader.png",
+   "ref": "1022×810 RGBA",
+   "form": "ガンクルセイダー（Gun Crusader；十字号，旧 GUYS 主力机，非 MX）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。"
+  },
+  "still": null
+ },
+ "sakomizu_phoenix": {
+  "id": "sakomizu_phoenix",
+  "name": "凤凰号",
+  "group": "迫水真吾",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/sakomizu_phoenix.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 53761,
+  "sha256": "82737676375416afe6e99abce2b739a2ee99989192ed703e1dbca42b7e8d6a8e",
+  "hd": "assets/art_hd/sakomizu_phoenix.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "59afcb009e382751df1a221a812622e638d1fdbedd112cc5ac7dfee0dbc96f3b",
+  "cut": "assets/raw/mechgap/cut_sakomizu_phoenix.png",
+  "bg": "b",
+  "src": {
+   "kind": "Fandom 收录官方透明图",
+   "title": "Gun Phoenix.png",
+   "page": "https://ultra.fandom.com/wiki/File:Gun_Phoenix.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/2/2f/Gun_Phoenix.png",
+   "ref": "3089×2737 RGBA",
+   "form": "ガンフェニックス（Gun Phoenix；凤凰号 = Winger + Loader 合体）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。"
+  },
+  "still": null
+ },
+ "sakomizu_hyper_vtol": {
+  "id": "sakomizu_hyper_vtol",
+  "name": "超光速喷气威托",
+  "group": "迫水真吾",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/sakomizu_hyper_vtol.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 54510,
+  "sha256": "aa9a99d4b2b8032ec72b7a013e16c477f3d750c154aadd198693070033c25fa4",
+  "hd": "assets/art_hd/sakomizu_hyper_vtol.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "d0beb4d5061182a2b52f839a46a1de564cb81f2cbb3de5b862bdb64678eea8d3",
+  "cut": "assets/raw/mechgap/cut_sakomizu_hyper_vtol.png",
+  "bg": "c",
+  "src": {
+   "kind": "Fandom 收录官方模型照片（HD）",
+   "title": "Space VTOL S217 HD 000.png",
+   "page": "https://ultra.fandom.com/wiki/File:Space_VTOL_S217_HD_000.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/2/2a/Space_VTOL_S217_HD_000.png",
+   "ref": "2134×1426 RGB",
+   "form": "Space VTOL S217（超光速移动装置搭载机；Mebius 第42话迫水回忆中的 FTL-equipped VTOL S217）",
+   "how": "GrabCut(150,70,1870,1240) → 主连通域/只填小洞 → 用外圈像素拟合米色背景平面并剔除颜色接近的大块米色背景 → 收边羽化；保留机腹编号 S217。这张官方模型照带米色棚拍底，已抠掉。"
+  },
+  "still": null
+ },
+ "sakomizu_phoenix_nest": {
+  "id": "sakomizu_phoenix_nest",
+  "name": "凤凰巢",
+  "group": "迫水真吾",
+  "status": "done",
+  "kind": "cutout",
+  "out": "assets/art/sakomizu_phoenix_nest.png",
+  "out_size": [
+   375,
+   200
+  ],
+  "mode": "RGB",
+  "colors": 40,
+  "bytes": 53938,
+  "sha256": "80bca654898702deca5fc1cd6c84dfc2917639d17d5985d0f37d58a6bc8523a7",
+  "hd": "assets/art_hd/sakomizu_phoenix_nest.png",
+  "hd_size": [
+   900,
+   480
+  ],
+  "hd_sha256": "efa54ec2879d6712a96bc1fc1b0dc12852e3a347e6bafc24d3e1dd1baf1d08cd",
+  "cut": "assets/raw/mechgap/cut_sakomizu_phoenix_nest.png",
+  "bg": "a",
+  "src": {
+   "kind": "Fandom 收录官方透明图",
+   "title": "Phoenix Nest.png",
+   "page": "https://ultra.fandom.com/wiki/File:Phoenix_Nest.png",
+   "url": "https://static.wikia.nocookie.net/ultra/images/9/9b/Phoenix_Nest.png",
+   "ref": "3989×2708 RGBA",
+   "form": "フェニックスネスト（Phoenix Nest；凤凰巢，官方底座形态）",
+   "how": "RGBA 官方透明图，取 alpha 裁边。"
+  },
+  "still": null
+ }
+}

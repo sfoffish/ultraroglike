@@ -6,7 +6,17 @@ import {
   SILVER_EAGLE_CARD_SWAP,
   DASH_BIRD1_CARD_SWAP,
   DASH_MOTHERSHIP_CARD_SWAP,
+  DASH_MOTHERSHIP_CARD_SWAP_REVERSE,
 } from './data.js';
+
+// 母舰·海陆支援的“战术卡”判定：效果中没有任何直接伤害或护盾（不按卡牌 type 判断）。
+// 直接伤害效果按 applyEffects 的 damage* 家族；另含银鹰突进与下回合延迟打击。
+const DASH_TACTICAL_DAMAGE_TYPES = new Set(['silver_eagle_dash', 'delayed_strike']);
+function dashEffectDealsDamageOrShield(effect) {
+  if (!effect) return false;
+  const type = effect.type || '';
+  return type === 'block' || DASH_TACTICAL_DAMAGE_TYPES.has(type) || /^damage/.test(type);
+}
 
 const INTENT_LABEL = {
   attack: '攻击',
@@ -136,6 +146,8 @@ export class Battle {
     // 绝不会逃避：耐久归零但这一回合还没结束，先不判负
     this.lastStand = false;
     this.lastStandActor = null;
+    // 玩家被石化 / 麻痹时整回合无法出牌（即使手里有 0 费牌）；每次 beginPlayerTurn 重置。
+    this.actionSkipped = false;
     this.fiveOathsGiven = false;
     // 木梶洋一·细胞破坏弹：一场战斗只炸一次
     this.cellBombUsed = false;
@@ -265,6 +277,24 @@ export class Battle {
     this.dashMothershipForm =
       this.mech?.id === 'dash_mothership' && run.dashMothershipForm === 'attack' ? 'attack' : 'default';
     this.cardsUsedOncePerBattle = new Set();
+    // 追击卡：每张追击卡每场战斗只能触发一次（按追击卡 id 去重，变身不清）。
+    this.followupUsedThisBattle = new Set();
+    // 流星技术（日比野未来 / 迫水真吾）：本场解锁次数与上限、待机/生效窗口、换卡记录与幻影飞行实例。
+    this.meteorUnlockUsed = 0;
+    this.meteorUnlockLimit = 1;
+    this.meteorPending = false;
+    this.meteorActive = false;
+    this.meteorSwapped = [];
+    this.meteorPhantom = null;
+    this.meteorPhantomSpent = false;
+    // 通用“每回合首次”标记（oncePerTurn(key)）与“成功闪避”事件计数：每次 beginPlayerTurn 重置。
+    this.oncePerTurnKeys = new Set();
+    // 通用“每场战斗首次”标记（oncePerBattle(key)）与每回合技能卡标记：每次 start 重置。
+    this.oncePerBattleKeys = new Set();
+    this.usedSkillCardThisTurn = false;
+    this.dodgeSuccessThisTurn = 0;
+    this.dodgeSuccessTotal = 0;
+    this.lastDodgeSource = null;
     this.kaitoNextAttackBonuses = [];
     this.kaitoDash1AssistTurn = -1;
     this.kaitoDashBird2AssistTurn = -1;
@@ -567,6 +597,9 @@ export class Battle {
       actions: t.actions || 1,
       plans: [],
       summonTick: 0,
+      // 凤源·奥特之王的奇迹：每位敌人每场战斗仅一次（首次护盾被清零时记录）。
+      kingMiracleUsed: false,
+      kingMiraclePending: 0,
     };
     this.applyTagStats(e);
     return e;
@@ -668,6 +701,11 @@ export class Battle {
 
   start() {
     this.logMsg(`遭遇「${this.encounter.name}」`);
+    // 奥特之王的奇迹：每场战斗重置每位敌人的“首次护盾被清零”资格与待结算记录。
+    for (const e of this.enemies) {
+      e.kingMiracleUsed = false;
+      e.kingMiraclePending = 0;
+    }
     // 异生兽：先兑现上一批死亡积蓄，再结算羁绊 / 回合开始效果。
     for (const e of this.enemies) this.applySpaceBeastSpawn(e);
     this.phaseFirstUsed = new Set();
@@ -700,6 +738,21 @@ export class Battle {
     this.himeyaNagiMissCount = 0;
     // 东马快斗 / DASH：每场战斗只清战斗内标记、已用次数与待结算加伤；跨战斗模式保留。
     this.cardsUsedOncePerBattle = new Set();
+    this.followupUsedThisBattle = new Set();
+    // 流星技术：新战斗不继承上一场的窗口、换卡或次数（Battle 实例本身不入档）。
+    this.meteorUnlockUsed = 0;
+    this.meteorUnlockLimit = 1;
+    this.meteorPending = false;
+    this.meteorActive = false;
+    this.meteorSwapped = [];
+    this.meteorPhantom = null;
+    this.meteorPhantomSpent = false;
+    this.oncePerTurnKeys = new Set();
+    this.oncePerBattleKeys = new Set();
+    this.usedSkillCardThisTurn = false;
+    this.dodgeSuccessThisTurn = 0;
+    this.dodgeSuccessTotal = 0;
+    this.lastDodgeSource = null;
     this.kaitoNextAttackBonuses = [];
     this.kaitoDash1AssistTurn = -1;
     this.kaitoDashBird2AssistTurn = -1;
@@ -875,6 +928,8 @@ export class Battle {
         this.logMsg(`「上吧，布莱泽！」：${n} 位羁绊，护盾 +${n * 3}`);
       }
     }
+    // 迫水真吾·日比野未来，以及 GUYS 专属机体协战。
+    this.applyMiraiShingoStartBonds();
     this.applyStartAssist();
     return this.fx;
   }
@@ -898,6 +953,16 @@ export class Battle {
   beginPlayerTurn(first = false) {
     this.turn++;
     this.playerTurns++;
+    this.oncePerTurnKeys.clear();
+    this.usedSkillCardThisTurn = false;
+    this.actionSkipped = false;
+    this.dodgeSuccessThisTurn = 0;
+    // 流星技术窗口只在下一次常规回合开始起止；战斗开始与 transform() 的 beginPlayerTurn(true)
+    // 是同一回合内的重建，不触发窗口开始或到期。
+    if (!first) {
+      if (this.meteorActive) this.endMeteorWindow();
+      if (this.meteorPending) this.startMeteorWindow();
+    }
     // 礼堂光·谢帕顿人偶：回合数为 3 的倍数时，为自身施加 1 回合光明
     if (this.passives.shepardonDoll && this.turn % 3 === 0) {
       const self = this.actor;
@@ -1127,6 +1192,7 @@ export class Battle {
         this.v.statuses.petrify -= 1;
         if (this.v.statuses.petrify <= 0) delete this.v.statuses.petrify;
         this.v.energy = 0;
+        this.actionSkipped = true;
         this.fx.push({ kind: 'skip', target: this.v.uid, status: 'petrify' });
         this.logMsg(`${this.mech.name}被石化，无法行动`);
         denied = true;
@@ -1137,6 +1203,7 @@ export class Battle {
         this.v.statuses[key] -= 1;
         if (this.v.statuses[key] <= 0) delete this.v.statuses[key];
         this.v.energy = 0;
+        this.actionSkipped = true;
         this.fx.push({ kind: 'skip', target: this.v.uid, status: key });
         this.logMsg(`${this.mech.name}被麻痹，无法行动`);
         denied = true;
@@ -1181,8 +1248,13 @@ export class Battle {
         (this.passives.proudOfLife && this.v.hp / this.v.maxHp > 0.75 ? 1 : 0) +
         ((this.run.bondAbilities || []).includes('kashiwa') ? 2 : 0) +
         (akikoWatchArmed ? 1 : 0) +
+        (first && this.run.hasBond('xio_rui') ? 1 : 0) +
         (this.nextTurnDrawBonus || 0);
       if (first && this.passives.beginning) this.logMsg('「一切的开始」：第一回合多抽 3 张卡');
+      if (first && this.run.hasBond('xio_rui')) {
+        this.fx.push({ kind: 'bond', name: '与奥特曼的合照', text: '抽 1 张牌' });
+        this.logMsg('「与奥特曼的合照」：战斗开始首回合，多抽 1 张牌');
+      }
       this.applyTurnBonds();
       this.drawCards(drawCount);
       this.nextTurnDrawBonus = 0;
@@ -1226,6 +1298,11 @@ export class Battle {
     if (formBonus.blockPerTurn) this.gainBlock(this.tiga, formBonus.blockPerTurn);
     if (formBonus.dexterityPerTurn) this.addStatus(this.tiga, 'dexterity', formBonus.dexterityPerTurn);
     if (formBonus.lightSwordPerTurn) this.addStatus(this.tiga, 'light_sword', formBonus.lightSwordPerTurn);
+    if (this.tiga.statuses.ammo) {
+      this.tiga.energy += 1;
+      this.fx.push({ kind: 'status', target: this.tiga.uid, status: 'ammo', amount: this.tiga.statuses.ammo });
+      this.logMsg(`${this.run.tigaName}弹药充足：本回合行动次数 +1`);
+    }
     if (this.tiga.statuses.stun) {
       this.tiga.energy = Math.min(1, this.tiga.energy);
       this.tiga.statuses.stun -= 1;
@@ -1238,6 +1315,7 @@ export class Battle {
       this.tiga.statuses.petrify -= 1;
       if (this.tiga.statuses.petrify <= 0) delete this.tiga.statuses.petrify;
       this.tiga.energy = 0;
+      this.actionSkipped = true;
       this.fx.push({ kind: 'skip', target: this.tiga.uid, status: 'petrify' });
       this.logMsg(`${this.run.tigaName}被石化，无法行动`);
       deniedT = true;
@@ -1246,9 +1324,10 @@ export class Battle {
     for (const key of ['paralyze']) {
       if (!this.tiga.statuses[key]) continue;
       this.tiga.statuses[key] -= 1;
-      if (this.tiga.statuses[key] <= 0) delete this.tiga.statuses[key];
-      this.tiga.energy = 0;
-      this.fx.push({ kind: 'skip', target: this.tiga.uid, status: key });
+        if (this.tiga.statuses[key] <= 0) delete this.tiga.statuses[key];
+        this.tiga.energy = 0;
+        this.actionSkipped = true;
+        this.fx.push({ kind: 'skip', target: this.tiga.uid, status: key });
       this.logMsg(`${this.run.tigaName}被麻痹，无法行动`);
       deniedT = true;
       break;
@@ -1297,7 +1376,11 @@ export class Battle {
         }
       }
     }
-    this.drawTigaHand((akikoWatchArmed ? 1 : 0) + (this.nextTurnDrawBonus || 0));
+    if (first && this.run.hasBond('xio_rui')) {
+      this.fx.push({ kind: 'bond', name: '与奥特曼的合照', text: '抽 1 张牌' });
+      this.logMsg('「与奥特曼的合照」：变身第一回合，多抽 1 张牌');
+    }
+    this.drawTigaHand((akikoWatchArmed ? 1 : 0) + (this.nextTurnDrawBonus || 0) + (first && this.run.hasBond('xio_rui') ? 1 : 0));
     this.nextTurnDrawBonus = 0;
     this.flushBonusHand();
   }
@@ -1341,7 +1424,6 @@ export class Battle {
     this.stoneWingHeal(target);
     this.risingSunHeal(target);
     this.tryMacSharkShield();
-    this.kingMiracle();
     this.tryMatRocket();
     if (this.checkEnd()) return this.fx;
     // 只要肯去相信：残血敌人退场
@@ -1349,12 +1431,16 @@ export class Battle {
     if (this.checkEnd()) return this.fx;
 
     this.enemyPhase();
+    // 流星技术窗口覆盖本玩家回合与随后敌方阶段；敌方阶段打完即到期（被强制变身打断也到期）。
+    if (this.meteorActive) this.endMeteorWindow({ battleOver: this.phase === 'won' || this.phase === 'lost' });
     if (this.checkEnd()) return this.fx;
     // 反击只持续到本回合敌方的攻击结束
     this.decayCounter();
     this.sogaStrike();
     if (this.checkEnd()) return this.fx;
     if (this.pendingTransform) {
+      // 先结算旧回合末的奥特之王的奇迹（若击杀全部敌人则直接胜利，不再变身）；之后再进入新的奥特曼回合。
+      if (this.kingMiracleAtTurnEnd()) return this.fx;
       this.pendingTransform = false;
       this.transform();
       return this.fx;
@@ -1387,6 +1473,8 @@ export class Battle {
       if (this.tiga.turnsLeft <= 0) {
         this.iwamotoBomb();
         if (this.checkEnd()) return this.fx;
+        // 无重力弹等回合末伤害清零的护盾也在判负前结算（击杀全部敌人则胜利）。
+        if (this.kingMiracleAtTurnEnd()) return this.fx;
         this.phase = 'lost';
         this.logMsg(`${this.run.tigaName}的能量耗尽，光熄灭了`);
         this.fx.push({ kind: 'defeat', reason: 'time' });
@@ -1395,6 +1483,9 @@ export class Battle {
     }
     // 绝不会逃避：这一回合的所有结算都走完，仍然没有胜利才判负
     if (this.lastStand) {
+      // 判负前先结算本回合已记录的奥特之王的奇迹：若结算击杀全部敌人则 phase 变 won 并返回胜利；
+      // 否则才走原 lastStand 判负逻辑（不再漏掉 pending）。
+      if (this.kingMiracleAtTurnEnd()) return this.fx;
       this.phase = 'lost';
       this.logMsg(`${this.lastStandActor?.name || '光'}倒下了……这一回合没能分出胜负`);
       this.fx.push({ kind: 'defeat', reason: 'last_stand' });
@@ -1403,6 +1494,9 @@ export class Battle {
     if (this.phase === 'vehicle' || this.phase === 'tiga') {
       // 姬矢准·佐久田惠（进阶）：完整回合（含敌方阶段）结束后，本回合未损失过 HP 才治疗。
       this.applyHimeyaSakutaEndTurnHeal();
+      // 奥特之王的奇迹：在 endTurn 所有回合末效果（火箭炮 / 敌方阶段反击 / MG5 / 无重力弹等）之后、
+      // 新回合 beginPlayerTurn 之前统一结算本回合记录的首次清零；击杀则直接胜利、不再开新回合。
+      if (this.kingMiracleAtTurnEnd()) return this.fx;
       this.beginPlayerTurn();
     }
     return this.fx;
@@ -1540,11 +1634,17 @@ export class Battle {
   costOf(inst) {
     const view = cardView(this.db, inst);
     const base = view.cost;
+    // 流星技术解禁 / 二次解禁 / 最终流星技术等不可减费牌：不吃任何普通减费，恒定为基础费用。
+    if (view.unreducible) return Math.max(0, base);
     let cost = Math.max(0, base - (this.costDown || 0));
     // 天鲸号·内置化学分析室：本回合抽到的那张技能卡费用 -1
     if (inst.discountTurn === this.turn) cost = Math.max(0, cost - (inst.discount || 0));
     // 我的吉巴斯：上一张带护盾效果的牌给出的下一张减费
     if (this.nextCardDiscount) cost = Math.max(0, cost - this.nextCardDiscount);
+    // 藤泽麻美·新流星技术（普通）：每场战斗首次使用特殊卡时费用 -1。
+    // 叠加顺序：基础费 → 空仓战法 → 单卡折扣 → 下一张牌折扣 → 这里 → 优马第 4 张 → MAT 保底 1 费 → 形态切换涨费。
+    // unreducible 已在上方早返回；未被实际打出的特殊卡不会消耗这次机会。
+    if (this.fujisawaDiscountEligible(view)) cost = Math.max(0, cost - 1);
     // 跑起来，优马！：本回合第 4 张牌费用 -1
     if (this.passives.runYuma && this.cardsPlayedThisTurn === 3) cost = Math.max(0, cost - 1);
     // 向勇敢的 MAT 战士致敬：燃油将尽、或奥特曼最后一个回合，所有卡只花 1 点
@@ -1562,20 +1662,32 @@ export class Battle {
 
   canPlay(index) {
     if (this.phase !== 'vehicle' && this.phase !== 'tiga') return { ok: false, reason: '战斗已结束' };
+    if (this.actionSkipped) return { ok: false, reason: '本回合被控制，无法行动' };
     if (this.phase === 'vehicle' && this.refueling) return { ok: false, reason: '补给中，无法行动' };
     const inst = this.piles.hand[index];
     if (!inst) return { ok: false, reason: '没有这张牌' };
-    const view = cardView(this.db, inst);
+    const view = this.viewCard(inst);
     if (view.unplayable) return { ok: false, reason: '这张牌无法使用', view };
     const cost = this.costOf(inst);
     const actor = this.actor;
+    // 流星技术解禁：由本场次数（默认 1 次，二次解禁后最多 2 次）门控，不依赖普通 oncePerBattle 集合；
+    // 同一时间只允许一个待机 / 生效窗口，避免两次解禁叠成同一窗口或丢次数。
+    const meteorUnlockCard = (view.effects || []).some((e) => e.type === 'meteor_unlock');
+    if (meteorUnlockCard) {
+      if (this.meteorActive || this.meteorPending) {
+        return { ok: false, reason: '流星技术已处于待机或生效状态', view, cost };
+      }
+      if (this.meteorUnlockUsed >= this.meteorUnlockLimit) {
+        return { ok: false, reason: '流星技术解禁次数已用尽', view, cost };
+      }
+    }
     if (view.minHp != null && actor.hp < view.minHp) {
       return { ok: false, reason: `耐久不足 ${view.minHp} 点`, view, cost };
     }
     if (view.minFuel != null && this.phase === 'vehicle' && this.fuel < view.minFuel) {
       return { ok: false, reason: `剩余${this.labels.fuel}不足 ${view.minFuel} 点`, view, cost };
     }
-    if (view.oncePerBattle && this.cardsUsedOncePerBattle?.has(view.id)) {
+    if (view.oncePerBattle && !meteorUnlockCard && this.cardsUsedOncePerBattle?.has(view.id)) {
       return { ok: false, reason: '每场战斗限用一次，本场已使用过', view, cost };
     }
     const switchEffect = (view.effects || []).find((e) => e.type === 'switch_form');
@@ -1592,6 +1704,7 @@ export class Battle {
     if (!check.ok) return check;
     const inst = this.piles.hand[index];
     this.playingCard = inst;
+    if (inst.meteorPhantom) this.meteorPhantomSpent = true;
     let view = check.view;
     // 东马快斗：本张攻击卡若已挂有“下一张攻击卡额外造成 N 点伤害”，先取出并在结算后兑现。
     let kaitoAttackBonuses = [];
@@ -1599,6 +1712,9 @@ export class Battle {
     const actor = this.actor;
     const category = this.cardCategory(view);
     const previousCategory = this.lastCardCategory;
+    // 藤泽麻美·新流星技术：costOf 已给出本场首次特殊卡减费时，实际打出才消耗本场机会。
+    if (this.fujisawaDiscountEligible(view)) this.oncePerBattle('sakomizu_fujisawa_discount');
+    if (view.type === 'skill') this.usedSkillCardThisTurn = true;
     if (category === 'attack' && this.cardHasFirepowerDamage(view)) this.usedFirepowerAttackThisTurn = true;
     // 机体协战：下一张多段攻击卡的命中衰减修正
     const multiHitAttackCard =
@@ -1643,6 +1759,8 @@ export class Battle {
     actor.energy -= check.cost != null ? check.cost : view.cost;
     // 每场战斗限用一次的卡：成功进入出牌结算即记为已使用（消耗标签另行进消耗堆）。
     if (view.oncePerBattle) this.cardsUsedOncePerBattle.add(view.id);
+    // 流星技术解禁：成功出牌即计一次本场使用（默认 1 次，二次解禁后上限 2 次）。
+    if ((view.effects || []).some((e) => e.type === 'meteor_unlock')) this.meteorUnlockUsed += 1;
     // 我的吉巴斯给的下一张减费只作用一张牌，打出去后清空
     if (this.nextCardDiscount) this.nextCardDiscount = 0;
     this.piles.hand.splice(index, 1);
@@ -1988,6 +2106,8 @@ export class Battle {
     this.xigPalDecayActive = false;
     // 东马快斗羁绊：护盾与“下一张攻击卡”类效果在卡牌效果结算后触发。
     this.applyKaitoCardUseBonds(view, category);
+    // 日比野未来 / 迫水真吾羁绊的“使用卡牌后”触发（在卡牌效果结算后读取实际形态 / 手牌）。
+    this.applyMiraiShingoCardUseBonds(view, category);
     this.cardsPlayedThisTurn += 1;
     if (inst.temp) {
       // 每回合临时生成的切换卡不进牌堆（切换时牌堆整体重置）
@@ -2061,6 +2181,8 @@ export class Battle {
       const list = Array.isArray(need.protagonist) ? need.protagonist : [need.protagonist];
       if (!list.includes(this.run.protagonist)) return;
     }
+    // 「进阶羁绊大于 N 条」类条件：严格大于 need.advancedBondsAbove。
+    if (need.advancedBondsAbove != null && !((this.run.bondAbilities?.length || 0) > need.advancedBondsAbove)) return;
     // 赛文·奥特十字攻击：这张卡要打出暴击
     if (need.crit && !this.cardCrit) return;
     // 赛文·头镖撞击战法：持续回合处于最大值（或更高）
@@ -2068,6 +2190,9 @@ export class Battle {
     // 赛文·幻影冰斧：本回合连续两张都是冰斧卡
     if (need.sameIceAx && !this.isIceAxChain(view.id)) return;
     if (!this.db.cards.get(f.card)) return;
+    // 每张追击卡每场战斗仅触发一次；同一追击卡 id 的多次条件机会共享这一次（如两张冰斧 → 同一张幻影冰斧）。
+    if (this.followupUsedThisBattle.has(f.card)) return;
+    this.followupUsedThisBattle.add(f.card);
     const fv = cardView(this.db, { id: f.card });
     this.fx.push({ kind: 'followup', name: fv.name });
     this.logMsg(`追击「${fv.name}」`);
@@ -2090,7 +2215,7 @@ export class Battle {
   actorSpeed() {
     if (!this.tiga) return 0;
     const st = this.tiga.statuses || {};
-    return this.tiga.speed + (this.tiga.form === 'sky' ? 1 : 0) + (st.haste || 0) - (st.stall || 0);
+    return this.tiga.speed + (this.tiga.form === 'sky' ? 1 : 0) + (st.haste || 0) - (st.stall || 0) - (st.imbalance ? 1 : 0);
   }
 
   // 当前行动者的有效速度：机体取机体速度、速度临时值、速度类羁绊和加速 / 凝滞。
@@ -2102,7 +2227,8 @@ export class Battle {
         (this.speedTemp || 0) +
         this.bondSpeed() +
         (st.haste || 0) -
-        (st.stall || 0)
+        (st.stall || 0) -
+        (st.imbalance ? 1 : 0)
       );
     }
     if (this.phase === 'tiga' && this.tiga) return this.actorSpeed();
@@ -2631,9 +2757,11 @@ export class Battle {
           const t = this.resolveTarget(target);
           if (!t) break;
           const hadBlock = (t.block || 0) > 0;
+          const prevBlock = t.block || 0;
           const hadPower = !!t.statuses.power_block;
           const hadDex = !!t.statuses.dexterity;
           t.block = 0;
+          this.noteEnemyShieldCleared(t, prevBlock);
           delete t.statuses.power_block;
           delete t.statuses.dexterity;
           this.fx.push({ kind: 'purge', target: t.uid });
@@ -2647,9 +2775,11 @@ export class Battle {
         case 'strip_block': {
           const t = this.resolveTarget(target);
           if (!t) break;
-          const cut = Math.min(t.block || 0, e.amount || 0);
+          const prevBlock = t.block || 0;
+          const cut = Math.min(prevBlock, e.amount || 0);
           if (cut > 0) {
             t.block -= cut;
+            this.noteEnemyShieldCleared(t, prevBlock);
             this.fx.push({ kind: 'purge', target: t.uid });
             this.logMsg(`「${view.name}」：额外削减 ${t.name} ${cut} 点护盾`);
           }
@@ -2676,9 +2806,12 @@ export class Battle {
         case 'dash_bird1_switch':
           this.switchDashBird1Form(e.form || 'melee');
           break;
-        case 'dash_mothership_switch':
-          this.switchDashMothershipForm(e.form || 'attack');
+        case 'dash_mothership_switch': {
+          // 同一张卡按当前模式 toggle：普通 → 攻击，攻击 → 普通（数据上的 form 始终是 attack）。
+          const next = this.dashMothershipForm === 'attack' ? 'default' : 'attack';
+          this.switchDashMothershipForm(next);
           break;
+        }
         case 'silver_eagle_mark': {
           const t = this.resolveTarget(target);
           if (!t) break;
@@ -2725,6 +2858,33 @@ export class Battle {
           this.addStatus(who, 'poison', poison);
           this.fx.push({ kind: 'assist', name: '最终流星技术', text: `爆发 ${turns} · 弹药 ${turns} · 炙蚀 ${poison}` });
           this.logMsg(`「最终流星技术」：爆发 / 弹药充足 ${turns} 回合，自身炙蚀 ${poison} 层`);
+          break;
+        }
+        case 'meteor_unlock': {
+          // 流星技术解禁：下回合开始进入窗口（由 beginPlayerTurn 的窗口调度实际启动）。
+          if (!this.mech?.meteor) {
+            this.logMsg(`「${view.name}」：当前机体没有流星技术`);
+            break;
+          }
+          if (!this.meteorActive && !this.meteorPending) {
+            this.meteorPending = true;
+            this.fx.push({ kind: 'assist', id: 'meteor_technology', name: view.name, text: '下回合开始 · 流星技术 1 回合' });
+            this.logMsg(`「${view.name}」：下回合开始进入流星技术状态（持续 1 回合）`);
+          }
+          break;
+        }
+        case 'meteor_rearm': {
+          // 凤凰号流星技术二次解禁：本场流星技术解禁次数上限 +1（1 → 2，封顶 2，不会循环生成）。
+          if (!this.mech?.meteor) break;
+          if (this.meteorUnlockLimit >= 2) {
+            this.logMsg(`「${view.name}」：流星技术解禁次数已达本场上限`);
+            break;
+          }
+          this.meteorUnlockLimit = 2;
+          this.fx.push({ kind: 'assist', id: 'meteor_technology', name: view.name, text: '流星技术解禁次数 +1' });
+          this.logMsg(`「${view.name}」：流星技术解禁次数 +1（本场最多 2 次）`);
+          // 窗口待机 / 生效中不立刻抓回（避免同一回合叠第二次），窗口结束时统一发回。
+          if (!this.meteorActive && !this.meteorPending) this.restoreMeteorUnlockForExtraUse();
           break;
         }
         case 'status_self_if_firepower_used': {
@@ -2953,7 +3113,8 @@ export class Battle {
       view.text = '已处于近战模式。再次使用不会改变模式，不恢复耐久、能量、燃油，不重置协战触发次数。';
     }
     if (view.id === 'dash_attack_switch' && this.dashMothershipForm === 'attack') {
-      view.text = '已处于攻击模式。再次使用不会改变模式，不恢复耐久、能量、燃油，不重置协战触发次数。';
+      view.name = '恢复普通模式';
+      view.text = '恢复普通模式：将手牌、抽牌堆、弃牌堆中的「最终极限激光炮」替换回「空对空诸神黄昏导弹」，协战切回海陆支援效果；不恢复耐久、能量、燃油，不重置协战触发次数，模式跨战斗保留。';
     }
     return view;
   }
@@ -3216,6 +3377,10 @@ export class Battle {
     if (!(lost > 0)) return;
     if (!target || (target !== this.v && target !== this.tiga)) return;
     if (this.actor === target) this.playerHpLostThisTurn = true;
+    // 竹中最高议长·同龄的故人（普通）：每场战斗首次耐久低于 50% 时，获得 1 层护盾强化。
+    this.checkMiraiShingoLowHp(target);
+    this.checkOhtoriLowHp(target);
+    this.checkXioSayuriLowHp(target);
   }
 
   // 姬矢准·佐久田惠（进阶）：完整回合（含敌方阶段）结束后，本回合未损失过 HP 时恢复当前 actor 1% 最大耐久。
@@ -4156,6 +4321,7 @@ export class Battle {
       this.fx.push({ kind: 'bond', name: '不要放弃' });
       this.logMsg('「不要放弃」：耐久低于 30%，回合开始获得力量 +1、能源 +1');
     }
+    this.applyMiraiShingoBattleTurnStartBonds(actor);
   }
 
   // 飞世优马·亚刻，释放你的想象力吧：回合结束时，每有 1 点未使用能量，
@@ -4231,6 +4397,15 @@ export class Battle {
   // 击败敌人的统一钩子：坂田次郎 / 岸田文夫 / 光石息吹
   onEnemyDefeated(target = null) {
     if (target && this.silverEagleMark === target.uid) this.clearSilverEagleMark();
+    // 芹泽和也·赢回人们的信赖（进阶）：每场战斗首次击杀敌人后，获得 5 点护盾。
+    if (this.run.hasBond('sakomizu_serizawa') && this.hasAbility('sakomizu_serizawa')) {
+      const actor = this.actor;
+      if (actor && actor.hp > 0 && this.oncePerBattle('sakomizu_serizawa_kill')) {
+        this.gainBlock(actor, 5);
+        this.fx.push({ kind: 'bond', name: '赢回人们的信赖', text: '护盾 +5' });
+        this.logMsg('「赢回人们的信赖」：本场首次击杀敌人，获得 5 点护盾');
+      }
+    }
     // 异生兽：整局累计，留给下一只异生兽登场时兑现。
     if (target) {
       const layers = this.tagEffects(target)
@@ -4538,7 +4713,8 @@ export class Battle {
     return false;
   }
 
-  // 太空七号的阿米巴侵蚀：手牌中的阿米巴在回合结束时先扣耐久，再失去 4% 最大耐久并加 1 张污染卡进弃牌堆。
+  // 太空七号的阿米巴侵蚀：手牌中的阿米巴在回合结束时先扣耐久；
+  // 仅当数据仍配置 hpPct > 0 时才按百分比失去耐久（删除/0/undefined 则跳过，不再兜底扣 1），再加 1 张污染卡进弃牌堆。
   applyAmoebaEndTurn() {
     if (this.phase !== 'vehicle') return;
     const erosion = this.mech?.erosion;
@@ -4553,8 +4729,9 @@ export class Battle {
         if (this.v.hp <= 0) break;
       }
     }
-    if (this.v.hp > 0) {
-      const loss = Math.max(1, Math.floor((this.v.maxHp * (erosion.hpPct ?? 4)) / 100));
+    const hpPct = Number(erosion.hpPct) || 0;
+    if (this.v.hp > 0 && hpPct > 0) {
+      const loss = Math.max(1, Math.floor((this.v.maxHp * hpPct) / 100));
       this.applyDirectLoss(this.v, loss, erosion.name || '阿米巴侵蚀');
     }
     this.piles.discard.push({ uid: `a${++this.cardUid}`, id: cardId, mode: 'vehicle' });
@@ -4659,16 +4836,18 @@ export class Battle {
   }
 
   triggerUgmSpaceSupport(label) {
-    this.addStatus(this.v, 'strength', 1);
+    for (const key of ['strength', 'energy', 'firepower', 'haste']) this.addStatus(this.v, key, 3);
     const removed = this.removeRandomAmoeba();
     const name = this.assist?.name || 'UGM的声援';
     this.fx.push({
       kind: 'assist',
       id: 'ugm_space_support',
       name,
-      text: `声援 · 力量 +1${removed ? ' · 移除 1 张阿米巴' : ''}`,
+      text: `声援 · 力量 +3 · 能源 +3 · 炮火 +3 · 加速 +3${removed ? ' · 移除 1 张阿米巴' : ''}`,
     });
-    this.logMsg(`「${name}」：耐久首次降至 ${label} 以下，力量 +1${removed ? '，移除 1 张外溢阿米巴' : ''}`);
+    this.logMsg(
+      `「${name}」：耐久首次降至 ${label} 以下，获得 3 层力量、3 层能源、3 层炮火、3 层加速${removed ? '，移除 1 张外溢阿米巴' : ''}`
+    );
   }
 
   // 从指定牌堆里随机移除 1 张外溢阿米巴（直接移出本场战斗，不进入弃牌堆/消耗堆）。
@@ -4798,27 +4977,41 @@ export class Battle {
     return true;
   }
 
-  // 母舰：默认模式 → 攻击模式（单向）。只替换专属攻击卡，不碰资源与触发次数。
+  // 母舰：普通模式 ⇄ 攻击模式（可逆）。只替换手牌/抽牌堆/弃牌堆/正在打出的专属攻击卡；
+  // 不碰 exhaust、资源、每场一次记录或协战触发次数（模式跨战斗保留）。
   switchDashMothershipForm(form = 'attack') {
-    if (this.mech?.id !== 'dash_mothership' || form !== 'attack' || this.phase !== 'vehicle') return false;
-    if (this.dashMothershipForm === 'attack') {
-      this.logMsg(`${this.mech.name}：已处于攻击模式`);
+    if (this.mech?.id !== 'dash_mothership' || (form !== 'attack' && form !== 'default') || this.phase !== 'vehicle') {
       return false;
     }
-    this.run.setDashMothershipForm?.('attack');
-    this.dashMothershipForm = 'attack';
+    if (this.dashMothershipForm === form) {
+      this.logMsg(`${this.mech.name}：已处于${form === 'attack' ? '攻击模式' : '普通模式'}`);
+      return false;
+    }
+    this.run.setDashMothershipForm?.(form);
+    this.dashMothershipForm = form;
+    const swap = form === 'attack' ? DASH_MOTHERSHIP_CARD_SWAP : DASH_MOTHERSHIP_CARD_SWAP_REVERSE;
     const swapId = (card) => {
-      if (card && DASH_MOTHERSHIP_CARD_SWAP[card.id]) card.id = DASH_MOTHERSHIP_CARD_SWAP[card.id];
+      if (card && swap[card.id]) card.id = swap[card.id];
     };
     if (this.playingCard) swapId(this.playingCard);
     for (const key of ['hand', 'draw', 'discard']) {
       for (const card of this.piles[key] || []) swapId(card);
     }
-    this.fx.push({ kind: 'form', form: 'attack' });
-    this.logMsg(`${this.mech.name}：切换至攻击模式`);
-    this.logMsg('「空对空诸神黄昏导弹」已同步替换为「最终极限激光炮」；不恢复耐久、能量、燃油，不重置协战触发次数');
+    this.fx.push({ kind: 'form', form });
+    if (form === 'attack') {
+      this.logMsg(`${this.mech.name}：切换至攻击模式`);
+      this.logMsg('「空对空诸神黄昏导弹」已同步替换为「最终极限激光炮」；不恢复耐久、能量、燃油，不重置协战触发次数');
+    } else {
+      this.logMsg(`${this.mech.name}：恢复普通模式`);
+      this.logMsg('「最终极限激光炮」已同步替换回「空对空诸神黄昏导弹」；不恢复耐久、能量、燃油，不重置协战触发次数');
+    }
     this.logMsg(`协战切换为「${this.assist?.name || ''}」`);
     return true;
+  }
+
+  // 母舰·海陆支援“战术卡”口径：卡牌效果中无 block 且无任何直接伤害效果（不按 type==='skill'）。
+  isTacticalCard(view) {
+    return !(view?.effects || []).some(dashEffectDealsDamageOrShield);
   }
 
   // 东马快斗羁绊的“使用卡牌后”触发（护盾 / 下一张攻击卡加伤）。
@@ -4830,20 +5023,21 @@ export class Battle {
     const has = (id) => this.run.hasBond(id);
     const adv = (id) => this.hasAbility(id);
 
-    // 母舰默认协战：每回合首次使用技能卡后，获得 3 点护盾。
-    // 在卡牌效果结算后读取当前协战：使用「切换攻击模式」后已属攻击模式，不触发默认技能协战；
+    // 母舰默认协战（海陆支援）：每回合首次使用战术卡（无护盾且无伤害效果的卡）后，获得 3 点护盾。
+    // 在卡牌效果结算后读取当前协战：使用「切换攻击模式」后已属攻击模式，不触发默认海陆支援；
+    // 攻击模式使用「恢复普通模式」后回到普通模式，因该卡本身无伤害/护盾，按此口径可触发海陆支援。
     // 两种模式仍共用 kaitoCarrierAssistTurn（先触发默认再用光线命中，不会再触发一次）。
     if (
       this.kaitoVehicleLike &&
       this.assistId() === 'dash_mothership_assist' &&
-      view.type === 'skill' &&
+      this.isTacticalCard(view) &&
       this.kaitoCarrierAssistTurn !== this.playerTurns
     ) {
       this.kaitoCarrierAssistTurn = this.playerTurns;
-      const name = this.assist?.name || 'DASH阿尔法三栖作战支援';
+      const name = this.assist?.name || 'DASH阿尔法海陆支援';
       this.gainBlock(this.v, 3);
-      this.fx.push({ kind: 'assist', id: 'dash_mothership_assist', name, text: '技能卡 · 护盾 +3' });
-      this.logMsg(`「${name}」：本回合首次使用技能卡后，获得 3 点护盾`);
+      this.fx.push({ kind: 'assist', id: 'dash_mothership_assist', name, text: '战术卡 · 护盾 +3' });
+      this.logMsg(`「${name}」：本回合首次使用战术卡后，获得 3 点护盾`);
     }
 
     // 艾莉·你一定可以（进阶）：每回合首次使用技能卡后，获得 3 点护盾。
@@ -4884,16 +5078,17 @@ export class Battle {
       this.logMsg('「我们自己也要战斗」：本回合首次使用机体特殊卡，下一张攻击卡额外造成 3 点伤害');
     }
 
-    // 希恩·天才的灵感（普通）：每回合首次使用技能卡后，下一张攻击卡额外造成 3 点伤害。
+    // 希恩·天才的灵感（普通）：每回合首次使用攻击卡后，下一张攻击卡额外造成 3 点伤害。
+    // 本卡触发时其自身已在结算后，故只作用于之后再使用的攻击卡（由 playCard 开头读取 pending 加伤）。
     if (
       has('kaito_sean') &&
-      view.type === 'skill' &&
+      view.type === 'attack' &&
       this.kaitoSeanSkillTurn !== this.playerTurns
     ) {
       this.kaitoSeanSkillTurn = this.playerTurns;
       this.kaitoNextAttackBonuses.push({ amount: 3, name: '天才的灵感' });
       this.fx.push({ kind: 'bond', name: '天才的灵感', text: '下一张攻击卡 +3' });
-      this.logMsg('「天才的灵感」：本回合首次使用技能卡，下一张攻击卡额外造成 3 点伤害');
+      this.logMsg('「天才的灵感」：本回合首次使用攻击卡，下一张攻击卡额外造成 3 点伤害');
     }
 
     // 木庭健次郎·即便人类并不完美（进阶）：每场战斗首次使用防御卡时，额外获得 5 点护盾。
@@ -5018,7 +5213,7 @@ export class Battle {
       }
     }
 
-    // 母舰·DASH阿尔法三栖作战支援（攻击模式）：每回合首次光线攻击命中，获得 3 点护盾。
+    // 母舰·DASH阿尔法空中支援（攻击模式）：每回合首次光线攻击命中，对被命中目标追加 3 点光线伤害。
     if (
       this.kaitoVehicleLike &&
       this.assistId() === 'dash_mothership_assist_attack' &&
@@ -5026,10 +5221,12 @@ export class Battle {
       this.kaitoCarrierAssistTurn !== this.playerTurns
     ) {
       this.kaitoCarrierAssistTurn = this.playerTurns;
-      const name = this.assist?.name || 'DASH阿尔法三栖作战支援';
-      this.gainBlock(this.v, 3);
-      this.fx.push({ kind: 'assist', id: 'dash_mothership_assist_attack', name, text: '攻击模式 · 护盾 +3' });
-      this.logMsg(`「${name}」：攻击模式本回合首次光线攻击命中，获得 3 点护盾`);
+      const name = this.assist?.name || 'DASH阿尔法空中支援';
+      this.fx.push({ kind: 'assist', id: 'dash_mothership_assist_attack', name, text: '光线命中 · 追加伤害 3' });
+      this.logMsg(`「${name}」：攻击模式本回合首次光线攻击命中，对${target.name}追加 3 点光线伤害`);
+      if (targetAlive()) {
+        this.dealDamage(target, 3, { attack: true, type: 'light', sources: [name], assistBonus: true });
+      }
     }
 
     // 小石川瑞希·你就是麦克斯（进阶）：麦克斯阶段每回合首次攻击命中拥有强化状态的敌人，额外 3 点伤害。
@@ -5054,17 +5251,18 @@ export class Battle {
       }
     }
 
-    // 希恩·A.G. MASER（进阶）：机体阶段特殊攻击卡命中，每回合最多一次追加 5 点伤害。
+    // 希恩·A.G. MASER（进阶）：机体阶段每回合首次使用火力攻击卡命中，额外造成 5 点伤害。
     if (
       this.kaitoVehicleLike &&
       this.run.hasBond('kaito_sean') &&
       this.hasAbility('kaito_sean') &&
-      this.isKaitoSpecialAttack(this.playingView) &&
+      this.playingView?.type === 'attack' &&
+      this.playingView?.damageType === 'firepower' &&
       this.kaitoSeanMaserTurn !== this.playerTurns
     ) {
       this.kaitoSeanMaserTurn = this.playerTurns;
       this.fx.push({ kind: 'bond', name: 'A.G. MASER', text: '额外伤害 5' });
-      this.logMsg(`「A.G. MASER」：机体阶段特殊攻击卡 ${this.playingView?.name || ''} 命中，额外造成 5 点伤害`);
+      this.logMsg(`「A.G. MASER」：机体阶段火力攻击卡 ${this.playingView?.name || ''} 命中，额外造成 5 点伤害`);
       if (targetAlive()) {
         this.dealDamage(target, 5, {
           attack: true,
@@ -5111,8 +5309,8 @@ export class Battle {
     return dmg;
   }
 
-  // 艾莉·AI分析（普通）：每回合首次抽牌后，若手牌中存在技能卡，获得 1 层锐视。
-  // 只在真正抽到牌后调用；无论首次抽牌后是否满足技能卡条件，本回合都不再检查第二次抽牌。
+  // 艾莉·AI分析（普通）：每回合首次抽牌后，若手牌中不存在带护盾的卡（卡牌效果含 type==='block'），获得 1 层锐视。
+  // 只在真正抽到牌后调用；第一次没满足也消耗本回合机会，本回合不再检查第二次抽牌。
   tryKaitoAfterDraw() {
     if (!this.run.hasBond('kaito_elly')) return false;
     if (this.kaitoEllyDrawTurn === this.playerTurns) return false;
@@ -5120,11 +5318,11 @@ export class Battle {
     if (!actor) return false;
     this.kaitoEllyDrawTurn = this.playerTurns;
     const hand = this.piles.hand || [];
-    const hasSkill = hand.some((c) => this.db.cards.get(c.id)?.type === 'skill');
-    if (!hasSkill) return false;
+    const hasBlockCard = hand.some((c) => (cardView(this.db, c).effects || []).some((e) => e.type === 'block'));
+    if (hasBlockCard) return false;
     this.addStatus(actor, 'keen_sight', 1);
     this.fx.push({ kind: 'bond', name: 'AI分析', text: '锐视 +1' });
-    this.logMsg('「AI分析」：本回合首次抽牌后，手牌中存在技能卡，获得 1 层锐视');
+    this.logMsg('「AI分析」：本回合首次抽牌后，手牌中不存在带护盾的卡，获得 1 层锐视');
     return true;
   }
 
@@ -5136,8 +5334,10 @@ export class Battle {
     if (attacker !== this.v || !this.attackCardDamageContext || opts.bond || opts.assistBonus) return;
     if ((target.block || 0) <= 0) return;
     this.xigGeoHackUsed = true;
-    const cut = Math.min(8, target.block);
+    const prevBlock = target.block || 0;
+    const cut = Math.min(8, prevBlock);
     target.block -= cut;
+    this.noteEnemyShieldCleared(target, prevBlock);
     this.fx.push({ kind: 'assist', id: 'xig_geo_hack', name: this.assist?.name || '吉欧基地数据侵入', text: `护盾 -${cut}` });
     this.logMsg(`「${this.assist?.name || '吉欧基地数据侵入'}」：攻击前削减 ${target.name} ${cut} 点护盾`);
   }
@@ -5292,6 +5492,21 @@ export class Battle {
         this.xigYoshiiAttackTurnStreak = 0;
       }
     }
+    // 山濑明日奈·和你一起追逐这个梦想（进阶）：回合结束时，若存活敌人 >1，25% 几率随机给其中一只施加同战 1 回合。
+    // 每个回合结束都独立判定一次（不是每场一次）；未命中 / 存活敌人 <=1 时不触发、也不消耗随机。
+    if (
+      this.run.hasBond('xio_asuna') &&
+      this.hasAbility('xio_asuna') &&
+      this.aliveEnemies().length > 1 &&
+      this.rng.next() * 100 < 25
+    ) {
+      const target = this.rng.pick(this.aliveEnemies());
+      if (target) {
+        this.addStatus(target, 'ally', 1);
+        this.fx.push({ kind: 'bond', name: '和你一起追逐这个梦想', text: `${target.name} · 同战 1 回合` });
+        this.logMsg(`「和你一起追逐这个梦想」：${target.name} 获得同战 1 回合`);
+      }
+    }
   }
 
   applyXigAdventureAssist() {
@@ -5352,6 +5567,12 @@ export class Battle {
       this.fx.push({ kind: 'assist', id: 'kouda', name: '成为左右手的人', text: '护盾 +2' });
       this.logMsg('成为左右手的人：本回合没有防御，获得 2 点护盾');
     }
+    // 鸟山重吉&丸辅佐官秘书·英明指挥的报告书（普通）：回合结束时若本回合没有使用攻击卡，获得 3 点护盾。
+    if (actor && this.run.hasBond('sakomizu_toriyama') && !this.usedAttackCardThisTurn) {
+      this.gainBlock(actor, 3);
+      this.fx.push({ kind: 'bond', name: '英明指挥的报告书', text: '护盾 +3' });
+      this.logMsg('「英明指挥的报告书」：本回合没有使用攻击卡，获得 3 点护盾');
+    }
     this.applyXigEndTurnBonds();
   }
 
@@ -5399,19 +5620,46 @@ export class Battle {
     return heal;
   }
 
-  // 奥特之王的奇迹：自己回合结束时，敌人的每一点护盾都变成等量伤害打回去
+  // 奥特之王的奇迹（凤源）：每位敌人每场战斗仅一次。
+  // 敌人的护盾在本次战斗中首次从 >0 被清零时，记录清零前的护盾值；该回合结束时对同一敌人造成等量光线伤害
+  // （沿用原实现：pierce:true、type:'light'、sources:['奥特之王的奇迹']，不是攻击卡）。
+  // 不清理当前仍存在的护盾：只按清零瞬间记录的护盾值结算。
+  noteEnemyShieldCleared(target, prevBlock) {
+    if (!this.passives.kingMiracle) return false;
+    if (!target || target === this.v || target === this.tiga) return false;
+    if (target.alive === false) return false;
+    if (!(prevBlock > 0) || (target.block || 0) > 0) return false;
+    if (target.kingMiracleUsed) return false;
+    target.kingMiracleUsed = true;
+    target.kingMiraclePending = prevBlock;
+    return true;
+  }
+
   kingMiracle() {
     if (!this.passives.kingMiracle) return;
-    const targets = this.aliveEnemies().filter((e) => (e.block || 0) > 0);
+    const targets = this.enemies.filter((e) => (e.kingMiraclePending || 0) > 0);
     if (!targets.length) return;
     this.fx.push({ kind: 'passive', name: '奥特之王的奇迹' });
     for (const e of targets) {
-      const shield = e.block;
-      e.block = 0;
-      this.logMsg(`「奥特之王的奇迹」：${e.name}的 ${shield} 点护盾化为伤害`);
+      const shield = e.kingMiraclePending;
+      e.kingMiraclePending = 0; // 已结算；本场每敌一次的资格在记录清零时已永久消耗。
+      if (e.alive === false || (e.hp || 0) <= 0) {
+        this.logMsg(`「奥特之王的奇迹」：${e.name}已倒下，记录的 ${shield} 点护盾不结算`);
+        continue;
+      }
+      this.logMsg(`「奥特之王的奇迹」：${e.name}的 ${shield} 点护盾本回合首次被清零，回合结束化为等量光线伤害`);
       this.dealDamage(e, shield, { pierce: true, type: 'light', sources: ['奥特之王的奇迹'] });
       if (this.checkEnd()) return;
     }
+  }
+
+  // endTurn 的统一回合末结算入口：覆盖整段回合流程中所有合法记录的首次护盾清零
+  //（含 tryMatRocket、敌方阶段内的反击 / 得盾后触发、mg5Strike、iwamotoBomb 等）。
+  // 若此前战斗已有胜负（phase 非 vehicle / tiga）不做无意义结算；结算后击杀则返回 true 让 endTurn 直接收尾。
+  kingMiracleAtTurnEnd() {
+    if (this.phase !== 'vehicle' && this.phase !== 'tiga') return true;
+    this.kingMiracle();
+    return this.checkEnd();
   }
 
   triggerAttackedTags(target, attacker) {
@@ -5458,7 +5706,11 @@ export class Battle {
     if (this.rng.next() * 100 >= 25) return;
     const shielded = this.aliveEnemies().filter((e) => (e.block || 0) > 0);
     if (!shielded.length) return;
-    for (const e of shielded) e.block = 0;
+    for (const e of shielded) {
+      const prevBlock = e.block || 0;
+      e.block = 0;
+      this.noteEnemyShieldCleared(e, prevBlock);
+    }
     this.fx.push({ kind: 'bond', name: '真相不会永远被埋没' });
     this.logMsg(`「真相不会永远被埋没」：消除 ${shielded.length} 名敌人的护盾`);
   }
@@ -5970,7 +6222,9 @@ export class Battle {
       dmg = Math.max(1, dmg - saved);
       blocked = canBlock ? Math.min(availableBlock, dmg) : 0;
     }
+    const blockBeforeAbsorb = target.block || 0;
     if (canBlock) target.block -= blocked;
+    if (canBlock) this.noteEnemyShieldCleared(target, blockBeforeAbsorb);
     const brokeShield = canBlock && hadBlock && blocked > 0 && target.block <= 0;
     const loss = dmg - blocked;
     const beforeHp = target.hp;
@@ -6193,10 +6447,10 @@ export class Battle {
       this.fx.push({ kind: 'assist', name: '银河联邦的戒指', text: '装甲破碎' });
       this.logMsg(`「银河联邦的戒指」：${target.name} 装甲破碎 1 回合`);
     }
-    if (loss > 0 && opts.attacker && opts.attacker.statuses?.lifesteal) {
+    if (opts.attack && loss > 0 && attacker && attacker.statuses?.lifesteal) {
       const drain = Math.max(1, Math.ceil(loss * 0.3));
-      this.heal(opts.attacker, drain);
-      this.fx.push({ kind: 'heal', target: opts.attacker.uid, amount: drain });
+      this.heal(attacker, drain);
+      this.fx.push({ kind: 'heal', target: attacker.uid, amount: drain });
     }
     if (loss > 0 && this.hasAbility('shinjoh') && isPlayerTarget) {
       if (this.rng.next() * 100 < 30) this.cleanseOne(target);
@@ -6254,7 +6508,7 @@ export class Battle {
       }
     } else if (opts.attack && !opts.counter && target.statuses && target.statuses.thorns) {
       // 玩家的反击（立波留姆光波·反转）反弹 50%；敌人的反击（杰顿吸收）仍是等量
-      const a = opts.attacker;
+      const a = attacker;
       if (a && a.alive) {
         const isPlayer = target === this.tiga || target === this.v;
         const back = Math.max(1, isPlayer ? Math.floor(loss * 0.5) : loss);
@@ -6265,6 +6519,8 @@ export class Battle {
     }
     // 东马快斗·木庭健次郎（普通）：每回合首次受到攻击后，若自身仍有耐久，获得 1 层力量。
     this.tryKaitoFirstAttacked(target, opts, attacker);
+    // 日比野未来 / 迫水真吾：受到敌方攻击后的羁绊与凤凰号 / 超光速喷气威托的协战。
+    this.applyMiraiShingoAttackedHooks(target, opts, attacker);
     // 恰如你我：被暴击时，按该次伤害的 25% 获得护盾（护盾留到后面的攻击）
     if (opts.attack && isPlayerTarget && opts.crit && this.passives.justLikeYou && target.hp > 0) {
       const shield = Math.floor(dmg * 0.25);
@@ -6352,6 +6608,7 @@ export class Battle {
     this.tryChigusaKirazawaBonus(target, opts, attacker);
     this.tryHimeyaNegoroBonus(target, opts, attacker);
     this.applyKaitoHitBonds(target, opts, attacker);
+    this.applyMiraiShingoHitBonds(target, opts, attacker);
     return loss;
   }
 
@@ -6516,6 +6773,19 @@ export class Battle {
       this.blockGainedThisTurn += add;
     }
     this.fx.push({ kind: 'block', target: target.uid, amount: add });
+    // 天谷木之美·勇气的咒语（普通）：每回合首次获得护盾时，额外获得 2 点护盾。
+    // 先占用 oncePerTurn 键再追加护盾，避免追加的护盾再次触发自己（不递归）。
+    if (
+      (target === this.v || target === this.tiga) &&
+      target === this.actor &&
+      this.playerTurns > 0 &&
+      this.run.hasBond('mirai_midori') &&
+      this.oncePerTurn('mirai_midori_shield')
+    ) {
+      this.fx.push({ kind: 'bond', name: '勇气的咒语', text: '护盾 +2' });
+      this.logMsg('「勇气的咒语」：本回合首次获得护盾，额外获得 2 点护盾');
+      this.gainBlock(target, 2);
+    }
   }
 
   // 统一清除一种不良状态（整类删除）；只有显式清除路径调用，自然衰减 / 变身硬控移除 / 主动消耗不走这里。
@@ -6837,8 +7107,11 @@ export class Battle {
       this.logMsg('「驱邪的口琴」：获得异常状态，令敌方获得 1 回合干扰');
       for (const e of this.aliveEnemies()) this.addStatus(e, 'weak', 1);
     }
-    // 自己在自己回合拿到的增益，当回合不衰减，留到下一次轮到它
-    if (opts.fresh) {
+    // 出牌期间（playingCard 上下文，含卡牌效果 / 追击 / 出牌触发的羁绊、协战、伤害回调）给自己获得的状态
+    // 当回合不衰减，留到下一次轮到它再正常衰减；无论 buff / debuff 一视同仁。
+    // 回合开始被动不在此上下文（playingCard 为空），仍按原规则在当回合结束正常衰减。
+    const playerCardStatus = !!this.playingCard && isPlayerTarget && target === this.actor && amount > 0;
+    if (opts.fresh || playerCardStatus) {
       if (!target.freshStatuses) target.freshStatuses = new Set();
       target.freshStatuses.add(key);
     }
@@ -6977,11 +7250,39 @@ export class Battle {
       this.fx.push({ kind: 'bond', name: '人类有纠正自己错误的决心', text: '锐视 +1' });
       this.logMsg('「人类有纠正自己错误的决心」：本回合首次受到不良状态影响，获得 1 层锐视');
     }
+    // 美崎雪·总监代理（普通）：每回合首次受到不良状态影响时，获得 3 点护盾。
+    // 与上一条同口径：位于所有免疫 / 抵抗 / 减到 0 等提前返回之后，只有实际施加成功才会到这里。
+    if (
+      isPlayerTarget &&
+      target === this.actor &&
+      amount > 0 &&
+      this.cfg.statuses?.[key]?.type === 'debuff' &&
+      this.run.hasBond('sakomizu_misaki') &&
+      this.oncePerTurn('sakomizu_misaki_debuff')
+    ) {
+      this.gainBlock(target, 3);
+      this.fx.push({ kind: 'bond', name: '总监代理', text: '护盾 +3' });
+      this.logMsg('「总监代理」：本回合首次受到不良状态影响，获得 3 点护盾');
+    }
+    // 梅田香·娇惯不是真的同情（普通）：每场战斗首次受到不良状态影响后，获得 1 层力量。
+    // 与上一条同口径：位于所有免疫 / 抵抗 / 减到 0 等提前返回之后，只有实际施加成功才会到这里。
+    if (
+      isPlayerTarget &&
+      target === this.actor &&
+      amount > 0 &&
+      this.cfg.statuses?.[key]?.type === 'debuff' &&
+      this.run.hasBond('ohtori_kaoru') &&
+      this.oncePerBattle('ohtori_kaoru_debuff')
+    ) {
+      this.addStatus(target, 'strength', 1);
+      this.fx.push({ kind: 'bond', name: '娇惯不是真的同情', text: '力量 +1' });
+      this.logMsg('「娇惯不是真的同情」：本场战斗首次受到不良状态影响，获得 1 层力量');
+    }
   }
 
   // 反击持续到敌方攻击结束：敌方阶段之后再减 1 层。
   decayCounter() {
-    const t = this.tiga;
+    const t = this.actor;
     if (!t || !t.statuses.thorns) return;
     t.statuses.thorns -= 1;
     if (t.statuses.thorns <= 0) delete t.statuses.thorns;
@@ -6991,7 +7292,7 @@ export class Battle {
     const isPlayerTarget = target === this.v || target === this.tiga;
     // 迫水真吾·衷心的话语：能源大于 4 时，力量与炮火每回合不再衰减
     const holdPower = this.passives.heartfeltWords && isPlayerTarget && (target.statuses.energy || 0) > 4;
-    for (const key of ['strength', 'energy', 'firepower', 'weakness', 'out_of_ammo', 'power_drain', 'stall', 'vulnerable', 'weak', 'imbalance', 'light', 'radiance', 'ammo', 'lifesteal', 'weathering', 'keen_sight', 'haste', 'link', 'crit_up', 'thorns', 'burst', 'light_sword', 'ally']) {
+    for (const key of ['strength', 'energy', 'firepower', 'weakness', 'out_of_ammo', 'power_drain', 'stall', 'vulnerable', 'weak', 'intel', 'imbalance', 'light', 'radiance', 'ammo', 'lifesteal', 'weathering', 'keen_sight', 'haste', 'link', 'crit_up', 'thorns', 'burst', 'light_sword', 'ally']) {
       // 玩家这边的反击要撑过敌方阶段，交给 endTurn 里的 decayCounter 结算
       if (key === 'thorns' && (target === this.v || target === this.tiga)) continue;
       if (target.freshStatuses && target.freshStatuses.has(key)) continue;
@@ -7099,7 +7400,7 @@ export class Battle {
       this.fx.push({ kind: 'draw', card: c.id });
       drew += 1;
     }
-    // 东马快斗·艾莉「AI分析」：每回合首次抽牌后，若手牌中有技能卡则获得锐视。
+    // 东马快斗·艾莉「AI分析」：每回合首次抽牌后，若手牌中没有带护盾（effect type=block）的卡则获得锐视。
     if (drew > 0) this.tryKaitoAfterDraw();
   }
 
@@ -7165,6 +7466,9 @@ export class Battle {
         this.logMsg(`「${this.cfg.statuses?.[k]?.name || k}」在变身时解除，不会带进光之巨人`);
       }
     }
+    // 光能（ultimate_ray_charge）：每有一层，奥特曼登场时存在的回合 +1。
+    // 必须在 clearOnTransform 清除之前读取机体当前层数（状态本身仍按原规则变身清除、不继承）。
+    const ultimateRayCharge = Math.max(0, carried.ultimate_ray_charge || 0);
     // 机体专属状态（如终极射线充能）：变身时清除，不继承给光之巨人。
     for (const k of Object.keys(carried)) {
       if (this.cfg.statuses?.[k]?.clearOnTransform) {
@@ -7271,6 +7575,10 @@ export class Battle {
       this.tiga.turnsLeft += 1;
       this.logMsg('「这次真的会死的」：持续回合 +1');
     }
+    if (ultimateRayCharge > 0) {
+      this.tiga.turnsLeft += ultimateRayCharge;
+      this.logMsg(`「${this.cfg.statuses?.ultimate_ray_charge?.name || '光能'}」×${ultimateRayCharge}：${this.run.tigaName}存在的回合 +${ultimateRayCharge}`);
+    }
     // 本场的回合上限：赛文「头镖撞击战法」要判定「持续回合恢复最大值」
     this.tiga.turnsMax = this.tiga.turnsLeft;
     // 大空大地·朝夕相处的哥莫拉：变身开始时 1 层护盾强化
@@ -7283,6 +7591,10 @@ export class Battle {
     this.applyLastHeroTransformBonus();
     // 冒险号·穿越时空的思念：变身时把人类阶段最后一张非消耗攻击卡复制进奥特曼手牌
     this.applyXigAdventureAssist();
+    // 日比野未来 / 迫水真吾：进入奥特曼阶段的羁绊（如每场首次进入给 5 护盾）。
+    this.applyMiraiShingoTransformBonds();
+    // 大空大地 / XIO：进入奥特曼阶段的羁绊（艾克斯奥特曼检测、形态切换不算）。
+    this.applyXioTransformBonds();
   }
 
   // ---------- 双形态：盖亚 & 阿古茹 / 银河 & 维克特利 ----------
@@ -7368,6 +7680,7 @@ export class Battle {
   // 合体：固定为融合形态，不再持有切换卡
   mergeDuo(draw = true) {
     if (this.duoMerged || !this.duoCfg) return;
+    this.preserveMeteorSwappedInHand();
     const fusion = this.duoCfg.fusion;
     this.duoMerged = true;
     for (const side of Object.keys(this.duoSides())) this.duoUp[side] = true;
@@ -7400,6 +7713,7 @@ export class Battle {
 
   switchForm(form) {
     if (!this.canSwitchTo(form)) return false;
+    this.preserveMeteorSwappedInHand();
     const start = this.ultraCfg.startForm;
     if (start && form !== start) this.formBranch = form;
     this.switchCount++;
@@ -7473,6 +7787,7 @@ export class Battle {
 
   drawTigaHand(extra = 0) {
     if (!this.piles.tigaDraw) this.resetTigaPiles(this.tiga.form);
+    this.preserveMeteorSwappedInHand();
     for (const c of this.piles.hand) if (c.mode === 'tiga' && !c.temp) this.piles.tigaDiscard.push(c);
     this.piles.hand = [];
     const handBonus = this.ultraCfg.forms?.[this.tiga.form]?.handBonus || 0;
@@ -7507,6 +7822,8 @@ export class Battle {
     }
     this.fx.push({ kind: 'redraw' });
     if (drew > 0) this.tryKaitoAfterDraw();
+    // 流星技术窗口内（含 transform / 换形态重建手牌）：把同一张幻影飞行实例放回手牌，不重复生成。
+    this.ensureMeteorPhantom();
   }
 
   // ---------- 敌人 ----------
@@ -7550,11 +7867,22 @@ export class Battle {
     for (const e of this.aliveEnemies()) {
       if (this.phase !== 'vehicle' && this.phase !== 'tiga') break;
       if (this.pendingTransform) break;
+      // 回合开始：敌人身上的炙蚀也结算一次（每次敌方回合每敌仅一次，多动敌人不重复）。
+      this.tickPoison(e);
+      if (this.checkEnd()) break;
+      if (e.alive === false) continue;
       const frozen = (e.statuses.freeze || 0) > 0;
       if (frozen) {
         e.statuses.freeze -= 1;
         if (e.statuses.freeze <= 0) delete e.statuses.freeze;
         this.logMsg(`${e.name} 被冻结：本回合行动次数 -1`);
+      }
+      if (e.statuses.petrify) {
+        e.statuses.petrify -= 1;
+        if (e.statuses.petrify <= 0) delete e.statuses.petrify;
+        this.fx.push({ kind: 'skip', target: e.uid, status: 'petrify' });
+        this.logMsg(`${e.name} 被石化，无法行动`);
+        continue;
       }
       if (e.statuses.paralyze) {
         e.statuses.paralyze -= 1;
@@ -7633,8 +7961,17 @@ export class Battle {
       }
       // 燕子号·空中翻筋斗：下一次敌方攻击整次判定闪避（多段攻击也只判定一次）。
       let dodgedAttack = false;
+      // 流星技术：窗口期间对敌方攻击（m.damage 的整次动作）100% 成功闪避，不掷随机数。
+      // 口径：只回避攻击伤害部分；同一招式附带的 debuff / 削减 / 自增益等非攻击效果仍按原逻辑结算。
+      if (this.meteorActive && target === this.actor) {
+        dodgedAttack = true;
+        this.fx.push({ kind: 'assist', id: 'meteor_technology', name: '流星技术', text: '回避' });
+        this.logMsg(`「流星技术」：${target.name} 完全回避了「${m.name}」`);
+        this.onDodgeSuccess(target, m, 'meteor_technology');
+      }
       // 伊藤顺吉·瞬间移动达人：每个阶段首次受到攻击时 50% 闪避
       if (
+        !dodgedAttack &&
         target === this.actor &&
         this.run.hasBond('ito_junkichi') &&
         this.phaseFirst('junkichi_attack_dodge')
@@ -7643,6 +7980,7 @@ export class Battle {
           dodgedAttack = true;
           this.fx.push({ kind: 'assist', id: 'ito_junkichi', name: '瞬间移动达人', text: '闪避' });
           this.logMsg(`「瞬间移动达人」：${target.name} 闪避了「${m.name}」`);
+          this.onDodgeSuccess(target, m, 'ito_junkichi');
         } else {
           this.logMsg(`「瞬间移动达人」：${target.name} 未能闪避「${m.name}」`);
         }
@@ -7653,6 +7991,7 @@ export class Battle {
           dodgedAttack = true;
           this.fx.push({ kind: 'assist', id: 'zat_patrol', name: '空中翻筋斗', text: '闪避' });
           this.logMsg(`${this.v.name} 闪避了「${m.name}」`);
+          this.onDodgeSuccess(target, m, 'zat_patrol');
         } else {
           this.logMsg(`${this.v.name} 未能闪避「${m.name}」`);
         }
@@ -7669,6 +8008,7 @@ export class Battle {
         dodgedAttack = true;
         this.fx.push({ kind: 'assist', id: 'chigusa_nagi', name: '强迫回避', text: '闪避' });
         this.logMsg(`「强迫回避」：${target.name} 闪避了「${m.name}」`);
+        this.onDodgeSuccess(target, m, 'chigusa_nagi');
       }
       if (!dodgedAttack) {
       // 伊初光弘·只会说些冠冕堂皇的话（进阶）：整次多段攻击判定一次，40% 得 5 护盾
@@ -7720,15 +8060,18 @@ export class Battle {
     if (m.status) buffs.push({ status: m.status, amount: m.amount });
     if (Array.isArray(m.statuses)) buffs.push(...m.statuses);
     if (buffs.length) {
-      const self = m.intent === 'buff' || m.target === 'self';
+      const moveSelf = m.intent === 'buff' || m.target === 'self';
       for (const s of buffs) {
         if (!s || !s.status) continue;
-        // 招式带 chance 时按几率生效（例如石化的 35%）
-        if (!self && m.chance != null && this.rng.next() * 100 >= m.chance) {
+        // 单个 status 条目可声明 target: 'opponent' | 'self'；未声明时沿用 move 级 self 判定（旧数据兼容）。
+        // 例如自身带 firepower 的火焰招式可同时含一条给对手的炙蚀：各自按 target 归类，不再被 move 级 target:self 一刀切。
+        const entrySelf = s.target === 'self' ? true : s.target === 'opponent' ? false : moveSelf;
+        // 招式带 chance 时按几率生效（例如石化的 35%）；只对实际施加给对手的条目掷骰。
+        if (!entrySelf && m.chance != null && this.rng.next() * 100 >= m.chance) {
           this.fx.push({ kind: 'resist', target: this.actor.uid, status: s.status });
           continue;
         }
-        this.addStatus(self ? e : this.actor, s.status, s.amount, self ? { fresh: true } : {});
+        this.addStatus(entrySelf ? e : this.actor, s.status, s.amount, entrySelf ? { fresh: true } : {});
       }
     }
     // 资源削减：机体阶段扣燃油，奥特曼阶段扣持续回合（例如女王触手的 50%）
@@ -7817,12 +8160,645 @@ export class Battle {
     return plans.filter(Boolean).map((m) => this.moveText(e, m)).join(' + ') || '……';
   }
 
+  // ---------- 流星技术（日比野未来 / 迫水真吾） ----------
+
+  // 通用“每回合首次”标记：同 key 每回合只返回一次 true。beginPlayerTurn 会清空（与既有每回合标记同口径）。
+  oncePerTurn(key) {
+    if (!this.oncePerTurnKeys) this.oncePerTurnKeys = new Set();
+    if (this.oncePerTurnKeys.has(key)) return false;
+    this.oncePerTurnKeys.add(key);
+    return true;
+  }
+
+  // 通用“成功闪避”事件钩子：后续每回合首次成功闪避后抽牌等羁绊可在这里统一接入。
+  onDodgeSuccess(target, move, source = '') {
+    this.dodgeSuccessThisTurn = (this.dodgeSuccessThisTurn || 0) + 1;
+    this.dodgeSuccessTotal = (this.dodgeSuccessTotal || 0) + 1;
+    this.lastDodgeSource = source;
+    // 风间真理奈·相信风（进阶）：每回合首次成功闪避敌人攻击后，抽 1 张牌。
+    if (
+      (target === this.v || target === this.tiga) &&
+      this.run.hasBond('mirai_marina') &&
+      this.hasAbility('mirai_marina') &&
+      this.oncePerTurn('mirai_marina_dodge')
+    ) {
+      this.fx.push({ kind: 'bond', name: '相信风', text: '抽 1 张牌' });
+      this.logMsg('「相信风」：本回合首次成功闪避敌人攻击，抽 1 张牌');
+      this.drawCards(1);
+    }
+  }
+
+  meteorUnlockCardIds() {
+    const out = new Set();
+    for (const c of this.db.cards.values()) {
+      if ((c.effects || []).some((e) => e.type === 'meteor_unlock')) out.add(c.id);
+    }
+    return out;
+  }
+
+  // 二次解禁已把上限加到 2 且解禁已用过一次时，把消耗 / 弃牌堆里的解禁牌取回手牌。
+  // 二次解禁先打（还没用过解禁）时不从牌堆抓牌；等第一次窗口结束后由 endMeteorWindow 取回。
+  restoreMeteorUnlockForExtraUse() {
+    if (!this.mech?.meteor) return false;
+    if (this.meteorUnlockUsed <= 0 || this.meteorUnlockUsed >= this.meteorUnlockLimit) return false;
+    const ids = this.meteorUnlockCardIds();
+    if (!ids.size) return false;
+    const inHand = this.piles.hand.find((c) => ids.has(c.id));
+    if (inHand) {
+      this.cardsUsedOncePerBattle?.delete(inHand.id);
+      return true;
+    }
+    for (const zone of ['exhaust', 'discard']) {
+      const pile = this.piles[zone] || [];
+      const idx = pile.findIndex((c) => ids.has(c.id));
+      if (idx < 0) continue;
+      const [inst] = pile.splice(idx, 1);
+      this.piles.hand.push(inst);
+      this.cardsUsedOncePerBattle?.delete(inst.id);
+      this.logMsg('「流星技术二次解禁」：流星技术解禁返回手牌');
+      return true;
+    }
+    return false;
+  }
+
+  // 下回合开始：进入流星技术窗口。把 meteor.replace 的普通特殊卡原地换成 meteor.cards，
+  // 并记录每个被换的实例以便到期恢复；replace 为空 / 没有可替换的原卡时不凭空生成专属卡。
+  // 多张原卡按“手牌 → 抽牌堆 → 弃牌堆 → 消耗堆”的顺序轮流对应 cards；
+  // cards 比原卡实例多出的条目作为临时卡追加到抽牌堆。
+  startMeteorWindow() {
+    this.meteorPending = false;
+    if (!this.mech?.meteor) return false;
+    this.meteorActive = true;
+    this.meteorSwapped = [];
+    const cfg = this.mech.meteor;
+    const replaceIds = new Set((cfg.replace || []).filter((id) => typeof id === 'string' && id));
+    const cardIds = (cfg.cards || []).filter((id) => this.db.cards.has(id));
+    if (replaceIds.size && cardIds.length) {
+      const originals = [];
+      for (const inst of this.piles.hand || []) if (replaceIds.has(inst.id)) originals.push(inst);
+      for (const zone of ['draw', 'discard', 'exhaust']) {
+        for (const inst of this.piles[zone] || []) if (replaceIds.has(inst.id)) originals.push(inst);
+      }
+      if (originals.length) {
+        originals.forEach((inst, i) => {
+          this.meteorSwapped.push({ inst, originalId: inst.id });
+          inst.id = cardIds[i % cardIds.length];
+        });
+        for (let i = originals.length; i < cardIds.length; i++) {
+          this.piles.draw.push({
+            uid: `mt${++this.cardUid}`,
+            id: cardIds[i],
+            mode: 'vehicle',
+            temp: true,
+            meteorTemp: true,
+          });
+        }
+      }
+    }
+    // 同一窗口固定生成一张「幻影飞行」：只建一个实例（temp，不进牌组 / 存档），
+    // 手牌被重建（transform / 换形态）时由 ensureMeteorPhantom 把同一实例放回。
+    this.meteorPhantom = null;
+    this.meteorPhantomSpent = false;
+    if (this.db.cards.has('phantom_flight')) {
+      const def = this.db.cards.get('phantom_flight');
+      const inst = {
+        uid: `mf${++this.cardUid}`,
+        id: 'phantom_flight',
+        mode: def.mode || 'vehicle',
+        temp: true,
+        meteorTemp: true,
+        meteorPhantom: true,
+      };
+      this.meteorPhantom = inst;
+      this.piles.hand.push(inst);
+    }
+    this.fx.push({ kind: 'assist', id: 'meteor_technology', name: '流星技术', text: '启动 · 持续 1 回合' });
+    this.logMsg('「流星技术」：进入流星技术状态（持续 1 回合）');
+    return true;
+  }
+
+  // 只把本窗口同一个幻影飞行实例放回手牌；已打出（spent）或窗口未生效时不再生成。
+  ensureMeteorPhantom() {
+    if (!this.meteorActive || !this.meteorPhantom || this.meteorPhantomSpent) return false;
+    if (this.piles.hand.includes(this.meteorPhantom)) return false;
+    this.piles.hand.push(this.meteorPhantom);
+    return true;
+  }
+
+  // 奥特曼形态重建手牌会清空机体手牌：先把窗口内被换 id 的原卡实例挪到机体弃牌堆，确保不丢失。
+  preserveMeteorSwappedInHand() {
+    if (!this.meteorActive || !(this.meteorSwapped || []).length) return false;
+    const hand = this.piles.hand || [];
+    let moved = false;
+    for (const rec of this.meteorSwapped) {
+      const inst = rec?.inst;
+      if (!inst) continue;
+      const i = hand.indexOf(inst);
+      if (i < 0) continue;
+      hand.splice(i, 1);
+      this.piles.discard.push(inst);
+      moved = true;
+    }
+    return moved;
+  }
+
+  // 结束流星技术窗口：移除全部临时幻影飞行 / 追加的流星卡，原地恢复被换 id 的原卡实例。
+  endMeteorWindow({ battleOver = false } = {}) {
+    const hadWindow = this.meteorActive || (this.meteorSwapped || []).length > 0 || !!this.meteorPhantom;
+    this.meteorActive = false;
+    if (!hadWindow) {
+      if (battleOver) this.meteorPending = false;
+      return false;
+    }
+    // 1) 移除临时卡（幻影飞行 + cards 超出原卡数量的追加卡）；被换 id 的原卡实例不标 meteorTemp，保留。
+    for (const zone of ['hand', 'draw', 'discard', 'exhaust']) {
+      const pile = this.piles[zone];
+      if (!Array.isArray(pile)) continue;
+      for (let i = pile.length - 1; i >= 0; i--) if (pile[i].meteorTemp) pile.splice(i, 1);
+    }
+    // 2) 恢复原 id（同一个对象，不复制）。
+    const swapped = this.meteorSwapped || [];
+    for (const rec of swapped) {
+      if (rec?.inst) rec.inst.id = rec.originalId;
+    }
+    // 3) 临时流星卡若带 exhaust / power，原卡会被带进消耗堆；原卡本不该在那里时放回弃牌堆，避免原卡丢失。
+    for (const rec of swapped) {
+      const inst = rec?.inst;
+      if (!inst) continue;
+      const ex = this.piles.exhaust || [];
+      const idx = ex.indexOf(inst);
+      if (idx < 0) continue;
+      const def = this.db.cards.get(rec.originalId);
+      if (!(def?.exhaust || def?.type === 'power')) {
+        ex.splice(idx, 1);
+        this.piles.discard.push(inst);
+      }
+    }
+    this.meteorSwapped = [];
+    this.meteorPhantom = null;
+    this.meteorPhantomSpent = false;
+    this.logMsg('「流星技术」：状态结束，流星技术专属卡已恢复为原特殊卡');
+    if (battleOver) this.meteorPending = false;
+    else this.restoreMeteorUnlockForExtraUse();
+    return true;
+  }
+
+  // ---------- 日比野未来 / 迫水真吾羁绊与 GUYS 协战 ----------
+
+  // 通用“每场战斗首次”标记（start() 时清空）。只在该场战斗内生效。
+  oncePerBattle(key) {
+    if (!this.oncePerBattleKeys) this.oncePerBattleKeys = new Set();
+    if (this.oncePerBattleKeys.has(key)) return false;
+    this.oncePerBattleKeys.add(key);
+    return true;
+  }
+
+  // 特殊卡口径：当前机体的 mech.special 列表（含流星技术专属卡、解禁 / 二次解禁；不含 phantom_flight / final_meteor）。
+  isSpecialCard(view = this.playingView) {
+    return !!(view && (this.mech?.special || []).includes(view.id));
+  }
+
+  // 藤泽麻美·新流星技术（普通）：本场首次使用特殊卡时 -1 费；不可减费牌（unreducible）永远不参与、也不消耗这次机会。
+  fujisawaDiscountEligible(view) {
+    if (!view || view.unreducible || !this.isSpecialCard(view)) return false;
+    if (!this.run.hasBond('sakomizu_fujisawa')) return false;
+    if (!this.oncePerBattleKeys) this.oncePerBattleKeys = new Set();
+    return !this.oncePerBattleKeys.has('sakomizu_fujisawa_discount');
+  }
+
+  // 战斗开始时的羁绊（必须在 beginPlayerTurn 之后授予，避免被回合开始的护盾清零）。
+  applyMiraiShingoStartBonds() {
+    const v = this.v;
+    const has = (id) => this.run.hasBond(id);
+    // 凤源·诸星团·赛文已经不在了（普通）：战斗开始时，获得 2 层锐视。
+    if (has('ohtori_moroboshi')) {
+      this.addStatus(v, 'keen_sight', 2);
+      this.fx.push({ kind: 'bond', name: '赛文已经不在了', text: '锐视 +2' });
+      this.logMsg('「赛文已经不在了」：战斗开始，获得 2 层锐视');
+    }
+    // 凤源·阿斯特拉·幸免于难的弟弟（普通）：战斗开始时，获得 1 层护盾强化。
+    // 先于开局护盾结算，让后续 gainBlock 正确享受已有的护盾强化。
+    if (has('ohtori_astra')) {
+      this.addStatus(v, 'dexterity', 1);
+      this.fx.push({ kind: 'bond', name: '幸免于难的弟弟', text: '护盾强化 +1' });
+      this.logMsg('「幸免于难的弟弟」：战斗开始，获得 1 层护盾强化');
+    }
+    // 迫水真吾·日比野未来·GUYS Sally Go（进阶）：每场战斗开始时，获得 3 点护盾。
+    if (
+      has('sakomizu_mirai') &&
+      this.hasAbility('sakomizu_mirai') &&
+      this.oncePerBattle('sakomizu_mirai_start')
+    ) {
+      this.gainBlock(v, 3);
+      this.fx.push({ kind: 'bond', name: 'GUYS Sally Go', text: '护盾 +3' });
+      this.logMsg('「GUYS Sally Go」：战斗开始，获得 3 点护盾');
+    }
+    // 凤源·梅田通·保护妹妹的男子汉（普通）：战斗开始时，获得 3 点护盾。
+    if (has('ohtori_tooru')) {
+      this.gainBlock(v, 3);
+      this.fx.push({ kind: 'bond', name: '保护妹妹的男子汉', text: '护盾 +3' });
+      this.logMsg('「保护妹妹的男子汉」：战斗开始，获得 3 点护盾');
+    }
+  }
+
+  // 每回合开始的羁绊（在 applyTurnStartPassives 末尾调用）。
+  applyMiraiShingoBattleTurnStartBonds(actor) {
+    if (!actor) return;
+    // 天谷木之美·四分钟的战斗（进阶）：第 4 个玩家回合开始获得 1 层能源，每场最多一次。
+    // 采用跨变身单调的 playerTurns（与“每回合首次”键、战斗前 N 回合类词条同口径）。
+    if (
+      this.playerTurns === 4 &&
+      this.run.hasBond('mirai_midori') &&
+      this.hasAbility('mirai_midori') &&
+      this.oncePerBattle('mirai_midori_round4')
+    ) {
+      this.addStatus(actor, 'energy', 1);
+      this.fx.push({ kind: 'bond', name: '四分钟的战斗', text: '能源 +1' });
+      this.logMsg('「四分钟的战斗」：战斗第 4 个玩家回合开始，获得 1 层能源');
+    }
+  }
+
+  // 进入奥特曼阶段时的羁绊（transform() 末尾、beginPlayerTurn(true) 之后调用）。
+  applyMiraiShingoTransformBonds() {
+    // 相原龙·不要让梦比优斯离开地球（进阶）：每场战斗首次进入奥特曼阶段时，获得 5 点护盾。
+    if (
+      this.run.hasBond('mirai_ryu') &&
+      this.hasAbility('mirai_ryu') &&
+      this.actor &&
+      this.actor.hp > 0 &&
+      this.oncePerBattle('mirai_ryu_transform')
+    ) {
+      this.gainBlock(this.actor, 5);
+      this.fx.push({ kind: 'bond', name: '不要让梦比优斯离开地球', text: '护盾 +5' });
+      this.logMsg('「不要让梦比优斯离开地球」：本场首次进入奥特曼阶段，获得 5 点护盾');
+    }
+  }
+
+  // 大空大地 / XIO 羁绊的“进入奥特曼阶段”钩子（仅在 transform() 末尾调用；switchForm / 装甲切换不走这里）。
+  applyXioTransformBonds() {
+    if (this.phase !== 'tiga' || !this.tiga) return;
+    const x = this.db.config.x;
+    const isXUltra = !!(x && this.run.ultra && (this.run.ultra === x || this.run.ultra.name === x.name));
+    // 格尔曼博士·来了我们的奥特曼（进阶）：每场战斗首次进入艾克斯奥特曼阶段时，获得 2 层炮火。
+    if (
+      isXUltra &&
+      this.run.hasBond('xio_guruman') &&
+      this.hasAbility('xio_guruman') &&
+      this.oncePerBattle('xio_guruman_x_transform')
+    ) {
+      this.addStatus(this.tiga, 'firepower', 2);
+      this.fx.push({ kind: 'bond', name: '来了我们的奥特曼', text: '炮火 +2' });
+      this.logMsg('「来了我们的奥特曼」：本场首次进入艾克斯奥特曼阶段，获得 2 层炮火');
+    }
+    // 高田琉依·装有与大家合照的相框（进阶）：进入奥特曼阶段时，获得 1 层护盾强化和 5 层锐视（没有首次限定）。
+    if (this.run.hasBond('xio_rui') && this.hasAbility('xio_rui')) {
+      this.addStatus(this.tiga, 'dexterity', 1);
+      this.addStatus(this.tiga, 'keen_sight', 5);
+      this.fx.push({ kind: 'bond', name: '装有与大家合照的相框', text: '护盾强化 +1 · 锐视 +5' });
+      this.logMsg('「装有与大家合照的相框」：进入奥特曼阶段，获得 1 层护盾强化和 5 层锐视');
+    }
+  }
+
+  // 使用卡牌、效果结算后的羁绊触发（playCard 内 applyEffects 之后调用）。
+  applyMiraiShingoCardUseBonds(view, category) {
+    if (!view) return;
+    const actor = this.actor;
+    if (!actor) return;
+    const has = (id) => this.run.hasBond(id);
+    const adv = (id) => this.hasAbility(id);
+
+    // 斑鸠乔治·AMIGO（进阶）：每回合首次使用防御卡后，获得 1 层锐视。
+    if (has('mirai_george') && adv('mirai_george') && category === 'defense' && this.oncePerTurn('mirai_george_defense')) {
+      this.addStatus(actor, 'keen_sight', 1);
+      this.fx.push({ kind: 'bond', name: 'AMIGO', text: '锐视 +1' });
+      this.logMsg('「AMIGO」：本回合首次使用防御卡后，获得 1 层锐视');
+    }
+    // 久赖哲平·这个火焰标志，是我们的约定（进阶）：每回合首次使用技能卡后，获得 3 点护盾。
+    if (has('mirai_teppei') && adv('mirai_teppei') && view.type === 'skill' && this.oncePerTurn('mirai_teppei_skill')) {
+      this.gainBlock(actor, 3);
+      this.fx.push({ kind: 'bond', name: '这个火焰标志，是我们的约定', text: '护盾 +3' });
+      this.logMsg('「这个火焰标志，是我们的约定」：本回合首次使用技能卡后，获得 3 点护盾');
+    }
+    // 迫水真吾·好好看看人类（普通）：每回合首次使用防御卡后，获得 1 层力量。
+    if (has('mirai_sakomizu') && category === 'defense' && this.oncePerTurn('mirai_sakomizu_defense')) {
+      this.addStatus(actor, 'strength', 1);
+      this.fx.push({ kind: 'bond', name: '好好看看人类', text: '力量 +1' });
+      this.logMsg('「好好看看人类」：本回合首次使用防御卡后，获得 1 层力量');
+    }
+    // 日比野未来·坚信我们的力量与未来（普通）：每回合首次使用防御卡后，获得 1 层锐视。
+    if (has('sakomizu_mirai') && category === 'defense' && this.oncePerTurn('sakomizu_mirai_defense')) {
+      this.addStatus(actor, 'keen_sight', 1);
+      this.fx.push({ kind: 'bond', name: '坚信我们的力量与未来', text: '锐视 +1' });
+      this.logMsg('「坚信我们的力量与未来」：本回合首次使用防御卡后，获得 1 层锐视');
+    }
+    // 鸟山重吉&丸辅佐官秘书·代述的总监之意（进阶）：每场战斗首次使用技能卡后，获得 1 层锐视。
+    if (
+      has('sakomizu_toriyama') &&
+      adv('sakomizu_toriyama') &&
+      view.type === 'skill' &&
+      this.oncePerBattle('sakomizu_toriyama_skill')
+    ) {
+      this.addStatus(actor, 'keen_sight', 1);
+      this.fx.push({ kind: 'bond', name: '代述的总监之意', text: '锐视 +1' });
+      this.logMsg('「代述的总监之意」：本场首次使用技能卡后，获得 1 层锐视');
+    }
+    // 美崎雪·我感到非常自豪（进阶）：每回合首次使用特殊卡后，获得 1 层能源。
+    if (
+      has('sakomizu_misaki') &&
+      adv('sakomizu_misaki') &&
+      this.isSpecialCard(view) &&
+      this.oncePerTurn('sakomizu_misaki_special')
+    ) {
+      this.addStatus(actor, 'energy', 1);
+      this.fx.push({ kind: 'bond', name: '我感到非常自豪', text: '能源 +1' });
+      this.logMsg('「我感到非常自豪」：本回合首次使用特殊卡后，获得 1 层能源');
+    }
+    // 竹中最高议长·被托付的解禁卡（进阶）：每场战斗首次使用 3 费及以上特殊卡后，返还 1 点能量。
+    if (
+      has('sakomizu_takenaka') &&
+      adv('sakomizu_takenaka') &&
+      this.isSpecialCard(view) &&
+      (view.cost || 0) >= 3 &&
+      this.oncePerBattle('sakomizu_takenaka_special')
+    ) {
+      // 用户原文是「返还 1 点能量」= 可直接出牌的 energy 资源；不是 +1 层「能源」状态。
+      // 走既有「击败怪兽的承诺 / 有营养的食物」同款 actor.energy += 1 写法，不经过 addStatus，
+      // 因此不会被「一起去吧」（只响应获得能源状态）额外 +1。energy 资源无上限，天然 +1。
+      actor.energy += 1;
+      this.fx.push({ kind: 'bond', name: '被托付的解禁卡', text: '能量 +1' });
+      this.logMsg('「被托付的解禁卡」：本场首次使用 3 费及以上特殊卡后，返还 1 点能量');
+    }
+    // 山口百子·梦见你来救我（普通）：每回合首次使用防御卡后，获得 1 层锐视。
+    if (has('ohtori_momoko') && category === 'defense' && this.oncePerTurn('ohtori_momoko_defense')) {
+      this.addStatus(actor, 'keen_sight', 1);
+      this.fx.push({ kind: 'bond', name: '梦见你来救我', text: '锐视 +1' });
+      this.logMsg('「梦见你来救我」：本回合首次使用防御卡后，获得 1 层锐视');
+    }
+    // 格尔曼博士·卡片研制（普通）：每回合首次使用技能卡后，获得 1 层能源。
+    if (has('xio_guruman') && view.type === 'skill' && this.oncePerTurn('xio_guruman_skill')) {
+      this.addStatus(actor, 'energy', 1);
+      this.fx.push({ kind: 'bond', name: '卡片研制', text: '能源 +1' });
+      this.logMsg('「卡片研制」：本回合首次使用技能卡后，获得 1 层能源');
+    }
+  }
+
+  // 玩家攻击卡本体命中后的羁绊 / 协战（在 dealDamage 末尾调用）。
+  // 只统计攻击卡本体段：协战 / 羁绊额外伤害带 assistBonus / bond / extraDamage，不会再次进入。
+  applyMiraiShingoHitBonds(target, opts = {}, attacker = null) {
+    if (!target || target === this.v || target === this.tiga) return;
+    if (!(attacker === this.v || attacker === this.tiga)) return;
+    if (!opts.attack || !this.attackCardDamageContext || !this.playingView) return;
+    if (opts.assistBonus || opts.bond || opts.counter || opts.extraDamage || opts.stillGoExtra || opts.tacEagleShot || opts.grudgeChain) return;
+    const has = (id) => this.run.hasBond(id);
+    const adv = (id) => this.hasAbility(id);
+    const view = this.playingView;
+    const type = opts.type || view.damageType || 'physical';
+    const targetAlive = () => target.alive !== false && target.hp > 0;
+
+    // 相原龙·击穿我心中的火焰（普通）：每回合首次攻击命中敌人后，获得 1 层力量。
+    if (has('mirai_ryu') && this.oncePerTurn('mirai_ryu_hit')) {
+      this.addStatus(attacker, 'strength', 1);
+      this.fx.push({ kind: 'bond', name: '击穿我心中的火焰', text: '力量 +1' });
+      this.logMsg('「击穿我心中的火焰」：本回合首次攻击命中敌人，获得 1 层力量');
+    }
+    // 斑鸠乔治·流星射门（普通）：每回合首次使用远程攻击卡命中敌人时，额外造成 3 点伤害。
+    // “远程”口径：攻击卡且 damageType 为 light / firepower（物理 = 近战）。
+    if (
+      has('mirai_george') &&
+      (view.damageType === 'light' || view.damageType === 'firepower') &&
+      this.oncePerTurn('mirai_george_ranged_hit')
+    ) {
+      this.fx.push({ kind: 'bond', name: '流星射门', text: '额外伤害 3' });
+      this.logMsg(`「流星射门」：本回合首次远程攻击卡「${view.name}」命中，额外造成 3 点伤害`);
+      if (targetAlive()) {
+        this.dealDamage(target, 3, { attack: true, type, bond: true, extraDamage: true, sources: ['流星射门'] });
+      }
+    }
+    // 久赖哲平·奥特怪兽百科（普通）：每回合首次攻击拥有强化状态的敌人时，额外造成 3 点伤害。
+    if (has('mirai_teppei') && this.isBuffed(target) && this.oncePerTurn('mirai_teppei_buffed_hit')) {
+      this.fx.push({ kind: 'bond', name: '奥特怪兽百科', text: '额外伤害 3' });
+      this.logMsg(`「奥特怪兽百科」：本回合首次攻击拥有强化状态的 ${target.name}，额外造成 3 点伤害`);
+      if (targetAlive()) {
+        this.dealDamage(target, 3, { attack: true, type, bond: true, extraDamage: true, sources: ['奥特怪兽百科'] });
+      }
+    }
+    // 迫水真吾·梦比优斯是GUYS的一员（进阶）：每回合首次攻击卡命中后，若本回合已用过技能卡，获得 1 层护盾强化。
+    if (
+      has('mirai_sakomizu') &&
+      adv('mirai_sakomizu') &&
+      this.usedSkillCardThisTurn &&
+      this.oncePerTurn('mirai_sakomizu_ally_hit')
+    ) {
+      this.addStatus(attacker, 'dexterity', 1);
+      this.fx.push({ kind: 'bond', name: '梦比优斯是GUYS的一员', text: '护盾强化 +1' });
+      this.logMsg('「梦比优斯是GUYS的一员」：本回合已使用技能卡，攻击卡首次命中后获得 1 层护盾强化');
+    }
+    // 藤泽麻美·别小看流星技术（进阶）：每回合首次使用特殊卡命中敌人后，额外造成 3 点伤害。
+    if (
+      has('sakomizu_fujisawa') &&
+      adv('sakomizu_fujisawa') &&
+      this.isSpecialCard(view) &&
+      this.oncePerTurn('sakomizu_fujisawa_special_hit')
+    ) {
+      this.fx.push({ kind: 'bond', name: '别小看流星技术', text: '额外伤害 3' });
+      this.logMsg(`「别小看流星技术」：本回合首次特殊卡「${view.name}」命中，额外造成 3 点伤害`);
+      if (targetAlive()) {
+        this.dealDamage(target, 3, { attack: true, type, bond: true, extraDamage: true, sources: ['别小看流星技术'] });
+      }
+    }
+    // 十字号·防卫军战斗机群：每回合首次使用攻击卡命中敌人时，追加 3 点火力伤害。
+    if (this.assistId() === 'defense_fighter_group' && this.oncePerTurn('defense_fighter_group_hit')) {
+      const name = this.assist?.name || '防卫军战斗机群';
+      this.fx.push({ kind: 'assist', id: 'defense_fighter_group', name, text: '追加火力 3' });
+      this.logMsg(`「${name}」：本回合首次使用攻击卡命中，追加 3 点火力伤害`);
+      if (targetAlive()) {
+        this.dealDamage(target, 3, { attack: true, type: 'firepower', sources: [name], assistBonus: true });
+      }
+    }
+    // 凤凰巢·新流星技术·次元溶解器：每场战斗首次使用光线攻击命中敌人时，额外造成 8 点光线伤害。
+    if (
+      this.assistId() === 'meteor_dimension_dissolver' &&
+      type === 'light' &&
+      this.oncePerBattle('meteor_dimension_dissolver_light_hit')
+    ) {
+      const name = this.assist?.name || '新流星技术·次元溶解器';
+      this.fx.push({ kind: 'assist', id: 'meteor_dimension_dissolver', name, text: '追加光线 8' });
+      this.logMsg(`「${name}」：本场首次光线攻击命中，额外造成 8 点光线伤害`);
+      if (targetAlive()) {
+        this.dealDamage(target, 8, { attack: true, type: 'light', sources: [name], assistBonus: true });
+      }
+    }
+    // 野村猛·俱乐部的同好（普通）：每回合首次使用攻击卡命中敌人后，获得 1 层锐视。
+    if (has('ohtori_takeshi') && this.oncePerTurn('ohtori_takeshi_hit')) {
+      this.addStatus(attacker, 'keen_sight', 1);
+      this.fx.push({ kind: 'bond', name: '俱乐部的同好', text: '锐视 +1' });
+      this.logMsg('「俱乐部的同好」：本回合首次使用攻击卡命中敌人，获得 1 层锐视');
+    }
+    // 野村猛·这已经不是正常的练习了（进阶）：每场战斗首次使用特殊卡命中敌人时，额外造成 5 点羁绊伤害。
+    if (
+      has('ohtori_takeshi') &&
+      adv('ohtori_takeshi') &&
+      this.isSpecialCard(view) &&
+      this.oncePerBattle('ohtori_takeshi_special_hit')
+    ) {
+      this.fx.push({ kind: 'bond', name: '这已经不是正常的练习了', text: '额外伤害 5' });
+      this.logMsg(`「这已经不是正常的练习了」：本场首次特殊卡「${view.name}」命中，额外造成 5 点羁绊伤害`);
+      if (targetAlive()) {
+        this.dealDamage(target, 5, { attack: true, type, bond: true, extraDamage: true, sources: ['这已经不是正常的练习了'] });
+      }
+    }
+    // 阿斯特拉·昭和最强外援（进阶）：进入奥特曼阶段后，首次使用攻击卡命中敌人时，追加 8 点羁绊伤害（每场一次）。
+    // 只在 phase==='tiga' 时消耗本场机会：机体阶段的攻击不计数、不误触；变身前的攻击命中不会阻止变身后的首次触发。
+    if (
+      this.phase === 'tiga' &&
+      has('ohtori_astra') &&
+      adv('ohtori_astra') &&
+      view.type === 'attack' &&
+      this.oncePerBattle('ohtori_astra_tiga_hit')
+    ) {
+      this.fx.push({ kind: 'bond', name: '昭和最强外援', text: '额外伤害 8' });
+      this.logMsg(`「昭和最强外援」：进入奥特曼阶段后首次攻击卡「${view.name}」命中，追加 8 点羁绊伤害`);
+      if (targetAlive()) {
+        this.dealDamage(target, 8, { attack: true, type, bond: true, extraDamage: true, sources: ['昭和最强外援'] });
+      }
+    }
+    // 橘小百合·XIO 协同作战（普通）：每回合首次攻击带有异常状态的敌人命中后，获得 1 层炮火。
+    // 未命中不会进入此钩子；目标没有 debuff 时在 oncePerTurn 之前短路，不消耗本回合机会；多段只一次。
+    if (has('xio_sayuri') && this.isDebuffed(target) && this.oncePerTurn('xio_sayuri_debuff_hit')) {
+      this.addStatus(attacker, 'firepower', 1);
+      this.fx.push({ kind: 'bond', name: 'XIO 协同作战', text: '炮火 +1' });
+      this.logMsg('「XIO 协同作战」：本回合首次攻击异常状态敌人命中，获得 1 层炮火');
+    }
+  }
+
+  // 玩家受到敌方攻击命中后的羁绊 / 协战（dealDamage 末尾调用；完全格挡也算受到攻击，闪避 / 未命中不会到这里）。
+  applyMiraiShingoAttackedHooks(target, opts = {}, attacker = null) {
+    if (!target || target !== this.actor || (target.hp || 0) <= 0) return;
+    if (!opts.attack || opts.bond || opts.assistBonus || opts.counter || opts.extraDamage || opts.stillGoExtra) return;
+    if (!attacker || attacker.isPlayer !== false) return;
+    const has = (id) => this.run.hasBond(id);
+    // 风间真理奈·超人的听觉（普通）：每回合首次受到敌方攻击后，获得 1 层锐视。
+    if (has('mirai_marina') && this.oncePerTurn('mirai_marina_attacked')) {
+      this.addStatus(target, 'keen_sight', 1);
+      this.fx.push({ kind: 'bond', name: '超人的听觉', text: '锐视 +1' });
+      this.logMsg('「超人的听觉」：本回合首次受到敌方攻击后，获得 1 层锐视');
+    }
+    // 芹泽和也·并肩的战友（普通）：每回合首次受到攻击后，获得 1 层力量。
+    if (has('sakomizu_serizawa') && this.oncePerTurn('sakomizu_serizawa_attacked')) {
+      this.addStatus(target, 'strength', 1);
+      this.fx.push({ kind: 'bond', name: '并肩的战友', text: '力量 +1' });
+      this.logMsg('「并肩的战友」：本回合首次受到攻击后，获得 1 层力量');
+    }
+    // 凤凰号·凤凰的涂装：每回合首次受到攻击时，获得 3 点护盾。
+    if (this.assistId() === 'phoenix_paint' && this.oncePerTurn('phoenix_paint_attacked')) {
+      const name = this.assist?.name || '凤凰的涂装';
+      this.gainBlock(target, 3);
+      this.fx.push({ kind: 'assist', id: 'phoenix_paint', name, text: '护盾 +3' });
+      this.logMsg(`「${name}」：本回合首次受到攻击，获得 3 点护盾`);
+    }
+    // 超光速喷气威托·超光速移动装置：每回合首次受到攻击时，获得 1 层加速。
+    if (this.assistId() === 'superluminal_device' && this.oncePerTurn('superluminal_device_attacked')) {
+      const name = this.assist?.name || '超光速移动装置';
+      this.addStatus(target, 'haste', 1);
+      this.fx.push({ kind: 'assist', id: 'superluminal_device', name, text: '加速 +1' });
+      this.logMsg(`「${name}」：本回合首次受到攻击，获得 1 层加速`);
+    }
+    // 山口百子·我只想待在凤源君身边（进阶）：每回合首次受到攻击后，获得 3 点护盾。
+    if (has('ohtori_momoko') && this.hasAbility('ohtori_momoko') && this.oncePerTurn('ohtori_momoko_attacked')) {
+      this.gainBlock(target, 3);
+      this.fx.push({ kind: 'bond', name: '我只想待在凤源君身边', text: '护盾 +3' });
+      this.logMsg('「我只想待在凤源君身边」：本回合首次受到攻击后，获得 3 点护盾');
+    }
+  }
+
+  // 竹中最高议长·同龄的故人（普通）：每场战斗首次耐久低于 50% 时，获得 1 层护盾强化。
+  // 由 markPlayerHpLoss 统一调用（攻击 / 直接损失 / 炙蚀都会经过）。
+  checkMiraiShingoLowHp(target) {
+    if (!target || target !== this.actor) return false;
+    if (!(target.maxHp > 0) || target.hp <= 0) return false;
+    if (!(target.hp * 2 < target.maxHp)) return false;
+    if (!this.run.hasBond('sakomizu_takenaka')) return false;
+    if (!this.oncePerBattle('sakomizu_takenaka_low_hp')) return false;
+    this.addStatus(target, 'dexterity', 1);
+    this.fx.push({ kind: 'bond', name: '同龄的故人', text: '护盾强化 +1' });
+    this.logMsg('「同龄的故人」：本场首次耐久低于 50%，获得 1 层护盾强化');
+    return true;
+  }
+
+  // 凤源六组羁绊的低耐久阈值效果（每场战斗每项一次；由 markPlayerHpLoss 统一调用）：
+  // 攻击 / 直接损失 / 炙蚀等都会经过；以当前 actor 为对象，严格低于阈值才算。
+  checkOhtoriLowHp(target) {
+    if (!target || target !== this.actor) return false;
+    if (!(target.maxHp > 0) || target.hp <= 0) return false;
+    const has = (id) => this.run.hasBond(id);
+    const adv = (id) => this.hasAbility(id);
+    let fired = false;
+    // 诸星团·你的生命不是你一个人的（进阶）：每场首次耐久低于 30%，获得 10 点护盾。
+    if (
+      has('ohtori_moroboshi') &&
+      adv('ohtori_moroboshi') &&
+      target.hp * 100 < target.maxHp * 30 &&
+      this.oncePerBattle('ohtori_moroboshi_low30')
+    ) {
+      this.gainBlock(target, 10);
+      this.fx.push({ kind: 'bond', name: '你的生命不是你一个人的', text: '护盾 +10' });
+      this.logMsg('「你的生命不是你一个人的」：本场首次耐久低于 30%，获得 10 点护盾');
+      fired = true;
+    }
+    // 梅田通·反败为胜的水晶球（进阶）：每场首次耐久低于 50%，获得 1 层力量。
+    if (
+      has('ohtori_tooru') &&
+      adv('ohtori_tooru') &&
+      target.hp * 100 < target.maxHp * 50 &&
+      this.oncePerBattle('ohtori_tooru_low50')
+    ) {
+      this.addStatus(target, 'strength', 1);
+      this.fx.push({ kind: 'bond', name: '反败为胜的水晶球', text: '力量 +1' });
+      this.logMsg('「反败为胜的水晶球」：本场首次耐久低于 50%，获得 1 层力量');
+      fired = true;
+    }
+    // 梅田香·真正的妈妈不会不疼爱哥哥（进阶）：每场首次耐久低于 50%，获得 5 点护盾。
+    if (
+      has('ohtori_kaoru') &&
+      adv('ohtori_kaoru') &&
+      target.hp * 100 < target.maxHp * 50 &&
+      this.oncePerBattle('ohtori_kaoru_low50')
+    ) {
+      this.gainBlock(target, 5);
+      this.fx.push({ kind: 'bond', name: '真正的妈妈不会不疼爱哥哥', text: '护盾 +5' });
+      this.logMsg('「真正的妈妈不会不疼爱哥哥」：本场首次耐久低于 50%，获得 5 点护盾');
+      fired = true;
+    }
+    return fired;
+  }
+
+  // 橘小百合·不要放弃（进阶）：每场战斗首次耐久低于 50% 时，当前 actor 获得 3 层力量与 3 层能源。
+  // 由 markPlayerHpLoss 统一调用；攻击 / 直接损失 / 炙蚀等损失都经过；变身后 target 为 tiga 同样判定。
+  checkXioSayuriLowHp(target) {
+    if (!target || target !== this.actor) return false;
+    if (!(target.maxHp > 0) || target.hp <= 0) return false;
+    if (!this.run.hasBond('xio_sayuri') || !this.hasAbility('xio_sayuri')) return false;
+    if (!(target.hp * 100 < target.maxHp * 50)) return false;
+    if (!this.oncePerBattle('xio_sayuri_low50')) return false;
+    this.addStatus(target, 'strength', 3);
+    this.addStatus(target, 'energy', 3);
+    this.fx.push({ kind: 'bond', name: '不要放弃', text: '力量 +3 · 能源 +3' });
+    this.logMsg('「不要放弃」：本场首次耐久低于 50%，获得 3 层力量和 3 层能源');
+    return true;
+  }
+
   // ---------- 结算 ----------
 
   checkEnd() {
-    if (this.phase === 'won' || this.phase === 'lost') return true;
+    if (this.phase === 'won' || this.phase === 'lost') {
+      this.meteorPending = false;
+      if (this.meteorActive) this.endMeteorWindow({ battleOver: true });
+      return true;
+    }
     if (this.enemies.every((e) => !e.alive)) {
       this.phase = 'won';
+      this.meteorPending = false;
+      if (this.meteorActive) this.endMeteorWindow({ battleOver: true });
       this.clearSilverEagleMark();
       this.logMsg('敌人被击倒了');
       this.fx.push({ kind: 'victory' });
@@ -7833,6 +8809,9 @@ export class Battle {
 
   finish() {
     if (this.finishSettled) return this.phase;
+    // 战斗结束（胜 / 负 / 撤退均由调用方 finish）：清掉仍生效的流星技术窗口与待机标记。
+    this.endMeteorWindow({ battleOver: true });
+    this.meteorPending = false;
     this.clearSilverEagleMark();
     this.run.vehicleHp = Math.max(0, this.v.hp);
     // 夜袭队机体：奥特曼耐久跨战斗继承（只有第三 / 四幕最终 boss 战会在变身前回满）。

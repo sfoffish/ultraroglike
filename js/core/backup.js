@@ -286,7 +286,7 @@ export function serializeBackup(source = {}) {
 
 export function validateBackup(raw, { db } = {}) {
   if (!isPlain(raw)) return fail('备份内容必须是一个 JSON 对象。');
-  if (raw.format !== BACKUP_FORMAT) return fail('这不是《光之羁绊》的存档备份（format 不匹配）。');
+  if (raw.format !== BACKUP_FORMAT) return fail('这不是《光之羁绊：同行》的存档备份（format 不匹配）。');
   if (!Number.isSafeInteger(raw.version) || raw.version < 1) return fail('备份缺少有效的版本号。');
   if (raw.version > BACKUP_VERSION) {
     return fail(`备份版本 v${raw.version} 比当前游戏支持的 v${BACKUP_VERSION} 更新，请先更新游戏。`);

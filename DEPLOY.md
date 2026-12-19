@@ -81,7 +81,7 @@ node tools\check-deploy.mjs https://game.你的域名
 ## 备选：itch.io（像"游戏"一样分享，可 Unlisted）
 
 1. 注册 itch.io → **Upload new project**（右上角头像菜单或 <https://itch.io/game/new>）。
-2. Title：`光之羁绊`；Project URL 自己起（`xxx.itch.io/ultra-bond`）。
+2. Title：`光之羁绊：同行`；Project URL 自己起（`xxx.itch.io/ultra-bond`）。
 3. **Kind of project** 选 `HTML`；上传 `ultraroglike-web-<版本>.zip`，勾选 **"This file will be played in the browser"**。
 4. Embed 尺寸建议 **1280×720**（想更接近设计观感用 **1440×900**，因为界面在宽度 ≥1350 且非触屏时会自动放大到 150%）；勾选 Fullscreen button、Mobile friendly。
 5. **Visibility 选 `Unlisted`**——链接谁拿到都能玩，但不出现在 itch 的浏览/搜索里。

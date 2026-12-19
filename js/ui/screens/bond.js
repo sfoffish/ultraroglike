@@ -68,7 +68,7 @@ export function bondScreen(app) {
             'button',
             {
               class: `bond-card${on ? ' picked' : ''}`,
-              style: on ? { borderColor: 'rgba(201,162,39,.85)', boxShadow: '0 0 0 1px rgba(201,162,39,.35) inset' } : null,
+              'aria-pressed': on ? 'true' : 'false',
               onclick: () => (multi ? app.toggleBond(b.id) : startNow(b.id)),
             },
             h('div', { class: 'bond-glyph' }, b.glyph),
