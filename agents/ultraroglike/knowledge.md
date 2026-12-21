@@ -91,6 +91,7 @@
 | freeze | 冻结 | 玩家基础能量 -1（最低 1）；敌人行动次数 -1（最低 1）；受到伤害 +25%；重复叠加只延长持续时间 |
 | stun | 眩晕 | 玩家只回 1 能量；敌人只行动 1 次 |
 | ammo | 弹药充足 | 本回合行动次数 +1（多 1 点能量），对机体与奥特曼均生效，持续 1 回合 |
+| burst | 爆发 | 造成的伤害翻倍；持续期间能量上限 -1（多层只减 1）；每回合结束 -1 层（层数＝持续回合） |
 | crit_up | 蓄力 | 暴击率 +X%，每回合降低 10 点（不足 10 清空） |
 | imbalance | 失衡 | 速度 -1；每回合结束减少 1 层（层数＝持续回合） |
 
@@ -538,3 +539,9 @@ python serve.py 8000
 - 希波利特星人 `hipporit`：新增 `capsule` 希波利特胶囊（name「希波利特胶囊」、intent `attack_debuff`、damage 10、status `petrify`、amount 1、weight 25、无 chance＝必中）；原 `tentacle` 触手 → id `flame`、name「火焰放射」，保留 damage 12、times 2、weight 40，并加 `statuses:[{"status":"poison","amount":2,"target":"opponent"}]`。
 - 多拉格里 `doragori.desc` 精确改为「宇宙射线与飞蛾结合生成的超兽，被打穿了胸膛也不会死。」。
 - engine（QA 验证）：`enemyAct` 的 `statuses` 条目支持逐条 `target:"opponent"` / `"self"`；不写 target 沿用 move 级 target；`m.chance` 只对实际施加给对手的条目掷骰。火焰攻击的自身火力 / 能源增益仍留在敌机，炙蚀 2 层施加给玩家。新增 `actionSkipped`：玩家被石化 / 麻痹后真正无法出牌（含 0 费牌，`canPlay` 拒绝；下回合重置），结束回合不被锁。
+
+## 16. 2026-12-21 爆发持续期间能量上限 -1（BURST-ENERGY-CAP-01）
+
+- 需求：爆发追加「持续时能量上限 -1」。实现为玩家侧战斗单位（机体 `v` / 奥特曼 `tiga`）的 `energyMax` 派生属性：基础上限改存 `energyMaxBase`，读取 `energyMax` 时若 `statuses.burst > 0` 就实时 -1（`Math.max(0, base - 1)`，多层只减一次），状态衰减或被清除后自动恢复。`refreshTigaEnergyMax()` 等写到 `energyMax` 的既有逻辑照常更新基础上限（形态 `energyBonus` 仍先加后减）。
+- 影响路径：两处回合开始回能（`beginPlayerTurn` 的机体 / 奥特曼分支）、眩晕 `Math.min(1, energyMax)` 与 UI 的 `energyMax` 显示都直接读该派生属性；战斗状态不入存档（`Run` 中无 `energyMax`），无需迁移。当回合流程已获得的能量不回溯扣除（与「弹药充足」可超过上限、切换形态降低上限不回扣的既有口径一致）；新获得爆发后，下一次回合开始按降低后的上限回能。
+- 文案：`config.statuses.burst.desc`、README「最终战」规则与上方状态表同步；`tests/engine.test.mjs` 新增整组回归（机体 / 奥特曼、回合开始回能、多层只 -1、衰减 / 直接清除恢复、斯特利姆形态 +1 后仍正确 -1），并更新「带来笑容的花」中依赖旧上限的断言。验证：`node tests/engine.test.mjs` = **462/462**（`node --test tests/engine.test.mjs` 在本机沙箱因 `spawn EPERM` 无法起子进程，改用同一 Node 直接执行）。

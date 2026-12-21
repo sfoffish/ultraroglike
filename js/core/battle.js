@@ -29,6 +29,18 @@ const INTENT_LABEL = {
   heal: '回复',
 };
 
+// 玩家侧战斗单位（机体 v / 奥特曼 tiga）共用的能量上限派生属性：
+// 基础上限放在 energyMaxBase（形态加成等既有逻辑仍通过给 energyMax 赋值更新基础值），
+// 爆发持续期间（statuses.burst > 0）实时 -1，多层只减一次；爆发结束 / 被清除后自动恢复。
+const PLAYER_ACTOR_ENERGY_MAX = {
+  get energyMax() {
+    return Math.max(0, (this.energyMaxBase || 0) - ((this.statuses?.burst || 0) > 0 ? 1 : 0));
+  },
+  set energyMax(value) {
+    this.energyMaxBase = value;
+  },
+};
+
 // 反向状态：力量/能源/炮火 各自对应的削弱层数（虚弱/空能/弹尽），伤害计算时直接相减。
 const REVERSE_STATUS = {
   strength: 'weakness',
@@ -548,10 +560,11 @@ export class Battle {
       maxHp: run.vehicleMaxHp,
       block: 0,
       energy: 0,
-      energyMax: this.mech.energy + ((run.bondAbilities || []).includes('furuhashi_k') ? 1 : 0),
+      energyMaxBase: this.mech.energy + ((run.bondAbilities || []).includes('furuhashi_k') ? 1 : 0),
       statuses: {},
       alive: true,
     };
+    Object.setPrototypeOf(this.v, PLAYER_ACTOR_ENERGY_MAX);
     this.tiga = null;
     this.switchCount = 0; // 本回合已切换形态次数（戴拿的切换费用随次数递增）
     this.formBranch = null; // 戴拿本场已进入的形态分支：strong / miracle
@@ -7426,13 +7439,14 @@ export class Battle {
       maxHp,
       block: 0,
       energy: 0,
-      energyMax: this.ultraCfg.energy,
+      energyMaxBase: this.ultraCfg.energy,
       statuses: {},
       turnsLeft: this.run.tigaTurns,
       form: this.ultraCfg.startForm || 'multi',
       speed: 3 + (this.passives.twoTenThousandYears ? 1 : 0),
       alive: true,
     };
+    Object.setPrototypeOf(this.tiga, PLAYER_ACTOR_ENERGY_MAX);
     // 设定：机体上的状态整体继承给光之巨人——buff 与 debuff 都跟着走（力量/能源/炮火、虚弱/凝滞、炙蚀……）
     // 例外：硬控（眩晕 / 冻结 / 石化 / 麻痹）不继承，变身即解除。
     const carried = { ...(this.v?.statuses || {}) };

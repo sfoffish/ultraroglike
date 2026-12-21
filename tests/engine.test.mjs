@@ -6761,7 +6761,8 @@ test('真中剑悟·带来笑容的花：同时有增益与减益时解除一种
   both.v.statuses = { strength: 1, weak: 1 };
   both.v.energy = 0;
   both.beginPlayerTurn();
-  assert.equal(both.v.energy, both.v.energyMax + 1, '解减益前仍按当前不良状态结算能量');
+  assert.equal(both.v.energy, 4, '解减益前仍按当前不良状态结算能量（爆发的新上限不回溯扣已获得的能量）');
+  assert.equal(both.v.energyMax, 2, '新获得的爆发让能量上限 -1');
   assert.equal(both.v.statuses.weak, undefined);
   assert.equal(both.v.statuses.burst, 1);
 });
@@ -13674,4 +13675,63 @@ test('希波利特胶囊：真实 hipporit.capsule 命中给玩家石化1（无 
   b.beginPlayerTurn();
   assert.equal(b.actionSkipped, false, '下回合控制标记解除');
   assert.ok(b.v.energy > 0, '下回合能量恢复');
+});
+
+test('爆发：持续期间能量上限 -1，回能同步减少，结束后恢复（机体 / 奥特曼 / 形态加成）', () => {
+  // 机体：基础 3 能量；爆发期间上限 2，回合开始按 2 回能；爆发结束恢复 3。
+  const { b } = newBattle(1401);
+  assert.equal(b.v.energyMax, 3);
+  b.v.energy = 0;
+  b.addStatus(b.v, 'burst', 1);
+  assert.equal(b.v.energyMax, 2, '机体爆发期间能量上限 -1');
+  b.beginPlayerTurn();
+  assert.equal(b.v.energy, 2, '回合开始按降低后的上限回能');
+  assert.equal(b.v.statuses.burst, 1, '爆发在回合开始仍生效');
+  b.v.energy = 0;
+  b.decayStatuses(b.v);
+  assert.equal(b.v.statuses.burst, undefined);
+  assert.equal(b.v.energyMax, 3, '爆发结束后立即恢复上限');
+  b.beginPlayerTurn();
+  assert.equal(b.v.energy, 3, '下一回合按原上限回能');
+
+  // 多层爆发只表示持续回合，不叠乘能量上限惩罚。
+  const multi = newBattle(1402).b;
+  multi.addStatus(multi.v, 'burst', 2);
+  assert.equal(multi.v.statuses.burst, 2);
+  assert.equal(multi.v.energyMax, 2, '多层爆发仍只 -1');
+  multi.decayStatuses(multi.v);
+  assert.equal(multi.v.energyMax, 2, '仍有一层爆发时保持 -1');
+  multi.decayStatuses(multi.v);
+  assert.equal(multi.v.energyMax, 3, '最后一层结束后恢复');
+
+  // 直接清除爆发（净化 / 状态被删）也立刻恢复，派生值不依赖衰减时机。
+  const cleansed = newBattle(1403).b;
+  cleansed.addStatus(cleansed.v, 'burst', 1);
+  assert.equal(cleansed.v.energyMax, 2);
+  delete cleansed.v.statuses.burst;
+  assert.equal(cleansed.v.energyMax, 3);
+
+  // 奥特曼阶段：变身（继承爆发）与普通回能一致。
+  const t = newBattle(1404);
+  t.b.transform();
+  assert.equal(t.b.tiga.energyMax, 3);
+  t.b.addStatus(t.b.tiga, 'burst', 1);
+  assert.equal(t.b.tiga.energyMax, 2, '奥特曼阶段爆发期间同样 -1');
+  t.b.tiga.energy = 0;
+  t.b.beginPlayerTurn();
+  assert.equal(t.b.tiga.energy, 2, '奥特曼回合开始也按降低后的上限回能');
+  t.b.tiga.energy = 0;
+  t.b.decayStatuses(t.b.tiga);
+  t.b.beginPlayerTurn();
+  assert.equal(t.b.tiga.energyMax, 3);
+  assert.equal(t.b.tiga.energy, 3, '奥特曼阶段爆发结束后恢复原上限');
+
+  // 形态能量上限加成仍然生效，只在此基础上 -1（斯特利姆 3 + 1 = 4）。
+  const g = newBattle(1405, { protagonist: 'ginga_sho', passives: ['toward_our_dream'] }).b;
+  g.transform();
+  assert.equal(g.tiga.energyMax, 4);
+  g.addStatus(g.tiga, 'burst', 1);
+  assert.equal(g.tiga.energyMax, 3, '形态加成 +1 后仍按爆发 -1');
+  g.addStatus(g.tiga, 'burst', 1);
+  assert.equal(g.tiga.energyMax, 3, '叠加持续回合不重复扣上限');
 });
