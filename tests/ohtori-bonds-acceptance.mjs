@@ -117,29 +117,29 @@ test('A1 六条记录与用户原文逐字一致（仅规整空格）：名称/�
       name: '梅田通·保护妹妹的男子汉',
       desc: '战斗开始时，获得3点护盾。',
       abilityName: '反败为胜的水晶球',
-      abilityDesc: '每场战斗首次耐久低于50%时，获得1层力量。',
+      abilityDesc: '每场战斗首次耐久低于50%时，获得3层力量。',
     },
     ohtori_kaoru: {
       name: '梅田香·娇惯不是真的同情',
       desc: '每场战斗首次受到不良状态影响后，获得1层力量。',
       abilityName: '真正的妈妈不会不疼爱哥哥',
-      abilityDesc: '每场战斗首次耐久低于50%时，获得5点护盾。',
+      abilityDesc: '自身耐久低于50%时，每回合开始时获得3点护盾。',
     },
     ohtori_takeshi: {
       name: '野村猛·俱乐部的同好',
       desc: '每回合首次使用攻击卡命中敌人后，获得1层锐视。',
       abilityName: '这已经不是正常的练习了',
-      abilityDesc: '每场战斗首次使用特殊卡命中敌人时，额外造成5点羁绊伤害。',
+      abilityDesc: '每场战斗首次使用特殊卡命中敌人时，额外造成5点羁绊伤害，并获得2层炮火。',
     },
     ohtori_astra: {
       name: '阿斯特拉·幸免于难的弟弟',
       desc: '战斗开始时，获得1层护盾强化。',
       abilityName: '昭和最强外援',
-      abilityDesc: '进入奥特曼阶段后，首次使用攻击卡命中敌人时，追加8点羁绊伤害。每场战斗仅触发一次。',
+      abilityDesc: '进入奥特曼阶段后，每回合首次使用攻击卡命中敌人时，追加8点羁绊伤害。',
     },
   };
   const list = raw.bonds.bonds;
-  assert.equal(list.length, 102, '羁绊总数 99→102（本轮追加 XIO 三条）');
+  assert.equal(list.length, 108, '羁绊总数 102→108（追加春野武藏六条）');
   assert.deepEqual(list.slice(93, 99).map((b) => b.id), BONDS, '凤源六条仍在追加前的尾部位置（索引93-98）及顺序');
   for (const [id, exp] of Object.entries(expected)) {
     const b = db.bonds.get(id);
@@ -253,7 +253,7 @@ test('C1 诸星团② <30%：30%临界不给，29%才给10盾；第二次不再�
   }
 });
 
-test('C2 梅田通② <50%：50%临界不给力量，49%才给1层；同场不重复；变身后当前actor也触发', () => {
+test('C2 梅田通② <50%：50%临界不给力量，49%才给3层；同场不重复；变身后当前actor也触发', () => {
   {
     const { b } = newFight({ bonds: ['ohtori_tooru'], advanced: ['ohtori_tooru'], seed: 9322 });
     const e = shape(b.enemies[0]);
@@ -265,10 +265,10 @@ test('C2 梅田通② <50%：50%临界不给力量，49%才给1层；同场不�
     assert.equal(b.oncePerBattleKeys.has('ohtori_tooru_low50'), false, '临界不消耗资格');
     b.dealDamage(v, 1, { attack: true, attacker: e, type: 'physical' });
     assert.equal(v.hp, 49);
-    assert.equal(v.statuses.strength, 1, '低于50%给1层力量');
+    assert.equal(v.statuses.strength, 3, '低于50%给3层力量');
     assert.equal(bondFxCount(b, '反败为胜的水晶球'), 1);
     b.dealDamage(v, 1, { attack: true, attacker: e, type: 'physical' });
-    assert.equal(v.statuses.strength, 1, '同场后续损失不再加');
+    assert.equal(v.statuses.strength, 3, '同场后续损失不再加');
     assert.equal(bondFxCount(b, '反败为胜的水晶球'), 1);
   }
   {
@@ -281,11 +281,11 @@ test('C2 梅田通② <50%：50%临界不给力量，49%才给1层；同场不�
     assert.equal(t.statuses.strength, undefined);
     b.dealDamage(t, 1, { attack: true, attacker: b.enemies[0], type: 'physical' });
     assert.equal(t.hp, 49);
-    assert.equal(t.statuses.strength, 1, '变身后当前actor低于50%也触发力量');
+    assert.equal(t.statuses.strength, 3, '变身后当前actor低于50%也触发3力量');
   }
 });
 
-test('C3 梅田香② <50%：50%临界不给，49%才给5盾；同场不重复；变身后当前actor也触发', () => {
+test('C3 梅田香② <50%：50%临界不给，49%回合开始给3盾；每回合可重复；变身后当前actor也生效', () => {
   {
     const { b } = newFight({ bonds: ['ohtori_kaoru'], advanced: ['ohtori_kaoru'], seed: 9324 });
     const e = shape(b.enemies[0]);
@@ -294,15 +294,18 @@ test('C3 梅田香② <50%：50%临界不给，49%才给5盾；同场不重复�
     b.dealDamage(v, 1, { attack: true, attacker: e, type: 'physical' });
     assert.equal(v.hp, 50);
     assert.equal(v.block, 0, '恰好50%不触发护盾');
-    assert.equal(b.oncePerBattleKeys.has('ohtori_kaoru_low50'), false, '临界不消耗资格');
+    b.beginPlayerTurn();
+    assert.equal(v.block, 0, '50%回合开始不给盾');
     b.dealDamage(v, 1, { attack: true, attacker: e, type: 'physical' });
     assert.equal(v.hp, 49);
-    assert.equal(v.block, 5, '低于50%给5盾');
+    assert.equal(v.block, 0, '低于50%不在受击瞬间给盾');
+    b.beginPlayerTurn();
+    assert.equal(v.block, 3, '低于50%回合开始给3盾');
     assert.equal(bondFxCount(b, '真正的妈妈不会不疼爱哥哥'), 1);
     v.block = 0;
-    b.dealDamage(v, 1, { attack: true, attacker: e, type: 'physical' });
-    assert.equal(v.block, 0, '同场第二次不再给盾');
-    assert.equal(bondFxCount(b, '真正的妈妈不会不疼爱哥哥'), 1);
+    b.beginPlayerTurn();
+    assert.equal(v.block, 3, '仍是低于50%，下一回合继续给3盾');
+    assert.equal(bondFxCount(b, '真正的妈妈不会不疼爱哥哥'), 2);
   }
   {
     const { b } = newFight({ bonds: ['ohtori_kaoru'], advanced: ['ohtori_kaoru'], seed: 9325 });
@@ -314,11 +317,13 @@ test('C3 梅田香② <50%：50%临界不给，49%才给5盾；同场不重复�
     assert.equal(t.block, 0);
     b.dealDamage(t, 1, { attack: true, attacker: b.enemies[0], type: 'physical' });
     assert.equal(t.hp, 49);
-    assert.equal(t.block, 5, '变身后当前actor低于50%也触发5盾');
+    assert.equal(t.block, 0, '变身后受击瞬间不获得盾');
+    b.beginPlayerTurn();
+    assert.equal(t.block, 3, '变身后当前actor低于50%：回合开始获得3盾');
   }
 });
 
-test('C4 同一击从100%到20%：诸星团②10盾、梅田通②1力量、梅田香②5盾三者分别触发一次', () => {
+test('C4 同一击从100%到20%：诸星团②10盾、梅田通②3力量；梅田香②改为下回合开始给盾', () => {
   const { b } = newFight({
     bonds: ['ohtori_moroboshi', 'ohtori_tooru', 'ohtori_kaoru'],
     advanced: ['ohtori_moroboshi', 'ohtori_tooru', 'ohtori_kaoru'],
@@ -329,31 +334,36 @@ test('C4 同一击从100%到20%：诸星团②10盾、梅田通②1力量、梅�
   Object.assign(v, { maxHp: 100, hp: 100, block: 0, statuses: {} }); // 清掉梅田通①的开局3盾以便精确看跨阈值收益
   b.dealDamage(v, 80, { attack: true, attacker: e, type: 'physical' });
   assert.equal(v.hp, 20);
-  assert.equal(v.statuses.strength, 1, '梅田通② +1力量');
-  assert.equal(v.block, 15, '诸星团②10盾 + 梅田香②5盾，同一击都触发');
+  assert.equal(v.statuses.strength, 3, '梅田通② +3力量');
+  assert.equal(v.block, 10, '诸星团②10盾；梅田香②不在受击瞬间给盾');
   assert.equal(bondFxCount(b, '你的生命不是你一个人的'), 1);
   assert.equal(bondFxCount(b, '反败为胜的水晶球'), 1);
+  assert.equal(bondFxCount(b, '真正的妈妈不会不疼爱哥哥'), 0);
+  b.beginPlayerTurn();
+  assert.equal(v.block, 3, '回合开始：梅田香②补3盾');
   assert.equal(bondFxCount(b, '真正的妈妈不会不疼爱哥哥'), 1);
 });
 
-test('C5 每场一次在新 Battle 重置（同一Run）：低耐久羁绊可在下一场首次再次触发', () => {
+test('C5 新 Battle 重置一次性的低耐久羁绊（同一Run）；梅田香改为回合开始给盾', () => {
   const { run, b } = newFight({
     bonds: ['ohtori_moroboshi', 'ohtori_tooru', 'ohtori_kaoru'],
     advanced: ['ohtori_moroboshi', 'ohtori_tooru', 'ohtori_kaoru'], seed: 9327,
   });
   const e = shape(b.enemies[0]);
   Object.assign(b.v, { maxHp: 100, hp: 31, block: 0, statuses: {} });
-  b.dealDamage(b.v, 2, { attack: true, attacker: e, type: 'physical' }); // →29，三个门槛一次跨过
-  assert.equal(b.v.block, 15);
-  assert.equal(b.v.statuses.strength, 1);
+  b.dealDamage(b.v, 2, { attack: true, attacker: e, type: 'physical' }); // →29，同时低于 50% 与 30%
+  assert.equal(b.v.block, 10, '诸星团②10盾；梅田香改为回合开始给盾');
+  assert.equal(b.v.statuses.strength, 3);
   const b2 = new Battle({ run, encounter: db.encounters.find((x) => x.id === 'e1_gorzan'), db, rng: new Rng(9328) });
   b2.start();
   b2.critChanceOf = () => 0; b2.enemyCritChance = () => 0; b2.hitChance = () => 1;
   const e2 = shape(b2.enemies[0]);
   Object.assign(b2.v, { maxHp: 100, hp: 51, block: 0, statuses: {} });
   b2.dealDamage(b2.v, 2, { attack: true, attacker: e2, type: 'physical' }); // →49，再次跨过50
-  assert.equal(b2.v.block, 5, '新Battle再次给梅田香②盾');
-  assert.equal(b2.v.statuses.strength, 1, '新Battle再次给梅田通②力量');
+  assert.equal(b2.v.block, 0, '新Battle受击瞬间不触发梅田香②');
+  assert.equal(b2.v.statuses.strength, 3, '新Battle再次给梅田通②力量');
+  b2.beginPlayerTurn();
+  assert.equal(b2.v.block, 3, '新Battle下一回合开始给梅田香②盾');
 });
 
 // =====================================================================
@@ -487,7 +497,7 @@ test('D4 梅田香①每场首次实际受到不良状态后+1力量：抵消/�
 // D5-D6. 两条命中附加伤害
 // =====================================================================
 
-test('D5 野村猛②特殊卡首次命中+5：真实本机多段特殊只一次、额外伤害为羁绊不递归、后续不重复', () => {
+test('D5 野村猛②特殊卡首次命中+5并+2炮火：真实本机多段特殊只一次、额外伤害为羁绊不递归、后续不重复', () => {
   const { b } = newFight({ mechId: 'mac_f106', bonds: ['ohtori_takeshi'], advanced: ['ohtori_takeshi'], seed: 9340 });
   assert.equal(b.assistId(), 'mac_sortie');
   const e = shape(b.enemies[0]);
@@ -498,7 +508,8 @@ test('D5 野村猛②特殊卡首次命中+5：真实本机多段特殊只一次
   b.piles.hand = [realCard('missile_cluster'), realCard('missile_cluster'), realCard('laser')];
   let hp = e.hp;
   playFromHand(b, 'missile_cluster', e.uid);
-  assert.equal(hp - e.hp, 25 + 5, '真实导弹集群打击5×5=25，首次special命中额外+5');
+  assert.equal(hp - e.hp, 38, '首段5+额外5，获得2炮火后余下4段各7');
+  assert.equal(b.v.statuses.firepower, 2, '首次特殊卡命中获得2层炮火');
   assert.equal(extraCalls.length, 1, '多段只追加一次');
   assert.equal(extraCalls[0].amount, 5);
   assert.equal(extraCalls[0].opts.bond, true, '是羁绊伤害');
@@ -507,7 +518,7 @@ test('D5 野村猛②特殊卡首次命中+5：真实本机多段特殊只一次
   assert.deepEqual(extraCalls[0].opts.sources, [source]);
   hp = e.hp;
   playFromHand(b, 'missile_cluster', e.uid);
-  assert.equal(hp - e.hp, 25, '第二张特殊卡同场不再+5');
+  assert.equal(hp - e.hp, 35, '第二张特殊卡不再+5，5段吃2层炮火');
   assert.equal(extraCalls.length, 1, '未再调用追加伤害');
   hp = e.hp;
   playFromHand(b, 'laser', e.uid);
@@ -527,7 +538,7 @@ test('D6 野村猛②不误触/不耗机会：非特殊攻击先打不消耗；�
     assert.equal(b.oncePerBattleKeys.has('ohtori_takeshi_special_hit'), false);
     hp = e.hp;
     playFromHand(b, 'missile_cluster', e.uid);
-    assert.equal(hp - e.hp, 30, '随后首次特殊卡命中仍可+5');
+    assert.equal(hp - e.hp, 38, '随后首次特殊卡命中仍可+5并+2炮火，余下4段各+2');
   }
   {
     const { b } = newFight({ mechId: 'mac_1', bonds: ['ohtori_takeshi'], advanced: ['ohtori_takeshi'], seed: 9342 });
@@ -555,11 +566,11 @@ test('D6 野村猛②不误触/不耗机会：非特殊攻击先打不消耗；�
     assert.equal(b.oncePerBattleKeys.has('ohtori_takeshi_special_hit'), false, 'miss不消耗首次命中');
     b.hitChance = () => 1;
     playFromHand(b, 'missile_cluster', e.uid);
-    assert.equal(e.hp, 1000 - 30, '之后首次special命中触发25+5');
+    assert.equal(e.hp, 1000 - 38, '之后首次special命中触发5+5并获得2炮火，余下4段各+2');
   }
 });
 
-test('D7 阿斯特拉②仅奥特曼阶段/仅攻击卡/每场一次：机体阶段命中不耗机会，Tiga先非攻击卡不耗，首次攻击+8不递归', () => {
+test('D7 阿斯特拉②仅奥特曼阶段/仅攻击卡/每回合一次：机体阶段命中不耗机会，Tiga先非攻击卡不耗，每回合首次攻击+8不递归', () => {
   const { b } = newFight({ bonds: ['ohtori_astra'], advanced: ['ohtori_astra'], seed: 9350 });
   const e = shape(b.enemies[0]);
   b.v.energy = 20;
@@ -571,7 +582,7 @@ test('D7 阿斯特拉②仅奥特曼阶段/仅攻击卡/每场一次：机体阶
   playFromHand(b, 'laser', e.uid);
   assert.equal(hp - e.hp, 7, '机体阶段攻击命中不追加8');
   assert.equal(extraCalls.length, 0);
-  assert.equal(b.oncePerBattleKeys.has('ohtori_astra_tiga_hit'), false, '机体阶段命中不消耗每场一次机会');
+  assert.equal(b.oncePerTurnKeys.has('ohtori_astra_tiga_hit'), false, '机体阶段命中不消耗本回合机会');
 
   b.transform();
   const t = b.tiga;
@@ -579,7 +590,7 @@ test('D7 阿斯特拉②仅奥特曼阶段/仅攻击卡/每场一次：机体阶
   t.statuses = {};
   b.piles.hand = [realCard('evade', { mode: 'tiga' })];
   playFromHand(b, 'evade');
-  assert.equal(b.oncePerBattleKeys.has('ohtori_astra_tiga_hit'), false, 'Tiga阶段非攻击卡不触发也不消耗');
+  assert.equal(b.oncePerTurnKeys.has('ohtori_astra_tiga_hit'), false, 'Tiga阶段非攻击卡不触发也不消耗');
   assert.equal(extraCalls.length, 0);
 
   t.energy = 99;
@@ -595,8 +606,17 @@ test('D7 阿斯特拉②仅奥特曼阶段/仅攻击卡/每场一次：机体阶
   assert.deepEqual(extraCalls[0].opts.sources, [source]);
   hp = e.hp;
   playFromHand(b, 't_punch', e.uid);
-  assert.equal(hp - e.hp, 12, '同场第二次Tiga攻击卡不再+8');
+  assert.equal(hp - e.hp, 12, '同回合第二次Tiga攻击卡不再+8');
   assert.equal(extraCalls.length, 1);
+
+  b.beginPlayerTurn();
+  b.tiga.energy = 99;
+  b.tiga.statuses = {};
+  b.piles.hand = [realCard('t_punch')];
+  hp = e.hp;
+  playFromHand(b, 't_punch', e.uid);
+  assert.equal(hp - e.hp, 12 + 8, '下一回合首次Tiga攻击卡再次+8');
+  assert.equal(extraCalls.length, 2);
 });
 
 // =====================================================================
@@ -632,7 +652,9 @@ test('G1 未解锁进阶：六条②全部不触发（普通①仍有效但不�
     Object.assign(b.v, { maxHp: 100, hp: 51, block: 0, statuses: {} });
     b.dealDamage(b.v, 2, { attack: true, attacker: shape(b.enemies[0]), type: 'physical' });
     assert.equal(b.v.hp, 49);
-    assert.equal(b.v.block, 0, '梅田香②未解锁不给5盾');
+    assert.equal(b.v.block, 0, '梅田香②未解锁不给盾');
+    b.beginPlayerTurn();
+    assert.equal(b.v.block, 0, '梅田香②未解锁，回合开始也不给3盾');
   }
   {
     const { b } = newFight({ mechId: 'mac_f106', bonds: ['ohtori_takeshi'], seed: 9364 });

@@ -5,6 +5,7 @@ import { openMenuHeroPicker } from './menu-hero.js';
 import { ultraLightSeal } from './ultra-light.js';
 import { openDaily } from './daily.js';
 import { openBackup } from './backup.js';
+import { openRedeem } from './redeem.js';
 
 export function menuScreen(app) {
   const save = app.loadSaveMeta();
@@ -28,6 +29,7 @@ export function menuScreen(app) {
   const daily = meta.daily;
   const tickets = daily ? daily.mech + daily.passive + daily.host : 0;
   actions.appendChild(h('div', { class: 'menu-tools' },
+    h('button', { class: 'btn gold menu-redeem', onclick: () => openRedeem(app) }, '兑换码'),
     h('button', { class: 'btn gold', onclick: () => openDaily(app) }, '每日登录', tickets ? ` · ${tickets}券` : ''),
     h('button', { class: 'btn ghost', onclick: () => openBackup(app) }, '存档管理'),
     h('button', { class: 'btn ghost', onclick: () => app.openCodex() }, '图鉴'),

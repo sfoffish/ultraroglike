@@ -96,10 +96,14 @@ checkEq('事件总数保持基线（无新增事件）', db.eventList.length, ba
 checkEq('主角数量与顺序与基线一致',
   config.protagonists.map((p) => p.id), baseConfig.protagonists.map((p) => p.id));
 
-// ---------- 2. 无 nexus 模板 / ultraList 仍 8 个 ----------
+// ---------- 2. 无 nexus 模板 / ultraList 为 13 个（加入杰克、艾斯、泰罗、雷欧与高斯） ----------
 const ultraKeys = ['tiga', 'dyna', 'gaia', 'ultraman', 'seven', 'ginga', 'x', 'eighty'];
 const baseUltraNames = ultraKeys.map((k) => baseConfig[k]).filter(Boolean).map((u) => u.name);
-checkEq('ultraList 仍为基线 8 个模板（名称/顺序）', ultraList(db).map((u) => u.name), baseUltraNames);
+checkEq(
+  'ultraList 为基线 8 个模板 + 杰克、艾斯、泰罗、雷欧、高斯（名称/顺序）',
+  ultraList(db).map((u) => u.name),
+  [...baseUltraNames.slice(0, 5), '杰克奥特曼', '艾斯奥特曼', '泰罗奥特曼', '雷欧奥特曼', ...baseUltraNames.slice(5), '高斯奥特曼']
+);
 check('config 无 nexus 模板 key', !Object.keys(config).some((k) => /nexus/i.test(k)),
   Object.keys(config).filter((k) => /nexus/i.test(k)).join(','));
 checkEq('既有 8 个奥特曼模板未被改动', ultraKeys.map((k) => config[k]), ultraKeys.map((k) => baseConfig[k]));

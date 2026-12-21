@@ -241,7 +241,7 @@
       "id": "yoshimura",
       "name": "吉村公三·生物字典",
       "glyph": "吉",
-      "role": "TAC 队医",
+      "role": "TAC 队员",
       "desc": "战斗第一回合，造成的伤害 +2。",
       "trigger": "passive",
       "effects": [],
@@ -733,7 +733,7 @@
       "id": "nambara",
       "name": "南原忠男·母亲的关照",
       "glyph": "南",
-      "role": "ZAT 队员 / 九州男儿",
+      "role": "ZAT 队员",
       "desc": "每场战斗第一次受到伤害后，恢复 3 点耐久。",
       "trigger": "passive",
       "effects": [],
@@ -745,7 +745,7 @@
       "id": "izumi",
       "name": "森山泉·燕子号炮火打击",
       "glyph": "泉",
-      "role": "ZAT 王牌飞行员",
+      "role": "ZAT 通讯员",
       "desc": "每回合第一次使用炮火攻击卡时，额外造成 2 点火力伤害。",
       "trigger": "passive",
       "effects": [],
@@ -822,7 +822,7 @@
       "trigger": "passive",
       "effects": [],
       "abilityName": "有你在地球就不会有问题",
-      "abilityDesc": "每个阶段首次耐久降至 50% 以下时，获得 1 层力量与 1 层能源。",
+      "abilityDesc": "每个阶段首次耐久降至 50% 以下时，获得 1 层力量与 1 层能源，并令所有敌人获得 2 层「虚弱」。",
       "protagonist": "yamato_takeshi"
     },
     {
@@ -1359,7 +1359,7 @@
       "effects": [],
       "abilityEffects": [],
       "abilityName": "反败为胜的水晶球",
-      "abilityDesc": "每场战斗首次耐久低于 50% 时，获得 1 层力量。",
+      "abilityDesc": "每场战斗首次耐久低于 50% 时，获得 3 层力量。",
       "protagonist": "ohtori_gen"
     },
     {
@@ -1372,7 +1372,7 @@
       "effects": [],
       "abilityEffects": [],
       "abilityName": "真正的妈妈不会不疼爱哥哥",
-      "abilityDesc": "每场战斗首次耐久低于 50% 时，获得 5 点护盾。",
+      "abilityDesc": "自身耐久低于 50% 时，每回合开始时获得 3 点护盾。",
       "protagonist": "ohtori_gen"
     },
     {
@@ -1385,7 +1385,7 @@
       "effects": [],
       "abilityEffects": [],
       "abilityName": "这已经不是正常的练习了",
-      "abilityDesc": "每场战斗首次使用特殊卡命中敌人时，额外造成 5 点羁绊伤害。",
+      "abilityDesc": "每场战斗首次使用特殊卡命中敌人时，额外造成 5 点羁绊伤害，并获得 2 层炮火。",
       "protagonist": "ohtori_gen"
     },
     {
@@ -1398,7 +1398,7 @@
       "effects": [],
       "abilityEffects": [],
       "abilityName": "昭和最强外援",
-      "abilityDesc": "进入奥特曼阶段后，首次使用攻击卡命中敌人时，追加 8 点羁绊伤害。每场战斗仅触发一次。",
+      "abilityDesc": "进入奥特曼阶段后，每回合首次使用攻击卡命中敌人时，追加 8 点羁绊伤害。",
       "protagonist": "ohtori_gen"
     },
     {
@@ -1439,6 +1439,84 @@
       "abilityName": "装有与大家合照的相框",
       "abilityDesc": "进入奥特曼阶段时，获得 1 层护盾强化和 5 层锐视。",
       "protagonist": "daichi"
+    },
+    {
+      "id": "musashi_hiura",
+      "name": "日浦晴光·托举勇者的天空",
+      "glyph": "晴",
+      "role": "EYES 队长",
+      "desc": "机体阶段每回合开始时，有 30% 概率获得 1 点行动能量。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "不依赖力量，也可以使自己变得更强",
+      "abilityDesc": "回合结束时，若本回合没有使用攻击卡，有 50% 概率获得 2 层护盾强化。",
+      "protagonist": "haruno_musashi"
+    },
+    {
+      "id": "musashi_kazeki",
+      "name": "风吹圭介·冷风吹向春光",
+      "glyph": "介",
+      "role": "EYES 王牌飞行员",
+      "desc": "每回合首次使用攻击卡后，随机获得 2 层力量、能源或炮火。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "这片光，我也想守住",
+      "abilityDesc": "每次成功回避敌方攻击时，有 30% 概率获得 1 回合光明。每回合最多触发一次。",
+      "protagonist": "haruno_musashi"
+    },
+    {
+      "id": "musashi_doihara",
+      "name": "土井原勉·我不是饭桶",
+      "glyph": "勉",
+      "role": "EYES 发明家",
+      "desc": "每回合首次使用卡牌后，有 40% 概率抽 1 张牌。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "只要肯去相信，梦想就会实现",
+      "abilityDesc": "每回合首次使用恰好消耗 3 点能量的卡牌后，有 25% 概率返还 1 点行动能量。",
+      "protagonist": "haruno_musashi"
+    },
+    {
+      "id": "musashi_morimoto",
+      "name": "森本绫乃·Ager MAX的守望",
+      "glyph": "绫",
+      "role": "EYES 通讯员",
+      "desc": "燃油耗尽时，有 40% 概率获得 3 层炮火。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "这只青蛙承载着我的信念",
+      "abilityDesc": "奥特曼阶段每回合开始时，若当前耐久低于 35%，有 30% 概率获得 1 回合爆发。",
+      "protagonist": "haruno_musashi"
+    },
+    {
+      "id": "musashi_fujiwara",
+      "name": "藤原树理·被希望动摇的裁决者",
+      "glyph": "树",
+      "role": "德拉西翁的使者",
+      "desc": "每回合首次成功对敌人施加同战后，对全体敌人各随机施加 2 层虚弱、迟缓、空能、弹尽之一。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "怎么样？很甜哦",
+      "abilityDesc": "每次成功对敌人施加同战后，对目标以外的每名敌人各随机施加 1 层虚弱、迟缓、空能、弹尽之一。",
+      "protagonist": "haruno_musashi"
+    },
+    {
+      "id": "musashi_chaos",
+      "name": "卡欧斯·没有心的混沌",
+      "glyph": "混",
+      "role": "混沌病毒",
+      "desc": "每回合开始时，有 20% 概率随机使一名敌人获得 1 层同战。",
+      "trigger": "passive",
+      "effects": [],
+      "abilityEffects": [],
+      "abilityName": "我不想再战斗了",
+      "abilityDesc": "「满月光波」改为直接击败场上所有耐久低于 40% 的敌人（包含关底Boss，不要求同战）；「克兹缪姆光线」在保留单体光线伤害后，直接击败场上所有耐久低于 40% 的非关底Boss敌人，不再要求同战。",
+      "protagonist": "haruno_musashi"
     }
   ]
 }

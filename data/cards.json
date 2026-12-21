@@ -5096,6 +5096,1122 @@
           "amount": 3
         }
       ]
+    },
+    {
+      "id": "j_specium",
+      "name": "斯派修姆光线",
+      "mode": "tiga",
+      "form": "jack",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "斯",
+      "damageType": "light",
+      "text": "造成 13 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 13
+        }
+      ]
+    },
+    {
+      "id": "j_shinerama_ray",
+      "name": "希奈拉玛光线",
+      "mode": "tiga",
+      "form": "jack",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "拉",
+      "damageType": "light",
+      "text": "造成 30 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "id": "j_psycho",
+      "name": "奥特念力",
+      "mode": "tiga",
+      "form": "jack",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "念",
+      "text": "使一名敌人失衡 2 回合并眩晕 1 回合，抽 1 张牌。",
+      "effects": [
+        {
+          "type": "status_enemy",
+          "status": "imbalance",
+          "amount": 2
+        },
+        {
+          "type": "status_enemy",
+          "status": "stun",
+          "amount": 1
+        },
+        {
+          "type": "draw",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "j_meteor_kick",
+      "name": "流星飞踢",
+      "mode": "tiga",
+      "form": "jack",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "踢",
+      "damageType": "physical",
+      "text": "造成 11 点物理伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 11
+        }
+      ]
+    },
+    {
+      "id": "j_chop",
+      "name": "奥特手刀",
+      "mode": "tiga",
+      "form": "jack",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "刀",
+      "damageType": "physical",
+      "text": "造成 7 点物理伤害，共 2 次。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 7,
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "j_ultra_eye",
+      "name": "奥特之眼",
+      "mode": "tiga",
+      "form": "jack",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "眼",
+      "text": "获得 2 层「锐视」。",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "keen_sight",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "j_bracelet",
+      "name": "奥特手镯",
+      "mode": "tiga",
+      "form": "jack",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "镯",
+      "exhaust": true,
+      "text": "获得 6 层力量、6 层能源、6 层炮火。本场战斗将「火花一闪」「奥特长矛」「奥特盾牌」各 1 张加入牌库。消耗 2 持续回合。消耗。",
+      "effects": [
+        {
+          "type": "status_self",
+          "status": "strength",
+          "amount": 6
+        },
+        {
+          "type": "status_self",
+          "status": "energy",
+          "amount": 6
+        },
+        {
+          "type": "status_self",
+          "status": "firepower",
+          "amount": 6
+        },
+        {
+          "type": "add_cards_to_tiga_deck",
+          "cards": [
+            "j_spark_flash",
+            "j_spear",
+            "j_shield"
+          ]
+        },
+        {
+          "type": "lose_turn",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "id": "j_spark_flash",
+      "name": "火花一闪",
+      "mode": "tiga",
+      "form": "jack",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "闪",
+      "damageType": "light",
+      "text": "造成 13 点光线伤害，抽 1 张牌。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 13
+        },
+        {
+          "type": "draw",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "j_spear",
+      "name": "奥特长矛",
+      "mode": "tiga",
+      "form": "jack",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "矛",
+      "damageType": "physical",
+      "text": "造成 17 点物理伤害，给予 1 层装甲破损。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 17
+        },
+        {
+          "type": "status_enemy",
+          "status": "vulnerable",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "j_shield",
+      "name": "奥特盾牌",
+      "mode": "tiga",
+      "form": "jack",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "盾",
+      "text": "获得 17 点护盾。",
+      "effects": [
+        {
+          "type": "block",
+          "amount": 17
+        }
+      ]
+    },
+    {
+      "id": "ace_chop",
+      "name": "奥特手刀",
+      "mode": "tiga",
+      "form": "ace",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "刀",
+      "damageType": "physical",
+      "text": "造成 12 点物理伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 12
+        }
+      ]
+    },
+    {
+      "id": "ace_spin_kick",
+      "name": "旋转飞踢",
+      "mode": "tiga",
+      "form": "ace",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "旋",
+      "damageType": "physical",
+      "text": "造成 9 点物理伤害，共 2 次，并使目标失衡 1 回合。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 9,
+          "times": 2
+        },
+        {
+          "type": "status_enemy",
+          "status": "imbalance",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ace_blade",
+      "name": "艾斯之刃",
+      "mode": "tiga",
+      "form": "ace",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 3,
+      "glyph": "刃",
+      "damageType": "physical",
+      "text": "造成 26 点物理伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 26
+        }
+      ]
+    },
+    {
+      "id": "ace_vertical_guillotine",
+      "name": "垂直断头刀",
+      "mode": "tiga",
+      "form": "ace",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "垂",
+      "damageType": "firepower",
+      "text": "造成 10 点火力伤害，给予 1 层装甲破损。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 10
+        },
+        {
+          "type": "status_enemy",
+          "status": "vulnerable",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ace_horizontal_guillotine",
+      "name": "水平断头刀",
+      "mode": "tiga",
+      "form": "ace",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "水",
+      "damageType": "firepower",
+      "text": "对所有敌人造成 12 点火力伤害。",
+      "effects": [
+        {
+          "type": "damage_all",
+          "amount": 12
+        }
+      ]
+    },
+    {
+      "id": "ace_ultra_guillotine",
+      "name": "奥特断头刀",
+      "mode": "tiga",
+      "form": "ace",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 3,
+      "glyph": "断",
+      "damageType": "firepower",
+      "text": "造成 28 点火力伤害；目标处于装甲破损时，追击「究极断头刀」。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 28
+        }
+      ],
+      "followup": {
+        "card": "ace_supreme_guillotine",
+        "require": {
+          "form": "ace",
+          "enemyStatus": "vulnerable"
+        }
+      }
+    },
+    {
+      "id": "ace_punch_laser",
+      "name": "冲击镭射",
+      "mode": "tiga",
+      "form": "ace",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "冲",
+      "damageType": "light",
+      "text": "造成 11 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 11
+        }
+      ]
+    },
+    {
+      "id": "ace_metallium",
+      "name": "梅塔利姆光线",
+      "mode": "tiga",
+      "form": "ace",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "梅",
+      "damageType": "light",
+      "text": "造成 22 点光线伤害，给予 1 层装甲破损；自身拥有「光能」时，追击「宇宙五重光」并消耗光能。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 22
+        },
+        {
+          "type": "status_enemy",
+          "status": "vulnerable",
+          "amount": 1
+        }
+      ],
+      "followup": {
+        "card": "ace_fivefold_light",
+        "require": {
+          "form": "ace",
+          "status": "ultimate_ray_charge"
+        }
+      }
+    },
+    {
+      "id": "ace_timer_shot",
+      "name": "计时器射击",
+      "mode": "tiga",
+      "form": "ace",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 3,
+      "glyph": "计",
+      "damageType": "light",
+      "text": "造成 32 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 32
+        }
+      ]
+    },
+    {
+      "id": "ace_ultra_hole",
+      "name": "奥特之孔充能",
+      "mode": "tiga",
+      "form": "ace",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 3,
+      "glyph": "孔",
+      "exhaust": true,
+      "text": "最大耐久 +20%，获得 1 层「光能」；消耗 1 持续回合。消耗。",
+      "effects": [
+        {
+          "type": "max_hp_pct",
+          "amount": 20
+        },
+        {
+          "type": "status_self",
+          "status": "ultimate_ray_charge",
+          "amount": 1
+        },
+        {
+          "type": "lose_turn",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "ace_fivefold_light",
+      "name": "宇宙五重光",
+      "mode": "tiga",
+      "form": "ace",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "五",
+      "damageType": "physical",
+      "hidden": true,
+      "unplayable": true,
+      "text": "造成 6 点物理伤害，共 5 次，并消耗「光能」。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 6,
+          "times": 5
+        },
+        {
+          "type": "consume_status",
+          "status": "ultimate_ray_charge"
+        }
+      ]
+    },
+    {
+      "id": "ace_supreme_guillotine",
+      "name": "究极断头刀",
+      "mode": "tiga",
+      "form": "ace",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "极",
+      "damageType": "firepower",
+      "hidden": true,
+      "unplayable": true,
+      "text": "造成 14 点火力伤害，共 2 次。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 14,
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "taro_swallow_kick",
+      "name": "燕式飞踢",
+      "mode": "tiga",
+      "form": "taro",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "燕",
+      "damageType": "physical",
+      "text": "造成 7 点物理伤害，共 3 次。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 7,
+          "times": 3
+        }
+      ]
+    },
+    {
+      "id": "taro_strium_beam",
+      "name": "斯特利姆光线",
+      "mode": "tiga",
+      "form": "taro",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 3,
+      "glyph": "斯",
+      "damageType": "light",
+      "text": "造成 22 点光线伤害，获得 1 回合爆发；四位奥特兄弟全部解锁且被动达到 Lv3 时，追击「宇宙奇迹光线」。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 22
+        },
+        {
+          "type": "status_self",
+          "status": "burst",
+          "amount": 1
+        }
+      ],
+      "followup": {
+        "card": "taro_cosmic_miracle",
+        "require": {
+          "form": "taro",
+          "fourBrothersPassive3": true
+        }
+      }
+    },
+    {
+      "id": "taro_ultra_bomb",
+      "name": "奥特炸弹",
+      "mode": "tiga",
+      "form": "taro",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 3,
+      "glyph": "炸",
+      "damageType": "physical",
+      "text": "对所有敌人造成 35 点物理伤害，并失去自身 15% 最大耐久。",
+      "effects": [
+        {
+          "type": "damage_all",
+          "amount": 35
+        },
+        {
+          "type": "lose_hp_pct",
+          "amount": 15
+        }
+      ]
+    },
+    {
+      "id": "taro_atomic_punch",
+      "name": "原子拳击",
+      "mode": "tiga",
+      "form": "taro",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "原",
+      "damageType": "physical",
+      "text": "造成 20 点物理伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 20
+        }
+      ]
+    },
+    {
+      "id": "taro_tornado",
+      "name": "奥特龙卷风",
+      "mode": "tiga",
+      "form": "taro",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "卷",
+      "damageType": "physical",
+      "text": "对所有敌人造成 8 点物理伤害。",
+      "effects": [
+        {
+          "type": "damage_all",
+          "amount": 8
+        }
+      ]
+    },
+    {
+      "id": "taro_punch",
+      "name": "奥特拳击",
+      "mode": "tiga",
+      "form": "taro",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "拳",
+      "damageType": "physical",
+      "text": "造成 5 点物理伤害，共 3 次。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 5,
+          "times": 3
+        }
+      ]
+    },
+    {
+      "id": "taro_chop",
+      "name": "奥特手刀",
+      "mode": "tiga",
+      "form": "taro",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "刀",
+      "damageType": "physical",
+      "text": "造成 12 点物理伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 12
+        }
+      ]
+    },
+    {
+      "id": "taro_cosmic_miracle",
+      "name": "宇宙奇迹光线",
+      "mode": "tiga",
+      "form": "taro",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "宇",
+      "damageType": "light",
+      "hidden": true,
+      "unplayable": true,
+      "text": "对所有敌人造成 25 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage_all",
+          "amount": 25
+        }
+      ]
+    },
+    {
+      "id": "leo_flying_kick",
+      "name": "雷欧飞踢",
+      "mode": "tiga",
+      "form": "leo",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "踢",
+      "damageType": "physical",
+      "text": "造成 22 点物理伤害（无视护盾）。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 22,
+          "pierce": true
+        }
+      ]
+    },
+    {
+      "id": "leo_spin_kick",
+      "name": "回旋飞踢",
+      "mode": "tiga",
+      "form": "leo",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "旋",
+      "damageType": "physical",
+      "text": "造成 6 点物理伤害，共 2 次。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 6,
+          "times": 2
+        }
+      ]
+    },
+    {
+      "id": "leo_nunchaku",
+      "name": "双截棍打击",
+      "mode": "tiga",
+      "form": "leo",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "棍",
+      "damageType": "physical",
+      "text": "造成 5 点物理伤害，共 4 次。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 5,
+          "times": 4
+        }
+      ]
+    },
+    {
+      "id": "leo_chop",
+      "name": "手刀切割",
+      "mode": "tiga",
+      "form": "leo",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "切",
+      "damageType": "physical",
+      "text": "造成 11 点物理伤害（无视防御）。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 11,
+          "ignoreDef": true
+        }
+      ]
+    },
+    {
+      "id": "leo_windmill",
+      "name": "风车回旋",
+      "mode": "tiga",
+      "form": "leo",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 3,
+      "glyph": "风",
+      "damageType": "physical",
+      "text": "造成 28 点物理伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 28
+        }
+      ]
+    },
+    {
+      "id": "leo_flash",
+      "name": "雷欧闪光",
+      "mode": "tiga",
+      "form": "leo",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "闪",
+      "damageType": "light",
+      "text": "造成 24 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 24
+        }
+      ]
+    },
+    {
+      "id": "leo_energy_ball",
+      "name": "能量光球",
+      "mode": "tiga",
+      "form": "leo",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "球",
+      "damageType": "light",
+      "text": "造成 12 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 12
+        }
+      ]
+    },
+    {
+      "id": "leo_brother_ray",
+      "name": "雷欧兄弟光线",
+      "mode": "tiga",
+      "form": "leo",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "兄",
+      "damageType": "light",
+      "hidden": true,
+      "unplayable": true,
+      "repeatable": true,
+      "bondTrigger": "解锁阿斯特拉进阶羁绊「昭和最强外援」后，其每次触发时有 20% 几率追击本卡。",
+      "text": "造成 30 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 30
+        }
+      ]
+    },
+    {
+      "id": "cosmos_luna_palm",
+      "name": "月神掌",
+      "mode": "tiga",
+      "form": "luna",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "月",
+      "damageType": "physical",
+      "text": "造成 9 点物理伤害，获得 4 点护盾。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 9
+        },
+        {
+          "type": "block",
+          "amount": 4
+        }
+      ]
+    },
+    {
+      "id": "cosmos_luna_ray",
+      "name": "柔光射线",
+      "mode": "tiga",
+      "form": "luna",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "柔",
+      "damageType": "light",
+      "text": "造成 9 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 9
+        }
+      ]
+    },
+    {
+      "id": "cosmos_luna_guard",
+      "name": "月神屏障",
+      "mode": "tiga",
+      "form": "luna",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "盾",
+      "text": "获得 9 点护盾。",
+      "effects": [
+        {
+          "type": "block",
+          "amount": 9
+        }
+      ]
+    },
+    {
+      "id": "cosmos_corona_fist",
+      "name": "日冕冲拳",
+      "mode": "tiga",
+      "form": "corona",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "拳",
+      "damageType": "physical",
+      "text": "造成 13 点物理伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 13
+        }
+      ]
+    },
+    {
+      "id": "cosmos_corona_flare",
+      "name": "日冕炽焰",
+      "mode": "tiga",
+      "form": "corona",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "焰",
+      "damageType": "firepower",
+      "text": "造成 18 点火力伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 18
+        }
+      ]
+    },
+    {
+      "id": "cosmos_corona_guard",
+      "name": "日冕护体",
+      "mode": "tiga",
+      "form": "corona",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "护",
+      "text": "获得 6 点护盾与 1 层力量。",
+      "effects": [
+        {
+          "type": "block",
+          "amount": 6
+        },
+        {
+          "type": "status_self",
+          "status": "strength",
+          "amount": 1
+        }
+      ]
+    },
+    {
+      "id": "cosmos_eclipse_blade",
+      "name": "日蚀光刃",
+      "mode": "tiga",
+      "form": "eclipse",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "刃",
+      "damageType": "light",
+      "text": "造成 11 点光线伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 11
+        }
+      ]
+    },
+    {
+      "id": "cosmos_future_kick",
+      "name": "未来飞踢",
+      "mode": "tiga",
+      "form": "future",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "踢",
+      "damageType": "physical",
+      "text": "造成 15 点物理伤害。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 15
+        }
+      ]
+    },
+    {
+      "id": "cosmos_future_guard",
+      "name": "未来屏障",
+      "mode": "tiga",
+      "form": "future",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 1,
+      "glyph": "盾",
+      "text": "获得 11 点护盾。",
+      "effects": [
+        {
+          "type": "block",
+          "amount": 11
+        }
+      ]
+    },
+    {
+      "id": "cosmos_form_corona",
+      "name": "形态切换·日冕型",
+      "mode": "tiga",
+      "form": "luna",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "冕",
+      "exhaust": true,
+      "text": "变身为日冕型，重新抽取日冕型的卡牌。本场不能回到月神型。",
+      "effects": [
+        {
+          "type": "switch_form",
+          "form": "corona"
+        }
+      ]
+    },
+    {
+      "id": "cosmos_form_eclipse",
+      "name": "形态切换·日蚀型",
+      "mode": "tiga",
+      "form": "corona",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 2,
+      "glyph": "蚀",
+      "exhaust": true,
+      "text": "变身为日蚀型，重新抽取日蚀型的卡牌。本场不能回到日冕型或月神型。若已招募藤原树理并解锁其进阶羁绊，自动追击「形态切换·未来型」。",
+      "effects": [
+        {
+          "type": "switch_form",
+          "form": "eclipse"
+        }
+      ],
+      "followup": {
+        "card": "cosmos_form_future",
+        "require": {
+          "advancedBond": "musashi_fujiwara",
+          "form": "eclipse"
+        }
+      }
+    },
+    {
+      "id": "cosmos_form_future",
+      "name": "形态切换·未来型",
+      "mode": "tiga",
+      "form": "future",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 0,
+      "glyph": "未",
+      "hidden": true,
+      "unplayable": true,
+      "text": "变身为未来型，重新抽取未来型的卡牌。未来型每回合只消耗 1 个持续回合；本场不能退回日蚀型、日冕型或月神型。",
+      "effects": [
+        {
+          "type": "switch_form",
+          "form": "future"
+        }
+      ]
+    },
+    {
+      "id": "cosmos_moonlight_wave",
+      "name": "满月光波",
+      "mode": "tiga",
+      "form": "luna",
+      "type": "skill",
+      "rarity": "tiga",
+      "cost": 3,
+      "glyph": "月",
+      "text": "直接击败一名耐久低于 40% 的非关底Boss敌人。",
+      "effects": [
+        {
+          "type": "execute_low_hp",
+          "thresholdPct": 40,
+          "scope": "single",
+          "excludeBoss": true,
+          "requireStatus": null,
+          "advancedOverride": {
+            "bond": "musashi_chaos",
+            "scope": "all",
+            "excludeBoss": false,
+            "requireStatus": null,
+            "text": "直接击败场上所有耐久低于 40% 的敌人（包含关底Boss，不要求同战）。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cosmos_kuzumiu_ray",
+      "name": "克兹缪姆光线",
+      "mode": "tiga",
+      "form": "eclipse",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 3,
+      "glyph": "缪",
+      "damageType": "light",
+      "text": "造成 30 点光线伤害，并直接击败场上所有耐久低于 40% 且处于同战的非关底Boss敌人。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 30
+        },
+        {
+          "type": "execute_low_hp",
+          "thresholdPct": 40,
+          "scope": "all",
+          "excludeBoss": true,
+          "requireStatus": "ally",
+          "advancedOverride": {
+            "bond": "musashi_chaos",
+            "scope": "all",
+            "excludeBoss": true,
+            "requireStatus": null,
+            "text": "造成 30 点光线伤害，并直接击败场上所有耐久低于 40% 的非关底Boss敌人（不要求同战）。"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cosmos_future_smash",
+      "name": "未来重击",
+      "mode": "tiga",
+      "form": "future",
+      "type": "attack",
+      "rarity": "tiga",
+      "cost": 3,
+      "glyph": "来",
+      "damageType": "light",
+      "text": "造成 36 点光线伤害，并直接击败场上所有耐久低于 45% 且处于同战的非关底Boss敌人。",
+      "effects": [
+        {
+          "type": "damage",
+          "amount": 36
+        },
+        {
+          "type": "execute_low_hp",
+          "thresholdPct": 45,
+          "scope": "all",
+          "excludeBoss": true,
+          "requireStatus": "ally"
+        }
+      ]
     }
   ]
 }

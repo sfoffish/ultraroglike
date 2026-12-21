@@ -38,7 +38,7 @@ function formBody(app, input, submit) {
   return h(
     'div',
     { class: 'ul-form' },
-    h('p', { class: 'ul-lead' }, '写下你的名字。'),
+    h('p', { class: 'ul-lead' }, '写下一个名字。'),
     h('p', { class: 'ul-lead dim' }, '光会替你看一眼——哪位人间体与你最合适。'),
     input,
     h('p', { class: 'ul-note' }, `每个存档只有一次机会 · 最多 ${ULTRA_LIGHT_NAME_MAX} 个字 · 名字决定人选`),
@@ -91,7 +91,7 @@ export function openUltraLight(app) {
     class: 'ul-input',
     type: 'text',
     maxlength: String(ULTRA_LIGHT_NAME_MAX),
-    placeholder: '写下你的名字',
+    placeholder: '写下一个名字',
     autocomplete: 'off',
     spellcheck: 'false',
   });

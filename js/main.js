@@ -21,6 +21,7 @@ import {
   claimUltraLight,
   canTrialHost,
   trialLoadout,
+  fourBrothersPassive3Ready,
   markScenarioCleared,
   difficultyUnlocked,
 } from './core/meta.js';
@@ -445,6 +446,7 @@ class App {
     const allies = ['hayata', 'dan_moroboshi', 'go_hideki', 'hokuto_minami'].filter((id) =>
       protagonistUnlocked(meta, this.db, id)
     ).length;
+    const fourBrothersPassive3 = fourBrothersPassive3Ready(meta, this.db);
     const diff = this.currentDifficulty();
     this.run = new Run(this.db, seed, {
       protagonist,
@@ -453,6 +455,7 @@ class App {
       passives,
       trial,
       allies,
+      fourBrothersPassive3,
       // 自定义人间体：玩家取的名字与挑选的奥特曼
       name: custom ? this.customName || '无名战士' : undefined,
       ultraman: custom ? this.customUltra || '' : undefined,
@@ -1133,6 +1136,10 @@ class App {
           });
           t += 110 * scale;
           break;
+        case 'execute':
+          at(t, () => showPopup(e.target, '直接击败', 'enemy'));
+          t += 160 * scale;
+          break;
         case 'card':
           t += 50 * scale;
           break;
@@ -1167,7 +1174,7 @@ class App {
           t += 700 * scale;
           break;
         case 'form':
-          at(t, () => banner({ multi: '复合型', sky: '空中型', power: '力量型', separated: '分离形态', combined: '合体形态', melee: '近战模式', attack: '攻击模式' }[e.form] || '形态切换', '', 700));
+          at(t, () => banner(this.battle?.ultraCfg?.forms?.[e.form]?.name || { multi: '复合型', sky: '空中型', power: '力量型', separated: '分离形态', combined: '合体形态', melee: '近战模式', attack: '攻击模式' }[e.form] || '形态切换', '', 700));
           t += 240 * scale;
           break;
         case 'victory':

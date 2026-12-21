@@ -86,12 +86,12 @@ for (const id of ['himeya_jun', 'chigusa_ren']) {
   check(`${id} 正式配置仍 locked:true / enabled:false / 内容制作中 / 无 ultra`,
     p?.locked === true && p?.enabled === false && p?.lockNote === '内容制作中' && p?.ultra === undefined);
 }
-check('正式 config 无 nexus 模板；ultraList 仍 8 个', !Object.keys(dbReal.config).some((k) => /nexus/i.test(k)) && ultraList(dbReal).length === 8);
+check('正式 config 无 nexus 模板；ultraList 为 13 个（加入杰克、艾斯、泰罗、雷欧与高斯）', !Object.keys(dbReal.config).some((k) => /nexus/i.test(k)) && ultraList(dbReal).length === 13);
 check('正式敌人没有任何 异生兽 标签（本轮只与 fixture 验证）',
   [...dbReal.enemies.values()].every((e) => !(e.tags || []).includes('异生兽')));
 const newBondIds = new Set(['chigusa_nonomiya', 'chigusa_komon', 'chigusa_nagi', 'chigusa_kirazawa', 'chigusa_umimoto',
   'chigusa_mizuhara', 'himeya_sera', 'himeya_komon', 'himeya_nagi', 'himeya_kirazawa', 'himeya_sakuta', 'himeya_negoro']);
-check('正式事件未新增切斯特招募事件', dbReal.eventList.every((e) => !newBondIds.has(e.bond)));
+check('切斯特相关羁绊的招募事件已补齐', [...newBondIds].every((id) => dbReal.eventList.some((e) => e.bond === id)));
 check('正式 6 张新卡 art 文件存在', ['abylock_missile', 'strike_vanisher', 'mega_cannon_vanisher',
   'ultimate_vanisher_charge', 'ultimate_vanisher_shot', 'hyper_strike_vanisher']
   .every((id) => fs.existsSync(path.join(root, 'assets/art/cards', `${id}.png`))));
@@ -265,8 +265,8 @@ check('正式 6 张新卡 art 文件存在', ['abylock_missile', 'strike_vanishe
   cb.piles.draw = [{ uid: 'qcd3', id: 'laser', mode: 'vehicle' }, { uid: 'qcd4', id: 'evade', mode: 'vehicle' }];
   cb.piles.discard = [];
   cb.v.energy = 99;
-  cb.playCard(0, cf.uid);
-  check('充能重复使用不叠层但仍抽 2 张', cb.v.statuses.ultimate_ray_charge === 1 && cb.piles.hand.length === 2);
+  const secondCharge = cb.playCard(0, cf.uid);
+  check('充能每场战斗限用一次（第二次被拒绝）', secondCharge.ok === false && cb.v.statuses.ultimate_ray_charge === 1 && cb.piles.hand.length === 1);
   cb.decayStatuses(cb.v);
   check('充能跨回合保留（不衰减）', cb.v.statuses.ultimate_ray_charge === 1);
   giveHand(cb, ['ultimate_vanisher_shot']);

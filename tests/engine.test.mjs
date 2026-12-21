@@ -41,6 +41,7 @@ import {
   freeHostIds,
   canTrialHost,
   trialLoadout,
+  fourBrothersPassive3Ready,
 } from '../js/core/meta.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -143,7 +144,7 @@ const spaceBeastEncounter = (enemies = ['test_space_beast']) => ({
 test('模板可加载且无校验警告', () => {
   assert.equal(db.warnings.length, 0, db.warnings.join('\n'));
   assert.ok(db.cardList.length >= 20);
-  assert.equal(db.bondList.length, 102, '既有 99 位 + 大地 XIO 三条羁绊');
+  assert.equal(db.bondList.length, 108, '既有 102 条 + 春野武藏六条羁绊');
   assert.equal(db.acts.length, 16, '四条剧本各四幕');
   assert.ok(db.encounters.find((e) => e.kind === 'final'));
 });
@@ -780,7 +781,7 @@ test('人间体：初始不再解锁大古，飞鸟 / 早田可用光粒子解�
   assert.equal(defs.find((p) => p.id === 'shin').locked, false);
   assert.equal(defs.find((p) => p.id === 'hayata').locked, false, '早田进已有四机与初代模板');
   // 新铺的人间体都是预留位，不能解锁（大古/飞鸟/早田/赛文二人/大空大地/自定义可用）
-  const playable = ['daigo', 'shin', 'hayata', 'dan_moroboshi', 'kazamori_masaki', 'daichi', 'yamato_takeshi', 'takayama_fujimiya', 'hibi_mirai', 'sakomizu_shingo', 'custom'];
+  const playable = ['daigo', 'shin', 'hayata', 'dan_moroboshi', 'kazamori_masaki', 'daichi', 'yamato_takeshi', 'takayama_fujimiya', 'hibi_mirai', 'sakomizu_shingo', 'go_hideki', 'hokuto_minami', 'higashi_kotaro', 'ohtori_gen', 'haruno_musashi', 'custom'];
   const reserved = defs.filter((p) => !playable.includes(p.id));
   assert.ok(reserved.every((p) => p.locked === true), '其余人间体都还是预留位');
   for (const id of ['dan_moroboshi', 'kazamori_masaki']) {
@@ -880,9 +881,11 @@ test('剧本试用：本篇没解锁也能免费借用，但只有第一条被�
   assert.equal(canTrialHost(meta, dbS, 'frontier', 'shin'), true);
   assert.equal(canTrialHost(meta, dbS, 'five_stars', 'hayata'), true);
   assert.equal(canTrialHost(meta, dbS, 'five_stars', 'dan_moroboshi'), true);
-  // 乡秀树 / 北斗星司还没做机体与奥特曼模板，暂时试用不了
-  assert.equal(canTrialHost(meta, dbS, 'five_stars', 'go_hideki'), false);
-  assert.equal(canTrialHost(meta, dbS, 'five_stars', 'hokuto_minami'), false);
+  // 乡秀树 / 北斗星司已补模板并解除锁定，五颗星篇可试用；东光太郎在和平篇可试用
+  assert.equal(canTrialHost(meta, dbS, 'five_stars', 'go_hideki'), true);
+  assert.equal(canTrialHost(meta, dbS, 'five_stars', 'hokuto_minami'), true);
+  assert.equal(canTrialHost(meta, dbS, 'peace', 'higashi_kotaro'), true);
+  assert.equal(canTrialHost(meta, dbS, 'peace', 'ohtori_gen'), true);
 
   // 试用只给第一条被动与初始等级的机体
   const load = trialLoadout(dbS, 'hayata');
@@ -9084,6 +9087,7 @@ test('城野惠美与阿露玛：首次击败 / 首次减益 / 首次低耐久',
   });
   assert.equal(b.v.statuses.strength, 1, '50% 以下获得力量');
   assert.equal(b.v.statuses.energy, 1, '50% 以下获得能源');
+  assert.equal(b.enemies[0].statuses.weakness, 2, '50% 以下令所有敌人获得 2 层虚弱');
 });
 
 test('伊藤顺吉：首次受击闪避 / 首次受眩晕下回合多抽', () => {
@@ -12422,7 +12426,7 @@ test('凤源低耐久羁绊：诸星团② <30% 给 10 盾（严格阈值、每�
   }
 });
 
-test('凤源低耐久羁绊：梅田通② <50% +1 力量、梅田香② <50% +5 护盾；严格阈值且同一击跨 50/30 各触发', () => {
+test('凤源低耐久羁绊：梅田通② <50% +3 力量；梅田香② <50% 时每回合开始 +3 护盾', () => {
   {
     const { b } = newBattle(5012, {
       passives: [],
@@ -12435,14 +12439,16 @@ test('凤源低耐久羁绊：梅田通② <50% +1 力量、梅田香② <50% +5
     b.dealDamage(v, 50, { attack: true, attacker: e });
     assert.equal(v.hp, 50);
     assert.equal(v.statuses.strength, undefined, '正好 50% 不触发力量');
-    assert.equal(v.block, 0, '正好 50% 不触发护盾');
+    assert.equal(v.block, 0, '正好 50% 不给护盾');
     b.dealDamage(v, 30, { attack: true, attacker: e }); // 50 → 20：同时低于 50%
     assert.equal(v.hp, 20);
-    assert.equal(v.statuses.strength, 1, '反败为胜的水晶球：+1 力量');
-    assert.equal(v.block, 5, '真正的妈妈不会不疼爱哥哥：+5 护盾');
+    assert.equal(v.statuses.strength, 3, '反败为胜的水晶球：+3 力量');
+    assert.equal(v.block, 0, '梅田香②不在受击瞬间给盾');
+    b.beginPlayerTurn();
+    assert.equal(v.block, 3, '耐久低于 50%：回合开始获得 3 点护盾');
     v.block = 0;
     b.dealDamage(v, 1, { attack: true, attacker: e });
-    assert.equal(v.block, 0, '两项均每场一次，不重复');
+    assert.equal(v.block, 0, '受击不再触发');
   }
   {
     // 同一击从 100 直接到 20：同时跨过 50% 与 30%，三条独立阈值效果各自触发一次
@@ -12455,8 +12461,8 @@ test('凤源低耐久羁绊：梅田通② <50% +1 力量、梅田香② <50% +5
     Object.assign(v, { maxHp: 100, hp: 100, block: 0, statuses: {} });
     b.dealDamage(v, 80, { attack: true, attacker: b.enemies[0] });
     assert.equal(v.hp, 20);
-    assert.equal(v.statuses.strength, 1, '梅田通② +1 力量');
-    assert.equal(v.block, 15, '诸星团② 10 盾 + 梅田香② 5 盾');
+    assert.equal(v.statuses.strength, 3, '梅田通② +3 力量');
+    assert.equal(v.block, 10, '诸星团② 10 盾；梅田香②改为下回合开始给盾');
   }
   {
     // 变身阶段的当前 actor 耐久也参与 50% 阈值
@@ -12470,7 +12476,9 @@ test('凤源低耐久羁绊：梅田通② <50% +1 力量、梅田香② <50% +5
     Object.assign(t, { maxHp: 100, hp: 100, block: 0, statuses: {} });
     b.dealDamage(t, 60, { attack: true, attacker: b.enemies[0] });
     assert.equal(t.hp, 40);
-    assert.equal(t.block, 5, '变身后（tiga）低于 50% 获得 5 盾');
+    assert.equal(t.block, 0, '变身后受击瞬间不获得盾');
+    b.beginPlayerTurn();
+    assert.equal(t.block, 3, '变身后（tiga）低于 50%：回合开始获得 3 盾');
   }
 });
 
@@ -12549,7 +12557,7 @@ test('凤源羁绊：梅田香①每场首次实际受到不良状态后 +1 力�
   assert.equal(v.statuses.strength, 1, '每场一次，不是每回合');
 });
 
-test('凤源羁绊：野村猛②每场首次特殊卡命中 +5 羁绊伤害（多段只一次、非 special 不触发也不消耗、不递归）', () => {
+test('凤源羁绊：野村猛②每场首次特殊卡命中 +5 羁绊伤害并 +2 炮火（多段只一次、非 special 不触发也不消耗、不递归）', () => {
   {
     const { b } = newBattle(5020, {
       protagonist: 'ohtori_gen',
@@ -12563,10 +12571,12 @@ test('凤源羁绊：野村猛②每场首次特殊卡命中 +5 羁绊伤害（�
     giveHand(b, ['twin_rapid_cannon', 'meteor_spacium_missile', 'laser']);
     const hp0 = e.hp;
     assert.ok(b.playCard(0, e.uid).ok);
-    assert.equal(hp0 - e.hp, 29, '特殊卡 twin 本体 24 + 额外 5（多段只一次、不递归）');
+    assert.equal(hp0 - e.hp, 33, 'twin 本体 24 + 额外 5；获得 2 炮火后后两段各 +2');
+    assert.equal(b.v.statuses.firepower, 3, 'twin 自身 +1 与羁绊 +2');
     const hp1 = e.hp;
     assert.ok(b.playCard(0, e.uid).ok);
-    assert.equal(hp1 - e.hp, 24, '同场第二张特殊卡命中不再额外');
+    assert.equal(hp1 - e.hp, 24, '同场第二张特殊卡（光线）不再额外');
+    assert.equal(b.v.statuses.firepower, 3, '光线卡不消耗炮火');
     const hp2 = e.hp;
     assert.ok(b.playCard(0, e.uid).ok);
     assert.equal(hp2 - e.hp, 7, '普通攻击卡不额外');
@@ -12588,11 +12598,12 @@ test('凤源羁绊：野村猛②每场首次特殊卡命中 +5 羁绊伤害（�
     assert.equal(hp0 - e.hp, 7, '普通攻击卡不触发');
     hp0 = e.hp;
     assert.ok(b.playCard(0, e.uid).ok);
-    assert.equal(hp0 - e.hp, 29, '非 special 不消耗机会；首张 special 命中仍 +5');
+    assert.equal(hp0 - e.hp, 33, '非 special 不消耗机会；首张 special 命中仍 +5 并获得 2 炮火');
+    assert.equal(b.v.statuses.firepower, 3);
   }
 });
 
-test('凤源羁绊：阿斯特拉②仅奥特曼阶段、每场一次、仅攻击卡命中后追加 8 羁绊伤害', () => {
+test('凤源羁绊：阿斯特拉②仅奥特曼阶段、每回合首次攻击卡命中后追加 8 羁绊伤害', () => {
   const { b } = newBattle(5022, {
     passives: [],
     bonds: ['ohtori_astra'],
@@ -12621,7 +12632,15 @@ test('凤源羁绊：阿斯特拉②仅奥特曼阶段、每场一次、仅攻�
   b.piles.hand = [{ uid: 'om_t_punch2', id: 't_punch', mode: 'tiga' }];
   hp0 = e.hp;
   assert.ok(b.playCard(0, e.uid).ok);
-  assert.equal(hp0 - e.hp, 12, '每场一次：第二次攻击卡命中不再追加');
+  assert.equal(hp0 - e.hp, 12, '同一回合第二次攻击卡命中不再追加');
+
+  b.beginPlayerTurn();
+  b.tiga.energy = 99;
+  b.tiga.statuses = {};
+  b.piles.hand = [{ uid: 'om_t_punch3', id: 't_punch', mode: 'tiga' }];
+  hp0 = e.hp;
+  assert.ok(b.playCard(0, e.uid).ok);
+  assert.equal(hp0 - e.hp, 20, '下一回合首次攻击卡命中再次追加 8');
 });
 
 test('凤源羁绊：进阶未解锁（仅持有普通 bond）时六条进阶效果均不触发', () => {
@@ -12649,12 +12668,14 @@ test('凤源羁绊：进阶未解锁（仅持有普通 bond）时六条进阶效
     b.dealDamage(v, 80, { attack: true, attacker: b.enemies[0] });
     assert.equal(v.statuses.strength, undefined);
   }
-  // 梅田香②：hp20 不给 5 盾
+  // 梅田香②：未解锁进阶，低耐久回合开始也不给 3 盾
   {
     const { b } = newBattle(5033, { passives: [], bonds: ['ohtori_kaoru'] });
     const v = b.v;
     Object.assign(v, { maxHp: 100, hp: 100, block: 0, statuses: {} });
     b.dealDamage(v, 80, { attack: true, attacker: b.enemies[0] });
+    assert.equal(v.block, 0);
+    b.beginPlayerTurn();
     assert.equal(v.block, 0);
   }
   // 野村猛②：特殊卡命中不额外 5
@@ -12697,7 +12718,7 @@ test('xio_asuna 数据契约：普通①为体格 +1（passive），进阶②为
   assert.equal(x.abilityName, '和你一起追逐这个梦想');
   assert.equal(x.abilityDesc, '回合结束时，若场上怪兽大于 1，有 25% 几率给其中一只施加同战 1 回合。');
   assert.deepEqual(x.abilityEffects, []);
-  assert.equal(db.bondList.length, 102, '追加大地 XIO 三条羁绊后总数为 102（xio_asuna 仅改内容）');
+  assert.equal(db.bondList.length, 108, '追加春野武藏六条羁绊后总数为 108');
 });
 
 test('xio_asuna 普通①：带 daichi 选/获得羁绊时 humanUp.physique +1，tigaMaxHp 按公式上升；未选不加', () => {
@@ -13019,7 +13040,7 @@ test('xio_sayuri② 不要放弃：每场首次严格 <50% 耐久时当前 actor
     const v = b.v;
     Object.assign(v, { maxHp: 100, hp: 100, block: 0, statuses: {} });
     b.dealDamage(v, 80, { attack: true, attacker: b.enemies[0] });
-    assert.equal(v.statuses.strength, 4, '不要放弃 +3 与反败为胜的水晶球 +1 各自触发');
+    assert.equal(v.statuses.strength, 6, '不要放弃 +3 与反败为胜的水晶球 +3 各自触发');
     assert.equal(v.statuses.energy, 3);
   }
 });
@@ -13675,6 +13696,390 @@ test('希波利特胶囊：真实 hipporit.capsule 命中给玩家石化1（无 
   b.beginPlayerTurn();
   assert.equal(b.actionSkipped, false, '下回合控制标记解除');
   assert.ok(b.v.energy > 0, '下回合能量恢复');
+});
+
+test('杰克奥特曼：标准牌组、奥特手镯与三张武器卡', () => {
+  const cfg = db.config.jack;
+  assert.equal(cfg.name, '杰克奥特曼');
+  assert.equal(ultraByName(db, '杰克奥特曼'), cfg);
+  assert.deepEqual(cfg.decks.jack, [
+    'j_specium',
+    'j_specium',
+    'j_psycho',
+    'j_psycho',
+    'j_meteor_kick',
+    'j_meteor_kick',
+    'j_chop',
+    'j_chop',
+    'j_ultra_eye',
+    'j_ultra_eye',
+    'j_shinerama_ray',
+    'j_bracelet',
+  ]);
+  for (const id of ['j_specium', 'j_shinerama_ray', 'j_psycho', 'j_meteor_kick', 'j_chop', 'j_ultra_eye', 'j_bracelet', 'j_spark_flash', 'j_spear', 'j_shield']) {
+    assert.ok(db.cards.has(id), `缺少杰克卡 ${id}`);
+  }
+  const shinerama = cardView(db, { id: 'j_shinerama_ray' });
+  const specium = cardView(db, { id: 'j_specium' });
+  assert.equal(specium.cost, 1);
+  assert.equal(specium.effects[0].amount, 13);
+  assert.equal(shinerama.cost, 2);
+  assert.equal(shinerama.effects[0].amount, 30);
+  assert.ok(shinerama.effects[0].amount / shinerama.cost > specium.effects[0].amount / specium.cost, '每费伤害高于斯派修姆');
+  const eye = cardView(db, { id: 'j_ultra_eye' });
+  assert.equal(eye.cost, 1);
+  assert.equal(eye.effects[0].status, 'keen_sight');
+  assert.equal(eye.effects[0].amount, 2);
+  assert.equal(cardView(db, { id: 'j_spark_flash' }).effects[0].amount, 13);
+  assert.equal(cardView(db, { id: 'j_spear' }).effects[0].amount, 17);
+  assert.equal(cardView(db, { id: 'j_shield' }).effects[0].amount, 17);
+
+  const { run, b } = newBattle(901, { protagonist: 'go_hideki' });
+  assert.equal(run.ultra.name, '杰克奥特曼');
+  b.transform();
+  assert.equal(b.tiga.form, 'jack');
+  b.tiga.turnsLeft = 4;
+  b.tiga.energy = 3;
+  b.piles.hand = [{ uid: 'jtest', id: 'j_bracelet', mode: 'tiga' }];
+  const foe = b.aliveEnemies()[0];
+  const res = b.playCard(0, foe.uid);
+  assert.equal(res.ok, true);
+  assert.equal(b.tiga.turnsLeft, 2, '奥特手镯消耗 2 持续回合');
+  assert.equal(b.tiga.statuses.strength, 6);
+  assert.equal(b.tiga.statuses.energy, 6);
+  assert.equal(b.tiga.statuses.firepower, 6);
+  assert.equal(b.tiga.energy, 3, '奥特手镯本身不消耗能量');
+  assert.ok(b.piles.exhaust.some((c) => c.id === 'j_bracelet'), '奥特手镯打出后消耗');
+  for (const id of ['j_spark_flash', 'j_spear', 'j_shield']) {
+    assert.ok(b.piles.tigaDraw.some((c) => c.id === id), `${id} 加入本场牌库`);
+  }
+
+  // 奥特念力：指定一名敌人，失衡 2 回合并抽 1 张牌
+  const { b: pb } = newBattle(902, { protagonist: 'go_hideki' });
+  pb.transform();
+  pb.tiga.turnsLeft = 4;
+  pb.tiga.energy = 5;
+  pb.piles.hand = [{ uid: 'ptest', id: 'j_psycho', mode: 'tiga' }];
+  pb.piles.tigaDraw = [{ uid: 'ptdraw', id: 'j_chop', mode: 'tiga' }];
+  pb.piles.tigaDiscard = [];
+  const pe = pb.aliveEnemies()[0];
+  assert.equal(pb.playCard(0, pe.uid).ok, true);
+  assert.equal(pe.statuses.imbalance, 2);
+  assert.equal(pe.statuses.stun, 1);
+  assert.equal(pb.piles.hand.length, 1, '抽 1 张牌');
+
+  // 奥特之眼：1 费获得 2 层锐视
+  const { b: eb } = newBattle(903, { protagonist: 'go_hideki' });
+  eb.transform();
+  eb.tiga.turnsLeft = 4;
+  eb.tiga.energy = 3;
+  eb.piles.hand = [{ uid: 'etest', id: 'j_ultra_eye', mode: 'tiga' }];
+  assert.equal(eb.playCard(0).ok, true);
+  assert.equal(eb.tiga.statuses.keen_sight, 2);
+  assert.equal(eb.tiga.energy, 2, '奥特之眼消耗 1 点能量');
+});
+
+test('乡秀树：六条羁绊招募事件齐全并可进入事件池', () => {
+  const expected = ['sakata_akiko', 'sakata_ken', 'sakata_jiro', 'kishida', 'ibuki', 'ueno'];
+  const events = db.eventList.filter((e) => e.protagonist === 'go_hideki');
+  assert.deepEqual(events.map((e) => e.bond), expected);
+  for (const ev of events) {
+    assert.equal(ev.act, 0);
+    assert.ok(
+      ev.options.some((o) => (o.effects || []).some((e) => e.type === 'add_bond' && e.bond === ev.bond)),
+      `${ev.id} 应有获得羁绊选项`
+    );
+  }
+  const run = new Run(db, 1, { protagonist: 'go_hideki', bonds: [], mechId: 'mat_jiro', passives: [] });
+  const pool = run.eventPool().filter((e) => e.protagonist === 'go_hideki').map((e) => e.bond);
+  assert.deepEqual(pool, expected);
+});
+
+test('所有已设计羁绊都有对应的招募事件', () => {
+  const ids = db.eventList.map((e) => e.id);
+  assert.equal(new Set(ids).size, ids.length, '事件 id 不能重复');
+  for (const bond of db.bondList) {
+    const event = db.eventList.find((e) => e.bond === bond.id);
+    assert.ok(event, `羁绊 ${bond.id} 缺少招募事件`);
+    assert.equal(event.protagonist, bond.protagonist || 'daigo', `${bond.id} 的事件主角应与羁绊一致`);
+    assert.ok(
+      event.options.some((o) => (o.effects || []).some((e) => e.type === 'add_bond' && e.bond === bond.id)),
+      `${event.id} 应有获得 ${bond.id} 的选项`
+    );
+  }
+});
+
+test('艾斯奥特曼：5 回合 / 1.6 倍耐久、奥特之孔与两条追击', () => {
+  const { run, b } = newBattle(1101, {
+    protagonist: 'hokuto_minami',
+    mechId: 'tac_fighter',
+    passives: [],
+  });
+  assert.equal(run.ultra.name, '艾斯奥特曼');
+  assert.equal(run.tigaTurns, 5, '艾斯初始持续 5 回合');
+  assert.equal(run.tigaMaxHp, Math.floor(run.vehicleMaxHp * 1.6), '艾斯耐久为机体 1.6 倍');
+
+  b.transform();
+  assert.equal(b.tiga.turnsLeft, 5);
+  const max0 = b.tiga.maxHp;
+  b.tiga.hp = 100;
+  b.tiga.energy = 3;
+  b.piles.hand = [{ uid: 'ace-hole', id: 'ace_ultra_hole', mode: 'tiga' }];
+  assert.equal(b.playCard(0).ok, true);
+  const gain = Math.floor(max0 * 0.2);
+  assert.equal(b.tiga.maxHp, max0 + gain);
+  assert.equal(b.tiga.hp, 100 + gain);
+  assert.equal(b.tiga.turnsLeft, 4, '奥特之孔消耗 1 持续回合');
+  assert.equal(b.tiga.statuses.ultimate_ray_charge, 1, '奥特之孔获得光能');
+  assert.ok(b.piles.exhaust.some((c) => c.id === 'ace_ultra_hole'));
+
+  const foe = b.aliveEnemies()[0];
+  Object.assign(foe, { hp: 1000, maxHp: 1000, def: 0, block: 0, statuses: {}, tags: [] });
+  b.tiga.energy = 5;
+  b.piles.hand = [{ uid: 'ace-met', id: 'ace_metallium', mode: 'tiga' }];
+  let hp0 = foe.hp;
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(hp0 - foe.hp, 67, '梅塔利姆 22；破甲后宇宙五重光 6×5 吃 1.5 倍 = 45');
+  assert.equal(b.tiga.statuses.ultimate_ray_charge, undefined, '宇宙五重光消耗光能');
+
+  // 没有光能时不追击
+  foe.hp = 1000;
+  foe.block = 0;
+  foe.statuses = {};
+  b.tiga.energy = 5;
+  b.piles.hand = [{ uid: 'ace-met2', id: 'ace_metallium', mode: 'tiga' }];
+  hp0 = foe.hp;
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(hp0 - foe.hp, 22, '没有光能时只造成梅塔利姆本体 22');
+
+  // 奥特断头刀：有装甲破损时追击究极断头刀
+  foe.hp = 1000;
+  foe.block = 0;
+  foe.statuses = {};
+  b.tiga.energy = 5;
+  b.piles.hand = [{ uid: 'ace-ug1', id: 'ace_ultra_guillotine', mode: 'tiga' }];
+  hp0 = foe.hp;
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(hp0 - foe.hp, 28, '没有装甲破损不追击');
+  foe.statuses = { vulnerable: 1 };
+  b.tiga.energy = 5;
+  b.piles.hand = [{ uid: 'ace-ug2', id: 'ace_ultra_guillotine', mode: 'tiga' }];
+  hp0 = foe.hp;
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(hp0 - foe.hp, 84, '奥特断头刀 28×1.5 + 究极断头刀 14×2×1.5');
+});
+
+test('艾斯：垂直断头刀施加装甲破损后，奥特断头刀可追击究极断头刀', () => {
+  const { b } = newBattle(1102, {
+    protagonist: 'hokuto_minami',
+    mechId: 'tac_fighter',
+    passives: [],
+  });
+  b.transform();
+  const foe = b.aliveEnemies()[0];
+  Object.assign(foe, { hp: 1000, maxHp: 1000, def: 0, block: 0, statuses: {}, tags: [] });
+
+  b.tiga.energy = 5;
+  b.tiga.statuses = {};
+  b.piles.hand = [{ uid: 'ace-v', id: 'ace_vertical_guillotine', mode: 'tiga' }];
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(foe.statuses.vulnerable, 1, '垂直断头刀施加装甲破损');
+
+  b.tiga.energy = 5;
+  b.piles.hand = [{ uid: 'ace-u', id: 'ace_ultra_guillotine', mode: 'tiga' }];
+  const hp0 = foe.hp;
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(hp0 - foe.hp, 84, '奥特断头刀与究极断头刀均吃装甲破损增伤');
+  assert.equal(b.followupUsedThisBattle.has('ace_supreme_guillotine'), true);
+});
+
+test('艾斯：装甲破损目标被奥特断头刀击倒时仍追击，转火存活敌人', () => {
+  const { b } = newBattle(1103, {
+    protagonist: 'hokuto_minami',
+    mechId: 'tac_fighter',
+    passives: [],
+    encounter: enc('e1_gorzan_melba'),
+  });
+  b.transform();
+  const [target, other] = b.aliveEnemies();
+  assert.ok(target && other);
+  Object.assign(target, { hp: 20, maxHp: 1000, def: 0, block: 0, statuses: { vulnerable: 1 }, tags: [] });
+  Object.assign(other, { hp: 1000, maxHp: 1000, def: 0, block: 0, statuses: {}, tags: [] });
+  b.tiga.energy = 5;
+  b.tiga.statuses = {};
+  b.piles.hand = [{ uid: 'ace-u-kill', id: 'ace_ultra_guillotine', mode: 'tiga' }];
+  const hpOther = other.hp;
+  assert.equal(b.playCard(0, target.uid).ok, true);
+  assert.equal(target.alive, false);
+  assert.equal(hpOther - other.hp, 28, '究极断头刀转火另一名存活敌人');
+  assert.equal(b.followupUsedThisBattle.has('ace_supreme_guillotine'), true);
+});
+
+test('泰罗奥特曼：4 回合 / 2.1 倍耐久、奥特炸弹与宇宙奇迹光线', () => {
+  const cfg = db.config.taro;
+  assert.equal(cfg.name, '泰罗奥特曼');
+  assert.equal(cfg.hpMultiplier, 2.1);
+  assert.equal(cfg.baseTurns, 4);
+  assert.equal(ultraByName(db, '泰罗奥特曼'), cfg);
+  assert.deepEqual(cfg.decks.taro, [
+    'taro_swallow_kick', 'taro_swallow_kick',
+    'taro_strium_beam',
+    'taro_ultra_bomb',
+    'taro_atomic_punch',
+    'taro_tornado',
+    'taro_punch', 'taro_punch', 'taro_punch',
+    'taro_chop', 'taro_chop',
+  ]);
+
+  const { run, b } = newBattle(1201, {
+    protagonist: 'higashi_kotaro',
+    mechId: 'zat_andromeda',
+    passives: [],
+  });
+  assert.equal(run.ultra.name, '泰罗奥特曼');
+  assert.equal(run.tigaTurns, 4);
+  assert.equal(run.tigaMaxHp, Math.floor(run.vehicleMaxHp * 2.1));
+
+  b.transform();
+  assert.equal(b.tiga.turnsLeft, 4);
+  const foe = b.aliveEnemies()[0];
+  Object.assign(foe, { hp: 1000, maxHp: 1000, def: 0, block: 0, statuses: {}, tags: [] });
+  const maxHp = b.tiga.maxHp;
+  b.tiga.hp = 100;
+  b.tiga.energy = 3;
+  b.piles.hand = [{ uid: 'taro-bomb', id: 'taro_ultra_bomb', mode: 'tiga' }];
+  assert.equal(b.playCard(0).ok, true);
+  assert.equal(foe.hp, 965, '奥特炸弹对全体造成 35 物理伤害');
+  assert.equal(b.tiga.hp, 100 - Math.floor(maxHp * 0.15), '失去 15% 最大耐久');
+
+  // 不满足四兄弟条件：斯特利姆光线不追击
+  b.run.fourBrothersPassive3 = false;
+  foe.hp = 1000;
+  foe.statuses = {};
+  b.tiga.energy = 5;
+  b.tiga.statuses = {};
+  b.piles.hand = [{ uid: 'taro-strium-1', id: 'taro_strium_beam', mode: 'tiga' }];
+  let hp0 = foe.hp;
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(hp0 - foe.hp, 22, '条件不满足时只造成本体 22');
+
+  // 满足条件：追击宇宙奇迹光线（斯特利姆获得爆发后，全体 25 光线翻倍）
+  b.run.fourBrothersPassive3 = true;
+  foe.hp = 1000;
+  foe.statuses = {};
+  b.tiga.energy = 5;
+  b.tiga.statuses = {};
+  b.piles.hand = [{ uid: 'taro-strium-2', id: 'taro_strium_beam', mode: 'tiga' }];
+  hp0 = foe.hp;
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(hp0 - foe.hp, 72, '22 + 宇宙奇迹光线 25×2');
+
+  const restored = Run.fromJSON(db, JSON.parse(JSON.stringify(run.toJSON())));
+  assert.equal(restored.fourBrothersPassive3, true, '四兄弟条件随 Run 存档往返');
+
+  const meta = emptyMeta();
+  for (const id of ['hayata', 'dan_moroboshi', 'go_hideki', 'hokuto_minami']) {
+    const p = db.config.protagonists.find((x) => x.id === id);
+    meta.protagonists[id] = { unlocked: true, owned: [...p.mechs], passives: p.passives.slice(0, 3) };
+  }
+  assert.equal(fourBrothersPassive3Ready(meta, db), true);
+  meta.protagonists.hokuto_minami.passives = meta.protagonists.hokuto_minami.passives.slice(0, 2);
+  assert.equal(fourBrothersPassive3Ready(meta, db), false, '少一条被动不满足');
+});
+
+test('雷欧奥特曼：2 回合 / 1.8 倍耐久、手刀无视防御与雷欧兄弟光线', () => {
+  const cfg = db.config.leo;
+  assert.equal(cfg.name, '雷欧奥特曼');
+  assert.equal(cfg.hpMultiplier, 1.8);
+  assert.equal(cfg.baseTurns, 2);
+  assert.equal(ultraByName(db, '雷欧奥特曼'), cfg);
+  assert.deepEqual(cfg.decks.leo, [
+    'leo_flying_kick', 'leo_flying_kick',
+    'leo_spin_kick', 'leo_spin_kick',
+    'leo_nunchaku', 'leo_nunchaku',
+    'leo_chop', 'leo_chop',
+    'leo_windmill',
+    'leo_flash',
+    'leo_energy_ball', 'leo_energy_ball',
+  ]);
+
+  const { run, b } = newBattle(1301, {
+    protagonist: 'ohtori_gen',
+    mechId: 'mac_f106',
+    passives: [],
+    bonds: ['ohtori_astra'],
+  });
+  run.bondAbilities.push('ohtori_astra');
+  assert.equal(run.ultra.name, '雷欧奥特曼');
+  assert.equal(run.tigaTurns, 2);
+  assert.equal(run.tigaMaxHp, Math.floor(run.vehicleMaxHp * 1.8));
+
+  b.transform();
+  assert.equal(b.tiga.turnsLeft, 2);
+  b.hitChance = () => 1;
+  b.critChanceOf = () => 0;
+  b.enemyCritChance = () => 0;
+  const foe = b.aliveEnemies()[0];
+  Object.assign(foe, { hp: 1000, maxHp: 1000, def: 10, block: 0, statuses: {}, tags: [] });
+
+  // 手刀切割无视防御：先拿掉阿斯特拉进阶，避免额外 8 点羁绊伤害干扰
+  const advBonds = run.bondAbilities;
+  run.bondAbilities = [];
+  b.rng.next = () => 0.99;
+  b.tiga.statuses = {};
+  b.tiga.energy = 5;
+  b.piles.hand = [{ uid: 'leo-chop', id: 'leo_chop', mode: 'tiga' }];
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(foe.hp, 989, '10 防御下仍造成完整 11 点，无视防御生效');
+  // 雷欧飞踢无视护盾：护盾不吸收伤害也不被消耗
+  Object.assign(foe, { hp: 1000, def: 0, block: 30, statuses: {} });
+  b.tiga.statuses = {};
+  b.tiga.energy = 5;
+  b.piles.hand = [{ uid: 'leo-kick', id: 'leo_flying_kick', mode: 'tiga' }];
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(foe.hp, 978, '无视 30 点护盾，22 点全部打本体');
+  assert.equal(foe.block, 30, '被无视的护盾不消耗');
+  run.bondAbilities = advBonds;
+
+  // 阿斯特拉进阶触发时，20% 几率追击雷欧兄弟光线
+  Object.assign(foe, { hp: 1000, def: 0, block: 0, statuses: {} });
+  b.tiga.statuses = {};
+  b.tiga.energy = 5;
+  b.piles.hand = [{ uid: 'leo-ball', id: 'leo_energy_ball', mode: 'tiga' }];
+  b.rng.next = () => 0;
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(foe.hp, 950, '能量光球 12 + 阿斯特拉 8 + 雷欧兄弟光线 30');
+
+  // 下一次阿斯特拉触发时同样可以再次追击（不是每场一次）
+  b.beginPlayerTurn();
+  Object.assign(foe, { hp: 1000, def: 0, block: 0, statuses: {} });
+  b.tiga.statuses = {};
+  b.tiga.energy = 5;
+  b.piles.hand = [{ uid: 'leo-ball-2', id: 'leo_energy_ball', mode: 'tiga' }];
+  b.rng.next = () => 0;
+  assert.equal(b.playCard(0, foe.uid).ok, true);
+  assert.equal(foe.hp, 950, '下一次触发再次追击');
+
+  // 未命中 20% 时不追击
+  const { run: run2, b: b2 } = newBattle(1302, {
+    protagonist: 'ohtori_gen',
+    mechId: 'mac_f106',
+    passives: [],
+    bonds: ['ohtori_astra'],
+  });
+  run2.bondAbilities.push('ohtori_astra');
+  b2.transform();
+  b2.hitChance = () => 1;
+  b2.critChanceOf = () => 0;
+  b2.enemyCritChance = () => 0;
+  const foe2 = b2.aliveEnemies()[0];
+  Object.assign(foe2, { hp: 1000, maxHp: 1000, def: 0, block: 0, statuses: {}, tags: [] });
+  b2.tiga.statuses = {};
+  b2.tiga.energy = 5;
+  b2.piles.hand = [{ uid: 'leo-ball-3', id: 'leo_energy_ball', mode: 'tiga' }];
+  b2.rng.next = () => 0.5;
+  assert.equal(b2.playCard(0, foe2.uid).ok, true);
+  assert.equal(foe2.hp, 980, '只触发能量光球 12 + 阿斯特拉 8，不触发兄弟光线');
 });
 
 test('爆发：持续期间能量上限 -1，回能同步减少，结束后恢复（机体 / 奥特曼 / 形态加成）', () => {

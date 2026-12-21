@@ -132,6 +132,10 @@ function section(title, ...children) {
 // 追击条件 → 中文说明。字段与 Battle.resolveFollowup 的判定一一对应。
 function requireText(db, req = {}) {
   const parts = [];
+  if (req.advancedBond) {
+    const b = db.bonds.get(req.advancedBond);
+    parts.push(`已招募「${b?.name || req.advancedBond}」并解锁进阶「${b?.abilityName || req.advancedBond}」`);
+  }
   if (req.form) parts.push(`当前为${FORM_NAME[req.form] || req.form}`);
   if (req.status) parts.push(`自身处于「${db.config.statuses?.[req.status]?.name || req.status}」状态`);
   if (req.physique != null) parts.push(`体格 ≥ ${req.physique}`);
@@ -203,8 +207,16 @@ function followupSection(app, cfg = {}) {
                     );
                   })
                 )
-              : h('div', { class: 'hint' }, '没有追击来源，只能通过其它方式获得。'),
-            h('div', { class: 'codex-followup-note' }, '追击不消耗能量、不进入牌堆；每张追击卡在一场战斗中只能触发一次。')
+              : c.bondTrigger
+                ? h('div', { class: 'hint' }, c.bondTrigger)
+                : h('div', { class: 'hint' }, '没有追击来源，只能通过其它方式获得。'),
+            h(
+              'div',
+              { class: 'codex-followup-note' },
+              c.repeatable
+                ? '追击不消耗能量、不进入牌堆；每次满足条件时均可触发。'
+                : '追击不消耗能量、不进入牌堆；每张追击卡在一场战斗中只能触发一次。'
+            )
           )
         );
       })
@@ -412,6 +424,15 @@ function ultraDetail(app, id) {
         cardGrid(app, cfg.decks[form])
       )
     ),
+    ...(cfg.extraCards?.length
+      ? [
+          section(
+            '额外卡牌（战斗中生成）',
+            h('div', { class: 'codex-form-note' }, '由「奥特手镯」在本场战斗中加入牌库'),
+            cardGrid(app, cfg.extraCards)
+          ),
+        ]
+      : []),
     followupSection(app, cfg)
   );
 }

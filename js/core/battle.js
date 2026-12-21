@@ -3,6 +3,7 @@ import { Rng } from './rng.js';
 import {
   cardView,
   FORM_NAME,
+  needsTarget,
   SILVER_EAGLE_CARD_SWAP,
   DASH_BIRD1_CARD_SWAP,
   DASH_MOTHERSHIP_CARD_SWAP,
@@ -75,6 +76,10 @@ const DEBUFF_STATUS = [
   'stall',
   'intel',
 ];
+
+// 春野武藏·藤原树理（①/②）随机不良状态池：虚弱 / 凝滞 / 空能 / 弹尽。
+// 注意 `weak` 是“干扰”，不在这个池里。
+const MUSASHI_DEBUFF_POOL = ['weakness', 'stall', 'power_drain', 'out_of_ammo'];
 
 // 奥特六兄弟：佐菲、初代、赛文、杰克、艾斯、泰罗。
 // 「奥特兄弟必杀光线」这类招式按对手的奥特曼身份判定，人间体阶段同样生效。
@@ -1283,7 +1288,8 @@ export class Battle {
     if (this.tiga.statuses.power_block) this.gainBlock(this.tiga, this.tiga.statuses.power_block);
     this.seventhMemberShield();
     // 奥特曼是真实存在的：最后一个回合用 35% 最大耐久换 3 回合
-    if (this.passives.cosmosTruth && this.tiga.turnsLeft === 1 && this.tiga.hp > this.tiga.maxHp * 0.35) {
+    // 日蚀型每回合自然消耗 2 回合：用「本轮结束就会熄灭」来判断最后一回合，月神 / 日冕 / 未来仍等价于 ===1。
+    if (this.passives.cosmosTruth && this.isLastTigaRound() && this.tiga.hp > this.tiga.maxHp * 0.35) {
       const cost = Math.max(1, Math.floor(this.tiga.maxHp * 0.35));
       const beforeHp = this.tiga.hp;
       this.tiga.hp = Math.max(1, this.tiga.hp - cost);
@@ -1373,7 +1379,8 @@ export class Battle {
     this.tickPoison(this.tiga);
     if (this.checkEnd()) return;
     // 装甲板吸能会把回合数抬到上限以上，这里用 turnsMax 保证回合编号从 1 开始
-    const turnNo = Math.max(1, (this.tiga.turnsMax || this.run.tigaTurns) - this.tiga.turnsLeft + 1);
+    const turnNo =
+      this.tiga.roundNo || Math.max(1, (this.tiga.turnsMax || this.run.tigaTurns) - this.tiga.turnsLeft + 1);
     this.logMsg(`—— ${this.run.tigaName}第 ${turnNo} 回合 · 剩余 ${this.tiga.turnsLeft} ——`);
     this.rollBecomeLight();
     this.applyTurnBonds();
@@ -1482,7 +1489,12 @@ export class Battle {
     }
     if (this.mg5Strike() && this.checkEnd()) return this.fx;
     if (this.phase === 'tiga') {
-      this.tiga.turnsLeft--;
+      const cost = this.formTurnCost();
+      const before = this.tiga.turnsLeft;
+      this.tiga.turnsLeft = Math.max(0, this.tiga.turnsLeft - cost);
+      if (cost > 1 && this.tiga.turnsLeft !== before) {
+        this.fx.push({ kind: 'turn', amount: this.tiga.turnsLeft - before });
+      }
       if (this.tiga.turnsLeft <= 0) {
         this.iwamotoBomb();
         if (this.checkEnd()) return this.fx;
@@ -1510,6 +1522,8 @@ export class Battle {
       // 奥特之王的奇迹：在 endTurn 所有回合末效果（火箭炮 / 敌方阶段反击 / MG5 / 无重力弹等）之后、
       // 新回合 beginPlayerTurn 之前统一结算本回合记录的首次清零；击杀则直接胜利、不再开新回合。
       if (this.kingMiracleAtTurnEnd()) return this.fx;
+      // 日蚀型每回合消耗 2 回合，但日志回合号仍逐回合 +1，不因 turnsLeft 跳号。
+      if (this.phase === 'tiga' && this.tiga) this.tiga.roundNo = (this.tiga.roundNo || 1) + 1;
       this.beginPlayerTurn();
     }
     return this.fx;
@@ -1663,7 +1677,7 @@ export class Battle {
     // 向勇敢的 MAT 战士致敬：燃油将尽、或奥特曼最后一个回合，所有卡只花 1 点
     if (this.passives.matSalute) {
       const fuelLow = this.phase === 'vehicle' && this.fuel <= 1;
-      const tigaLast = this.phase === 'tiga' && this.tiga.turnsLeft <= 1;
+      const tigaLast = this.isLastTigaRound();
       if (fuelLow || tigaLast) cost = Math.min(cost, 1);
     }
     const ramp = this.ultraCfg.switchRamp || 0;
@@ -1930,6 +1944,10 @@ export class Battle {
     const prevDebuffContext = this.attackCardDebuffContext;
     this.attackCardDebuffContext = view.type === 'attack';
     this.attackCardDebuffRewarded = false;
+    const followupEnemyStatusBefore =
+      view.followup?.require?.enemyStatus
+        ? !!(target && target.alive && (target.statuses?.[view.followup.require.enemyStatus] || 0) > 0)
+        : null;
     this.applyEffects(view, target);
     this.attackCardDebuffContext = prevDebuffContext;
     this.applyKaitoPendingAttackBonuses(kaitoAttackBonuses, view, target);
@@ -2042,7 +2060,7 @@ export class Battle {
     }
     // 必定暴击只作用于本张攻击卡本体，不带给追击卡
     this.blazarGuaranteedCrit = false;
-    if (this.phase === 'tiga' || this.phase === 'vehicle') this.resolveFollowup(view, target);
+    if (this.phase === 'tiga' || this.phase === 'vehicle') this.resolveFollowup(view, target, followupEnemyStatusBefore);
     this.attackCardDamageContext = prevCardDamageContext;
     // 凑家兄弟·三兄妹同心协力：本回合首次连续打出不同类别的攻击卡与防御卡。
     if (siblingPair) {
@@ -2121,6 +2139,8 @@ export class Battle {
     this.applyKaitoCardUseBonds(view, category);
     // 日比野未来 / 迫水真吾羁绊的“使用卡牌后”触发（在卡牌效果结算后读取实际形态 / 手牌）。
     this.applyMiraiShingoCardUseBonds(view, category);
+    // 春野武藏羁绊的“使用卡牌后”触发：风吹① / 土井原① / 土井原②（需实际支付的 check.cost）。
+    this.applyMusashiCardUseBonds(view, category, check);
     this.cardsPlayedThisTurn += 1;
     if (inst.temp) {
       // 每回合临时生成的切换卡不进牌堆（切换时牌堆整体重置）
@@ -2168,7 +2188,7 @@ export class Battle {
   }
 
   // 追击：卡牌满足条件时，立刻自动追加打出另一张卡（不消耗能量、不进牌堆）
-  resolveFollowup(view, target) {
+  resolveFollowup(view, target, preEnemyStatusOk = null) {
     const f = view.followup;
     if (!f || !f.card) return;
     const need = f.require || {};
@@ -2183,6 +2203,13 @@ export class Battle {
       const me = this.actor;
       if (!me || !me.statuses || !me.statuses[need.status]) return;
     }
+    if (need.enemyStatus) {
+      const hasStatus =
+        preEnemyStatusOk != null
+          ? preEnemyStatusOk
+          : !!(target && target.alive && (target.statuses?.[need.enemyStatus] || 0) > 0);
+      if (!hasStatus) return;
+    }
     if (need.speedAbove != null && !(this.actorSpeed() > need.speedAbove)) return;
     if (need.energyAbove != null) {
       // 初代·千兆斯派修姆：自身「能源」层数严格大于该值才追击
@@ -2196,6 +2223,12 @@ export class Battle {
     }
     // 「进阶羁绊大于 N 条」类条件：严格大于 need.advancedBondsAbove。
     if (need.advancedBondsAbove != null && !((this.run.bondAbilities?.length || 0) > need.advancedBondsAbove)) return;
+    // 必须同时已招募普通羁绊并解锁同一 id 的进阶能力。
+    if (need.advancedBond) {
+      const id = need.advancedBond;
+      if (!this.run.hasBond(id) || !this.hasAbility(id)) return;
+    }
+    if (need.fourBrothersPassive3 && !this.run.fourBrothersPassive3) return;
     // 赛文·奥特十字攻击：这张卡要打出暴击
     if (need.crit && !this.cardCrit) return;
     // 赛文·头镖撞击战法：持续回合处于最大值（或更高）
@@ -2206,7 +2239,13 @@ export class Battle {
     // 每张追击卡每场战斗仅触发一次；同一追击卡 id 的多次条件机会共享这一次（如两张冰斧 → 同一张幻影冰斧）。
     if (this.followupUsedThisBattle.has(f.card)) return;
     this.followupUsedThisBattle.add(f.card);
-    const fv = cardView(this.db, { id: f.card });
+    this.triggerFollowupCard(f.card, target);
+  }
+
+  // 直接执行一张追击卡（不经过 followupUsedThisBattle，供“每次触发时几率追击”的羁绊使用）。
+  triggerFollowupCard(cardId, target) {
+    if (!this.db.cards.get(cardId)) return false;
+    const fv = cardView(this.db, { id: cardId });
     this.fx.push({ kind: 'followup', name: fv.name });
     this.logMsg(`追击「${fv.name}」`);
     const savedSingle = this.cardSingleHit;
@@ -2216,6 +2255,7 @@ export class Battle {
     this.applyEffects(fv, this.resolveTarget(target));
     this.attackCardDamageContext = prevAttackContext;
     this.cardSingleHit = savedSingle;
+    return true;
   }
 
   // 赛文·幻影冰斧：本回合连续使用的两张卡都是冰斧劈砍 / 冰斧念力切割
@@ -2304,13 +2344,22 @@ export class Battle {
               if (e.bonusVsStatus && t.statuses?.[e.bonusVsStatus]) {
                 amount = Math.round(amount * (1 + (e.bonusPct || 25) / 100));
               }
-              const pierce = !!(e.pierceIfStatus && t.statuses?.[e.pierceIfStatus]);
-              this.vehicleStrike(t, amount, view, { damageType, pierce, shieldIgnorePct: e.shieldIgnorePct });
+              const pierce = !!e.pierce || !!(e.pierceIfStatus && t.statuses?.[e.pierceIfStatus]);
+              this.vehicleStrike(t, amount, view, {
+                damageType,
+                pierce,
+                shieldIgnorePct: e.shieldIgnorePct,
+                ignoreDef: !!e.ignoreDef,
+              });
               // 火星133辅助射击：多段卡每一段都有 5% 几率追击
               if (hits > 1 && t.alive) this.tryMars133(t);
             } else {
-              const pierce = !!(e.pierceIfStatus && t.statuses?.[e.pierceIfStatus]);
-              this.tigaAttack(t, baseAmount + bonus, damageType, { pierce, shieldIgnorePct: e.shieldIgnorePct });
+              const pierce = !!e.pierce || !!(e.pierceIfStatus && t.statuses?.[e.pierceIfStatus]);
+              this.tigaAttack(t, baseAmount + bonus, damageType, {
+                pierce,
+                shieldIgnorePct: e.shieldIgnorePct,
+                ignoreDef: !!e.ignoreDef,
+              });
             }
             if (this.checkEnd()) return;
           }
@@ -2650,6 +2699,19 @@ export class Battle {
           if (n > 0) this.healFromCard(n);
           break;
         }
+        case 'max_hp_pct': {
+          const who = this.actor;
+          if (!who || !(who.maxHp > 0)) break;
+          const pct = Number(e.amount) || 0;
+          if (pct <= 0) break;
+          const beforeMax = who.maxHp;
+          const gain = Math.max(1, Math.floor((beforeMax * pct) / 100));
+          who.maxHp = beforeMax + gain;
+          who.hp = Math.min(who.maxHp, (who.hp || 0) + gain);
+          this.fx.push({ kind: 'heal', target: who.uid, amount: gain });
+          this.logMsg(`「${view.name}」：最大耐久 +${gain}（${beforeMax} → ${who.maxHp}），当前耐久同步提高`);
+          break;
+        }
         case 'lose_hp': {
           // 主动损失耐久：不经过伤害/受击结算（不触发凤源「闪光的雄狮之瞳」等受伤被动）
           const who = this.actor;
@@ -2661,6 +2723,23 @@ export class Battle {
             this.markPlayerHpLoss(who, lost);
             this.fx.push({ kind: 'damage', target: who.uid, amount: lost, blocked: 0 });
             this.logMsg(`${who.name} 主动失去 ${lost} 点耐久`);
+            this.tryYamatoLowHpBonds(who, before);
+          }
+          break;
+        }
+        case 'lose_hp_pct': {
+          const who = this.actor;
+          if (!who || !(who.maxHp > 0)) break;
+          const pct = Number(e.amount) || 0;
+          if (pct <= 0) break;
+          const before = who.hp;
+          const loss = Math.max(1, Math.floor((who.maxHp * pct) / 100));
+          who.hp = Math.max(0, who.hp - loss);
+          const lost = before - who.hp;
+          if (lost > 0) {
+            this.markPlayerHpLoss(who, lost);
+            this.fx.push({ kind: 'damage', target: who.uid, amount: lost, blocked: 0 });
+            this.logMsg(`${who.name} 主动失去 ${lost} 点耐久（最大耐久的 ${pct}%）`);
             this.tryYamatoLowHpBonds(who, before);
           }
           break;
@@ -2852,6 +2931,17 @@ export class Battle {
         case 'switch_form':
           this.switchForm(e.form);
           break;
+        case 'execute_low_hp': {
+          // 直接击败当前耐久严格低于阈值的敌人；不经过 dealDamage，护盾 / 防御 / 暴击等都不参与。
+          const profile = this.executionProfile(e);
+          const candidates =
+            profile.scope === 'all' ? this.aliveEnemies() : target && target.alive ? [target] : [];
+          const doomed = candidates.filter((t) => this.executionEligible(t, profile));
+          for (const t of [...doomed]) this.defeatEnemyDirectly(t, view.name);
+          this.checkEnd();
+          if (this.phase === 'won') return;
+          break;
+        }
         case 'duo_switch':
           this.duoSwitch(e.to);
           break;
@@ -2898,6 +2988,17 @@ export class Battle {
           this.logMsg(`「${view.name}」：流星技术解禁次数 +1（本场最多 2 次）`);
           // 窗口待机 / 生效中不立刻抓回（避免同一回合叠第二次），窗口结束时统一发回。
           if (!this.meteorActive && !this.meteorPending) this.restoreMeteorUnlockForExtraUse();
+          break;
+        }
+        case 'add_cards_to_tiga_deck': {
+          const added = this.addCardsToTigaDraw(e.cards || []);
+          if (added.length) {
+            const names = added
+              .map((inst) => this.db.cards.get(inst.id)?.name || inst.id)
+              .join('、');
+            this.logMsg(`「${view.name}」：将${names}加入牌库`);
+            this.fx.push({ kind: 'assist', name: view.name, text: `牌库 +${added.length}` });
+          }
           break;
         }
         case 'status_self_if_firepower_used': {
@@ -3121,6 +3222,20 @@ export class Battle {
   // 战斗中的卡牌视图：加装弹头按当前模式刷新描述。
   viewCard(inst) {
     const view = cardView(this.db, inst);
+    // 「卡欧斯②」等进阶替代：仅当同时拥有普通羁绊与进阶能力时，用 advancedOverride 整体替换范围 / Boss 门 / 同战要求。
+    let overrideText = null;
+    if ((view.effects || []).some((e) => e.type === 'execute_low_hp' && e.advancedOverride)) {
+      const effects = view.effects.map((e) => {
+        if (e.type !== 'execute_low_hp' || !e.advancedOverride) return e;
+        const ov = e.advancedOverride;
+        if (!(this.run?.hasBond(ov.bond) && this.hasAbility(ov.bond))) return e;
+        if (ov.text) overrideText = ov.text;
+        return { ...e, ...ov };
+      });
+      view.effects = effects;
+      view.target = needsTarget(effects);
+    }
+    if (overrideText) view.text = overrideText;
     if (view.id === 'warhead') view.text = this.warheadCardText();
     if (view.id === 'dash_melee_switch' && this.dashBird1Form === 'melee') {
       view.text = '已处于近战模式。再次使用不会改变模式，不恢复耐久、能量、燃油，不重置协战触发次数。';
@@ -3197,6 +3312,21 @@ export class Battle {
     for (const id of ids) {
       this.piles.draw.push({ uid: `x${++this.cardUid}`, id, mode: 'vehicle' });
     }
+  }
+
+  // 杰克·奥特手镯：本场战斗把武器卡加入奥特曼抽牌堆（不进入局外牌组）
+  addCardsToTigaDraw(ids = []) {
+    if (!this.tiga || !ids.length) return [];
+    if (!this.piles.tigaDraw) this.resetTigaPiles(this.tiga.form);
+    if (!this.tigaUid) this.tigaUid = 0;
+    const added = [];
+    for (const id of ids) {
+      if (!this.db.cards.has(id)) continue;
+      const inst = { uid: `tg${++this.tigaUid}`, id, mode: 'tiga' };
+      this.piles.tigaDraw.push(inst);
+      added.push(inst);
+    }
+    return added;
   }
 
   applyStartAssist() {
@@ -3868,7 +3998,8 @@ export class Battle {
       src.push(this.assist?.name || '加油！');
     }
     if (this.v.statuses.weak) d = Math.floor(d * 0.75);
-    if (this.lightPiercesDefense(this.actor)) src.push('光明');
+    if (opts.ignoreDef) src.push('无视防御');
+    else if (this.lightPiercesDefense(this.actor)) src.push('光明');
     else d = Math.max(1, Math.round(d * (1 - Math.min(0.6, (enemy.def || 0) * 0.06))));
     if (enemy.statuses.vulnerable) d = Math.floor(d * 1.5);
     // 机体阶段同样吃暴击率：人间体被动（比如飞鸟的锐利）与「锐视」在这里都生效
@@ -3915,7 +4046,7 @@ export class Battle {
         src.push({ strength: '虚弱', energy: '空能', firepower: '弹尽' }[typeKey]);
       }
     }
-    if (this.hasAbility('yazumi') && this.tiga.turnsLeft <= 1) { d *= 2; src.push('我怎么可能不怕死呢'); }
+    if (this.hasAbility('yazumi') && this.isLastTigaRound()) { d *= 2; src.push('我怎么可能不怕死呢'); }
     const pb = this.playerDamageBonus(this.tiga, damageType, enemy);
     if (pb.flat) {
       d += pb.flat;
@@ -4209,6 +4340,12 @@ export class Battle {
   onFuelExhausted() {
     if (this.phase !== 'vehicle' || !this.v) return;
     this.tryZatDragonFuelRecover();
+    // 森本绫乃·Ager MAX的守望（普通）：燃油耗尽时 40% 给机体 3 层炮火。
+    if (this.run.hasBond('musashi_morimoto') && this.rng.next() * 100 < 40) {
+      this.addStatus(this.v, 'firepower', 3);
+      this.fx.push({ kind: 'bond', name: 'Ager MAX的守望', text: '炮火 +3' });
+      this.logMsg('「Ager MAX的守望」：燃油耗尽，炮火 +3');
+    }
     if (!this.passives.entrustedRedemption) return;
     const heal = Math.max(1, Math.floor((this.v.maxHp || 0) * 0.02));
     const before = this.v.hp;
@@ -4233,7 +4370,7 @@ export class Battle {
   countdownActive() {
     if (!this.passives.lifeCountdown) return false;
     if (this.phase === 'vehicle' && this.fuel === 1) return true;
-    return this.phase === 'tiga' && !!this.tiga && this.tiga.turnsLeft <= 1;
+    return this.isLastTigaRound();
   }
 
   // 回合开始的被动：姬矢准 / 千树怜 / 东马快斗 / 日比野未来。
@@ -4333,6 +4470,17 @@ export class Battle {
       this.addStatus(actor, 'energy', 1);
       this.fx.push({ kind: 'bond', name: '不要放弃' });
       this.logMsg('「不要放弃」：耐久低于 30%，回合开始获得力量 +1、能源 +1');
+    }
+    // 梅田香·真正的妈妈不会不疼爱哥哥（进阶）：耐久低于 50% 时，每回合开始获得 3 点护盾。
+    if (
+      this.run.hasBond('ohtori_kaoru') &&
+      this.hasAbility('ohtori_kaoru') &&
+      actor.maxHp > 0 &&
+      actor.hp * 100 < actor.maxHp * 50
+    ) {
+      this.gainBlock(actor, 3);
+      this.fx.push({ kind: 'bond', name: '真正的妈妈不会不疼爱哥哥', text: '护盾 +3' });
+      this.logMsg('「真正的妈妈不会不疼爱哥哥」：耐久低于 50%，回合开始获得 3 点护盾');
     }
     this.applyMiraiShingoBattleTurnStartBonds(actor);
   }
@@ -4681,6 +4829,49 @@ export class Battle {
       this.logMsg('「奥特曼的第六个弟弟」：第六回合额外抽 3 张卡');
     }
     this.applyXigTurnStartBonds();
+    // 春野武藏羁绊的回合开始效果：日浦①（仅机体）/ 森本②（仅奥特曼）/ 卡欧斯①（两阶段）。
+    // 调用点在能量初始化与炙蚀 tick 之后，所以额外的行动能量不会被重设，森本②看的是当前耐久。
+    this.applyMusashiTurnBonds();
+  }
+
+  // 春野武藏：回合开始羁绊（日浦① / 森本② / 卡欧斯①）。
+  applyMusashiTurnBonds() {
+    // 日浦晴光·托举勇者的天空（普通）：仅机体阶段，30% 获得 1 点行动能量。
+    if (
+      this.phase === 'vehicle' &&
+      this.v &&
+      this.run.hasBond('musashi_hiura') &&
+      this.rng.next() * 100 < 30
+    ) {
+      this.v.energy += 1;
+      this.fx.push({ kind: 'bond', name: '托举勇者的天空', text: '行动能量 +1' });
+      this.logMsg('「托举勇者的天空」：机体回合开始，获得 1 点行动能量');
+    }
+    // 森本绫乃·这只青蛙承载着我的信念（进阶）：仅奥特曼阶段，当前耐久严格低于 35% 时
+    // 30% 获得 1 回合爆发。applyTurnBonds 在炙蚀 tick 之后，所以读的是当前耐久。
+    if (
+      this.phase === 'tiga' &&
+      this.tiga &&
+      this.tiga.maxHp > 0 &&
+      this.tiga.hp * 100 < this.tiga.maxHp * 35 &&
+      this.run.hasBond('musashi_morimoto') &&
+      this.hasAbility('musashi_morimoto') &&
+      this.rng.next() * 100 < 30
+    ) {
+      this.addStatus(this.tiga, 'burst', 1);
+      this.fx.push({ kind: 'bond', name: '这只青蛙承载着我的信念', text: '爆发 1 回合' });
+      this.logMsg('「这只青蛙承载着我的信念」：耐久低于 35%，爆发 1 回合');
+    }
+    // 卡欧斯·没有心的混沌（普通）：两阶段均生效；无存活敌人时不掷骰。先掷 20% 再选目标。
+    if (this.run.hasBond('musashi_chaos')) {
+      const alive = this.aliveEnemies();
+      if (alive.length && this.rng.next() * 100 < 20) {
+        const target = this.rng.pick(alive);
+        this.addStatus(target, 'ally', 1);
+        this.fx.push({ kind: 'bond', name: '没有心的混沌', text: `${target.name} · 同战 1 回合` });
+        this.logMsg(`「没有心的混沌」：${target.name} 获得同战 1 回合`);
+      }
+    }
   }
 
   // ---------- 矢的猛：羁绊 / 机体专属机制 ----------
@@ -4822,7 +5013,7 @@ export class Battle {
       this.fx.push({ kind: 'bond', name: '猛，再见了' });
       this.logMsg(`「猛，再见了」：${target.name} 耐久降至 30% 以下，护盾 +10、爆发 +1`);
     }
-    // 阿露玛·有你在地球就不会有问题：50% 以下获得 1 力量与 1 能源
+    // 阿露玛·有你在地球就不会有问题：50% 以下获得 1 力量与 1 能源，并令所有敌人虚弱 +2
     if (
       this.run.hasBond('aruma') &&
       this.hasAbility('aruma') &&
@@ -4832,8 +5023,9 @@ export class Battle {
     ) {
       this.addStatus(target, 'strength', 1);
       this.addStatus(target, 'energy', 1);
+      for (const enemy of this.aliveEnemies()) this.addStatus(enemy, 'weakness', 2);
       this.fx.push({ kind: 'bond', name: '有你在地球就不会有问题' });
-      this.logMsg(`「有你在地球就不会有问题」：${target.name} 耐久降至 50% 以下，力量 +1、能源 +1`);
+      this.logMsg(`「有你在地球就不会有问题」：${target.name} 耐久降至 50% 以下，力量 +1、能源 +1，所有敌人虚弱 +2`);
     }
     // 太空七号·UGM 的声援：每场战斗首次 65% / 30% 各给 1 力量并移除 1 张阿米巴
     if (this.phase === 'vehicle' && target === this.v && this.assistId() === 'ugm_space_support') {
@@ -5587,6 +5779,23 @@ export class Battle {
       this.logMsg('「英明指挥的报告书」：本回合没有使用攻击卡，获得 3 点护盾');
     }
     this.applyXigEndTurnBonds();
+    // 春野武藏：日浦②（本回合没有使用攻击卡时 50% 获得 2 层护盾强化）。
+    this.applyMusashiEndTurnBonds(actor);
+  }
+
+  // 春野武藏：回合结束羁绊（日浦②）。actor 可为机体或奥特曼。
+  applyMusashiEndTurnBonds(actor) {
+    if (
+      actor &&
+      this.run.hasBond('musashi_hiura') &&
+      this.hasAbility('musashi_hiura') &&
+      !this.usedAttackCardThisTurn &&
+      this.rng.next() * 100 < 50
+    ) {
+      this.addStatus(actor, 'dexterity', 2);
+      this.fx.push({ kind: 'bond', name: '不依赖力量，也可以使自己变得更强', text: '护盾强化 +2' });
+      this.logMsg('「不依赖力量，也可以使自己变得更强」：本回合未使用攻击卡，护盾强化 +2');
+    }
   }
 
   // 岩本博士·无重力弹（进阶）：奥特曼的持续回合结束或耐久清空时，对随机一名敌人造成 30 点火力伤害
@@ -5621,6 +5830,45 @@ export class Battle {
       this.onEnemyDefeated(e);
     }
     this.checkEnd();
+  }
+
+  // ---------- 直接击败（execute_low_hp） ----------
+
+  // 进阶替代：仅当普通羁绊与进阶能力同时拥有时，用 advancedOverride 的字段整体替换基础档。
+  executionProfile(e) {
+    const ov = e.advancedOverride;
+    if (ov && this.run.hasBond(ov.bond) && this.hasAbility(ov.bond)) return { ...e, ...ov };
+    return e;
+  }
+
+  // 既有「非关底Boss」口径（与 believe / retreatWeak 一致）：
+  // boss / final 遭遇战里所有敌人都受保护，另外按敌人模板的 boss:true 保护。
+  isExecutionBossProtected(enemy) {
+    const def = this.db.enemies.get(enemy?.tid);
+    return this.encounter.kind === 'boss' || this.encounter.kind === 'final' || !!def?.boss;
+  }
+
+  executionEligible(enemy, profile) {
+    if (!enemy?.alive || enemy.hp <= 0) return false;
+    const max = enemy.maxHp || 0;
+    if (!(max > 0) || !(enemy.hp * 100 < max * (profile.thresholdPct ?? 40))) return false;
+    if (profile.requireStatus && !((enemy.statuses?.[profile.requireStatus] || 0) > 0)) return false;
+    if (profile.excludeBoss && this.isExecutionBossProtected(enemy)) return false;
+    return true;
+  }
+
+  // 直接击败：不经过 dealDamage（不扣护盾、不吃防御 / 暴击 / 减伤），
+  // 但要和普通死亡一样调用 itsFreeStun / onEnemyDefeated，由调用方统一 checkEnd。
+  defeatEnemyDirectly(enemy, sourceName = '') {
+    if (!enemy?.alive || enemy.hp <= 0) return false;
+    enemy.hp = 0;
+    enemy.alive = false;
+    this.fx.push({ kind: 'execute', target: enemy.uid, source: sourceName });
+    this.fx.push({ kind: 'death', target: enemy.uid });
+    this.logMsg(`「${sourceName}」：${enemy.name} 被直接击败（视为击败）`);
+    this.itsFreeStun();
+    this.onEnemyDefeated(enemy);
+    return true;
   }
 
   // 东边升起的朝阳：自己回合结束时 50% 恢复当前耐久的 1%（至少 1 点）
@@ -6604,7 +6852,7 @@ export class Battle {
         this.run.hasBond('chigusa_nagi') &&
         this.hasAbility('chigusa_nagi') &&
         (attacker === this.tiga
-          ? !!this.tiga && this.tiga.turnsLeft <= 1
+          ? this.isLastTigaRound()
           : attacker === this.v && this.fuel === 1)
       ) {
         const before = attacker.hp;
@@ -7291,6 +7539,18 @@ export class Battle {
       this.fx.push({ kind: 'bond', name: '娇惯不是真的同情', text: '力量 +1' });
       this.logMsg('「娇惯不是真的同情」：本场战斗首次受到不良状态影响，获得 1 层力量');
     }
+    // 春野武藏·藤原树理（普通 / 进阶）：只有实际写入成功的“玩家对敌方施加同战”才进入尾部回调。
+    // 放在所有提前 return 之后：被免疫 / 抵消到 0 / 上限挡下都不会触发，也不会消耗「每回合首次」。
+    if (
+      key === 'ally' &&
+      amount > 0 &&
+      target !== this.v &&
+      target !== this.tiga &&
+      target.alive !== false &&
+      !this.enemyPhaseRunning
+    ) {
+      this.onMusashiAllyApplied(target);
+    }
   }
 
   // 反击持续到敌方攻击结束：敌方阶段之后再减 1 层。
@@ -7442,6 +7702,7 @@ export class Battle {
       energyMaxBase: this.ultraCfg.energy,
       statuses: {},
       turnsLeft: this.run.tigaTurns,
+      roundNo: 1,
       form: this.ultraCfg.startForm || 'multi',
       speed: 3 + (this.passives.twoTenThousandYears ? 1 : 0),
       alive: true,
@@ -7723,6 +7984,18 @@ export class Battle {
     const start = this.ultraCfg.startForm;
     if (this.formBranch && this.tiga.form === start && form !== this.formBranch) return false;
     return true;
+  }
+
+  // 每回合自然消耗的持续回合：缺省 1；只有显式配置 turnCost 的形态（日蚀型 = 2）才提高。
+  formTurnCost(form = this.tiga?.form) {
+    return Math.max(1, this.ultraCfg.forms?.[form]?.turnCost ?? 1);
+  }
+
+  // 当前奥特曼回合是不是最后一个持续回合：
+  // 普通形态看 turnsLeft <= 1；日蚀型 turnCost=2 时 turnsLeft=2 那一轮结束就会归零，
+  // 所以统一用「剩余回合 <= 本形态每回合自然消耗」判断（月神 / 日冕 / 未来仍等价于 <=1）。
+  isLastTigaRound() {
+    return this.phase === 'tiga' && !!this.tiga && this.tiga.turnsLeft <= this.formTurnCost();
   }
 
   switchForm(form) {
@@ -8200,6 +8473,21 @@ export class Battle {
       this.logMsg('「相信风」：本回合首次成功闪避敌人攻击，抽 1 张牌');
       this.drawCards(1);
     }
+    // 风吹圭介·这片光，我也想守住（进阶）：每次成功回避敌方攻击都可掷 30%，成功才占用
+    // 本回合名额（首次失败不封死后续）。成功后本回合其余回避不再掷骰。
+    if (
+      target === this.actor &&
+      this.run.hasBond('musashi_kazeki') &&
+      this.hasAbility('musashi_kazeki') &&
+      !(this.oncePerTurnKeys && this.oncePerTurnKeys.has('musashi_kazeki_light')) &&
+      this.rng.next() * 100 < 30
+    ) {
+      if (!this.oncePerTurnKeys) this.oncePerTurnKeys = new Set();
+      this.oncePerTurnKeys.add('musashi_kazeki_light');
+      this.addStatus(target, 'light', 1);
+      this.fx.push({ kind: 'bond', name: '这片光，我也想守住', text: '光明 1 回合' });
+      this.logMsg('「这片光，我也想守住」：成功回避敌方攻击，获得 1 回合光明');
+    }
   }
 
   meteorUnlockCardIds() {
@@ -8556,6 +8844,87 @@ export class Battle {
     }
   }
 
+  // 春野武藏：使用卡牌、效果结算后的羁绊（风吹① / 土井原① / 土井原②）。
+  // 由 playCard 在 applyEffects / resolveFollowup 之后调用，此时 check.cost 仍是本张牌实际支付的费用。
+  applyMusashiCardUseBonds(view, category, check) {
+    const actor = this.actor;
+    if (!actor) return;
+    // 风吹圭介·冷风吹向春光（普通）：每回合首次使用攻击卡后（不论是否命中），
+    // 等概率获得 2 层力量 / 能源 / 炮火之一。首次机会先占位，必定发一种增益；效果在本卡结算后生效。
+    if (
+      this.run.hasBond('musashi_kazeki') &&
+      category === 'attack' &&
+      this.oncePerTurn('musashi_kazeki_first_attack')
+    ) {
+      const key = this.rng.pick(['strength', 'energy', 'firepower']);
+      this.addStatus(actor, key, 2);
+      const label = this.cfg.statuses?.[key]?.name || key;
+      this.fx.push({ kind: 'bond', name: '冷风吹向春光', text: `${label} +2` });
+      this.logMsg(`「冷风吹向春光」：本回合首次使用攻击卡后，${label} +2`);
+    }
+    // 土井原勉·我不是饭桶（普通）：每回合首次使用任意卡牌后，40% 概率抽 1 张牌。
+    // 首次机会先占位再掷骰：首次失败后本回合后续卡牌不再试。
+    if (
+      this.run.hasBond('musashi_doihara') &&
+      this.oncePerTurn('musashi_doihara_first_card') &&
+      this.rng.next() * 100 < 40
+    ) {
+      this.drawCards(1);
+      this.fx.push({ kind: 'bond', name: '我不是饭桶', text: '抽 1 张牌' });
+      this.logMsg('「我不是饭桶」：本回合首次使用卡牌，抽 1 张牌');
+    }
+    // 土井原勉·只要肯去相信，梦想就会实现（进阶）：每回合首次使用实际支付恰好 3 能量
+    // 的卡牌后，25% 概率返还 1 点行动能量（不是 status 'energy'）。
+    // 先用 check.cost 过滤，再占首次：2 / 4 费不消耗机会；第一张 3 费牌失败后本回合不再试。
+    if (
+      this.run.hasBond('musashi_doihara') &&
+      this.hasAbility('musashi_doihara') &&
+      check?.cost === 3 &&
+      this.oncePerTurn('musashi_doihara_cost3') &&
+      this.rng.next() * 100 < 25
+    ) {
+      actor.energy += 1;
+      this.fx.push({ kind: 'bond', name: '只要肯去相信，梦想就会实现', text: '行动能量 +1' });
+      this.logMsg('「只要肯去相信，梦想就会实现」：消耗 3 能量的卡后，返还 1 点行动能量');
+    }
+  }
+
+  // 春野武藏·藤原树理：`addStatus(enemy,'ally',n)` 真正写入成功后的尾部钩子。
+  // ① 每回合首次成功施加同战后，对全体存活敌人（含目标）每名独立随机 2 层四选一不良。
+  // ② 进阶：每次成功施加同战后，对除目标外的所有存活敌人每名独立随机 1 层四选一不良。
+  // 调用前已由 addStatus 尾部确认 key==='ally'、amount>0、目标为敌方存活单位且非敌方阶段。
+  onMusashiAllyApplied(target) {
+    if (this.musashiAllyProcDepth) return;
+    if (!this.run.hasBond('musashi_fujiwara')) return;
+    this.musashiAllyProcDepth = true;
+    try {
+      // ① 被希望动摇的裁决者（普通）：每回合首次成功施加同战；成功点才占一次机会。
+      if (this.oncePerTurn('musashi_fujiwara_ally_first')) {
+        for (const e of [...this.aliveEnemies()]) {
+          if (!e.alive) continue;
+          const key = this.rng.pick(MUSASHI_DEBUFF_POOL);
+          this.addStatus(e, key, 2);
+        }
+        this.fx.push({ kind: 'bond', name: '被希望动摇的裁决者', text: '全体敌人随机不良 +2' });
+        this.logMsg('「被希望动摇的裁决者」：本回合首次成功施加同战，全体敌人各随机获得 2 层不良状态');
+      }
+      // ② 怎么样？很甜哦（进阶）：每次成功施加同战都触发，除目标外每名存活敌人独立随机 1 层。
+      if (this.hasAbility('musashi_fujiwara')) {
+        const others = this.aliveEnemies().filter((e) => e !== target);
+        for (const e of others) {
+          const key = this.rng.pick(MUSASHI_DEBUFF_POOL);
+          this.addStatus(e, key, 1);
+        }
+        if (others.length) {
+          this.fx.push({ kind: 'bond', name: '怎么样？很甜哦', text: '其余敌人随机不良 +1' });
+          this.logMsg('「怎么样？很甜哦」：除目标外，其余敌人各随机获得 1 层不良状态');
+        }
+      }
+    } finally {
+      this.musashiAllyProcDepth = false;
+    }
+  }
+
   // 玩家攻击卡本体命中后的羁绊 / 协战（在 dealDamage 末尾调用）。
   // 只统计攻击卡本体段：协战 / 羁绊额外伤害带 assistBonus / bond / extraDamage，不会再次进入。
   applyMiraiShingoHitBonds(target, opts = {}, attacker = null) {
@@ -8648,32 +9017,38 @@ export class Battle {
       this.fx.push({ kind: 'bond', name: '俱乐部的同好', text: '锐视 +1' });
       this.logMsg('「俱乐部的同好」：本回合首次使用攻击卡命中敌人，获得 1 层锐视');
     }
-    // 野村猛·这已经不是正常的练习了（进阶）：每场战斗首次使用特殊卡命中敌人时，额外造成 5 点羁绊伤害。
+    // 野村猛·这已经不是正常的练习了（进阶）：每场战斗首次使用特殊卡命中敌人时，额外造成 5 点羁绊伤害并获得 2 层炮火。
     if (
       has('ohtori_takeshi') &&
       adv('ohtori_takeshi') &&
       this.isSpecialCard(view) &&
       this.oncePerBattle('ohtori_takeshi_special_hit')
     ) {
-      this.fx.push({ kind: 'bond', name: '这已经不是正常的练习了', text: '额外伤害 5' });
-      this.logMsg(`「这已经不是正常的练习了」：本场首次特殊卡「${view.name}」命中，额外造成 5 点羁绊伤害`);
+      this.fx.push({ kind: 'bond', name: '这已经不是正常的练习了', text: '额外伤害 5 · 炮火 +2' });
+      this.logMsg(`「这已经不是正常的练习了」：本场首次特殊卡「${view.name}」命中，额外造成 5 点羁绊伤害并获得 2 层炮火`);
       if (targetAlive()) {
         this.dealDamage(target, 5, { attack: true, type, bond: true, extraDamage: true, sources: ['这已经不是正常的练习了'] });
       }
+      this.addStatus(attacker, 'firepower', 2);
     }
-    // 阿斯特拉·昭和最强外援（进阶）：进入奥特曼阶段后，首次使用攻击卡命中敌人时，追加 8 点羁绊伤害（每场一次）。
-    // 只在 phase==='tiga' 时消耗本场机会：机体阶段的攻击不计数、不误触；变身前的攻击命中不会阻止变身后的首次触发。
+    // 阿斯特拉·昭和最强外援（进阶）：进入奥特曼阶段后，每回合首次使用攻击卡命中敌人时，追加 8 点羁绊伤害。
+    // 只在 phase==='tiga' 时消耗本回合机会：机体阶段的攻击不计数、不误触；每个奥特曼回合重新计数。
     if (
       this.phase === 'tiga' &&
       has('ohtori_astra') &&
       adv('ohtori_astra') &&
       view.type === 'attack' &&
-      this.oncePerBattle('ohtori_astra_tiga_hit')
+      this.oncePerTurn('ohtori_astra_tiga_hit')
     ) {
       this.fx.push({ kind: 'bond', name: '昭和最强外援', text: '额外伤害 8' });
-      this.logMsg(`「昭和最强外援」：进入奥特曼阶段后首次攻击卡「${view.name}」命中，追加 8 点羁绊伤害`);
+      this.logMsg(`「昭和最强外援」：本回合首次攻击卡「${view.name}」命中，追加 8 点羁绊伤害`);
       if (targetAlive()) {
         this.dealDamage(target, 8, { attack: true, type, bond: true, extraDamage: true, sources: ['昭和最强外援'] });
+      }
+      // 雷欧兄弟光线：解锁阿斯特拉进阶羁绊后，每次阿斯特拉触发时 20% 几率追击（可多次触发）。
+      if (this.phase !== 'won' && this.phase !== 'lost' && this.rng.next() * 100 < 20) {
+        this.logMsg('「雷欧兄弟光线」：阿斯特拉进阶羁绊触发，触发 20% 追击');
+        this.triggerFollowupCard('leo_brother_ray', target);
       }
     }
     // 橘小百合·XIO 协同作战（普通）：每回合首次攻击带有异常状态的敌人命中后，获得 1 层炮火。
@@ -8759,28 +9134,16 @@ export class Battle {
       this.logMsg('「你的生命不是你一个人的」：本场首次耐久低于 30%，获得 10 点护盾');
       fired = true;
     }
-    // 梅田通·反败为胜的水晶球（进阶）：每场首次耐久低于 50%，获得 1 层力量。
+    // 梅田通·反败为胜的水晶球（进阶）：每场首次耐久低于 50%，获得 3 层力量。
     if (
       has('ohtori_tooru') &&
       adv('ohtori_tooru') &&
       target.hp * 100 < target.maxHp * 50 &&
       this.oncePerBattle('ohtori_tooru_low50')
     ) {
-      this.addStatus(target, 'strength', 1);
-      this.fx.push({ kind: 'bond', name: '反败为胜的水晶球', text: '力量 +1' });
-      this.logMsg('「反败为胜的水晶球」：本场首次耐久低于 50%，获得 1 层力量');
-      fired = true;
-    }
-    // 梅田香·真正的妈妈不会不疼爱哥哥（进阶）：每场首次耐久低于 50%，获得 5 点护盾。
-    if (
-      has('ohtori_kaoru') &&
-      adv('ohtori_kaoru') &&
-      target.hp * 100 < target.maxHp * 50 &&
-      this.oncePerBattle('ohtori_kaoru_low50')
-    ) {
-      this.gainBlock(target, 5);
-      this.fx.push({ kind: 'bond', name: '真正的妈妈不会不疼爱哥哥', text: '护盾 +5' });
-      this.logMsg('「真正的妈妈不会不疼爱哥哥」：本场首次耐久低于 50%，获得 5 点护盾');
+      this.addStatus(target, 'strength', 3);
+      this.fx.push({ kind: 'bond', name: '反败为胜的水晶球', text: '力量 +3' });
+      this.logMsg('「反败为胜的水晶球」：本场首次耐久低于 50%，获得 3 层力量');
       fired = true;
     }
     return fired;

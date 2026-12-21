@@ -55,6 +55,8 @@ export class Run {
       : (protagonistDef?.passives || []).slice(0, 1);
     // 东光太郎「现在正是拯救地球之时」：出击时已解锁的奥特兄弟数量
     this.unlockedAllies = Math.max(0, Math.min(4, Number(opts.allies) || 0));
+    // 泰罗「宇宙奇迹光线」：早田 / 诸星 / 乡 / 北斗全部解锁且各自至少解锁 3 条被动
+    this.fourBrothersPassive3 = !!opts.fourBrothersPassive3;
     // 东光太郎「母亲的相片」：一局只能救一次，跨战斗持久化
     this.motherPhotoUsed = false;
     // 高山我梦「人类自己的意志」：获得羁绊后排队一次整备
@@ -783,6 +785,7 @@ export class Run {
       dashMothershipForm: this.dashMothershipForm,
       passives: this.passives,
       unlockedAllies: this.unlockedAllies,
+      fourBrothersPassive3: this.fourBrothersPassive3,
       motherPhotoUsed: this.motherPhotoUsed,
       pendingUpgrade: this.pendingUpgrade,
       bonds: this.bonds,
@@ -850,6 +853,7 @@ export class Run {
       ? data.passives
       : (db.config.protagonists?.find((p) => p.id === run.protagonist)?.passives || []).slice(0, 1);
     run.unlockedAllies = Math.max(0, Math.min(4, Number(data.unlockedAllies) || 0));
+    run.fourBrothersPassive3 = !!data.fourBrothersPassive3;
     run.motherPhotoUsed = !!data.motherPhotoUsed;
     run.pendingUpgrade = !!data.pendingUpgrade;
     run.budget = data.budget || 0;

@@ -1586,6 +1586,7 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
 .menu-main { position: relative; }
 .menu-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .menu-actions .menu-tools .btn { padding: 12px 2px; font-size: 14px; letter-spacing: 1px; white-space: normal; }
+.menu-actions .menu-tools .menu-redeem { grid-column: 1 / -1; padding: 12px 8px; font-size: 15px; letter-spacing: 5px; }
 .daily-panel { display: grid; gap: 16px; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
 .daily-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
 .daily-panel b, .daily-day strong { color: var(--gold-soft); }
@@ -4180,4 +4181,30 @@ body.no-anim *, body.no-anim *::before, body.no-anim *::after {
   .rescue-option-desc { font-size: 12.5px; line-height: 1.75; }
   .rescue-option-meta { font-size: 10.5px; }
   .rescue-note { margin-top: 11px; padding: 8px 10px; font-size: 10.5px; line-height: 1.7; }
+}
+
+/* ---------- 兑换码：主菜单入口与弹窗 ---------- */
+.redeem-panel { display: flex; flex-direction: column; gap: 10px; }
+.redeem-lead { margin: 0; text-align: center; font-size: 13px; line-height: 1.9; letter-spacing: 1px; color: var(--ink-2); }
+.redeem-input {
+  width: 100%; margin-top: 4px; padding: 12px 14px;
+  border: 1px solid var(--line-2); border-radius: 10px;
+  background: rgba(6, 9, 14, 0.72); color: var(--ink);
+  font-family: inherit; font-size: 17px; letter-spacing: 3px; text-align: center; outline: none;
+}
+.redeem-input::placeholder { letter-spacing: 2px; color: var(--ink-faint); }
+.redeem-input:focus { border-color: rgba(201, 162, 39, 0.58); box-shadow: 0 0 0 3px rgba(201, 162, 39, 0.08); }
+.redeem-error { margin: 0; min-height: 1.5em; text-align: center; font-size: 12.5px; line-height: 1.5; letter-spacing: 1px; color: #e7a08f; }
+.redeem-note { margin: 0; text-align: center; font-size: 10.5px; letter-spacing: 1px; color: var(--ink-faint); line-height: 1.7; }
+.redeem-actions { display: flex; justify-content: center; gap: 12px; margin-top: 8px; }
+.redeem-result { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.redeem-result-mark {
+  font-size: 26px; line-height: 1; color: var(--gold);
+  text-shadow: 0 0 22px rgba(201, 162, 39, 0.8);
+}
+.redeem-result-light { font-family: var(--kai); font-size: 28px; letter-spacing: 3px; color: #f2e4bb; }
+.redeem-result-line { text-align: center; font-size: 13px; letter-spacing: 1px; color: var(--gold-soft); }
+@media (max-width: 560px) {
+  .redeem-actions { flex-wrap: wrap; }
+  .redeem-result-light { font-size: 24px; }
 }

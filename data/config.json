@@ -183,10 +183,10 @@
       "glyph": "乡",
       "device": "无",
       "ultraman": "杰克奥特曼",
+      "ultra": "jack",
       "desc": "为了救人搭上性命的赛车手，被归来的奥特曼借走了身体。",
       "enabled": false,
-      "locked": true,
-      "lockNote": "内容制作中",
+      "locked": false,
       "unlockCost": 600,
       "passives": [
         "mat_salute",
@@ -218,10 +218,10 @@
       "glyph": "斗",
       "device": "奥特戒指",
       "ultraman": "艾斯奥特曼",
+      "ultra": "ace",
       "desc": "一个毛躁的厨子，一个沉静的女队员。两枚戒指碰到一起，才有了艾斯的光。",
       "enabled": false,
-      "locked": true,
-      "lockNote": "内容制作中",
+      "locked": false,
       "unlockCost": 600,
       "passives": [
         "galactic_ring",
@@ -253,10 +253,10 @@
       "glyph": "光",
       "device": "奥特徽章",
       "ultraman": "泰罗奥特曼",
+      "ultra": "taro",
       "desc": "航行归来的旅行家，最爱的事情是想妈，拳击还有大吃大喝，偶尔会展现出小孩子的一面。",
       "enabled": false,
-      "locked": true,
-      "lockNote": "内容制作中",
+      "locked": false,
       "unlockCost": 600,
       "passives": [
         "boxer",
@@ -288,10 +288,10 @@
       "glyph": "源",
       "device": "狮子之瞳",
       "ultraman": "雷欧奥特曼",
+      "ultra": "leo",
       "desc": "从狮子座来的战士，被打倒多少次就站起来多少次。",
       "enabled": false,
-      "locked": true,
-      "lockNote": "内容制作中",
+      "locked": false,
       "unlockCost": 600,
       "passives": [
         "lion_eye",
@@ -429,10 +429,10 @@
       "glyph": "武",
       "device": "勇气之棒",
       "ultraman": "高斯奥特曼",
+      "ultra": "cosmos",
       "desc": "小时候曾经与奥特曼相遇，长大后相信怪兽也能成为朋友的男子。",
       "enabled": false,
-      "locked": true,
-      "lockNote": "内容制作中",
+      "locked": false,
       "unlockCost": 600,
       "passives": [
         "cosmos_truth",
@@ -4610,6 +4610,147 @@
       }
     }
   },
+  "jack": {
+    "name": "杰克奥特曼",
+    "hpMultiplier": 2,
+    "baseTurns": 4,
+    "baseCrit": 20,
+    "energy": 3,
+    "handSize": 4,
+    "startForm": "jack",
+    "decks": {
+      "jack": [
+        "j_specium",
+        "j_specium",
+        "j_psycho",
+        "j_psycho",
+        "j_meteor_kick",
+        "j_meteor_kick",
+        "j_chop",
+        "j_chop",
+        "j_ultra_eye",
+        "j_ultra_eye",
+        "j_shinerama_ray",
+        "j_bracelet"
+      ]
+    },
+    "art": "assets/art/ultra_jack.png",
+    "extraCards": [
+      "j_spark_flash",
+      "j_spear",
+      "j_shield"
+    ],
+    "forms": {
+      "jack": {
+        "name": "杰克",
+        "art": "assets/art/ultra_jack.png",
+        "color": "#c8443c",
+        "note": "斯派修姆光线、奥特念力、流星飞踢与奥特手刀；奥特手镯燃烧 2 回合，换来三态强化与三张武器卡"
+      }
+    }
+  },
+  "ace": {
+    "name": "艾斯奥特曼",
+    "hpMultiplier": 1.6,
+    "baseTurns": 5,
+    "baseCrit": 20,
+    "energy": 3,
+    "handSize": 4,
+    "startForm": "ace",
+    "decks": {
+      "ace": [
+        "ace_chop",
+        "ace_chop",
+        "ace_spin_kick",
+        "ace_blade",
+        "ace_vertical_guillotine",
+        "ace_vertical_guillotine",
+        "ace_horizontal_guillotine",
+        "ace_ultra_guillotine",
+        "ace_punch_laser",
+        "ace_punch_laser",
+        "ace_metallium",
+        "ace_timer_shot",
+        "ace_ultra_hole"
+      ]
+    },
+    "art": "assets/art/ultra_ace.png",
+    "forms": {
+      "ace": {
+        "name": "艾斯",
+        "art": "assets/art/ultra_ace.png",
+        "color": "#c8443c",
+        "note": "五回合持续、耐久 1.6 倍；物理 / 炮火 / 光线三系技能，奥特之孔充能换取光能与追击"
+      }
+    }
+  },
+  "taro": {
+    "name": "泰罗奥特曼",
+    "hpMultiplier": 2.1,
+    "baseTurns": 4,
+    "baseCrit": 20,
+    "energy": 3,
+    "handSize": 4,
+    "startForm": "taro",
+    "decks": {
+      "taro": [
+        "taro_swallow_kick",
+        "taro_swallow_kick",
+        "taro_strium_beam",
+        "taro_ultra_bomb",
+        "taro_atomic_punch",
+        "taro_tornado",
+        "taro_punch",
+        "taro_punch",
+        "taro_punch",
+        "taro_chop",
+        "taro_chop"
+      ]
+    },
+    "art": "assets/art/ultra_taro.png",
+    "forms": {
+      "taro": {
+        "name": "泰罗",
+        "art": "assets/art/ultra_taro.png",
+        "color": "#c8443c",
+        "note": "4 回合、耐久 2.1 倍；奥特炸弹以自身耐久换取全体伤害，四位奥特兄弟达到被动 Lv3 后可追击宇宙奇迹光线"
+      }
+    }
+  },
+  "leo": {
+    "name": "雷欧奥特曼",
+    "hpMultiplier": 1.8,
+    "baseTurns": 2,
+    "baseCrit": 20,
+    "energy": 3,
+    "handSize": 4,
+    "startForm": "leo",
+    "decks": {
+      "leo": [
+        "leo_flying_kick",
+        "leo_flying_kick",
+        "leo_spin_kick",
+        "leo_spin_kick",
+        "leo_nunchaku",
+        "leo_nunchaku",
+        "leo_chop",
+        "leo_chop",
+        "leo_windmill",
+        "leo_flash",
+        "leo_energy_ball",
+        "leo_energy_ball"
+      ]
+    },
+    "art": "assets/art/ultra_leo.png",
+    "forms": {
+      "leo": {
+        "name": "雷欧",
+        "art": "assets/art/ultra_leo.png",
+        "color": "#c8443c",
+        "note": "仅 2 回合、耐久 1.8 倍；物理连击与光线爆发，解锁阿斯特拉进阶羁绊后每次触发有 20% 几率追击雷欧兄弟光线"
+      }
+    }
+  },
   "ginga": {
     "name": "银河奥特曼",
     "hpMultiplier": 2,
@@ -5115,7 +5256,7 @@
       "type": "buff",
       "decay": false,
       "clearOnTransform": true,
-      "desc": "每有一层，奥特曼出现时持续回合 +1；拥有光能时，终极射线射击的基础伤害提高至 55，使用后清除光能；不跨战斗保留。"
+      "desc": "每有一层，奥特曼出现时持续回合 +1；拥有光能时，终极射线射击的基础伤害提高至 55，梅塔利姆光线可消耗光能追击宇宙五重光；使用后清除光能；不跨战斗保留。"
     }
   },
   "map": {
@@ -5610,6 +5751,101 @@
       "盖亚奥特曼/阿古茹奥特曼": {
         "title": "ULTRAMAN GAIA & AGUL",
         "sub": "TEAM"
+      }
+    }
+  },
+  "cosmos": {
+    "name": "高斯奥特曼",
+    "hpMultiplier": 2,
+    "baseTurns": 4,
+    "baseCrit": 20,
+    "energy": 3,
+    "handSize": 4,
+    "startForm": "luna",
+    "art": "assets/art/ultra_cosmos.png",
+    "switchGraph": {
+      "luna": [
+        "corona"
+      ],
+      "corona": [
+        "eclipse"
+      ],
+      "eclipse": [
+        "future"
+      ],
+      "future": []
+    },
+    "decks": {
+      "luna": [
+        "cosmos_moonlight_wave",
+        "cosmos_form_corona",
+        "cosmos_luna_palm",
+        "cosmos_luna_palm",
+        "cosmos_luna_palm",
+        "cosmos_luna_ray",
+        "cosmos_luna_ray",
+        "cosmos_luna_guard",
+        "cosmos_luna_guard"
+      ],
+      "corona": [
+        "cosmos_form_eclipse",
+        "cosmos_corona_fist",
+        "cosmos_corona_fist",
+        "cosmos_corona_fist",
+        "cosmos_corona_flare",
+        "cosmos_corona_flare",
+        "cosmos_corona_guard",
+        "cosmos_corona_guard",
+        "cosmos_luna_ray"
+      ],
+      "eclipse": [
+        "cosmos_kuzumiu_ray",
+        "cosmos_eclipse_blade",
+        "cosmos_eclipse_blade",
+        "cosmos_eclipse_blade",
+        "cosmos_corona_flare",
+        "cosmos_corona_flare",
+        "cosmos_corona_guard",
+        "cosmos_corona_guard",
+        "cosmos_luna_guard"
+      ],
+      "future": [
+        "cosmos_future_smash",
+        "cosmos_future_kick",
+        "cosmos_future_kick",
+        "cosmos_future_kick",
+        "cosmos_future_guard",
+        "cosmos_future_guard",
+        "cosmos_eclipse_blade",
+        "cosmos_eclipse_blade",
+        "cosmos_luna_ray"
+      ]
+    },
+    "forms": {
+      "luna": {
+        "name": "月神型",
+        "art": "assets/art/ultra_cosmos.png",
+        "color": "#6fa8d6",
+        "note": "以守护和削减敌方战意为主；可 2 费切换为日冕型。"
+      },
+      "corona": {
+        "name": "日冕型",
+        "art": "assets/art/ultra_cosmos.png",
+        "color": "#db6d4b",
+        "note": "攻势形态；可 2 费切换为日蚀型。"
+      },
+      "eclipse": {
+        "name": "日蚀型",
+        "art": "assets/art/ultra_cosmos.png",
+        "color": "#c7a84a",
+        "turnCost": 2,
+        "note": "每回合结束额外消耗 1 个持续回合（每回合共 -2）。"
+      },
+      "future": {
+        "name": "未来型",
+        "art": "assets/art/ultra_cosmos.png",
+        "color": "#e8e1c2",
+        "note": "每回合只消耗 1 个持续回合；克兹缪姆光线的牌槽换为「未来重击」。"
       }
     }
   }

@@ -9,6 +9,7 @@
 //     },
 //     cleared: { 'glory:normal': true },         // 剧本·难度 已通关，用来解锁更高难度
 //     menuHero: { id, art, title, sub }          // 开局界面右侧立绘（默认迪迦，可换人或上传）
+//     redeemedCodes: ['fategrandorder']          // 已兑换的兑换码（归一化后），每个存档每个码只记一次
 //   }
 
 import { menuHeroOptions } from './data.js';
@@ -35,7 +36,7 @@ function heroArtOk(art) {
 }
 
 export function emptyMeta() {
-  return { v: META_VERSION, light: 0, protagonists: {}, cleared: {}, ultraLight: null };
+  return { v: META_VERSION, light: 0, protagonists: {}, cleared: {}, ultraLight: null, redeemedCodes: [] };
 }
 
 function storage() {
@@ -96,6 +97,17 @@ export function normalizeMeta(raw) {
       at: Math.max(0, Math.floor(Number(ul.at) || 0)),
     };
   }
+  // 兑换码：一次兑换、永久记住。旧存档没有这个字段，按空记录处理。
+  // 只保留归一化后的非空字符串并去重，坏数据不能挡住旧存档的读取。
+  const redeemed = Array.isArray(raw.redeemedCodes) ? raw.redeemedCodes : [];
+  meta.redeemedCodes = [
+    ...new Set(
+      redeemed
+        .filter((code) => typeof code === 'string')
+        .map((code) => code.trim().toLowerCase())
+        .filter(Boolean)
+    ),
+  ];
   return meta;
 }
 
@@ -402,6 +414,13 @@ export function unlockedPassives(meta, db, protagonistId) {
   const out = all.filter((k) => owned.includes(k));
   if (!out.includes(all[0])) out.unshift(all[0]);
   return out;
+}
+
+// 泰罗「宇宙奇迹光线」：早田 / 诸星 / 乡 / 北斗全部解锁，且各自至少解锁 3 条被动（Lv3）。
+export function fourBrothersPassive3Ready(meta, db) {
+  return ['hayata', 'dan_moroboshi', 'go_hideki', 'hokuto_minami'].every(
+    (id) => protagonistUnlocked(meta, db, id) && unlockedPassives(meta, db, id).length >= 3
+  );
 }
 
 export function nextPassive(meta, db, protagonistId) {

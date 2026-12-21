@@ -1,0 +1,103 @@
+﻿id,name,role_audited,verdict,suggested_role,group_report
+muramatsu,村松敏夫·冷静的决策,SSSP 队长,正确,,group-01-02.md
+ide,伊初光弘·火力改造,SSSP 队员,正确,,group-01-02.md
+arashi,岚大助·超人之躯,SSSP 队员,正确,,group-01-02.md
+fuji,富士明子·通讯中枢,SSSP 通讯员,正确,,group-01-02.md
+hoshino,星野勇·跟随登机,SSSP 少年队员,表述不严谨,SSSP 准队员（少年）,group-01-02.md
+iwamoto,岩本博士·宇宙化改造,SSSP 科学班,事实性有误,科学中心科学家（SSSP 协力者）,group-01-02.md
+kiriyama,桐山薰·V3的支援,UG 队长,正确,,group-01-02.md
+furuhashi,古桥茂·北海道男儿的使命,UG 队员,正确,,group-01-02.md
+yuriannu,尤里安奴·医务包扎,UG 队员,正确,,group-01-02.md
+amagi,天成·克服火药,UG 队员,正确,,group-01-02.md
+soga,索加·必杀的0.1秒,UG 队员,正确,,group-01-02.md
+seven_boss,赛文上司·只有一个忠告,光之国的上司,正确,,group-01-02.md
+shirogane,白勇三四郎·真相不会永远被埋没,DASH 队长,事实性有误,UG 队长,group-03-04.md
+shima,圭介志摩·驾驶支援,DASH 队员,事实性有误,UG 副队长（副队长格）,group-03-04.md
+mizuno,水野琢磨·情报分析,DASH 队员,事实性有误,UG 队员,group-03-04.md
+hayakawa,早川里美·星之物语,DASH 队员,事实性有误,UG 队员,group-03-04.md
+furuhashi_k,古桥茂·拜托你了,DASH 队员,事实性有误,地球防卫军参谋,group-03-04.md
+kashiwa,何志参谋·友谊计划,DASH 参谋,事实性有误,地球防卫军参谋,group-03-04.md
+sakata_akiko,坂田秋子·因为乡回来了,坂田家的妹妹 / 乡的恋人,正确,,group-03-04.md
+sakata_ken,坂田健·烧掉的流星号,坂田家的长兄 / 流星号设计者,正确,,group-03-04.md
+sakata_jiro,坂田次郎·击败怪兽的承诺,坂田家的弟弟 / 小学四年级,事实性有误,坂田家的弟弟 / 小学五年级,group-03-04.md
+kishida,岸田文夫·军部的支援,MAT 武器开发专家,正确,,group-03-04.md
+ibuki,伊吹龙·决胜的匕首,MAT 队长,正确,,group-03-04.md
+ueno,上野一平·爆破预备,MAT 队员,正确,,group-03-04.md
+yamamoto,山中一郎·神枪手,TAC 队神枪手,正确,,group-05-06.md
+ryu,龙五郎·炮火支援,TAC 队队长,正确,,group-05-06.md
+umezu,梅津段·看见奥特之星,奥特六弟,表述不严谨,自称「奥特六弟」的少年,group-05-06.md
+yoshimura,吉村公三·生物字典,TAC 队员,正确,,group-05-06.md
+kaji,木梶洋一·极速开发,TAC 整备主任,事实性有误,TAC 武器开发主任技师（亦可作 TAC 武器开发主任）,group-05-06.md
+mikawa,美川典子·胸针炸弹,TAC 通讯员,正确,,group-05-06.md
+shirahata_saori,白鸟纱织·光太郎的礼物,白鸟家的姐姐,正确,,group-05-06.md
+shirahata_kenichi,白鸟健一·ZAT也在拼命干,白鸟家的弟弟 / ZAT 粉丝,正确,,group-05-06.md
+nambara,南原忠男·母亲的关照,ZAT 队员,正确,,group-05-06.md
+izumi,森山泉·燕子号炮火打击,ZAT 王牌飞行员,正确,,group-05-06.md
+arakaki,荒垣修平·天鲸号道具支援,ZAT 副队长,正确,,group-05-06.md
+kitajima,北岛哲也·地球有英勇的ZAT在守护着,ZAT 情报与武器开发,正确,,group-05-06.md
+ohtori_moroboshi,诸星团·赛文已经不在了,MAC 队长 / 奥特赛文人间体,正确,,group-07-08.md
+ohtori_momoko,山口百子·梦见你来救我,凤源的伙伴,正确,,group-07-08.md
+ohtori_tooru,梅田通·保护妹妹的男子汉,梅田家的哥哥,正确,,group-07-08.md
+ohtori_kaoru,梅田香·娇惯不是真的同情,梅田家的妹妹,正确,,group-07-08.md
+ohtori_takeshi,野村猛·俱乐部的同好,凤源的俱乐部队友,表述不严谨,城南体育俱乐部的辅助指导员,group-07-08.md
+ohtori_astra,阿斯特拉·幸免于难的弟弟,雷欧的弟弟,正确,,group-07-08.md
+aihara_kyoko,相原京子·体育教师,UGM 教师,事实性有误,樱冈中学体育教师,group-07-08.md
+jono_megumi,城野惠美·怪兽安魂曲,UGM 队员,正确,,group-07-08.md
+aruma,阿露玛·冒充的妻子,UGM 队员,事实性有误,银河共和同盟行星调查员,group-07-08.md
+hoshi_ryoko,星凉子·光之国的公主,UGM 队员,正确,,group-07-08.md
+ito_junkichi,伊藤顺吉·瞬间移动达人,UGM 队员,表述不严谨,UGM 主任（チーフ／副官）,group-07-08.md
+oyama_kazuki,大山一树·身经百战,UGM 队长,正确,,group-07-08.md
+rena,七濑丽娜·白雪号尖锋弹,GUTS 王牌飞行员,正确,,group-09-10.md
+shinjoh,新城哲夫·改用手动操作,GUTS 射击手,正确,,group-09-10.md
+iruma,居间惠·雅格迪斯号庇护,GUTS 队长,正确,,group-09-10.md
+munakata,宗方诚一·飞燕EX号冷热光束,GUTS 副队长,正确,,group-09-10.md
+horii,崛井正美·能源系统改造,GUTS 技术专家,正确,,group-09-10.md
+yazumi,野瑞八隅·电子讯号支援,GUTS 通讯员,正确,,group-09-10.md
+hibiki,喜比刚助·胜利神鹰龙卷雷鸣,超级胜利队队长,正确,,group-09-10.md
+yumimura,由美村良·守护之曲,超级胜利队王牌飞行员,正确,,group-09-10.md
+nakajima,中岛勉·线路整改,超级胜利队整备天才,表述不严谨,超级胜利队科学家（机械调整与科学分析担当）,group-09-10.md
+kouda,幸田敏行·滑翔机突进,超级胜利队副队长,正确,,group-09-10.md
+kariya,狩矢幸平·库拉克呼主炮支援,超级胜利队王牌射手,正确,,group-09-10.md
+midorikawa,绿川麻衣·数据分析,超级胜利队通讯员,正确,,group-09-10.md
+sasaki_atsuko,佐佐木敦子·数据支援,XIG 数据解析员,表述不严谨,XIG 操作员（观测报告担当）,group-11.md
+ishimuro,石室章雄·敏锐的观察,XIG 队长,表述不严谨,XIG 指挥官（コマンダー）（亦作 XIG 司令官）,group-11.md
+kajio,梶尾克美·我可不会轻易被打下来,XIG 王牌飞行员,正确,,group-11.md
+nunaki,壬龙·地脉之气,地球的守护者,正确,,group-11.md
+daniel,丹尼尔·炼金之星的分析,炼金之星,正确,,group-11.md
+yoshii,吉井玲子·人类不是为了等待死亡而存在的,XIG 队员,事实性有误,KCB 记者,group-11.md
+chigusa_nonomiya,野野宫瑞生·我想保护你们,记忆警察（MP）队员,正确,,group-12-13.md
+chigusa_komon,孤门一辉·光或许是人们托付的希望,夜袭队队员,正确,,group-12-13.md
+chigusa_nagi,西条凪·强迫回避,夜袭队副队长,正确,,group-12-13.md
+chigusa_kirazawa,吉良泽优·不自由的鸟,TLT 作战参谋「预知者」,正确,,group-12-13.md
+chigusa_umimoto,海本隼人·暗处的保护者,TLT 北美本部研究员·超能力者,表述不严谨,TLT 北美本部监察官·A 级超能力者（或作「査察官」）,group-12-13.md
+chigusa_mizuhara,水原沙罗·被禁止的研究,TLT 北美本部检查官,正确,,group-12-13.md
+himeya_sera,塞拉·拍到好看的照片了吗,摄影师,事实性有误,战场孤儿少女（姬矢准的救命恩人）,group-12-13.md
+himeya_komon,孤门一辉·寻找光的意义,夜袭队队员,正确,,group-12-13.md
+himeya_nagi,西条凪·眼前所见未必就是真相,夜袭队副队长,正确,,group-12-13.md
+himeya_kirazawa,吉良泽优·攻击奥特曼,TLT 作战参谋「预知者」,正确,,group-12-13.md
+himeya_sakuta,佐久田惠·安心休息的地方,《东都日报》记者,正确,,group-12-13.md
+himeya_negoro,根来甚藏·传递真相,自由记者,正确,,group-12-13.md
+kaito_mizuki,小石川瑞希·人类有纠正自己错误的决心,DASH 王牌飞行员,正确,,group-12-13.md
+kaito_elly,艾莉·AI分析,DASH 机器人队员,正确,,group-12-13.md
+kaito_hijikata,土方茂·令人感动的心意,DASH 队长,正确,,group-12-13.md
+kaito_sean,希恩·怀特·天才的灵感,DASH 队员,正确,,group-12-13.md
+kaito_kiba,木庭健次郎·即便人类并不完美,DASH 队员,正确,,group-12-13.md
+kaito_tomioka,富冈贤三·亲自出击,UDF 日本支部最高长官,正确,,group-12-13.md
+mirai_ryu,相原龙·击穿我心中的火焰,GUYS 队员,正确,,group-14-15.md
+mirai_george,斑鸠乔治·流星射门,GUYS 队员,正确,,group-14-15.md
+mirai_marina,风间真理奈·超人的听觉,GUYS 队员,正确,,group-14-15.md
+mirai_midori,天谷木之美·勇气的咒语,GUYS 队员,正确,,group-14-15.md
+mirai_teppei,久赖哲平·奥特怪兽百科,GUYS 队员,正确,,group-14-15.md
+mirai_sakomizu,迫水真吾·好好看看人类,GUYS 队长,正确,,group-14-15.md
+sakomizu_mirai,日比野未来·坚信我们的力量与未来,GUYS 队员,正确,,group-14-15.md
+sakomizu_toriyama,鸟山重吉&丸辅佐官秘书·英明指挥的报告书,GUYS 相关人士,正确,,group-14-15.md
+sakomizu_misaki,美崎雪·总监代理,GUYS 总监代理,正确,,group-14-15.md
+sakomizu_serizawa,芹泽和也·并肩的战友,GUYS 前队长,正确,,group-14-15.md
+sakomizu_fujisawa,藤泽麻美·新流星技术,GUYS 相关人士,正确,,group-14-15.md
+sakomizu_takenaka,竹中最高议长·同龄的故人,GUYS 最高议长,表述不严谨,GUYS 最高总议长,group-14-15.md
+xio_asuna,山濑明日奈·地狱训练,XIO 实战队员,正确,,group-14-15.md
+xio_kazama,风间渡·现场应援,XIO 队员,正确,,group-14-15.md
+xio_kamiki,神木正太郎·队长的判断,XIO 日本支部队长,正确,,group-14-15.md
+xio_guruman,格尔曼博士·卡片研制,XIO 研究员,表述不严谨,XIO 实验室特别顾问（外星科学家）,group-14-15.md
+xio_sayuri,橘小百合·XIO 协同作战,XIO 队长,事实性有误,XIO 日本支部特搜班副队长（简写 XIO 副队长）,group-14-15.md
+xio_rui,高田琉依·与奥特曼的合照,XIO 队员,表述不严谨,XIO 实验室成员,group-14-15.md

@@ -423,6 +423,1584 @@
         { "label": "答应她会平安回来（获得羁绊·吉井玲子）", "effects": [ { "type": "add_bond", "bond": "yoshii" } ], "result": "她轻轻笑了：「那我们说好了，只要不放弃努力，就还有下一次。」" },
         { "label": "帮忙整理医疗物资（耐久恢复 18）", "effects": [ { "type": "heal", "amount": 18 } ], "result": "消毒水的味道混着窗外的风，你靠在椅子上好好休息了一会儿。" }
       ]
+    },
+    {
+      "id": "akiko_watch_event", "title": "送不出去的手表", "act": 0, "protagonist": "go_hideki", "bond": "sakata_akiko",
+      "text": "坂田秋子把一只包装好的手表藏在身后，犹豫了半天才递过来：「本来想等你回来再送的。戴上它，至少让我知道时间还在往前走。」",
+      "options": [
+        { "label": "收下她的心意（获得羁绊·坂田秋子）", "effects": [ { "type": "add_bond", "bond": "sakata_akiko" } ], "result": "她替你扣好表带，指尖在表盘上停了一瞬：「别让它停下来。我会等你回来。」" },
+        { "label": "陪她去钟表店校准时间（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "老师傅顺手修好了店里的旧钟，秋子把省下的维修费塞进了你的口袋。" }
+      ]
+    },
+    {
+      "id": "ken_meteor_event", "title": "烧掉的流星号", "act": 0, "protagonist": "go_hideki", "bond": "sakata_ken",
+      "text": "坂田健把流星号烧焦的车壳擦得发亮：「车毁了可以再造，人要是跨不过去，就真的输了。来搭把手。」",
+      "options": [
+        { "label": "和健一起把流星号推回赛道（获得羁绊·坂田健）", "effects": [ { "type": "add_bond", "bond": "sakata_ken" } ], "result": "他拧紧最后一颗螺丝：「乡，你不是一个人在开这台车。」" },
+        { "label": "帮他把散落的零件分类（耐久恢复 15）", "effects": [ { "type": "heal", "amount": 15 } ], "result": "车库里的机油味让人安心，你靠在旧轮胎上睡了一小会儿。" }
+      ]
+    },
+    {
+      "id": "jiro_promise_event", "title": "击败怪兽的承诺", "act": 0, "protagonist": "go_hideki", "bond": "sakata_jiro",
+      "text": "坂田次郎举着自制的怪兽徽章，认真得像个大人：「乡哥，我以后也要保护大家。我们拉钩，谁都不许输给怪兽！」",
+      "options": [
+        { "label": "和次郎拉钩约定（获得羁绊·坂田次郎）", "effects": [ { "type": "add_bond", "bond": "sakata_jiro" } ], "result": "他把徽章别在你的衣领上，笑得眼睛都眯了起来：「说好了，不许反悔！」" },
+        { "label": "陪他做完数学作业（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "秋子端来点心，笑着把辅导费放进你的掌心：「次郎说，这是他的学费。」" }
+      ]
+    },
+    {
+      "id": "kishida_support_event", "title": "军部的支援", "act": 0, "protagonist": "go_hideki", "bond": "kishida",
+      "text": "岸田文夫把一排新弹头摆在桌上，镜片后的目光很亮：「军部批准了这批测试弹。拿去用，别让预算白花。」",
+      "options": [
+        { "label": "接受岸田的武器测试（获得羁绊·岸田文夫）", "effects": [ { "type": "add_bond", "bond": "kishida" } ], "result": "他推了推眼镜：「数据我记下了。要是遇见宇宙人，记得先告诉我。」" },
+        { "label": "帮他把测试记录归档（经费 +45）", "effects": [ { "type": "budget", "amount": 45 } ], "result": "档案柜终于有了空位，岸田把一笔研究经费划到了 MAT 的账上。" }
+      ]
+    },
+    {
+      "id": "ibuki_dagger_event", "title": "决胜的匕首", "act": 0, "protagonist": "go_hideki", "bond": "ibuki",
+      "text": "伊吹龙把匕首插在桌上，刀柄还带着体温：「决胜的不是刀，是敢在最后一刻拔刀的人。记住这一点。」",
+      "options": [
+        { "label": "接过队长的匕首（获得羁绊·伊吹龙）", "effects": [ { "type": "add_bond", "bond": "ibuki" } ], "result": "他松开手，拍了拍你的肩：「去吧。街上的事，我来收尾。」" },
+        { "label": "留下和队长复盘战斗（耐久恢复 15）", "effects": [ { "type": "heal", "amount": 15 } ], "result": "热水驱散了疲惫，伊吹在战术板前陪你坐到了深夜。" }
+      ]
+    },
+    {
+      "id": "ueno_demolition_event", "title": "爆破预备", "act": 0, "protagonist": "go_hideki", "bond": "ueno",
+      "text": "上野一平把引爆器的保险扣递到你面前：「爆破是门手艺。什么时候按下，什么时候松手，都得算准。」",
+      "options": [
+        { "label": "和上野一起布置爆破（获得羁绊·上野一平）", "effects": [ { "type": "add_bond", "bond": "ueno" } ], "result": "最后一声倒计时结束，远处腾起烟柱。他竖起大拇指：「漂亮，不愧是 MAT 的队员。」" },
+        { "label": "帮忙清点剩余炸药（经费 +40）", "effects": [ { "type": "budget", "amount": 40 } ], "result": "清点完毕，上野把省下的一笔耗材费交给你，还顺手修好了你的装备。" }
+      ]
+    },
+    {
+      "id": "saori_gift_event",
+      "title": "光太郎的礼物",
+      "act": 0,
+      "protagonist": "higashi_kotaro",
+      "bond": "shirahata_saori",
+      "text": "白鸟纱织把刚做好的便当放在桌上，笑着掀开盖子：「光太郎，吃饱了才有力气保护大家。今天的菜，我练了很久。」",
+      "options": [
+        {
+          "label": "接过她的便当（获得羁绊·白鸟纱织）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "shirahata_saori"
+            }
+          ],
+          "result": "她看着你吃下第一口，眼睛弯了起来：「好吃的话，下次我还做。」"
+        },
+        {
+          "label": "帮忙把厨房收拾干净（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "纱织把省下的食材费塞给你：「别推辞，这是给 ZAT 的加餐。」"
+        }
+      ]
+    },
+    {
+      "id": "kenichi_zat_event",
+      "title": "ZAT也在拼命干",
+      "act": 0,
+      "protagonist": "higashi_kotaro",
+      "bond": "shirahata_kenichi",
+      "text": "白鸟健一抱着 ZAT 的模型跑来，兴奋得脸都红了：「光太郎哥，ZAT 也在拼命干！我也要像你们一样保护地球！」",
+      "options": [
+        {
+          "label": "陪他模拟一场 ZAT 出击（获得羁绊·白鸟健一）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "shirahata_kenichi"
+            }
+          ],
+          "result": "健一认真地把模型摆回基地：「下次一定要让我当队长！」"
+        },
+        {
+          "label": "辅导他完成学校的观察日记（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "日记被老师贴在了教室后面，健一得意地把奖励分给你一半。"
+        }
+      ]
+    },
+    {
+      "id": "nambara_mother_event",
+      "title": "母亲的关照",
+      "act": 0,
+      "protagonist": "higashi_kotaro",
+      "bond": "nambara",
+      "text": "南原忠男把一包家乡寄来的点心塞给你，粗声粗气地说：「我娘寄多了。你最近总是冲在最前面，拿着，别饿着肚子。」",
+      "options": [
+        {
+          "label": "收下这份故乡的心意（获得羁绊·南原忠男）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "nambara"
+            }
+          ],
+          "result": "他咧嘴笑了笑：「我娘说，男孩子要互相照应。你可别客气。」"
+        },
+        {
+          "label": "和他一起给家里写信（耐久恢复 15）",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15
+            }
+          ],
+          "result": "写完信，南原讲起九州的夏天，你听着听着，紧绷的神经松了下来。"
+        }
+      ]
+    },
+    {
+      "id": "izumi_swallow_event",
+      "title": "燕子号的瞄准镜",
+      "act": 0,
+      "protagonist": "higashi_kotaro",
+      "bond": "izumi",
+      "text": "森山泉拍拍燕子号的座舱：「炮火不是按得越快越好。看准那一点，剩下的交给燕子号和我。」",
+      "options": [
+        {
+          "label": "跟她学习炮火瞄准（获得羁绊·森山泉）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "izumi"
+            }
+          ],
+          "result": "她满意地点点头：「不错，下一发记得把呼吸放慢。」"
+        },
+        {
+          "label": "帮机库校准火控系统（经费 +45）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 45
+            }
+          ],
+          "result": "校准完成后，地勤把节省的维护费交给了你，燕子号的引擎声也更稳了。"
+        }
+      ]
+    },
+    {
+      "id": "arakaki_command_event",
+      "title": "战阵指挥",
+      "act": 0,
+      "protagonist": "higashi_kotaro",
+      "bond": "arakaki",
+      "text": "荒垣修平副队长把天鲸号的投放清单摊开：「战场不是一个人的。你负责冲，我负责把该到的东西送到你手里。」",
+      "options": [
+        {
+          "label": "接受副队长的战阵指挥（获得羁绊·荒垣修平）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "arakaki"
+            }
+          ],
+          "result": "他在清单末尾签下名字：「去吧。下一次支援，我会算得刚刚好。」"
+        },
+        {
+          "label": "帮忙清点天鲸号的物资（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "物资账目终于对上了，荒垣把多出来的补给费拨给了你。"
+        }
+      ]
+    },
+    {
+      "id": "kitajima_earth_event",
+      "title": "地球的防线",
+      "act": 0,
+      "protagonist": "higashi_kotaro",
+      "bond": "kitajima",
+      "text": "北岛哲也把新开发的武器图纸铺在桌上：「地球有英勇的 ZAT 在守护着。只要数据还在，我们就还能改进。」",
+      "options": [
+        {
+          "label": "和北岛一起测试新武器（获得羁绊·北岛哲也）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "kitajima"
+            }
+          ],
+          "result": "第一发命中靶心，他推了推眼镜：「很好，我会把这一发记进报告。」"
+        },
+        {
+          "label": "帮他把测试数据归档（经费 +45）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 45
+            }
+          ],
+          "result": "报告顺利通过审批，北岛把一笔研究奖金交给了你。"
+        }
+      ]
+    },
+    {
+      "id": "nonomiya_protect_event",
+      "title": "我想保护你们",
+      "act": 0,
+      "protagonist": "chigusa_ren",
+      "bond": "chigusa_nonomiya",
+      "text": "野野宫瑞生握紧手里的武器，又一次确认弹匣：「我不想再站在后面看着谁受伤。这次，让我也来保护你们。」",
+      "options": [
+        {
+          "label": "和她并肩守住防线（获得羁绊·野野宫瑞生）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "chigusa_nonomiya"
+            }
+          ],
+          "result": "她挡在你侧前方，轻声说：「别回头，我就在你身边。」"
+        },
+        {
+          "label": "帮她检修装备（耐久恢复 15）",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15
+            }
+          ],
+          "result": "装备检查完毕，你们坐在台阶上喝了杯热茶。"
+        }
+      ]
+    },
+    {
+      "id": "komon_hope_event",
+      "title": "托付的希望",
+      "act": 0,
+      "protagonist": "chigusa_ren",
+      "bond": "chigusa_komon",
+      "text": "孤门一辉望着远处的光：「我曾经以为光只属于少数人。后来才明白，它是人们把希望托付给彼此，才亮起来的。」",
+      "options": [
+        {
+          "label": "接过孤门递来的信任（获得羁绊·孤门一辉）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "chigusa_komon"
+            }
+          ],
+          "result": "他坚定地看着你：「所以，这次也请把光带回来。」"
+        },
+        {
+          "label": "和他一起整理夜袭队的记录（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "整理完旧档案，你们找到一笔尚未使用的调查经费。"
+        }
+      ]
+    },
+    {
+      "id": "nagi_avoid_event",
+      "title": "强迫回避",
+      "act": 0,
+      "protagonist": "chigusa_ren",
+      "bond": "chigusa_nagi",
+      "text": "西条凪侧身避开迎面而来的模拟弹，动作干脆利落：「害怕不是耻辱。能在最后一刻躲开，才有下一次出手的机会。」",
+      "options": [
+        {
+          "label": "跟她练习回避与走位（获得羁绊·西条凪）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "chigusa_nagi"
+            }
+          ],
+          "result": "她收回训练枪：「记住这个节奏。活着，才能继续战斗。」"
+        },
+        {
+          "label": "帮她整理训练场的记录（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "训练场的维护预算批了下来，西条把结余交给你。"
+        }
+      ]
+    },
+    {
+      "id": "kirazawa_bird_event",
+      "title": "不自由的鸟",
+      "act": 0,
+      "protagonist": "chigusa_ren",
+      "bond": "chigusa_kirazawa",
+      "text": "吉良泽优站在观测窗前，语气平静：「看穿未来并不意味着自由。但我仍想把这条路的终点，告诉愿意走下去的人。」",
+      "options": [
+        {
+          "label": "听完他的预知与忠告（获得羁绊·吉良泽优）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "chigusa_kirazawa"
+            }
+          ],
+          "result": "他微微颔首：「那就照着你的选择走下去吧，怜。」"
+        },
+        {
+          "label": "帮他把作战数据重新校对（经费 +45）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 45
+            }
+          ],
+          "result": "校对后的报告让 TLT 追加了研究经费。"
+        }
+      ]
+    },
+    {
+      "id": "umimoto_protect_event",
+      "title": "暗处的保护者",
+      "act": 0,
+      "protagonist": "chigusa_ren",
+      "bond": "chigusa_umimoto",
+      "text": "海本隼人递来一份没有署名的研究报告：「有些保护不能放到台面上。但只要结果是对的，我就在暗处继续做下去。」",
+      "options": [
+        {
+          "label": "接受海本的暗中支援（获得羁绊·海本隼人）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "chigusa_umimoto"
+            }
+          ],
+          "result": "他把报告收进抽屉：「别道谢。等你赢下来，再告诉我结果。」"
+        },
+        {
+          "label": "帮他整理实验室的数据（经费 +45）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 45
+            }
+          ],
+          "result": "数据中心批下了一笔经费，海本把其中一部分转给了你。"
+        }
+      ]
+    },
+    {
+      "id": "mizuhara_research_event",
+      "title": "被禁止的研究",
+      "act": 0,
+      "protagonist": "chigusa_ren",
+      "bond": "chigusa_mizuhara",
+      "text": "水原沙罗合上实验记录，目光没有闪躲：「研究被禁止了，可如果不去弄明白恐惧是什么，我们就永远跨不过去。」",
+      "options": [
+        {
+          "label": "理解她坚持研究的意义（获得羁绊·水原沙罗）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "chigusa_mizuhara"
+            }
+          ],
+          "result": "她轻轻呼出一口气：「谢谢你没有用「危险」两个字把我挡回去。」"
+        },
+        {
+          "label": "帮她封存研究资料（耐久恢复 15）",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15
+            }
+          ],
+          "result": "资料封箱后，你们在走廊尽头安静地坐了一会儿。"
+        }
+      ]
+    },
+    {
+      "id": "sera_photo_event",
+      "title": "拍到好看的照片了吗",
+      "act": 0,
+      "protagonist": "himeya_jun",
+      "bond": "himeya_sera",
+      "text": "塞拉举起相机，却没有按下快门，只是看着镜头里的你：「有时候，最重要的照片不是拍下来的，而是让人想继续活下去的那一幕。」",
+      "options": [
+        {
+          "label": "陪她拍完这卷胶卷（获得羁绊·塞拉）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "himeya_sera"
+            }
+          ],
+          "result": "快门声落下，她笑了：「这张会很好看。你要记得看。」"
+        },
+        {
+          "label": "帮她把照片整理成册（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "相册被报社买下了，塞拉把稿费分给你一半。"
+        }
+      ]
+    },
+    {
+      "id": "komon_search_event",
+      "title": "寻找光的意义",
+      "act": 0,
+      "protagonist": "himeya_jun",
+      "bond": "himeya_komon",
+      "text": "孤门一辉看着自己的手：「我曾经不知道光是什么。但看着你一次次站起来，我好像开始明白了。」",
+      "options": [
+        {
+          "label": "告诉他你心中的答案（获得羁绊·孤门一辉）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "himeya_komon"
+            }
+          ],
+          "result": "孤门认真地点头：「那我也继续找下去。直到能和你并肩。」"
+        },
+        {
+          "label": "和他一起巡逻（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "巡逻途中你们处理了几起小事故，警署给了一笔协助费。"
+        }
+      ]
+    },
+    {
+      "id": "nagi_truth_event",
+      "title": "眼前所见未必就是真相",
+      "act": 0,
+      "protagonist": "himeya_jun",
+      "bond": "himeya_nagi",
+      "text": "西条凪看着作战记录，眉头紧锁：「眼前所见未必就是真相。你确定自己看到的，就是你想保护的那个东西吗？」",
+      "options": [
+        {
+          "label": "和她一起追查真相（获得羁绊·西条凪）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "himeya_nagi"
+            }
+          ],
+          "result": "她把一份新的资料推给你：「那就继续看下去。别急着下结论。」"
+        },
+        {
+          "label": "帮她测试新的观测设备（经费 +45）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 45
+            }
+          ],
+          "result": "设备通过验收，团队拿到了追加经费。"
+        }
+      ]
+    },
+    {
+      "id": "kirazawa_strike_event",
+      "title": "给奥特曼的忠告",
+      "act": 0,
+      "protagonist": "himeya_jun",
+      "bond": "himeya_kirazawa",
+      "text": "吉良泽优把一份分析报告推到桌前：「人类有时会把恐惧投向保护自己的人。你要做好被误解的准备。」",
+      "options": [
+        {
+          "label": "接受他的忠告（获得羁绊·吉良泽优）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "himeya_kirazawa"
+            }
+          ],
+          "result": "他淡淡地说：「记住，盾不是用来挡住所有东西的，有时要打穿它。」"
+        },
+        {
+          "label": "帮他把报告归档（经费 +45）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 45
+            }
+          ],
+          "result": "归档完成后，作战部批下了一笔调查经费。"
+        }
+      ]
+    },
+    {
+      "id": "sakuta_rest_event",
+      "title": "安心休息的地方",
+      "act": 0,
+      "protagonist": "himeya_jun",
+      "bond": "himeya_sakuta",
+      "text": "佐久田惠把一杯温热的茶放到你手边：「你不是机器，不必每一分钟都想着战斗。至少在这里，可以安心休息。」",
+      "options": [
+        {
+          "label": "在她的陪伴下好好休息（获得羁绊·佐久田惠）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "himeya_sakuta"
+            }
+          ],
+          "result": "你合上眼，听见她轻轻翻报纸的声音，心慢慢静了下来。"
+        },
+        {
+          "label": "帮她把采访稿整理完（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "稿子顺利刊发，她把稿费塞给你，说这是辛苦费。"
+        }
+      ]
+    },
+    {
+      "id": "negoro_truth_event",
+      "title": "传递真相",
+      "act": 0,
+      "protagonist": "himeya_jun",
+      "bond": "himeya_negoro",
+      "text": "根来甚藏把录音笔往桌上一放：「真相不是拿来收藏的。只要还有人愿意听，我就得把它传出去。」",
+      "options": [
+        {
+          "label": "和他一起寻找下一个见证者（获得羁绊·根来甚藏）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "himeya_negoro"
+            }
+          ],
+          "result": "他收起录音笔：「行，这次我们一起去。别让真相停在半路。」"
+        },
+        {
+          "label": "帮他校对要发布的稿件（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "稿件顺利刊出，报社按约定支付了协作费。"
+        }
+      ]
+    },
+    {
+      "id": "mizuki_error_event",
+      "title": "纠正错误的决心",
+      "act": 0,
+      "protagonist": "toma_kaito",
+      "bond": "kaito_mizuki",
+      "text": "小石川瑞希把飞行记录放到你面前：「犯错不可怕，可怕的是不肯改。人类有纠正自己错误的决心，所以我才愿意相信。」",
+      "options": [
+        {
+          "label": "和她一起复盘飞行记录（获得羁绊·小石川瑞希）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "kaito_mizuki"
+            }
+          ],
+          "result": "她指着屏幕上的航迹：「下一次，我们一起飞得更稳。」"
+        },
+        {
+          "label": "帮她保养战机（耐久恢复 15）",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15
+            }
+          ],
+          "result": "检修结束后，你们在机库边吃了点东西，疲惫消了不少。"
+        }
+      ]
+    },
+    {
+      "id": "elly_analysis_event",
+      "title": "AI分析",
+      "act": 0,
+      "protagonist": "toma_kaito",
+      "bond": "kaito_elly",
+      "text": "艾莉的屏幕亮起柔和的蓝光：「根据现有数据，你的胜率并不高。但数据之外，还有你自己选择的那一部分。」",
+      "options": [
+        {
+          "label": "请艾莉继续协助分析（获得羁绊·艾莉）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "kaito_elly"
+            }
+          ],
+          "result": "艾莉的声音轻快了一些：「收到。我会把每一条可能的路都算进去。」"
+        },
+        {
+          "label": "帮艾莉更新数据库（经费 +45）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 45
+            }
+          ],
+          "result": "数据更新完成，DASH 为这次维护追加了一笔预算。"
+        }
+      ]
+    },
+    {
+      "id": "hijikata_special_event",
+      "title": "令人感动的心意",
+      "act": 0,
+      "protagonist": "toma_kaito",
+      "bond": "kaito_hijikata",
+      "text": "土方茂队长把 DASH 的特殊装备清单交给你：「有些心意不用说出来。把它装进机器里，带上战场，就是最好的回答。」",
+      "options": [
+        {
+          "label": "接过队长的特殊装备（获得羁绊·土方茂）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "kaito_hijikata"
+            }
+          ],
+          "result": "土方拍了拍你的肩：「别辜负它。也别辜负相信你的人。」"
+        },
+        {
+          "label": "帮队长整理装备预算（经费 +45）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 45
+            }
+          ],
+          "result": "预算表终于平衡，土方把省下的一笔经费用在了队员身上。"
+        }
+      ]
+    },
+    {
+      "id": "sean_inspiration_event",
+      "title": "天才的灵感",
+      "act": 0,
+      "protagonist": "toma_kaito",
+      "bond": "kaito_sean",
+      "text": "希恩·怀特在白板上飞快地画着公式，忽然回头一笑：「灵感来了挡都挡不住。快，趁我还没忘，把这套方案记下来！」",
+      "options": [
+        {
+          "label": "和希恩一起完成新方案（获得羁绊·希恩·怀特）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "kaito_sean"
+            }
+          ],
+          "result": "他打了个响指：「漂亮！就按这个做，A.G. MASER 会记住你的。」"
+        },
+        {
+          "label": "帮他把草稿整理成图纸（经费 +45）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 45
+            }
+          ],
+          "result": "图纸被制造部采用，希恩把技术协作费分了你一份。"
+        }
+      ]
+    },
+    {
+      "id": "kiba_attack_event",
+      "title": "即便人类并不完美",
+      "act": 0,
+      "protagonist": "toma_kaito",
+      "bond": "kaito_kiba",
+      "text": "木庭健次郎抹掉脸上的灰，笑着说：「人类当然不完美。可就算这样，我们也能站起来，再挡一次。」",
+      "options": [
+        {
+          "label": "和他一起守住阵地（获得羁绊·木庭健次郎）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "kaito_kiba"
+            }
+          ],
+          "result": "他举起拳头碰了碰你的：「这才像样。下一波，继续。」"
+        },
+        {
+          "label": "帮他把损坏的装备搬回机库（耐久恢复 15）",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15
+            }
+          ],
+          "result": "忙完之后，木庭递来一罐饮料，你靠在墙边喘了口气。"
+        }
+      ]
+    },
+    {
+      "id": "tomioka_choice_event",
+      "title": "亲自出击",
+      "act": 0,
+      "protagonist": "toma_kaito",
+      "bond": "kaito_tomioka",
+      "text": "富冈贤三最高长官站在指挥台前：「做决定的人不能只会躲在后面。有时候，必须亲自站到最前面。」",
+      "options": [
+        {
+          "label": "接受他的出战命令（获得羁绊·富冈贤三）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "kaito_tomioka"
+            }
+          ],
+          "result": "他点了点头：「去吧。你身后还有我们，别把一切都一个人扛。」"
+        },
+        {
+          "label": "帮他整理战况简报（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "简报条理清晰，上级追加了 DASH 的行动经费。"
+        }
+      ]
+    },
+    {
+      "id": "ryu_flame_event",
+      "title": "击穿我心中的火焰",
+      "act": 0,
+      "protagonist": "hibi_mirai",
+      "bond": "mirai_ryu",
+      "text": "相原龙一把抓住你的肩膀，眼里像有火在烧：「别让梦比优斯离开地球！你心里的那团火，还没烧完吧？」",
+      "options": [
+        {
+          "label": "回应他的火焰（获得羁绊·相原龙）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "mirai_ryu"
+            }
+          ],
+          "result": "龙松开手，咧嘴笑了：「很好。那就一起把怪兽打回去。」"
+        },
+        {
+          "label": "和他一起检查 GUYS 战机（耐久恢复 15）",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15
+            }
+          ],
+          "result": "检修结束后，龙递来两罐咖啡，你们在机库边喘了口气。"
+        }
+      ]
+    },
+    {
+      "id": "george_shot_event",
+      "title": "流星射门",
+      "act": 0,
+      "protagonist": "hibi_mirai",
+      "bond": "mirai_george",
+      "text": "斑鸠乔治把足球踩在脚下，抬手指向远处：「看好了，这就是我的流星射门！瞄准一个点，然后全力踢出去！」",
+      "options": [
+        {
+          "label": "接下他的射门挑战（获得羁绊·斑鸠乔治）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "mirai_george"
+            }
+          ],
+          "result": "球擦着门柱飞进网里，乔治吹了声口哨：「不错嘛，AMIGO！」"
+        },
+        {
+          "label": "帮他把球场边的器材收好（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "体育器材室的管理员塞给你一笔协助费，说下次还来。"
+        }
+      ]
+    },
+    {
+      "id": "marina_hearing_event",
+      "title": "超人的听觉",
+      "act": 0,
+      "protagonist": "hibi_mirai",
+      "bond": "mirai_marina",
+      "text": "风间真理奈闭上眼睛，侧耳听了一会儿：「风里有奇怪的声音。别出声，让我再听一次。」",
+      "options": [
+        {
+          "label": "和她一起追查声音的来源（获得羁绊·风间真理奈）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "mirai_marina"
+            }
+          ],
+          "result": "她睁开眼，朝你点点头：「找到了。走，去看看。」"
+        },
+        {
+          "label": "帮她把录音整理下来（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "录音被分析部门采用，真理奈把协作费交给了你。"
+        }
+      ]
+    },
+    {
+      "id": "midori_courage_event",
+      "title": "勇气的咒语",
+      "act": 0,
+      "protagonist": "hibi_mirai",
+      "bond": "mirai_midori",
+      "text": "天谷木之美握紧双手，认真地说：「害怕的时候，就念出来：我一定会保护大家。多念几遍，勇气就会回来。」",
+      "options": [
+        {
+          "label": "和她一起念出勇气的咒语（获得羁绊·天谷木之美）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "mirai_midori"
+            }
+          ],
+          "result": "她笑起来：「看，没那么可怕了吧？我们一起去。」"
+        },
+        {
+          "label": "帮她照看幼儿园的孩子们（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "孩子们画了一张大大的奥特曼送给你，园里也给了协助费。"
+        }
+      ]
+    },
+    {
+      "id": "teppei_encyclopedia_event",
+      "title": "奥特怪兽百科",
+      "act": 0,
+      "protagonist": "hibi_mirai",
+      "bond": "mirai_teppei",
+      "text": "久赖哲平捧着一本厚厚的怪兽百科凑过来：「你看这条！它的弱点在这里。相信我，知识也是战斗力！」",
+      "options": [
+        {
+          "label": "和哲平一起研究怪兽图鉴（获得羁绊·久赖哲平）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "mirai_teppei"
+            }
+          ],
+          "result": "他兴奋地合上书：「太好了，下次就按这个办法来！」"
+        },
+        {
+          "label": "帮他整理资料室的卡片（经费 +45）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 45
+            }
+          ],
+          "result": "资料室恢复了整洁，哲平把省下的整理费分给了你。"
+        }
+      ]
+    },
+    {
+      "id": "sakomizu_human_event",
+      "title": "好好看看人类",
+      "act": 0,
+      "protagonist": "hibi_mirai",
+      "bond": "mirai_sakomizu",
+      "text": "迫水真吾队长端着咖啡，望着窗外：「好好看看人类吧，未来。他们脆弱，却总能在最后站起来。」",
+      "options": [
+        {
+          "label": "和队长一起观察人类（获得羁绊·迫水真吾）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "mirai_sakomizu"
+            }
+          ],
+          "result": "他笑了笑：「看来你已经看到了。那就继续走下去。」"
+        },
+        {
+          "label": "帮队长整理 GUYS 的档案（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "档案整理完毕，队长把一笔队务经费交给你。"
+        }
+      ]
+    },
+    {
+      "id": "mirai_future_event",
+      "title": "坚信力量与未来",
+      "act": 0,
+      "protagonist": "sakomizu_shingo",
+      "bond": "sakomizu_mirai",
+      "text": "日比野未来看着你的眼睛，认真地说：「我相信大家的力量，也相信未来。所以，队长，你也别放弃。」",
+      "options": [
+        {
+          "label": "和未来一起约定未来（获得羁绊·日比野未来）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "sakomizu_mirai"
+            }
+          ],
+          "result": "未来用力点头：「说好了，要一起守护地球。」"
+        },
+        {
+          "label": "陪未来训练（耐久恢复 15）",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15
+            }
+          ],
+          "result": "训练结束后，未来递来一瓶水，你感觉精神好了许多。"
+        }
+      ]
+    },
+    {
+      "id": "toriyama_report_event",
+      "title": "英明指挥的报告书",
+      "act": 0,
+      "protagonist": "sakomizu_shingo",
+      "bond": "sakomizu_toriyama",
+      "text": "鸟山重吉和丸秘书把报告书放在桌上：「指挥不是喊得最大声，而是让每个人都知道下一步该做什么。请过目。」",
+      "options": [
+        {
+          "label": "认真读完这份报告（获得羁绊·鸟山重吉&丸秘书）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "sakomizu_toriyama"
+            }
+          ],
+          "result": "他们同时点头：「有您这样的队长，我们写报告也有干劲了。」"
+        },
+        {
+          "label": "帮忙校对报告中的数据（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "报告顺利通过，秘书把整理资料的酬劳交给了你。"
+        }
+      ]
+    },
+    {
+      "id": "misaki_acting_event",
+      "title": "总监代理",
+      "act": 0,
+      "protagonist": "sakomizu_shingo",
+      "bond": "sakomizu_misaki",
+      "text": "美崎雪把代理总监的印章戴在手上，深吸一口气：「既然站在这个位置，就不能只说漂亮话。我会把该承担的责任担起来。」",
+      "options": [
+        {
+          "label": "支持雪的工作（获得羁绊·美崎雪）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "sakomizu_misaki"
+            }
+          ],
+          "result": "她郑重地点头：「谢谢。我会用行动证明，这个代理不是临时的。」"
+        },
+        {
+          "label": "帮她处理一堆待签文件（耐久恢复 15）",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15
+            }
+          ],
+          "result": "文件终于签完，雪泡了两杯茶，你们在办公室歇了一会儿。"
+        }
+      ]
+    },
+    {
+      "id": "serizawa_comrade_event",
+      "title": "并肩的战友",
+      "act": 0,
+      "protagonist": "sakomizu_shingo",
+      "bond": "sakomizu_serizawa",
+      "text": "芹泽和也把队长的旧徽章按在桌上：「我曾经离开过。但这一次，我想作为战友，和你并肩站在这里。」",
+      "options": [
+        {
+          "label": "重新接纳这位战友（获得羁绊·芹泽和也）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "sakomizu_serizawa"
+            }
+          ],
+          "result": "他露出久违的笑：「那就麻烦你多关照了，队长。」"
+        },
+        {
+          "label": "和他一起检查 GUYS 装备（经费 +45）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 45
+            }
+          ],
+          "result": "装备维护完毕，芹泽把省下的预算交给了队里。"
+        }
+      ]
+    },
+    {
+      "id": "fujisawa_meteor_event",
+      "title": "新流星技术",
+      "act": 0,
+      "protagonist": "sakomizu_shingo",
+      "bond": "sakomizu_fujisawa",
+      "text": "藤泽麻美抱着一箱零件冲进来：「新流星技术的测试数据出来了！别小看它，关键时候能多救一条命！」",
+      "options": [
+        {
+          "label": "参与新流星技术的测试（获得羁绊·藤泽麻美）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "sakomizu_fujisawa"
+            }
+          ],
+          "result": "她兴奋地在记录板上写下结果：「太好了，下一次实战就靠它了！」"
+        },
+        {
+          "label": "帮她把零件分类入库（经费 +45）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 45
+            }
+          ],
+          "result": "零件清点完毕，开发部把节省的经费拨给了你。"
+        }
+      ]
+    },
+    {
+      "id": "takenaka_oldfriend_event",
+      "title": "同龄的故人",
+      "act": 0,
+      "protagonist": "sakomizu_shingo",
+      "bond": "sakomizu_takenaka",
+      "text": "竹中最高议长望着窗外，语气放缓：「我认识你这样的年纪时，也以为时间还很多。现在才明白，能托付的东西要尽早托付。」",
+      "options": [
+        {
+          "label": "接下这份被托付的信任（获得羁绊·竹中最高议长）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "sakomizu_takenaka"
+            }
+          ],
+          "result": "他点点头：「去吧。那张解禁卡，要用在真正需要的地方。」"
+        },
+        {
+          "label": "陪他下完一盘棋（耐久恢复 15）",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15
+            }
+          ],
+          "result": "棋局终了，他笑着摆上茶点，你难得放松了一会儿。"
+        }
+      ]
+    },
+    {
+      "id": "moroboshi_seven_event",
+      "title": "赛文已经不在了",
+      "act": 0,
+      "protagonist": "ohtori_gen",
+      "bond": "ohtori_moroboshi",
+      "text": "诸星团靠在栏杆上，望着远处的城市：「赛文已经不在了。但从今往后，守护地球的责任，要由你们这一代接过去。」",
+      "options": [
+        {
+          "label": "接过赛文的嘱托（获得羁绊·诸星团）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "ohtori_moroboshi"
+            }
+          ],
+          "result": "团看着你，目光沉稳：「记住，你的生命不是你一个人的。」"
+        },
+        {
+          "label": "陪团巡视训练场（耐久恢复 15）",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15
+            }
+          ],
+          "result": "一圈走下来，团讲起过去的战斗，你听得入了神。"
+        }
+      ]
+    },
+    {
+      "id": "momoko_dream_event",
+      "title": "梦见你来救我",
+      "act": 0,
+      "protagonist": "ohtori_gen",
+      "bond": "ohtori_momoko",
+      "text": "山口百子把热茶放到你面前，轻声说：「昨晚梦见你来救我了。醒来以后我就想，也许你真的会来。」",
+      "options": [
+        {
+          "label": "答应她下次也会来（获得羁绊·山口百子）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "ohtori_momoko"
+            }
+          ],
+          "result": "她笑起来：「那我可记着了。你要平安回来。」"
+        },
+        {
+          "label": "帮她把店里的东西收拾好（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "百子把今天的营业额分出一份：「这是帮忙的谢礼，不许拒绝。」"
+        }
+      ]
+    },
+    {
+      "id": "tooru_brother_event",
+      "title": "保护妹妹的男子汉",
+      "act": 0,
+      "protagonist": "ohtori_gen",
+      "bond": "ohtori_tooru",
+      "text": "梅田通挡在妹妹前面，努力挺起胸膛：「我是哥哥，保护妹妹是我的责任！凤源哥，也教教我怎么变强吧！」",
+      "options": [
+        {
+          "label": "教他几招防身术（获得羁绊·梅田通）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "ohtori_tooru"
+            }
+          ],
+          "result": "通认真模仿着动作，眼神亮了起来：「我会保护好香和大家的！」"
+        },
+        {
+          "label": "帮梅田家修好院子的栅栏（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "栅栏修好后，百子端来点心，还把家里的修缮费塞给了你。"
+        }
+      ]
+    },
+    {
+      "id": "kaoru_sympathy_event",
+      "title": "娇惯不是真的同情",
+      "act": 0,
+      "protagonist": "ohtori_gen",
+      "bond": "ohtori_kaoru",
+      "text": "梅田香抱着玩具熊，小声却认真地说：「哥哥说，娇惯不是真的同情。所以我也要学着勇敢一点。」",
+      "options": [
+        {
+          "label": "陪香一起练习勇敢（获得羁绊·梅田香）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "ohtori_kaoru"
+            }
+          ],
+          "result": "她深吸一口气，把玩具熊举高：「我不怕了！凤源哥看着哦！」"
+        },
+        {
+          "label": "帮她整理玩具和书本（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "房间收拾得整整齐齐，百子笑着给了你一份小小的谢礼。"
+        }
+      ]
+    },
+    {
+      "id": "takeshi_club_event",
+      "title": "俱乐部的同好",
+      "act": 0,
+      "protagonist": "ohtori_gen",
+      "bond": "ohtori_takeshi",
+      "text": "野村猛在训练垫上抹了把汗，朝你招手：「来得好，凤源！今天的特训可不会因为你打败过怪兽就放水！」",
+      "options": [
+        {
+          "label": "和他完成今天的特训（获得羁绊·野村猛）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "ohtori_takeshi"
+            }
+          ],
+          "result": "野村猛大口喘着气，咧嘴一笑：「痛快！明天继续！」"
+        },
+        {
+          "label": "帮俱乐部收拾训练器材（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "器材归位后，负责人给了你一笔场地协助费。"
+        }
+      ]
+    },
+    {
+      "id": "astra_brother_event",
+      "title": "幸免于难的弟弟",
+      "act": 0,
+      "protagonist": "ohtori_gen",
+      "bond": "ohtori_astra",
+      "text": "阿斯特拉站在你身旁，语言不多，却把拳头抵在胸前：「哥哥，我在。这次不会再让你一个人战斗。」",
+      "options": [
+        {
+          "label": "和弟弟并肩而立（获得羁绊·阿斯特拉）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "ohtori_astra"
+            }
+          ],
+          "result": "阿斯特拉轻轻点头，眼中映着光：「一起回去。」"
+        },
+        {
+          "label": "陪阿斯特拉熟悉地球的街道（耐久恢复 15）",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15
+            }
+          ],
+          "result": "你们并肩走了一段路，阿斯特拉第一次露出轻松的表情。"
+        }
+      ]
+    },
+    {
+      "id": "guruman_card_event",
+      "title": "卡片研制",
+      "act": 0,
+      "protagonist": "daichi",
+      "bond": "xio_guruman",
+      "text": "格尔曼博士把一张新卡片夹在指间晃了晃：「大地，来看看这个！电子卡片还有很多玩法，别急着把可能性关掉！」",
+      "options": [
+        {
+          "label": "和博士一起试验新卡片（获得羁绊·格尔曼博士）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "xio_guruman"
+            }
+          ],
+          "result": "卡片发出清亮的光，博士推了推眼镜：「很好，下一次战斗就用它。」"
+        },
+        {
+          "label": "帮博士整理实验台（经费 +45）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 45
+            }
+          ],
+          "result": "实验台恢复整洁，博士把节省的材料费交给了你。"
+        }
+      ]
+    },
+    {
+      "id": "sayuri_xio_event",
+      "title": "XIO 协同作战",
+      "act": 0,
+      "protagonist": "daichi",
+      "bond": "xio_sayuri",
+      "text": "橘小百合队长把作战图展开：「XIO 不是只靠一个人战斗的组织。大地，把你的判断和我们的支援接起来。」",
+      "options": [
+        {
+          "label": "接受队长的协同部署（获得羁绊·橘小百合）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "xio_sayuri"
+            }
+          ],
+          "result": "她点头：「很好。不管遇到什么，都不要轻易放弃。」"
+        },
+        {
+          "label": "帮队里整理作战记录（耐久恢复 15）",
+          "effects": [
+            {
+              "type": "heal",
+              "amount": 15
+            }
+          ],
+          "result": "记录整理完毕，橘队长给你倒了杯茶，让你缓了缓神。"
+        }
+      ]
+    },
+    {
+      "id": "rui_photo_event",
+      "title": "与奥特曼的合照",
+      "act": 0,
+      "protagonist": "daichi",
+      "bond": "xio_rui",
+      "text": "高田琉依举着手机跑过来，笑得眼睛发亮：「大地！快来快来，我抓拍到了超棒的一幕！这次一定要和奥特曼合照！」",
+      "options": [
+        {
+          "label": "和她一起拍下这张合照（获得羁绊·高田琉依）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "xio_rui"
+            }
+          ],
+          "result": "琉依看着屏幕，满意地点头：「完美！这可是我们大家的回忆。」"
+        },
+        {
+          "label": "帮她整理照片和实验记录（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "照片归档完毕，琉依把项目组发的协作费分给了你。"
+        }
+      ]
+    },
+    {
+      "id": "hiura_bond_event",
+      "title": "托举勇者的天空",
+      "act": 0,
+      "protagonist": "haruno_musashi",
+      "bond": "musashi_hiura",
+      "text": "日浦队长把作战记录合上，看着你说：「武藏，所谓勇气，不是不害怕，而是害怕的时候仍然愿意托起别人的天空。放手去做吧，我们都在。」",
+      "options": [
+        {
+          "label": "郑重地接过队长的嘱托（获得羁绊·日浦晴光）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "musashi_hiura"
+            }
+          ],
+          "result": "日浦晴光拍了拍你的肩：「天空，就交给你们年轻人了。」"
+        },
+        {
+          "label": "向队长请教带队经验（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "队长把一份实用的行动预算批给了 EYES 装备班。"
+        }
+      ]
+    },
+    {
+      "id": "kazeki_bond_event",
+      "title": "冷风吹向春光",
+      "act": 0,
+      "protagonist": "haruno_musashi",
+      "bond": "musashi_kazeki",
+      "text": "风吹圭介靠在机库门口，把头盔夹在臂弯里：「喂，武藏，光靠温柔可赢不了。要不要看看 EYES 王牌飞行员是怎么飞的？」",
+      "options": [
+        {
+          "label": "与风吹一起登上训练机（获得羁绊·风吹圭介）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "musashi_kazeki"
+            }
+          ],
+          "result": "风吹圭介笑了：「记住，冷风过后，春光才会来。」"
+        },
+        {
+          "label": "帮机库整理零件（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "机库的备用零件换了一笔经费，风吹也顺手教了你两手。"
+        }
+      ]
+    },
+    {
+      "id": "doihara_bond_event",
+      "title": "我不是饭桶",
+      "act": 0,
+      "protagonist": "haruno_musashi",
+      "bond": "musashi_doihara",
+      "text": "土井原勉抱着一台改到一半的装置钻出来，满脸油污却眼睛发亮：「别小看发明家！只要肯去相信，梦想就会实现——来帮我试一下这个！」",
+      "options": [
+        {
+          "label": "帮土井原测试新发明（获得羁绊·土井原勉）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "musashi_doihara"
+            }
+          ],
+          "result": "装置发出嗡的一声轻响。土井原得意地挺起胸：「看吧，我不是饭桶！」"
+        },
+        {
+          "label": "替他申请研发经费（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "研发预算批下来了，土井原立刻把它全换成了零件。"
+        }
+      ]
+    },
+    {
+      "id": "morimoto_bond_event",
+      "title": "Ager MAX的守望",
+      "act": 0,
+      "protagonist": "haruno_musashi",
+      "bond": "musashi_morimoto",
+      "text": "森本绫乃从通讯员席上探出头来，把耳机递给你：「Ager MAX 的轨迹我一直在看着。你每次出发，我都会守在这里，把最新的战况送到你耳边。」",
+      "options": [
+        {
+          "label": "戴上通讯耳机（获得羁绊·森本绫乃）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "musashi_morimoto"
+            }
+          ],
+          "result": "耳机里传来森本平静而坚定的声音：「这里交给绫乃，你只管向前。」"
+        },
+        {
+          "label": "帮通讯员整理资料（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "资料归档完毕，通讯班的老设备也顺便换新了。"
+        }
+      ]
+    },
+    {
+      "id": "fujiwara_bond_event",
+      "title": "被希望动摇的裁决者",
+      "act": 0,
+      "protagonist": "haruno_musashi",
+      "bond": "musashi_fujiwara",
+      "text": "藤原树理站在观测窗前，望着天际线上的光：「我奉命来确定人类的命运……可是，武藏，你们让我第一次看见了希望。」",
+      "options": [
+        {
+          "label": "向她伸出手（获得羁绊·藤原树理）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "musashi_fujiwara"
+            }
+          ],
+          "result": "树理犹豫了一下，还是轻轻握住了你的手：「那么，让我继续看着你们吧。」"
+        },
+        {
+          "label": "请她讲解德拉西翁的记录（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "树理把一段观测数据交给你，里面的情报比经费更珍贵。"
+        }
+      ]
+    },
+    {
+      "id": "chaos_bond_event",
+      "title": "没有心的混沌",
+      "act": 0,
+      "protagonist": "haruno_musashi",
+      "bond": "musashi_chaos",
+      "text": "混沌之中传来一个低沉的声音：「我是不被理解的混沌……武藏，你相信光，可光真的能理解没有心的我吗？」",
+      "options": [
+        {
+          "label": "试着去理解混沌（获得羁绊·卡欧斯）",
+          "effects": [
+            {
+              "type": "add_bond",
+              "bond": "musashi_chaos"
+            }
+          ],
+          "result": "那个声音沉默了很久，最后轻轻说道：「……我不想再战斗了。」"
+        },
+        {
+          "label": "从混沌的残响里回收能量（经费 +40）",
+          "effects": [
+            {
+              "type": "budget",
+              "amount": 40
+            }
+          ],
+          "result": "混沌的余波凝成一小块结晶，被 EYES 科考班收走换成了经费。"
+        }
+      ]
     }
   ]
 }

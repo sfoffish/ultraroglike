@@ -310,9 +310,9 @@ test('真实 bondPool：各恰 6 组、互不串线；12 条记录共 24 条普�
     assert.equal(run.bonds.length, 0);
   }
   const all = raw.bonds.bonds;
-  assert.equal(db.bondList.length, 102, '既有 93 条 + 凤源六条 + 大空大地追加三条');
+  assert.equal(db.bondList.length, 108, '既有 102 条 + 春野武藏六条');
   assert.equal(db.bondList.filter((b) => [MIRAI, SAKOMIZU].includes(b.protagonist)).length, 12);
-  assert.equal(all.length, 102);
+  assert.equal(all.length, 108);
 });
 
 test('两人各 5 项被动：名称/描述/费用与旧配置原文一致（未被新机体覆盖）', () => {

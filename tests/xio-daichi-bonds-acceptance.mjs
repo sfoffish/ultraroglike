@@ -134,13 +134,13 @@ test('A1 追加三条逐字段/逐字一致（空格规范化）：名称、desc
     assert.deepEqual(x.abilityEffects, [], `${id}.abilityEffects`);
     assert.equal(x.protagonist, HOST, `${id}.protagonist`);
   }
-  assert.deepEqual(raw.bonds.bonds.slice(-3).map((b) => b.id), NEW_BONDS, '末尾三条及顺序');
+  assert.deepEqual(raw.bonds.bonds.slice(99, 102).map((b) => b.id), NEW_BONDS, '旧 99 条之后的三条及顺序');
 });
 
-test('A2 总数102、daichi共6条（旧三条+新三条）；旧99前缀仍在原位；旧 XIO 四候选未变', () => {
+test('A2 总数108、daichi共6条（旧三条+新三条）；旧99前缀仍在原位；旧 XIO 四候选未变', () => {
   const list = raw.bonds.bonds;
-  assert.equal(list.length, 102, '99→102，仅追加三条');
-  assert.equal(db.bondList.length, 102);
+  assert.equal(list.length, 108, '99→102→108（春野武藏六条再追加）');
+  assert.equal(db.bondList.length, 108);
   assert.deepEqual(list.filter((b) => b.protagonist === HOST).map((b) => b.id),
     ['xio_asuna', 'xio_kazama', 'xio_kamiki', GURUMAN, SAYURI, RUI]);
   assert.equal(list.slice(0, 99).filter((b) => NEW_BONDS.includes(b.id)).length, 0, '新三条不在旧99前缀');

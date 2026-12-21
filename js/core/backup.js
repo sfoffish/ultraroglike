@@ -131,6 +131,14 @@ function metaError(meta) {
       return 'meta.ultraLight 结构无效。';
     }
   }
+  if (has(meta, 'redeemedCodes') && meta.redeemedCodes != null) {
+    if (
+      !Array.isArray(meta.redeemedCodes) ||
+      meta.redeemedCodes.some((code) => typeof code !== 'string' || !code.trim())
+    ) {
+      return 'meta.redeemedCodes 必须是兑换码字符串数组。';
+    }
+  }
   return '';
 }
 
@@ -393,6 +401,7 @@ export function summarizeState({ meta, save = null, db = null } = {}) {
       : '每日签到：暂无记录',
   ];
   if (m.ultraLight?.used) metaLines.push(`奥特之光：已使用（${m.ultraLight.name || '无名'}）`);
+  if (m.redeemedCodes?.length) metaLines.push(`已兑换兑换码：${m.redeemedCodes.length} 个`);
 
   const saveLines = [];
   let saveInfo = null;

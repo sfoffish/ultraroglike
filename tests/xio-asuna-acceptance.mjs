@@ -117,9 +117,9 @@ test('A1 xio_asuna全字段/文案与用户设定一致；旧名/旧说明/旧�
   assert.equal(allJson.includes('明日奈的训练'), false, '总 bonds 不应残留旧名2');
 });
 
-test('A2 总数102、daichi恰6条、风间渡/神木正太郎未改', () => {
+test('A2 总数108、daichi恰6条、风间渡/神木正太郎未改', () => {
   const list = raw.bonds.bonds;
-  assert.equal(list.length, 102);
+  assert.equal(list.length, 108);
   assert.deepEqual(list.filter((b) => b.protagonist === HOST).map((b) => b.id),
     ['xio_asuna', 'xio_kazama', 'xio_kamiki', 'xio_guruman', 'xio_sayuri', 'xio_rui']);
   const kazama = db.bonds.get('xio_kazama');
