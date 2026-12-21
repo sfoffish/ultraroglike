@@ -2569,8 +2569,9 @@ export class Battle {
         case 'damage_turns': {
           const t = this.resolveTarget(target);
           if (!t) break;
-          const used = Math.max(0, this.run.tigaTurns - this.tiga.turnsLeft) + (e.offset || 0);
-          this.tigaAttack(t, e.base + used, view.damageType || 'light');
+          const used = Math.max(0, this.run.tigaTurns - this.tiga.turnsLeft);
+          const perTurn = e.perTurn == null ? 1 : e.perTurn;
+          this.tigaAttack(t, e.base + used * perTurn + (e.offset || 0), view.damageType || 'light');
           this.checkEnd();
           break;
         }        case 'damage_physique': {

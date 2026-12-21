@@ -387,11 +387,12 @@
       "cost": 2,
       "glyph": "哉",
       "damageType": "light",
-      "text": "造成 15 点光线伤害，本场迪迦每经过 1 回合再 +1。",
+      "text": "造成 19 点光线伤害，本场迪迦每经过 1 回合再 +2。",
       "effects": [
         {
           "type": "damage_turns",
-          "base": 15
+          "base": 19,
+          "perTurn": 2
         }
       ],
       "followup": {

@@ -78,7 +78,7 @@ test('高斯数据契约：模板 / 形态图 / 四套牌组 / 新卡 / 启用�
   assert.equal(cfg.baseTurns, 4);
   assert.equal(cfg.baseCrit, 20);
   assert.equal(cfg.energy, 3);
-  assert.equal(cfg.handSize, 4);
+  assert.equal(cfg.handSize, 3);
   assert.equal(cfg.startForm, 'luna');
   assert.equal(cfg.switchRamp, undefined, '两张普通切换卡都固定 2 费，不配 switchRamp');
   assert.deepEqual(cfg.switchGraph, { luna: ['corona'], corona: ['eclipse'], eclipse: ['future'], future: [] });
@@ -272,7 +272,7 @@ test('高斯六条羁绊数据与六条招募事件', () => {
 // B. 形态、切换与追击
 // =====================================================================
 
-test('高斯变身：luna / 4 回合 / 2 倍耐久 / 3 能量 / 4 手牌；同 Run 下一场回到 luna', () => {
+test('高斯变身：luna / 4 回合 / 2 倍耐久 / 3 能量 / 3 手牌；同 Run 下一场回到 luna', () => {
   const { run, b } = makeBattle(101);
   assert.equal(run.ultra, db.config.cosmos);
   toTiga(b);
@@ -286,7 +286,7 @@ test('高斯变身：luna / 4 回合 / 2 倍耐久 / 3 能量 / 4 手牌；同 R
   assert.equal(b.tiga.maxHp, Math.floor(run.vehicleMaxHp * 2));
   assert.equal(b.tiga.energyMax, 3);
   assert.equal(b.tiga.energy, 3);
-  assert.equal(b.piles.hand.length, 4);
+  assert.equal(b.piles.hand.length, 3);
   assert.equal(b.piles.hand.length + b.piles.tigaDraw.length, 9);
   assert.ok(b.piles.hand.every((c) => db.config.cosmos.decks.luna.includes(c.id)));
   assert.ok(b.log.some((l) => l.includes('高斯奥特曼第 1 回合')));
@@ -334,7 +334,7 @@ test('单向形态图：luna→corona→eclipse→future，每张切换卡 2 费
   assert.equal(b.tiga.roundNo, 1, '切换不改日志回合号');
   assert.ok(b.piles.exhaust.some((c) => c.uid === s1.uid), '切换卡进 exhaust');
   assert.ok(!b.piles.tigaDiscard.some((c) => c.uid === s1.uid));
-  assert.equal(b.piles.hand.length, 4);
+  assert.equal(b.piles.hand.length, 3);
   assert.ok(b.piles.hand.every((c) => cfg.decks.corona.includes(c.id)), '手牌来自日冕牌组');
   assert.equal(b.piles.hand.length + b.piles.tigaDraw.length + b.piles.tigaDiscard.length, 9);
   assert.ok(!b.piles.hand.some((c) => c.id === 'cosmos_form_corona'));
@@ -432,7 +432,7 @@ test('advancedBond 追击：必须同时有 musashi_fujiwara 普通羁绊与进�
     assert.equal(b.tiga.turnsLeft, 4, '追击不立刻扣回合');
     assert.ok(b.followupUsedThisBattle.has('cosmos_form_future'));
     assert.equal(b.followupUsedThisBattle.size, 1);
-    assert.equal(b.piles.hand.length, 4);
+    assert.equal(b.piles.hand.length, 3);
     assert.ok(b.piles.hand.every((c) => run.ultra.decks.future.includes(c.id)), '手牌立即换成未来牌组');
     assert.ok(!b.piles.hand.some((c) => c.id === 'cosmos_kuzumiu_ray'));
     assert.equal(b.piles.hand.length + b.piles.tigaDraw.length + b.piles.tigaDiscard.length, 9);

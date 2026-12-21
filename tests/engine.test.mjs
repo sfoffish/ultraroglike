@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { buildDatabase, cardView, mechFor, mechVariants, menuHeroOptions, ultraFor, ultraByName } from '../js/core/data.js';
+import { buildDatabase, cardView, mechFor, mechVariants, menuHeroOptions, ultraFor, ultraByName, ultraList } from '../js/core/data.js';
 import { Rng } from '../js/core/rng.js';
 import { generateActMap } from '../js/core/mapgen.js';
 import { Battle } from '../js/core/battle.js';
@@ -1285,6 +1285,63 @@ test('强力哉佩利敖：回合归零但同归于尽时判胜，没打死才�
   assert.equal(lose.boss.alive, true);
   assert.equal(lose.b.tiga.turnsLeft, 0);
   assert.equal(lose.b.phase, 'lost');
+});
+
+test('哉佩利敖光线：基础 19，本场每经过 1 回合再 +2；强力哉佩利敖仍为 +1', () => {
+  const card = cardView(db, { id: 't_zepellion' });
+  assert.equal(card.effects[0].base, 19);
+  assert.equal(card.effects[0].perTurn, 2);
+  assert.equal(card.text, '造成 19 点光线伤害，本场迪迦每经过 1 回合再 +2。');
+  const special = cardView(db, { id: 't_power_zepellion' });
+  assert.equal(special.effects[0].base, 40);
+  assert.equal(special.effects[0].offset, 1);
+  assert.equal(special.effects[0].perTurn, undefined);
+  assert.equal(special.text, '造成 40 + 登场回合数 点光线伤害，然后自身持续回合 -1。');
+
+  const setupAfterTurns = (passed, seed) => {
+    const { run, b } = newBattle(seed, { encounter: enc('e3_final'), passives: [] });
+    b.transform();
+    assert.equal(b.tiga.turnsLeft, run.tigaTurns);
+    const beforeSwitch = b.tiga.turnsLeft;
+    assert.equal(b.switchForm('sky'), true);
+    assert.equal(b.tiga.turnsLeft, beforeSwitch, '切换形态不重置已过回合');
+    b.tiga.turnsLeft = run.tigaTurns - passed;
+    return { run, b };
+  };
+  const hit = (b, cardId) => {
+    b.tiga.statuses = {};
+    b.tiga.energy = 9;
+    b.rng.next = () => 0.99; // 不暴击
+    const boss = b.aliveEnemies()[0];
+    Object.assign(boss, { hp: 500, def: 0, block: 0, statuses: {} });
+    b.piles.hand = [{ uid: `zp-${cardId}-${b.turn}`, id: cardId, mode: 'tiga' }];
+    b.takeFx();
+    const before = boss.hp;
+    if (cardId === 't_zepellion') {
+      assert.equal(b.playCard(0, boss.uid).ok, true);
+    } else {
+      b.applyEffects(cardView(db, { id: cardId }), boss);
+    }
+    return before - boss.hp;
+  };
+
+  for (const [passed, expected] of [[0, 19], [1, 21], [2, 23], [3, 25]]) {
+    const { b } = setupAfterTurns(passed, 810 + passed);
+    assert.equal(hit(b, 't_zepellion'), expected, `已过 ${passed} 回合应为 19 + 2×${passed}`);
+  }
+  const { b: powerB } = setupAfterTurns(2, 820);
+  assert.equal(hit(powerB, 't_power_zepellion'), 43, '强力哉佩利敖仍为 40 + 登场回合数 2 + 1');
+
+  // 读档后进入新战斗仍从 run.tigaTurns 重新起算，不保留上一场已过回合。
+  const { run } = setupAfterTurns(2, 821);
+  const restoredRun = Run.fromJSON(db, JSON.parse(JSON.stringify(run.toJSON())));
+  const reloaded = new Battle({ run: restoredRun, encounter: enc('e3_final'), db, rng: new Rng(8211) });
+  reloaded.start();
+  reloaded.critChanceOf = () => 0;
+  reloaded.transform();
+  assert.equal(reloaded.switchForm('sky'), true);
+  assert.equal(reloaded.tiga.turnsLeft, restoredRun.tigaTurns);
+  assert.equal(hit(reloaded, 't_zepellion'), 19);
 });
 
 test('计时器闪光改名与数值，闪耀计时器闪光 / 高速移动为隐藏卡', () => {
@@ -3056,7 +3113,7 @@ test('高山我梦：盖亚 & 阿古茹的双形态与 SV', () => {
   b.takeFx();
   assert.equal(b.tiga.form, 'gaia');
   assert.equal(b.tiga.name, '盖亚奥特曼/阿古茹奥特曼');
-  assert.equal(b.piles.hand.length, 5, '4 张手牌 + 1 张切换卡');
+  assert.equal(b.piles.hand.length, 4, '3 张手牌 + 1 张切换卡');
   const sw = b.piles.hand.find((c) => c.id === 'switch_to_agul');
   assert.ok(sw && sw.temp, '切换卡是临时卡');
   b.tiga.energy = 3;
@@ -3064,7 +3121,7 @@ test('高山我梦：盖亚 & 阿古茹的双形态与 SV', () => {
   assert.equal(b.playCard(b.piles.hand.indexOf(sw), null).ok, true);
   assert.equal(b.tiga.form, 'agul');
   assert.equal(b.sv, 1);
-  assert.equal(b.piles.hand.length, 4, '切过去换阿古茹卡组');
+  assert.equal(b.piles.hand.length, 3, '切过去换阿古茹卡组');
   assert.equal(b.piles.hand.some((c) => c.temp), false, '同一回合不再补切换卡');
 
   // V2 变身：盖亚伤害 +1，本场不回退 V1
@@ -3689,7 +3746,7 @@ test('初代奥特曼：单形态模板与卡池', () => {
   assert.equal(cfg.hpMultiplier, 2);
   assert.equal(cfg.baseTurns, 4);
   assert.equal(cfg.energy, 3);
-  assert.equal(cfg.handSize, 4);
+  assert.equal(cfg.handSize, 3);
   assert.equal(cfg.startForm, 'ultra');
   const deck = cfg.decks.ultra;
   const count = (id) => deck.filter((x) => x === id).length;
@@ -3710,8 +3767,53 @@ test('初代奥特曼：单形态模板与卡池', () => {
   assert.equal(b.tiga.maxHp, 130 * 2);
   assert.equal(b.tiga.energyMax, 3);
   assert.equal(b.tiga.turnsLeft, 4);
-  assert.equal(b.piles.hand.length, 4);
+  assert.equal(b.piles.hand.length, 3);
   assert.ok(b.piles.hand.every((c) => deck.includes(c.id)), '手牌来自初代卡池');
+});
+
+test('奥特曼基础抽牌契约：除迪迦外 handSize 为 3，迪迦为 4，额外加抽仍叠加', () => {
+  const templateKeys = ['ultraman', 'seven', 'jack', 'ace', 'taro', 'leo', 'eighty', 'gaia', 'tiga', 'dyna', 'ginga', 'x', 'cosmos'];
+  const templates = templateKeys.map((key) => db.config[key]);
+  assert.ok(templates.every(Boolean), '13 个奥特曼模板齐全');
+  assert.equal(ultraList(db).length, 13, 'ultraList 覆盖 13 个模板');
+  assert.deepEqual(new Set(ultraList(db)), new Set(templates), 'ultraList 与 13 个顶层模板一致');
+  for (const [i, cfg] of templates.entries()) {
+    const expected = templateKeys[i] === 'tiga' ? 4 : 3;
+    assert.equal(cfg.handSize, expected, `${templateKeys[i]}.handSize`);
+  }
+  assert.deepEqual(templates.filter((cfg) => cfg.handSize === 4), [db.config.tiga], '只有迪迦保持 4 张基础手牌');
+
+  // 实际走 drawTigaHand：清空手牌并确保没有额外加抽，验证基础值。
+  const { b: cosmos } = newBattle(730, { protagonist: 'haruno_musashi', mechId: 'falcon1', passives: [] });
+  cosmos.transform();
+  cosmos.tiga.statuses = {};
+  cosmos.piles.hand = [];
+  cosmos.drawTigaHand();
+  assert.equal(cosmos.piles.hand.length, 3, '高斯空手、无额外加抽时抽 3 张');
+
+  cosmos.resetTigaPiles('luna');
+  cosmos.tiga.statuses = { power_draw: 1 };
+  cosmos.piles.hand = [];
+  cosmos.drawTigaHand();
+  assert.equal(cosmos.piles.hand.length, 4, '时效加抽 power_draw 仍叠加（3 + 1）');
+
+  const { b: tiga } = newBattle(731, { passives: [] });
+  tiga.transform();
+  tiga.tiga.statuses = {};
+  tiga.piles.hand = [];
+  tiga.drawTigaHand();
+  assert.equal(tiga.piles.hand.length, 4, '迪迦空手、无额外加抽时仍抽 4 张');
+
+  const { b: dyna } = newBattle(732, { protagonist: 'shin', mechId: 'kurakof', passives: [] });
+  dyna.transform();
+  assert.equal(dyna.piles.hand.length, 3, '戴拿闪亮型基础 3 张');
+  assert.equal(db.config.dyna.forms.miracle.handBonus, 1, '奇迹型 handBonus 未被删除');
+  dyna.tiga.form = 'miracle';
+  dyna.resetTigaPiles('miracle');
+  dyna.tiga.statuses = {};
+  dyna.piles.hand = [];
+  dyna.drawTigaHand();
+  assert.equal(dyna.piles.hand.length, 4, '戴拿奇迹型 3 张基础 + handBonus 1 = 4 张');
 });
 
 test('初代奥特曼：三面英雄 / 斯派修姆 / 八分光轮 / 奥特攻击光线', () => {
@@ -4738,7 +4840,7 @@ test('怪兽招式可以自带力量 / 能源 / 炮火层数', () => {
   assert.equal(e.statuses.firepower, 2);
 });
 
-test('戴拿变身：耐久 1.8×机体，3 回合，3 能量，4 手牌', () => {
+test('戴拿变身：耐久 1.8×机体，3 回合，3 能量，3 手牌', () => {
   const { run, b } = newBattle(500, { protagonist: 'shin', mechId: 'kurakof', encounter: enc('e3_final'), crit: true });
   b.transform();
   assert.equal(b.phase, 'tiga');
@@ -4748,7 +4850,7 @@ test('戴拿变身：耐久 1.8×机体，3 回合，3 能量，4 手牌', () =>
   assert.equal(b.tiga.turnsLeft, 3);
   assert.equal(b.tiga.energyMax, 3);
   assert.equal(b.tiga.form, 'flash');
-  assert.equal(b.piles.hand.length, 4);
+  assert.equal(b.piles.hand.length, 3);
   const flashPool = db.config.dyna.decks.flash;
   assert.ok(b.piles.hand.every((c) => flashPool.includes(c.id)), '手牌来自闪亮型卡池');
 });
@@ -4773,7 +4875,7 @@ test('戴拿三形态：闪亮暴击 +10、强壮每回合 +1 层护盾强化、
   b.tiga.form = 'miracle';
   b.resetTigaPiles('miracle');
   b.drawTigaHand();
-  assert.equal(b.piles.hand.length, 5, '奇迹型每回合多抽 1 张');
+  assert.equal(b.piles.hand.length, 4, '基础 3 张 + 奇迹型 handBonus 1 张');
 
   b.tiga.form = 'miracle';
   delete b.tiga.statuses.dexterity;

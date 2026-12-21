@@ -249,9 +249,11 @@ export function describeEffects(db, effects = []) {
       case 'damage_speed_diff':
         parts.push(`造成 ${n} 点物理伤害，速度差每点 +5`);
         break;
-      case 'damage_turns':
-        parts.push(`造成 ${e.base} 点光线伤害，本场每经过 1 回合 +1`);
+      case 'damage_turns': {
+        const perTurn = e.perTurn == null ? 1 : e.perTurn;
+        parts.push(`造成 ${e.base} 点光线伤害，本场每经过 1 回合 +${perTurn}`);
         break;
+      }
       case 'damage_chain':
         parts.push(
           `造成 ${n} 点光线伤害；随后有（${e.baseChance || 25}% + 速度×${e.speedScale || 10}）的几率再打一次，每次连发几率 -${e.decay || 30}%`

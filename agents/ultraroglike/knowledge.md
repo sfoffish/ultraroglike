@@ -1,6 +1,6 @@
 # 项目知识库（归档版）
 
-最后更新：2026-12-19（ENEMY-FIRE-POISON-01 / HIPPORIT-01：24 个火焰攻击附炙蚀、希波利特胶囊、多拉格里新描述；STATUS-AUDIT-01 状态审计（33 状态逐一核对）；UGM-BALANCE-02；HAWK3 改为地底战车能源支援；当前六文件 530/530、合并回归 609/609。此前 2026-12-18：DASH母舰双向切换与协战改名、BALANCE-BATCH-01、UI-POLISH-01、敌人多段平衡、64/64 机体图）。
+最后更新：2026-12-21（基础手牌调整：迪迦保持 4 张，其余奥特曼模板 `handSize` 改为 3 张，额外加抽不变；哉佩利敖光线基础 19、每经过 1 回合再 +2）。此前 2026-12-19（ENEMY-FIRE-POISON-01 / HIPPORIT-01：24 个火焰攻击附炙蚀、希波利特胶囊、多拉格里新描述；STATUS-AUDIT-01 状态审计（33 状态逐一核对）；UGM-BALANCE-02；HAWK3 改为地底战车能源支援；当前六文件 530/530、合并回归 609/609。此前 2026-12-18：DASH母舰双向切换与协战改名、BALANCE-BATCH-01、UI-POLISH-01、敌人多段平衡、64/64 机体图）。
 
 ## 1. 战斗流程
 
@@ -130,7 +130,7 @@
   - 库拉克呼：新麦克斯炮 35 光线 25% 眩晕并清空自身护盾；居韦恩炮 15 伤害，对眩晕目标 +25%。
 
 ### 飞鸟的奥特曼：戴拿（dyna）
-- 生命 = 机体耐久 ×1.8，3 回合，3 能量，4 手牌；模板在 `data/config.json` → `dyna`，人间体用 `protagonists[].ultra` 指向它。
+- 生命 = 机体耐久 ×1.8，3 回合，3 能量，3 手牌（奇迹型 `handBonus:1` 另计 → 4）；模板在 `data/config.json` → `dyna`，人间体用 `protagonists[].ultra` 指向它。
 - 闪亮型（起手）：暴击 +10%；蓄力索尔捷特 / 索尔捷特光线 / 奥特投球 / 闪亮爆破 / 闪亮光弹。
 - 强壮型：每回合获得 1 层护盾强化（dexterity），交叉拳击 / 强壮拳击额外给自己套盾；加尔奈特轰炸 / 交叉拳击 / 强壮拳击 / 火神甩动 / 强壮指节击。
 - 奇迹型：每回合手牌 +1；立波留姆光波·射线（16 光线 +3 能源）/ 立波留姆光波·反转（2 费，上回合受伤 +5 的光线伤害）/ 奇迹充能（1 回合反击，反弹受击 50%）/ 奇迹高速移动（3 护盾 + 2 层自动护盾）/ 奥特魔术（1 费全体 4×3）/ 雷霆充能（1 费，存续 +1 回合）。
@@ -146,7 +146,7 @@
 - 注意：把 `mechId` 固定成 `falcon1` 的旧测试是因为这些测试原本在无机体回退下写的，改早田机体后要显式指定。
 
 ### 早田的奥特曼：初代（ultraman）
-- 单形态模板，`startForm: "ultra"`，没有 `switchGraph` / 切换卡；生命 = 机体耐久 ×2，4 回合，3 能量，4 手牌，暴击 20%。
+- 单形态模板，`startForm: "ultra"`，没有 `switchGraph` / 切换卡；生命 = 机体耐久 ×2，4 回合，3 能量，3 手牌，暴击 20%。
 - 卡池 9 张（`decks.ultra`）：三面英雄 0 费 ×1（力量/能源/炮火各 +1）、断雾斩 1 费 ×2（9 物理 + 15% 破甲）、岩石抛落 1 费 ×2（6×2 物理）、奥特甩动 1 费 ×1（11 物理）、斯派修姆光线 2 费 ×1（25 光线）、八分光轮 2 费 ×1（12 物理 + 8 护盾）、奥特攻击光线 2 费 ×1（13 光线 + 35% 眩晕）。
 - 斯派修姆的追击：自身「能源」层数 > 3 时自动追击隐藏卡「千兆斯派修姆光线」（`u_giga_specium`，`hidden/unplayable`）。追击条件走 `resolveFollowup` 的新字段 `energyAbove`；伤害用 effect `damage_energy_ray`（25 + 能源×3，带 `skipStatus` 避免 `tigaAttack` 再把能源算一遍），随后 `consume_status` 清空能源。每张追击卡每场战斗最多触发 1 次（`followupUsedThisBattle` 共用记录）。
 - 隐藏的追击卡不需要写进牌组：图鉴「追击卡」区会自动从各卡的 `followup` 反查出触发条件（`requireText` 也支持 `energyAbove`）。
@@ -162,7 +162,7 @@
 - 8 台机体均已补机体图（`assets/art/<id>.png`，对应 `mechs[].art`）。
 
 ### 奥特赛文（seven）
-- 单形态模板 `config.seven`：生命 = 机体耐久 ×1.8（`hpMultiplier:1.8`），4 回合，3 能量，4 手牌，暴击 20%，`startForm: "seven"`；诸星团 / 风森正辉用 `ultra: "seven"`，自定义主角解锁任一人后也可选。
+- 单形态模板 `config.seven`：生命 = 机体耐久 ×1.8（`hpMultiplier:1.8`），4 回合，3 能量，3 手牌，暴击 20%，`startForm: "seven"`；诸星团 / 风森正辉用 `ultra: "seven"`，自定义主角解锁任一人后也可选。
 - 卡池 12 张：艾梅利姆光线 1 费 ×3（12 光线）/ 手里剑光线 2 费 ×2（5×4 光线）/ 冰斧劈砍 1 费 ×2（8 物理 + 17% 破甲）/ 冰斧念力切割 1 费 ×2（8 火力 + 17% 破甲）/ 集束光线 0 费 ×1（消耗全部能量，每点 8 光线，走 `damage_energy_spend`）/ 太阳能蓄力 2 费 ×1（蓄力 +30）/ 装甲板吸能 2 费 ×1（`add_turns` +2，会把回合数抬到 `turnsMax` 以上，回合编号用 `turnsMax` 反推）。
 - 追击（`resolveFollowup` 判定字段：`protagonist` / `crit` / `turnsFull` / `sameIceAx` / `advancedBondsAbove`；`cardCrit` 在 `tigaAttack` / `vehicleDamage` 暴击时置位，`lastCardId` 每回合重置）：**每张追击卡每场战斗最多触发 1 次**（`followupUsedThisBattle` 按追击卡 id 记录；多次满足条件不重复触发，两张冰斧共享同一张幻影冰斧的一次机会）。
   - 奥特十字攻击 `s_cross_attack`：风森正辉的集束光线暴击后追击；15 光线 + `strip_defense`（清空护盾 / 自动护盾 / 护盾强化）。
@@ -315,34 +315,34 @@
 实现落点：`start()` 处理健一开场伤害与荒垣开场干扰；`beginPlayerTurn` 处理秋子第 5 回合、健一关底战第 1 回合、上野第 2 回合爆破；`dealDamage` / `tickPoison` 处理健、次郎、南原、上野的受伤触发与岸田的宇宙人增伤；`onEnemyDefeated(target)` 统一处理次郎回能、岸田首次宇宙人击杀抽牌和光石息吹抽 2；`healFromCard` 处理纱织；`playCard` 处理伊吹、森山、荒垣、北岛；`drawTigaHand(extra)` 给秋子手表在奥特曼阶段多抽的牌。状态仍全部使用现有状态（`power_block / strength / keen_sight / haste / weak / light` 等），没有新增状态。
 
 ### 杰克奥特曼：12 张标准牌组与奥特手镯（2026-12-21）
-- `data/config.json` 新增 `jack` 模板：`hpMultiplier:2 / baseTurns:4 / baseCrit:20 / energy:3 / handSize:4 / startForm:"jack"`，`art: assets/art/ultra_jack.png`；`ultraList` 由 8 个增至 9 个（插在赛文之后），`FORM_NAME / FORM_COLOR` 补 `jack`。乡秀树补 `ultra:"jack"`，并于 2026-12-21 解除锁定（`locked:false`，移除 `lockNote`；`enabled:false` 与 600 光粒子解锁价保留，与其他已开放宿主一致）。六条羁绊事件已补入 `data/events.json`：`akiko_watch_event`（秋子）、`ken_meteor_event`（健）、`jiro_promise_event`（次郎）、`kishida_support_event`（岸田）、`ibuki_dagger_event`（伊吹）、`ueno_demolition_event`（上野），条件均为 `act:0` 且提供 `add_bond` 选项；`engine.test.mjs` 断言六条事件全部进入乡秀树的事件池。
+- `data/config.json` 新增 `jack` 模板：`hpMultiplier:2 / baseTurns:4 / baseCrit:20 / energy:3 / handSize:3 / startForm:"jack"`，`art: assets/art/ultra_jack.png`；`ultraList` 由 8 个增至 9 个（插在赛文之后），`FORM_NAME / FORM_COLOR` 补 `jack`。乡秀树补 `ultra:"jack"`，并于 2026-12-21 解除锁定（`locked:false`，移除 `lockNote`；`enabled:false` 与 600 光粒子解锁价保留，与其他已开放宿主一致）。六条羁绊事件已补入 `data/events.json`：`akiko_watch_event`（秋子）、`ken_meteor_event`（健）、`jiro_promise_event`（次郎）、`kishida_support_event`（岸田）、`ibuki_dagger_event`（伊吹）、`ueno_demolition_event`（上野），条件均为 `act:0` 且提供 `add_bond` 选项；`engine.test.mjs` 断言六条事件全部进入乡秀树的事件池。
 - 2026-12-21 全羁绊事件补齐：为 8 位人间体共 45 条此前缺失的羁绊补了专属事件（东光太郎 / 千树怜 / 姬矢准 / 东马快斗 / 日比野未来 / 迫水真吾 / 凤源各 6，大空大地 3），`events.json` 由 59 条增至 104 条；现在 102 条羁绊全部有对应事件，`engine.test.mjs` 新增全量覆盖断言。
 - 标准牌组（12 张）：2×`j_specium` 斯派修姆光线（1 费，13 光线）、1×`j_shinerama_ray` 希奈拉玛光线（2 费，30 光线；15 伤害/费，高于斯派修姆的 13 伤害/费）、2×`j_psycho` 奥特念力（1 费，失衡 2 回合、眩晕 1 回合并抽 1）、2×`j_meteor_kick` 流星飞踢（1 费，11 物理）、2×`j_chop` 奥特手刀（1 费，7×2 物理）、2×`j_ultra_eye` 奥特之眼（1 费，获得 2 层锐视）、1×`j_bracelet` 奥特手镯（0 费，`exhaust:true`）。
 - 奥特手镯：获得 6 力量 / 6 能源 / 6 炮火；本场战斗向 `piles.tigaDraw` 加入 `j_spark_flash`（火花一闪：1 费，13 光线 + 抽 1）、`j_spear`（奥特长矛：1 费，17 物理 + 1 装甲破损）、`j_shield`（奥特盾牌：1 费，17 护盾）；最后 `lose_turn` 2（消耗 2 持续回合，可能因此熄灭）。为了先完成强化/加牌再判负，`lose_turn` 放在效果数组最后。
 - 新效果 `add_cards_to_tiga_deck`（`battle.js` 的 `applyEffects` + `addCardsToTigaDraw`），已登记到 `data.js` 的 `KNOWN_EFFECTS`；只写战斗内抽牌堆，不进局外牌组。用户原话「卡斯卑修姆光线」按项目既有译名写作「斯派修姆光线」。
 
 ### 艾斯奥特曼：5 回合 / 1.6 倍耐久、三系技能与两条追击（2026-12-21）
-- `data/config.json` 新增 `ace` 模板：`hpMultiplier:1.6 / baseTurns:5 / baseCrit:20 / energy:3 / handSize:4 / startForm:"ace"`，`art: assets/art/ultra_ace.png`；`ultraList` 加入艾斯，`FORM_NAME / FORM_COLOR` 补 `ace`。北斗星司补 `ultra:"ace"` 并解除锁定（`locked:false`，移除 `lockNote`；`enabled:false` 与 600 光粒子解锁价保留）。
+- `data/config.json` 新增 `ace` 模板：`hpMultiplier:1.6 / baseTurns:5 / baseCrit:20 / energy:3 / handSize:3 / startForm:"ace"`，`art: assets/art/ultra_ace.png`；`ultraList` 加入艾斯，`FORM_NAME / FORM_COLOR` 补 `ace`。北斗星司补 `ultra:"ace"` 并解除锁定（`locked:false`，移除 `lockNote`；`enabled:false` 与 600 光粒子解锁价保留）。
 - 13 张标准牌组：2×`ace_chop` 奥特手刀（1 费，12 物理）、1×`ace_spin_kick` 旋转飞踢（2 费，9×2 物理 + 失衡 1）、1×`ace_blade` 艾斯之刃（3 费，26 物理）、2×`ace_vertical_guillotine` 垂直断头刀（1 费，10 火力 + 破甲 1）、1×`ace_horizontal_guillotine` 水平断头刀（2 费，全体 12 火力）、1×`ace_ultra_guillotine` 奥特断头刀（3 费，28 火力）、2×`ace_punch_laser` 冲击镭射（1 费，11 光线）、1×`ace_metallium` 梅塔利姆光线（2 费，22 光线 + 破甲 1）、1×`ace_timer_shot` 计时器射击（3 费，32 光线）、1×`ace_ultra_hole` 奥特之孔充能（3 费，`exhaust:true`）。
 - 奥特之孔充能：`max_hp_pct` 20（最大耐久 +20%，当前耐久同量提高）、获得 1 层现有「光能」状态 `ultimate_ray_charge`、最后 `lose_turn` 1（消耗 1 持续回合）。`ultimate_ray_charge` 说明同步补充艾斯用途；它仍是原有不衰减状态，不是新增状态。
 - 追击：`ace_metallium` → `ace_fivefold_light`（宇宙五重光，物理，5×6，`require:{form:"ace",status:"ultimate_ray_charge"}`；追击卡自身 `consume_status` 失去光能）；`ace_ultra_guillotine` → `ace_supreme_guillotine`（究极断头刀，炮火，2×14，`require:{form:"ace",enemyStatus:"vulnerable"}`）。`resolveFollowup` 新增 `enemyStatus` 判定：在出牌前快照目标是否拥有对应状态；即使目标被本卡击倒，只要出牌前有装甲破损仍会追击并转火存活敌人（原「目标击杀后不追击」的问题已修）。
 - 新效果 `max_hp_pct` 已登记 `KNOWN_EFFECTS`；两张追击卡均 `hidden:true / unplayable:true`，由 `followupSection` 在图鉴展示。`engine.test.mjs` 新增 1 条艾斯测试（初始 5 回合 / 1.6 倍耐久、奥特之孔、两条追击及无光能/无破甲边界）。
 
 ### 泰罗奥特曼：4 回合 / 2.1 倍耐久、奥特炸弹与宇宙奇迹光线（2026-12-21）
-- `data/config.json` 新增 `taro` 模板：`hpMultiplier:2.1 / baseTurns:4 / baseCrit:20 / energy:3 / handSize:4 / startForm:"taro"`，`art: assets/art/ultra_taro.png`；`ultraList` 加入泰罗，`FORM_NAME / FORM_COLOR` 补 `taro`。东光太郎补 `ultra:"taro"` 并解除锁定（`locked:false`，移除 `lockNote`）。
+- `data/config.json` 新增 `taro` 模板：`hpMultiplier:2.1 / baseTurns:4 / baseCrit:20 / energy:3 / handSize:3 / startForm:"taro"`，`art: assets/art/ultra_taro.png`；`ultraList` 加入泰罗，`FORM_NAME / FORM_COLOR` 补 `taro`。东光太郎补 `ultra:"taro"` 并解除锁定（`locked:false`，移除 `lockNote`）。
 - 11 张标准牌组：2×`taro_swallow_kick` 燕式飞踢（2 费，7×3 物理）、1×`taro_strium_beam` 斯特利姆光线（3 费，22 光线 + 1 回合爆发）、1×`taro_ultra_bomb` 奥特炸弹（3 费，全体 35 物理 + `lose_hp_pct` 15）、1×`taro_atomic_punch` 原子拳击（2 费，20 物理）、1×`taro_tornado` 奥特龙卷风（1 费，全体 8 物理）、3×`taro_punch` 奥特拳击（1 费，5×3 物理）、2×`taro_chop` 奥特手刀（1 费，12 物理）。
 - 新效果 `lose_hp_pct`（主动失去最大耐久百分比，最小 1 点，走 `markPlayerHpLoss` / `tryYamatoLowHpBonds`，不会触发受击类被动）已登记 `KNOWN_EFFECTS`；`taro_ultra_bomb` 使用 `damage_all` + `lose_hp_pct:15`。
 - 追击 `taro_cosmic_miracle` 宇宙奇迹光线（隐藏追击卡，0 费，全体 25 光线）：由 `taro_strium_beam` 触发，`require:{form:"taro",fourBrothersPassive3:true}`。`Run` 新增 `fourBrothersPassive3`（随存档往返）；`main.chooseBonds` 用 `meta.js` 的 `fourBrothersPassive3Ready(meta, db)` 计算：早田 / 诸星 / 乡 / 北斗全部解锁且各自至少 3 条被动。`resolveFollowup` 新增 `fourBrothersPassive3` 条件。`engine.test.mjs` 新增 1 条泰罗测试（4 回合 / 2.1 倍耐久、奥特炸弹、无/有四兄弟条件的斯特利姆光线、存档往返与 meta 条件）。
 
 ### 雷欧奥特曼：2 回合 / 1.8 倍耐久、无视防御手刀与雷欧兄弟光线（2026-12-21）
-- `data/config.json` 新增 `leo` 模板：`hpMultiplier:1.8 / baseTurns:2 / baseCrit:20 / energy:3 / handSize:4 / startForm:"leo"`，`art: assets/art/ultra_leo.png`；`ultraList` 加入雷欧，`FORM_NAME / FORM_COLOR` 补 `leo`。凤源补 `ultra:"leo"` 并解除锁定（`locked:false`，移除 `lockNote`；`enabled:false` 与 600 光粒子解锁价保留）。
+- `data/config.json` 新增 `leo` 模板：`hpMultiplier:1.8 / baseTurns:2 / baseCrit:20 / energy:3 / handSize:3 / startForm:"leo"`，`art: assets/art/ultra_leo.png`；`ultraList` 加入雷欧，`FORM_NAME / FORM_COLOR` 补 `leo`。凤源补 `ultra:"leo"` 并解除锁定（`locked:false`，移除 `lockNote`；`enabled:false` 与 600 光粒子解锁价保留）。
 - 12 张标准牌组：2×`leo_flying_kick` 雷欧飞踢（2 费，22 物理，无视护盾）、2×`leo_spin_kick` 回旋飞踢（1 费，6×2 物理）、2×`leo_nunchaku` 双截棍打击（2 费，5×4 物理）、2×`leo_chop` 手刀切割（1 费，11 物理，无视防御）、1×`leo_windmill` 风车回旋（3 费，28 物理）、1×`leo_flash` 雷欧闪光（2 费，24 光线）、2×`leo_energy_ball` 能量光球（1 费，12 光线）。
 - 手刀切割的 `damage` 效果新增 `ignoreDef:true`：`tigaAttack` 与 `vehicleDamage` 均支持 `opts.ignoreDef`，只无视防御、不强破护盾；`vehicleStrike` / `damage` case 已透传 `ignoreDef`。`damage` 效果同时支持静态 `pierce:true`；雷欧飞踢用其无视护盾（不消耗被无视的护盾），`hit` 时 `canBlock=false`。
 - 雷欧兄弟光线 `leo_brother_ray`：隐藏追击卡，0 费，30 光线，`repeatable:true`，`bondTrigger` 文案；不进入 `followupUsedThisBattle`。在 `applyMiraiShingoHitBonds` 的 `ohtori_astra` 进阶分支每次触发并追加 8 羁绊伤害后，`rng.next()*100 < 20` 即调用 `triggerFollowupCard('leo_brother_ray', target)`；可每回合重复触发。`resolveFollowup` 尾部抽成 `triggerFollowupCard(cardId, target)` 供普通一次性追击与雷欧这条可重复追击复用。图鉴 `followupSection` 支持 `bondTrigger` 文案与 `repeatable` 说明。
 - `engine.test.mjs` 新增雷欧测试（2 回合 / 1.8 倍耐久、手刀在 10 防御下仍打满 11、20% 强制命中追击、下一回合再次触发、未命中 20% 不追击）。
 
 ### 春野武藏（高斯奥特曼）：单向四形态、日蚀 -2 与 execute_low_hp（2026-12-21）
-- 数据：`config.cosmos`（hpMultiplier 2 / baseTurns 4 / baseCrit 20 / energy 3 / handSize 4 / startForm luna / art ultra_cosmos.png / switchGraph luna→corona→eclipse→future，future:[]；无 switchRamp）。`ultraList` 尾部追加 cosmos（共 13 个），`FORM_NAME/COLOR` 补 luna/corona/eclipse/future；春野武藏加 `ultra:"cosmos"`、`locked:false`、移除 lockNote，保留 enabled:false / unlockCost 600 / 五条被动。**`mechs: []` 仍未变**：选人后 Run 回退全局首机，不能试用（canTrialHost 因 mechs 空为 false）；没补机体线是遗留。
+- 数据：`config.cosmos`（hpMultiplier 2 / baseTurns 4 / baseCrit 20 / energy 3 / handSize 3 / startForm luna / art ultra_cosmos.png / switchGraph luna→corona→eclipse→future，future:[]；无 switchRamp）。`ultraList` 尾部追加 cosmos（共 13 个），`FORM_NAME/COLOR` 补 luna/corona/eclipse/future；春野武藏加 `ultra:"cosmos"`、`locked:false`、移除 lockNote，保留 enabled:false / unlockCost 600 / 五条被动。**`mechs: []` 仍未变**：选人后 Run 回退全局首机，不能试用（canTrialHost 因 mechs 空为 false）；没补机体线是遗留。
 - 四套各 9 张牌组；新卡 = 9 张填充 + 3 张形态切换 + 3 张专属。`cosmos_form_corona`（2 费，exhaust，switch→corona）、`cosmos_form_eclipse`（2 费，exhaust，switch→eclipse，followup `cosmos_form_future`，require `{advancedBond:'musashi_fujiwara', form:'eclipse'}`）、`cosmos_form_future`（0 费，hidden+unplayable，不进任何 deck/extraCards）。未来牌组只放 `cosmos_future_smash`，不放克兹缪姆和任何切换卡。
 - `resolveFollowup` 新增 `advancedBond`：`run.hasBond(id) && hasAbility(id)` 同时满足；仍走 `followupUsedThisBattle`（start 清空、transform/switchForm 不清）；主效果 switchForm→eclipse 之后才检查 `require.form:'eclipse'`，再触发未来切换。
 - `formTurnCost(form)` = `Math.max(1, ultraCfg.forms?.[form]?.turnCost ?? 1)`；`endTurn` 自然递减改为 `Math.max(0, turnsLeft - formTurnCost())`，只有日蚀 `forms.eclipse.turnCost:2`；不动 lose_turn / enemy drain。统一谓词 `isLastTigaRound()`（`phase==='tiga' && turnsLeft <= formTurnCost()`）替换全部旧的「最后一回合」硬编码：cosmos_truth、yazumi 进阶增伤、chigusa_nagi 进阶命中回血、mat_salute 末回合 1 费、`countdownActive()`（life_countdown 的 +5 / 受伤翻倍 / 炙蚀翻倍）。日蚀 turnsLeft=2 触发、turnsLeft=3 不触发、月神等普通形态仍等价于 `<=1`（QA Y-1 修复）。`tiga.roundNo`（transform 设 1，每次自然 endTurn 后 +1）只用于日志，无规则依赖；turnsMax 不变。
@@ -589,3 +589,15 @@ python serve.py 8000
 - 需求：爆发追加「持续时能量上限 -1」。实现为玩家侧战斗单位（机体 `v` / 奥特曼 `tiga`）的 `energyMax` 派生属性：基础上限改存 `energyMaxBase`，读取 `energyMax` 时若 `statuses.burst > 0` 就实时 -1（`Math.max(0, base - 1)`，多层只减一次），状态衰减或被清除后自动恢复。`refreshTigaEnergyMax()` 等写到 `energyMax` 的既有逻辑照常更新基础上限（形态 `energyBonus` 仍先加后减）。
 - 影响路径：两处回合开始回能（`beginPlayerTurn` 的机体 / 奥特曼分支）、眩晕 `Math.min(1, energyMax)` 与 UI 的 `energyMax` 显示都直接读该派生属性；战斗状态不入存档（`Run` 中无 `energyMax`），无需迁移。当回合流程已获得的能量不回溯扣除（与「弹药充足」可超过上限、切换形态降低上限不回扣的既有口径一致）；新获得爆发后，下一次回合开始按降低后的上限回能。
 - 文案：`config.statuses.burst.desc`、README「最终战」规则与上方状态表同步；`tests/engine.test.mjs` 新增整组回归（机体 / 奥特曼、回合开始回能、多层只 -1、衰减 / 直接清除恢复、斯特利姆形态 +1 后仍正确 -1），并更新「带来笑容的花」中依赖旧上限的断言。验证：`node tests/engine.test.mjs` = **462/462**（`node --test tests/engine.test.mjs` 在本机沙箱因 `spawn EPERM` 无法起子进程，改用同一 Node 直接执行）。
+
+## 17. 2026-12-21 非迪迦奥特曼基础手牌降为 3（HANDDRAW-NERF-01）
+
+- `data/config.json` 的 13 个顶层奥特曼模板中，`ultraman / seven / jack / ace / taro / leo / eighty / gaia / dyna / ginga / x / cosmos` 的 `handSize` 由 4 改为 3；`tiga.handSize` 保持 4。未改机体、怪兽或其他数值。
+- 口径：只降每回合基础抽牌数。`Battle.drawTigaHand()` 的公式未改，`forms.*.handBonus`、`statuses.power_draw`、`passives` 的加抽、`extra` 入参仍按原逻辑叠加；戴拿奇迹型 `dyna.forms.miracle.handBonus:1` 保留，因此基础为 3 + 1 = 4。机体路线 `mech.draw` 的每回合 5 张不变。其他基础抽牌入口查过：奥特曼回合只走 `drawTigaHand`（`ultraCfg.handSize || 4`）；`codex.js` 的图鉴展示也读同一 `handSize`。
+- 测试：`tests/engine.test.mjs` 新增「奥特曼基础抽牌契约」：13 个模板逐一断言非迪迦 `handSize===3`、迪迦 `===4`，并实际调用 `drawTigaHand` 验证 cosmos 空手无加抽抽 3、带 `power_draw` 抽 4、tiga 抽 4、dyna 奇迹型 3+1 抽 4；同步更新盖亚切换手牌、初代 / 戴拿变身和奇迹型旧断言。`tests/cosmos-forms.test.mjs` 的高斯契约与 luna / corona / future 手牌断言由 4 改 3。README 的赛文 / 爱迪手牌与全局基础抽牌说明同步。
+
+## 18. 2026-12-21 哉佩利敖光线基础 +4、每回合成长 +2（ZEPELLION-SCALE-01）
+
+- 只改主牌 `t_zepellion`：`effects[0].base` 15→19，新增 `perTurn:2`；`text` 同步「造成 19 点光线伤害，本场迪迦每经过 1 回合再 +2。」。隐藏的 `t_power_zepellion`（强力哉佩利敖光线）不改：仍 base 40 / offset 1 / 无 perTurn，公式为 40 + 已过回合 + 1。
+- `battle.js` 的 `damage_turns`：先按原口径算 `used = Math.max(0, run.tigaTurns - tiga.turnsLeft)`，再算 `e.base + used * perTurn + (e.offset || 0)`，`perTurn` 缺省 1。继续沿用现有 `run.tigaTurns - tiga.turnsLeft`，没有新增回合计数；切换形态不重置已过回合，读档后新战斗重新从 `run.tigaTurns` 起算。`data.js` 的 `describeEffects` 兜底文案也读取 `perTurn`；README 的复合型哉佩利敖数值行同步。
+- 测试：engine 新增「哉佩利敖光线」回归，断言数据（base 19 / perTurn 2 / 文案）与实测（刚变身 19、已过 1 回合 21、2 回合 23、3 回合 25；强力哉佩利敖已过 2 回合仍 43；切换形态保留 turnsLeft；`Run` 存读档后新战斗重新起算为 19）。验证：`node tests/engine.test.mjs` = **464/464**；默认测试套件逐文件 **581/581**，另 `cosmos-qa-review` **18/18**（合计 **599/599**）。

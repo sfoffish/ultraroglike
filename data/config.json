@@ -4295,7 +4295,7 @@
     "baseTurns": 4,
     "baseCrit": 20,
     "energy": 3,
-    "handSize": 4,
+    "handSize": 3,
     "startForm": "ultra",
     "decks": {
       "ultra": [
@@ -4388,7 +4388,7 @@
     "baseTurns": 3,
     "baseCrit": 20,
     "energy": 3,
-    "handSize": 4,
+    "handSize": 3,
     "startForm": "flash",
     "switchRamp": 1,
     "switchGraph": {
@@ -4470,7 +4470,7 @@
     "baseTurns": 4,
     "baseCrit": 20,
     "energy": 3,
-    "handSize": 4,
+    "handSize": 3,
     "startForm": "gaia",
     "duo": {
       "label": "SV",
@@ -4582,7 +4582,7 @@
     "baseTurns": 4,
     "baseCrit": 20,
     "energy": 3,
-    "handSize": 4,
+    "handSize": 3,
     "startForm": "seven",
     "decks": {
       "seven": [
@@ -4616,7 +4616,7 @@
     "baseTurns": 4,
     "baseCrit": 20,
     "energy": 3,
-    "handSize": 4,
+    "handSize": 3,
     "startForm": "jack",
     "decks": {
       "jack": [
@@ -4655,7 +4655,7 @@
     "baseTurns": 5,
     "baseCrit": 20,
     "energy": 3,
-    "handSize": 4,
+    "handSize": 3,
     "startForm": "ace",
     "decks": {
       "ace": [
@@ -4690,7 +4690,7 @@
     "baseTurns": 4,
     "baseCrit": 20,
     "energy": 3,
-    "handSize": 4,
+    "handSize": 3,
     "startForm": "taro",
     "decks": {
       "taro": [
@@ -4723,7 +4723,7 @@
     "baseTurns": 2,
     "baseCrit": 20,
     "energy": 3,
-    "handSize": 4,
+    "handSize": 3,
     "startForm": "leo",
     "decks": {
       "leo": [
@@ -4757,7 +4757,7 @@
     "baseTurns": 4,
     "baseCrit": 20,
     "energy": 3,
-    "handSize": 4,
+    "handSize": 3,
     "startForm": "ginga",
     "duo": {
       "label": "银维",
@@ -4869,7 +4869,7 @@
     "baseTurns": 4,
     "baseCrit": 20,
     "energy": 3,
-    "handSize": 4,
+    "handSize": 3,
     "startForm": "x",
     "art": "assets/art/ultra_x.png",
     "switchGraph": {
@@ -4942,7 +4942,7 @@
     "baseTurns": 4,
     "baseCrit": 20,
     "energy": 3,
-    "handSize": 4,
+    "handSize": 3,
     "startForm": "eighty",
     "art": "assets/art/ultra_eighty.png",
     "decks": {
@@ -5760,7 +5760,7 @@
     "baseTurns": 4,
     "baseCrit": 20,
     "energy": 3,
-    "handSize": 4,
+    "handSize": 3,
     "startForm": "luna",
     "art": "assets/art/ultra_cosmos.png",
     "switchGraph": {
