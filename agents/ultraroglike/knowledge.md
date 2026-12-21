@@ -1,6 +1,6 @@
 # 项目知识库（归档版）
 
-最后更新：2026-12-21（基础手牌调整：迪迦保持 4 张，其余奥特曼模板 `handSize` 改为 3 张，额外加抽不变；哉佩利敖光线基础 19、每经过 1 回合再 +2）。此前 2026-12-19（ENEMY-FIRE-POISON-01 / HIPPORIT-01：24 个火焰攻击附炙蚀、希波利特胶囊、多拉格里新描述；STATUS-AUDIT-01 状态审计（33 状态逐一核对）；UGM-BALANCE-02；HAWK3 改为地底战车能源支援；当前六文件 530/530、合并回归 609/609。此前 2026-12-18：DASH母舰双向切换与协战改名、BALANCE-BATCH-01、UI-POLISH-01、敌人多段平衡、64/64 机体图）。
+最后更新：2026-12-21（基础手牌调整：迪迦保持 4 张，其余奥特曼模板 `handSize` 改为 3 张，额外加抽不变；哉佩利敖光线基础 19、每经过 1 回合再 +2；流线·爆炸追加获得 4 层能源）。此前 2026-12-19（ENEMY-FIRE-POISON-01 / HIPPORIT-01：24 个火焰攻击附炙蚀、希波利特胶囊、多拉格里新描述；STATUS-AUDIT-01 状态审计（33 状态逐一核对）；UGM-BALANCE-02；HAWK3 改为地底战车能源支援；当前六文件 530/530、合并回归 609/609。此前 2026-12-18：DASH母舰双向切换与协战改名、BALANCE-BATCH-01、UI-POLISH-01、敌人多段平衡、64/64 机体图）。
 
 ## 1. 战斗流程
 
@@ -601,3 +601,9 @@ python serve.py 8000
 - 只改主牌 `t_zepellion`：`effects[0].base` 15→19，新增 `perTurn:2`；`text` 同步「造成 19 点光线伤害，本场迪迦每经过 1 回合再 +2。」。隐藏的 `t_power_zepellion`（强力哉佩利敖光线）不改：仍 base 40 / offset 1 / 无 perTurn，公式为 40 + 已过回合 + 1。
 - `battle.js` 的 `damage_turns`：先按原口径算 `used = Math.max(0, run.tigaTurns - tiga.turnsLeft)`，再算 `e.base + used * perTurn + (e.offset || 0)`，`perTurn` 缺省 1。继续沿用现有 `run.tigaTurns - tiga.turnsLeft`，没有新增回合计数；切换形态不重置已过回合，读档后新战斗重新从 `run.tigaTurns` 起算。`data.js` 的 `describeEffects` 兜底文案也读取 `perTurn`；README 的复合型哉佩利敖数值行同步。
 - 测试：engine 新增「哉佩利敖光线」回归，断言数据（base 19 / perTurn 2 / 文案）与实测（刚变身 19、已过 1 回合 21、2 回合 23、3 回合 25；强力哉佩利敖已过 2 回合仍 43；切换形态保留 turnsLeft；`Run` 存读档后新战斗重新起算为 19）。验证：`node tests/engine.test.mjs` = **464/464**；默认测试套件逐文件 **581/581**，另 `cosmos-qa-review` **18/18**（合计 **599/599**）。
+
+## 19. 2026-12-21 流线·爆炸追加获得 4 层能源（STREAM-BURST-ENERGY-01）
+
+- 只改 `data/cards.json` 的 `stream_burst`（流线·爆炸）：原有 `{type:'damage_pierce',amount:24,ignoreDef:true}` 保留；`effects` 追加 `{type:'status_self',status:'energy',amount:4}`，走既有 `status_self` → `addStatus(this.actor,'energy',4)`，不涉及行动能量。`text` 改为「无视防御与护盾，造成 24 点光线伤害，并获得 4 层能源。」。
+- 口径：伤害先按原效果结算，随后获得 `statuses.energy` 4 层（无该状态时由 `addStatus` 新建）；不修改 `tiga.energy`，只正常扣除 3 点卡费。原有 24 点 pierce、无视 6 防御与 30 护盾的旧断言（含盖亚 V2 +1 → 实际 25）不变。README 与 knowledge 旧文没有记录该卡数值，无需改数值说明。
+- 测试：engine 流线·爆炸段新增断言：无 `statuses.energy` 时打出后为 4、行动能量从 3 只扣到 0、卡面文案包含「获得 4 层能源」，原伤害/穿防穿盾断言保留。验证：默认测试套件逐文件 **581/581**，另 `cosmos-qa-review` **18/18**（合计 **599/599**）。

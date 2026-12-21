@@ -2056,12 +2056,17 @@
       "cost": 3,
       "glyph": "爆",
       "damageType": "light",
-      "text": "无视防御与护盾，造成 24 点光线伤害。",
+      "text": "无视防御与护盾，造成 24 点光线伤害，并获得 4 层能源。",
       "effects": [
         {
           "type": "damage_pierce",
           "amount": 24,
           "ignoreDef": true
+        },
+        {
+          "type": "status_self",
+          "status": "energy",
+          "amount": 4
         }
       ]
     },

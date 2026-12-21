@@ -3176,14 +3176,19 @@ test('高山我梦：盖亚 & 阿古茹的双形态与 SV', () => {
   const { b: b5 } = newBattle(404, { protagonist: 'takayama_fujimiya', passives: [] });
   b5.transform();
   b5.tiga.form = 'sv';
+  delete b5.tiga.statuses.energy;
   const e5 = b5.aliveEnemies()[0];
   e5.def = 6;
   e5.block = 30;
   e5.hp = 500;
   b5.piles.hand = [{ uid: 'sb', id: 'stream_burst', mode: 'tiga' }];
   b5.tiga.energy = 3;
+  const actionEnergyBefore = b5.tiga.energy;
   b5.playCard(0, e5.uid);
   assert.equal(500 - e5.hp, 25, '24 点全额（无视 6 防与 30 盾）+ 合体形态的盖亚 V2 1 点');
+  assert.equal(b5.tiga.statuses.energy, 4, '无能源状态时正确新增 4 层能源（不是行动能量）');
+  assert.equal(b5.tiga.energy, actionEnergyBefore - 3, '只支付 3 点卡费，行动能量不因附加效果增加');
+  assert.ok(cardView(db, { id: 'stream_burst' }).text.includes('获得 4 层能源'), '卡面文案包含获得 4 层能源');
 });
 
 test('高山我梦的五条被动', () => {
